@@ -8,44 +8,14 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  check:
-    name: Typecheck, lint, unit tests, build
-    runs-on: [self-hosted, Linux, X64, brsigndocu]
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx prettier --check src/lib/deploy-button.test.ts
-      - run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/deploy-button.test.ts
-      - run: npm run typecheck
-      - run: npm run lint
-      # Poppler's pdfsig, so the seal tests check signatures the way a PDF
-      # reader does instead of skipping that part.
-      - run: command -v pdfsig && command -v pdftotext
-      - run: npm test
-      # With nothing configured, as on a first deployment whose database
-      # has not been connected yet: the build must not need any of it.
-      - run: npm run build
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
-      # The functions that draw PDFs must ship the fonts they read, and not
-      # the whole repository (issue #108).
-      - run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-function-traces.ts
-      - run: npm run format:check
-
-  e2e:
-    name: End-to-end test
+  verify:
+    name: Full verification
     runs-on: [self-hosted, Linux, X64, brsigndocu]
     services:
       postgres:
@@ -70,6 +40,21 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      # Poppler's pdfsig, so the seal tests check signatures the way a PDF
+      # reader does instead of skipping that part.
+      - run: command -v pdfsig && command -v pdftotext
+      - run: npm test
+      # With nothing configured, as on a first deployment whose database
+      # has not been connected yet: the build must not need any of it.
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      # The functions that draw PDFs must ship the fonts they read, and not
+      # the whole repository (issue #108).
+      - run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-function-traces.ts
+      - run: npm run format:check
       # The tests that need a real Postgres: the rate limit statement and
       # the cleanup job's lock.
       - run: npm run test:db
@@ -78,6 +63,7 @@ jobs:
       - run: npx playwright install chromium
       - run: npm run test:e2e
         env:
+          E2E_REUSE_BUILD: "1"
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
       - uses: actions/upload-artifact@v6
         if: failure()

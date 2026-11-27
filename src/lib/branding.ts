@@ -9,7 +9,9 @@ import type { ResolvedSettings } from "./settings.ts";
 // SignuDoc run as a public service: its own name, landing page and legal
 // pages. An install's own logo and color are not used there.
 
+// Keep upstream attribution and legacy evidence identifiers separate from the UI brand.
 export const SIGNUDOC_NAME = "SignuDoc";
+export const BR_PRODUCT_NAME = "BRSignuDoc";
 // The project's home is its repository. There is no SignuDoc-run site that
 // an install should send its visitors to, and no address there to write to.
 export const SIGNUDOC_URL = "https://github.com/NYLLON-SOFTWARE/SignuDoc";
@@ -62,7 +64,7 @@ export const HOSTED_BRANDING: Branding = {
   logoUrl: null,
   organizationName: null,
   privacyUrl: "/privacy",
-  productName: SIGNUDOC_NAME,
+  productName: BR_PRODUCT_NAME,
   signupAvailable: true,
   supportAddress: null,
   termsUrl: "/terms",
@@ -94,7 +96,7 @@ export function buildBranding(settings: ResolvedSettings): Branding {
         : buildBrandLogoPath(settings.logoVersion),
     organizationName,
     privacyUrl: settings.privacyUrl,
-    productName: organizationName ?? SIGNUDOC_NAME,
+    productName: organizationName ?? BR_PRODUCT_NAME,
     signupAvailable,
     supportAddress: settings.supportAddress,
     termsUrl: settings.termsUrl,

@@ -13,6 +13,7 @@ import { defineConfig, devices } from "@playwright/test";
 // The app is built and started in production mode, so the test sees the same
 // headers, bundles and Content Security Policy as a real deployment. Set
 // E2E_DEV=1 to run against "next dev" instead, which starts faster.
+// E2E_REUSE_BUILD=1 starts an existing production build (CI builds once).
 const port = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = `http://localhost:${String(port)}`;
 
@@ -54,7 +55,9 @@ export default defineConfig({
       command:
         process.env.E2E_DEV === "1"
           ? `npx next dev --port ${String(port)}`
-          : `npx next build && npx next start --port ${String(port)}`,
+          : process.env.E2E_REUSE_BUILD === "1"
+            ? `npx next start --port ${String(port)}`
+            : `npx next build && npx next start --port ${String(port)}`,
       env: {
         APP_URL: baseURL,
         BETTER_AUTH_SECRET: "e2e-only-secret-not-used-anywhere-else-0123456789",

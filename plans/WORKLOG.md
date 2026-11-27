@@ -30,3 +30,9 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Align deployment guide and test assertions with fork README; preserve storage checks, upstream sync links and local asset checks. Correct 13 inherited zero-failure expectations for Node spec/TAP output. No acceptance gate checked.
 - CI: exact trusted branch pushes only, self-hosted label, no PR execution, no persisted checkout credentials, isolated PostgreSQL service with dynamic host port; use host prerequisites rather than sudo package installation. Keep full existing static/build/DB/browser suite and format check. Planning-only updates do not trigger CI. No changes to other upstream workflows.
 - Local checkout unavailable (DNS), Node 22 only; focused/static checks deferred to runner. Unlazy status/automatic evidence not yet executed. M1 remains dependent on verified M0. Next: inspect exact commit job outcomes and resolve baseline failures.
+
+## 2026-11-27 — CI consolidation and M1 foundation
+
+- Prior exact-head run https://github.com/aisynapze/brsignudoc/actions/runs/46054019329: integration job on alphalap (runner 2) passed 428 database and 24 Chromium tests. Static/build job not terminal in last API response; no full M0 certification claimed.
+- Owner requested no duplicate jobs. Consolidate verification into one job, one checkout/npm ci/build; reuse the fresh production build explicitly in Playwright, preserve local E2E build behavior, all suites, traces and formatting; no manual rerun of the same SHA. Preserve in-progress runs instead of cancelling them for new commits.
+- Begin independent M1 foundation: root locale/metadata, default brand (upstream attribution unchanged), navigation labels, locale and browser regression tests, source path inventory. No legal/evidence/API/schema/dependency change. M0 and M1 formal gates remain unchecked; exact-head CI verification pending.
