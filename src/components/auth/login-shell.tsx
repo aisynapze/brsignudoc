@@ -251,7 +251,12 @@ function LiveLoginShell({
     const result = await authClient.signIn.email({
       email: validationResult.data.email,
       password: validationResult.data.password,
-    });
+    }).catch(() => null);
+    if (!result) {
+      setBannerMessage("Não foi possível conectar. Confira a conexão e tente novamente.");
+      setIsSubmitting(false);
+      return;
+    }
 
     if (result.error) {
       const normalizedErrorMessage = normalizeAuthErrorMessage(result.error);
@@ -292,6 +297,7 @@ function LiveLoginShell({
       typeof result.data === "object" &&
       "twoFactorRedirect" in result.data
     ) {
+      setValues(current => ({ ...current, password: "" }));
       setNeedsSecondStep(true);
       setIsSubmitting(false);
       return;
@@ -340,16 +346,16 @@ function LiveLoginShell({
     const result = await authClient.requestPasswordReset({
       email: validationResult.data.email,
       redirectTo: `${window.location.origin}/login`,
-    });
+    }).catch(() => null);
 
     setForgotPassword((currentForgotPassword) => ({
       ...currentForgotPassword,
-      bannerMessage: result.error
+      bannerMessage: !result || result.error
         ? "Não foi possível enviar o link de redefinição. Tente novamente."
         : null,
       errors: {},
       isSubmitting: false,
-      successMessage: result.error
+      successMessage: !result || result.error
         ? null
         : "Confira seu e-mail para obter o link de redefinição.",
     }));
@@ -411,13 +417,14 @@ function LiveLoginShell({
 
   return (
     <>
-      <section className="panel w-full max-w-[460px] p-8 sm:p-10">
+      <section className="panel w-full max-w-[440px] p-5 sm:p-9">
         <div className="space-y-7">
           <div className="space-y-2">
             <p className="section-eyebrow">Entrar</p>
             <h1 className="text-[clamp(1.875rem,4.5vw,2.375rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-(--fg)">
               Boas-vindas
             </h1>
+            <p className="text-sm leading-6 text-(--secondary)">Entre para acompanhar seus documentos e assinaturas.</p>
           </div>
 
           {bannerMessage ? (
@@ -460,6 +467,7 @@ function LiveLoginShell({
                   disabled={formLocked}
                   error={errors.password}
                   label="Senha"
+                  revealPassword
                   name="login-password"
                   onChange={handleChange("password")}
                   readOnly={formLocked}
@@ -671,7 +679,12 @@ function ResetPasswordCard({ resetToken }: { resetToken: string }) {
     const result = await authClient.resetPassword({
       newPassword: validationResult.data.newPassword,
       token: resetToken,
-    });
+    }).catch(() => null);
+    if (!result) {
+      setError("Não foi possível conectar. Confira a conexão e tente novamente.");
+      setIsSubmitting(false);
+      return;
+    }
 
     if (result.error) {
       const normalizedErrorMessage = normalizeAuthErrorMessage(result.error);
@@ -688,6 +701,7 @@ function ResetPasswordCard({ resetToken }: { resetToken: string }) {
       return;
     }
 
+    setPassword("");
     setSuccessMessage(
       "Sua senha foi redefinida. Entre com a nova senha.",
     );
@@ -725,6 +739,7 @@ function ResetPasswordCard({ resetToken }: { resetToken: string }) {
             error={error ?? undefined}
             helper="Mínimo de 15 caracteres"
             label="Nova senha"
+            revealPassword
             name="reset-password"
             onChange={(event) => {
               setPassword(event.target.value);
@@ -836,7 +851,7 @@ function SecondStepCard({ onRestart, onSignedIn }: SecondStepCardProps) {
   }
 
   return (
-    <section className="panel w-full max-w-[460px] p-8 sm:p-10">
+    <section className="panel w-full max-w-[440px] p-5 sm:p-9">
       <div className="space-y-7">
         <div className="space-y-2">
           <p className="section-eyebrow">Verificação em duas etapas</p>
@@ -863,6 +878,7 @@ function SecondStepCard({ onRestart, onSignedIn }: SecondStepCardProps) {
             autoComplete="one-time-code"
             disabled={isSubmitting}
             label={useBackupCode ? "Código de recuperação" : "Código de 6 dígitos"}
+            inputMode={useBackupCode ? "text" : "numeric"}
             name="second-step-code"
             onChange={(event) => {
               setCode(event.target.value);
@@ -883,6 +899,7 @@ function SecondStepCard({ onRestart, onSignedIn }: SecondStepCardProps) {
 
         <div className="border-t border-(--border) pt-5 text-sm">
           <button
+            disabled={isSubmitting}
             className="w-fit p-0 text-left font-bold text-(--accent-ink) underline-offset-4 hover:underline"
             onClick={() => {
               setUseBackupCode((current) => !current);

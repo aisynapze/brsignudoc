@@ -63,7 +63,7 @@ export function AuthShell({ children }: AuthShellProps) {
         </div>
       </header>
 
-      <main className="page-width flex flex-1 items-start justify-center py-8 sm:py-14">
+      <main className="page-width flex flex-1 items-center justify-center py-8 sm:py-14">
         <div className="flex w-full justify-center" data-animate="enter">
           {children}
         </div>

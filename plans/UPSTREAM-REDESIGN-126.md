@@ -59,3 +59,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - #136: recipient completion now queries retired-token signing state, distinguishes pending/completed/declined/voided, and refuses fabricated receipt URLs. Embedded origin must match the existing allowlist and recorded origin. No title, timestamp, identity, download link or evidence is exposed to retired tokens. Existing redirect paths and embedded origin query retained; title and approval query removed. Visual/browser acceptance pending.
 
 - #137: staged initial setup (organization, administrator account, delivery/review; claim skips account), back navigation, per-stage validation and routing of server errors, no intermediate mutations. Existing endpoint and final redirect unchanged. Browser acceptance pending.
+
+- #137 auth UI: accessible opt-in password visibility, numeric TOTP input, password clearing, network recovery, signup confirmation and compact responsive presentation. Existing Better Auth, SSO and verification endpoints retained; full visual acceptance remains open.

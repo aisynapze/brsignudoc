@@ -581,6 +581,7 @@ function SetupForm({
               // without a word, and the account would get a password other
               // than the one typed. Setup refuses one over 128 instead.
               minLength={15}
+              revealPassword
               name="setup-password"
               passwordRules="minlength: 20; maxlength: 64; required: lower; required: upper; required: digit; allowed: [-_.!@#$%^&*];"
               onChange={handleChange("password")}

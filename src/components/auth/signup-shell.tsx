@@ -121,7 +121,7 @@ function SignupFormCard({
   values,
 }: SignupFormCardProps) {
   return (
-    <section className="panel w-full max-w-[460px] p-8 sm:p-10">
+    <section className="panel w-full max-w-[440px] p-5 sm:p-9">
       <div className="space-y-7">
         <div className="space-y-2">
           <p className="section-eyebrow">Criar conta</p>
@@ -163,6 +163,7 @@ function SignupFormCard({
 
         {passwordSignIn ? (
           <form className="space-y-5" noValidate onSubmit={onSubmit}>
+            <div hidden={showSuccess} className="space-y-5">
             <FieldShell
               autoComplete="name"
               disabled={formLocked}
@@ -192,6 +193,7 @@ function SignupFormCard({
               error={errors.password}
               helper="Mínimo de 15 caracteres"
               label="Senha"
+              revealPassword
               name="signup-password"
               onChange={onPasswordChange}
               placeholder="Informe uma senha"
@@ -200,6 +202,7 @@ function SignupFormCard({
               value={values.password}
             />
 
+            </div>
             {showSuccess ? (
               <div className="flex flex-col gap-3">
                 <ShellButton className="w-full" href="/login" variant="primary">
@@ -271,7 +274,7 @@ export function SignupShell({
 
 function SignupClosedCard() {
   return (
-    <section className="panel w-full max-w-[460px] p-8 sm:p-10">
+    <section className="panel w-full max-w-[440px] p-5 sm:p-9">
       <div className="space-y-7">
         <div className="space-y-2">
           <p className="section-eyebrow">Criar conta</p>
@@ -424,7 +427,12 @@ function LiveSignupShell({
       email: validationResult.data.email,
       name: validationResult.data.fullName,
       password: validationResult.data.password,
-    });
+    }).catch(() => null);
+    if (!result) {
+      setBannerMessage("Não foi possível confirmar a criação da conta. Confira sua caixa de entrada ou tente entrar antes de repetir.");
+      setIsSubmitting(false);
+      return;
+    }
 
     if (result.error) {
       const normalizedErrorMessage = normalizeAuthErrorMessage(result.error);
@@ -458,6 +466,7 @@ function LiveSignupShell({
       return;
     }
 
+    setValues(current => ({ ...current, password: "" }));
     setSuccessEmail(validationResult.data.email);
     // With no email provider the confirmation email cannot have gone, so
     // the sender is not told to wait for it (issue #95).
