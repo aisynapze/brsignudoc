@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
+import { TemplateStudioFinish } from "@/components/templates/template-studio-finish";
 import { ReviewShell } from "@/components/envelopes/review-shell";
 import { getAuthSession } from "@/lib/auth/server";
 import { getDb } from "@/lib/db/connection";
@@ -37,6 +38,8 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
       redirect(`/envelopes/${id}`);
     }
   }
+
+  if (reviewRecord?.isTemplateDraft && !initialState) return <TemplateStudioFinish record={reviewRecord} />;
 
   return (
     <ReviewShell

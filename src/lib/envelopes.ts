@@ -29,6 +29,7 @@ import {
   findChoiceFieldProblem,
 } from "./field-choices.ts";
 import { idSchema } from "./schemas/common.ts";
+import { templateDraftRoleNamesSchema } from "./schemas/template.ts";
 import {
   changeDeadlineResponseSchema,
   changeRemindersResponseSchema,
@@ -162,6 +163,7 @@ type CreateDraftEnvelopeOptions = {
 };
 
 type CreateDraftEnvelopeInput = {
+  templateRoleNames?: string[];
   sourcePdf: {
     body: Uint8Array;
     contentType?: string | null;
@@ -247,6 +249,7 @@ type VoidEnvelopeOptions = {
 };
 
 type EnvelopeRow = {
+  isTemplateDraft?: boolean;
   completedAt: number | null;
   createdAt: number;
   declinedAt: number | null;
@@ -406,6 +409,7 @@ export type ReviewSignerSummary = {
 };
 
 export type ReviewEnvelopeData = {
+  isTemplateDraft?: boolean;
   legalPolicy?: { version: string; text: string };
   whatsapp?: WhatsAppDraftView;
   canSend: boolean;
@@ -443,6 +447,7 @@ export type DraftSignerStepSigner = {
 };
 
 export type DraftSignerStepData = {
+  isTemplateDraft?: boolean;
   whatsapp?: WhatsAppDraftView;
   copyRecipients: readonly CopyRecipientRecord[];
   envelopeId: string;
@@ -455,6 +460,7 @@ export type DraftSignerStepData = {
 };
 
 export type PrepareEnvelopeData = {
+  isTemplateDraft?: boolean;
   envelopeId: string;
   fields: readonly FieldRecord[];
   /** Sent back with each save, so a save from an older page is refused. */
@@ -502,6 +508,7 @@ export type EnvelopeDetailDeadline = {
 };
 
 export type EnvelopeDetailData = {
+  isTemplateDraft?: boolean;
   /** People who get a copy of the finished document without signing. */
   copyRecipients: readonly CopyRecipientRecord[];
   createdAt: number;
@@ -650,6 +657,10 @@ export async function createDraftEnvelope(
     storageService = createStorageService(),
   }: CreateDraftEnvelopeOptions = {},
 ): Promise<DraftEnvelopeResult> {
+  const roleNames = input.templateRoleNames === undefined ? null : templateDraftRoleNamesSchema.parse(input.templateRoleNames);
+  if (roleNames && roleNames.length > getMaxSignersPerEnvelope()) {
+    throw new EnvelopeMutationError("O modelo excede o limite de participantes desta instalação.", 400);
+  }
   const importedPdf = await importPdfDocument({
     body: input.sourcePdf.body,
     contentType: input.sourcePdf.contentType,
@@ -675,6 +686,7 @@ export async function createDraftEnvelope(
       declinedAt: null,
       evidenceKey: null,
       id: envelopeId,
+      isTemplateDraft: roleNames !== null,
       pageCount: importedPdf.pageCount,
       sentAt: null,
       signedPdfKey: null,
@@ -718,9 +730,10 @@ export async function createDraftEnvelope(
             declined_at,
             voided_at,
             created_at,
-            updated_at
+            updated_at,
+            is_template_draft
           ) VALUES (
-            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17
+            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18
           )
         `,
         [
@@ -741,6 +754,7 @@ export async function createDraftEnvelope(
           envelope.voidedAt,
           envelope.createdAt,
           envelope.updatedAt,
+          roleNames !== null,
         ],
       );
 
@@ -762,6 +776,16 @@ export async function createDraftEnvelope(
             page.widthPt,
             page.heightPt,
           ],
+        );
+      }
+
+      // Atomically create role placeholders; no real recipient or token exists.
+      for (const [index, name] of (roleNames ?? []).entries()) {
+        const id = randomUUID();
+        await tx.query(
+          `INSERT INTO signers (id, envelope_id, name, email, sign_order, signing_step, role, status, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $5, 'signer', 'pending', $6, $6)`,
+          [id, envelopeId, name, `${id}@template-role.invalid`, index + 1, now],
         );
       }
 
@@ -1133,7 +1157,7 @@ export function buildCreateEnvelopeResponse(
   return envelopeCreateResponseSchema.parse({
     envelopeId: result.envelope.id,
     pageCount: result.envelope.pageCount,
-    redirectPath: `/envelopes/${result.envelope.id}/signers`,
+    redirectPath: `/envelopes/${result.envelope.id}/${result.envelope.isTemplateDraft ? "prepare" : "signers"}`,
     sourcePdfFilename: result.envelope.sourcePdfFilename,
     sourcePdfSizeBytes: result.envelope.sourcePdfSizeBytes,
     title: result.envelope.title,
@@ -1227,6 +1251,7 @@ async function getEnvelopeByIdForUser(
         expires_at AS "expiresAt",
         reminder_interval_days AS "reminderIntervalDays",
         part11,
+        is_template_draft AS "isTemplateDraft",
         signature_level AS "signatureLevel",
         signature_provider AS "signatureProvider",
         signature_policy AS "signaturePolicy",
@@ -2331,6 +2356,7 @@ export async function getEnvelopeDetailDataForUser(
   }
 
   return {
+    isTemplateDraft: envelope.isTemplateDraft,
     copyRecipients,
     createdAt: envelope.createdAt,
     deadline:
@@ -2371,6 +2397,7 @@ export async function getDraftSignerStepDataForUser(
   return {
     copyRecipients: await listCopyRecipientsForEnvelopeId(envelopeId, database),
     envelopeId,
+    isTemplateDraft: envelope.isTemplateDraft,
     maxSigners: getMaxSignersPerEnvelope(),
     whatsapp: whatsappDraftView(await readEnvelopeWhatsAppPermissions(envelopeId, database), configuredWhatsAppRuntime(), true),
     part11Mode: (await readStoredSettings(database))?.part11Mode ?? false,
@@ -2579,6 +2606,7 @@ export async function getPrepareEnvelopeDataForUser(
   return {
     envelopeId,
     fields: fieldsByEnvelope.get(envelopeId) ?? [],
+    isTemplateDraft: envelope.isTemplateDraft,
     fieldsRevision,
     pageCount: envelope.pageCount,
     pages,
@@ -2635,7 +2663,8 @@ export async function getReviewEnvelopeDataForUser(
     whatsappSendProblem(whatsappRows, whatsappRuntime, "email", part11Mode);
 
   return {
-    canSend: !isEmpty && !disabledReason,
+    isTemplateDraft: envelope.isTemplateDraft,
+    canSend: !envelope.isTemplateDraft && !isEmpty && !disabledReason,
     ...(activeLegal ? { legalPolicy: { version: activeLegal.permittedUseVersion, text: activeLegal.profile.permittedUse } } : {}),
     whatsapp: whatsappDraftView(whatsappRows, whatsappRuntime, false),
     // Approvers approve on SignuDoc's own page, so a signing provider is
@@ -2783,6 +2812,10 @@ export async function sendDraftEnvelope(
 
   if (!envelope) {
     throw new EnvelopeMutationError("Envelope not found.", 404);
+  }
+
+  if (envelope.isTemplateDraft) {
+    throw new EnvelopeMutationError("Use o modelo para criar um envelope com destinatários reais.", 409);
   }
 
   if (envelope.status !== "draft") {
@@ -4619,6 +4652,10 @@ export async function replaceDraftEnvelopeSigners(
 
   if (!envelope) {
     throw new EnvelopeMutationError("Envelope not found.", 404);
+  }
+
+  if (envelope.isTemplateDraft) {
+    throw new EnvelopeMutationError("As funções do modelo não podem ser substituídas por destinatários.", 409);
   }
 
   if (envelope.status !== "draft") {

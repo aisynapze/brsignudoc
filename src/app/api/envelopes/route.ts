@@ -5,8 +5,10 @@ import { requireVerifiedSenderSession } from "@/lib/auth/route-session";
 import {
   buildCreateEnvelopeResponse,
   createDraftEnvelope,
+  EnvelopeMutationError,
 } from "@/lib/envelopes";
 import { getDb } from "@/lib/db/connection";
+import { templateDraftRoleNamesSchema } from "@/lib/schemas/template";
 import { envelopeTitleSchema } from "@/lib/schemas/common";
 import { logRouteError } from "@/lib/security/logging";
 import {
@@ -66,6 +68,7 @@ export async function POST(request: Request) {
       {
         sourcePdf: await draftRequest.readSourcePdf(),
         title: draftRequest.title,
+        templateRoleNames: draftRequest.templateRoleNames,
       },
       {
         database: getDb(),
@@ -76,6 +79,7 @@ export async function POST(request: Request) {
       status: 201,
     });
   } catch (error) {
+    if (error instanceof EnvelopeMutationError) return NextResponse.json({error: error.message}, {status: error.statusCode});
     if (
       error instanceof DocumentImportError ||
       error instanceof PendingUploadError
@@ -107,6 +111,7 @@ type SourcePdf = {
 };
 
 type DraftRequest = {
+  templateRoleNames?: string[];
   cleanUp: () => Promise<void>;
   readSourcePdf: () => Promise<SourcePdf>;
   title: string;
@@ -151,7 +156,11 @@ async function readFormRequest(
     return invalidRequest("A PDF file is required.");
   }
 
+  const roleNames = templateDraftRoleNamesSchema.optional().safeParse(formData.has("templateRoleNames") ? formData.getAll("templateRoleNames") : undefined);
+  if (!roleNames.success) return invalidRequest("Informe funções válidas e distintas.");
+
   return {
+    templateRoleNames: roleNames.data,
     cleanUp: async () => undefined,
     readSourcePdf: async () => ({
       body: new Uint8Array(await uploadedFile.arrayBuffer()),
@@ -166,6 +175,7 @@ const directUploadRequestSchema = z.object({
   filename: z.string().trim().min(1).max(255),
   title: envelopeTitleSchema,
   uploadKey: z.string().min(1).max(512),
+  templateRoleNames: templateDraftRoleNamesSchema.optional(),
 });
 
 // The browser has already sent the PDF straight to storage and names where
@@ -191,7 +201,7 @@ async function readDirectUploadRequest(
     );
   }
 
-  const { filename, title, uploadKey } = parsedRequest.data;
+  const { filename, title, uploadKey, templateRoleNames } = parsedRequest.data;
 
   // Checked here as well as on read, so that nothing outside the user's
   // own pending folder can ever be handed to cleanUp.
@@ -203,6 +213,7 @@ async function readDirectUploadRequest(
   let storageService: StorageService | undefined;
 
   return {
+    templateRoleNames,
     cleanUp: async () => {
       if (storageService) {
         await discardPendingUpload({ key: uploadKey, storageService });

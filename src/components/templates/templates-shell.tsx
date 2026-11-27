@@ -86,7 +86,7 @@ export function TemplatesShell({
 
   return (
     <div className="space-y-5">
-      <PageHeader description={pageDescription} title="Modelos" />
+      <PageHeader description={pageDescription} title="Modelos" action={<ShellButton href="/templates/new">Novo modelo</ShellButton>} />
       {templates.length ? <label className="block max-w-md text-sm font-medium">Pesquisar modelos<input type="search" className="field-input mt-1 w-full" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Nome do modelo ou participante" /></label> : null}
 
       {templates.length === 0 ? (

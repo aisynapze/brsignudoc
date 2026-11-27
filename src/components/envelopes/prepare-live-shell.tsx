@@ -561,7 +561,7 @@ function PrepareLiveShellContent({
     setArmedTool(null);
   }
 
-  const backHref = `/envelopes/${envelopeId}/signers`;
+  const backHref = record.isTemplateDraft ? `/envelopes/${envelopeId}` : `/envelopes/${envelopeId}/signers`;
 
   const pageCount = record.pages.length;
   const pageFields = fields.filter((field) => field.page === activePage);
@@ -1010,7 +1010,7 @@ function PrepareLiveShellContent({
       backHref={backHref}
       backLabel="Voltar"
       nextDisabled={!canContinue || isLeaving || isFieldInteracting}
-      nextLabel="Avançar →"
+      nextLabel={record.isTemplateDraft ? "Revisar modelo →" : "Avançar →"}
       nextLoading={isContinuing}
       onBack={(event) => void handleBack(event)}
       onNext={handleContinue}

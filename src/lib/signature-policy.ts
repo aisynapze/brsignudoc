@@ -7,8 +7,10 @@ export type SignatureMethod = z.infer<typeof signatureMethodSchema>;
 type Level = "simple" | "advanced" | "qualified";
 
 export class SignaturePolicyError extends Error {
-  constructor(message: string, readonly statusCode: 400 | 503) {
+  readonly statusCode: 400 | 503;
+  constructor(message: string, statusCode: 400 | 503) {
     super(message);
+    this.statusCode = statusCode;
   }
 }
 

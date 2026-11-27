@@ -30,6 +30,7 @@ import {
   PREVIEW_UNAVAILABLE_MESSAGE,
 } from "@/lib/pdf-preview-error";
 import { assertPdfPreviewRenderable } from "@/lib/pdfjs-client";
+import { templateDraftRoleNamesSchema } from "@/lib/schemas/template";
 import { type CreateEnvelopeResponse } from "@/lib/schemas/envelope";
 import {
   classifyEnvelopeCreateFailure,
@@ -80,6 +81,7 @@ function isClientVisiblePdf(file: File): boolean {
 
 function UploadShellLayout({
   canContinue,
+  templateMode = false,
   errorMessage,
   isBusy,
   isDragActive,
@@ -96,6 +98,7 @@ function UploadShellLayout({
   titleHelper,
 }: {
   canContinue: boolean;
+  templateMode?: boolean;
   errorMessage: string | null;
   isBusy: boolean;
   isDragActive: boolean;
@@ -127,11 +130,11 @@ function UploadShellLayout({
             Usar um modelo
           </Link>
         }
-        description="Etapa 1 de 4 — Enviar documento"
-        title="Novo envelope"
+        description={templateMode ? "Defina o documento e as funções; nenhum convite será enviado." : "Etapa 1 de 4 — Enviar documento"}
+        title={templateMode ? "Novo modelo" : "Novo envelope"}
       />
 
-      <StepIndicator current={1} steps={envelopeSteps} />
+      {!templateMode && <StepIndicator current={1} steps={envelopeSteps} />}
 
       <section
         className="panel p-5 sm:p-8"
@@ -143,7 +146,7 @@ function UploadShellLayout({
             disabled={isBusy}
             error={titleError ?? undefined}
             helper={titleHelper ?? undefined}
-            label="Título do envelope"
+            label={templateMode ? "Nome do modelo" : "Título do envelope"}
             maxLength={ENVELOPE_TITLE_MAX_LENGTH}
             name="envelope-title"
             onChange={onTitleChange}
@@ -282,6 +285,7 @@ async function createDraftFromDirectUpload(input: {
   file: File;
   title: string;
   uploadPrefix: string;
+  templateRoleNames?: string[];
 }) {
   const { uploadPresigned } = await import("@vercel/blob/client");
   const uploadKey = `${input.uploadPrefix}${crypto.randomUUID()}.pdf`;
@@ -297,17 +301,19 @@ async function createDraftFromDirectUpload(input: {
       filename: input.file.name,
       title: input.title,
       uploadKey,
+      templateRoleNames: input.templateRoleNames,
     }),
     headers: { "content-type": "application/json" },
     method: "POST",
   });
 }
 
-async function createDraftFromForm(input: { file: File; title: string }) {
+async function createDraftFromForm(input: { file: File; title: string; templateRoleNames?: string[] }) {
   const formData = new FormData();
 
   formData.append("file", input.file);
   formData.append("title", input.title);
+  for (const name of input.templateRoleNames ?? []) formData.append("templateRoleNames", name);
 
   return fetch("/api/envelopes", {
     body: formData,
@@ -322,11 +328,14 @@ type UploadShellProps = {
    */
   directUploadPrefix?: string | null;
   contactRecipientId?: string;
+  templateMode?: boolean;
 };
 
-export function UploadShell({ directUploadPrefix = null, contactRecipientId }: UploadShellProps) {
+export function UploadShell({ directUploadPrefix = null, contactRecipientId, templateMode = false }: UploadShellProps) {
   const router = useRouter();
   const [title, setTitle] = useState("");
+  const [roles, setRoles] = useState("Cliente\nEmpresa");
+  const roleNames = templateDraftRoleNamesSchema.safeParse(roles.split("\n").map(name=>name.trim()).filter(Boolean));
   const [composerOpen, setComposerOpen] = useState(false);
   const [summary, setSummary] = useState<UploadSummary | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -486,7 +495,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId }: U
   }
 
   async function handleContinue() {
-    if (isCreatingDraft || !summary) {
+    if (isCreatingDraft || !summary || (templateMode && !roleNames.success)) {
       return;
     }
 
@@ -519,7 +528,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId }: U
         return;
       }
 
-      const draftInput = { file: summary.file, title: title.trim() };
+      const draftInput = { file: summary.file, title: title.trim(), templateRoleNames: templateMode && roleNames.success ? roleNames.data : undefined };
       const response = directUploadPrefix
         ? await createDraftFromDirectUpload({
             ...draftInput,
@@ -591,7 +600,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId }: U
   const canContinue =
     !isCreatingDraft &&
     summary != null &&
-    validateEnvelopeTitle(title) === null;
+    validateEnvelopeTitle(title) === null && (!templateMode || roleNames.success);
 
   return (
     <div
@@ -622,7 +631,9 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId }: U
       />
       <div className="mb-3 flex justify-end"><Button type="button" variant="outline" disabled={isCreatingDraft} onClick={()=>setComposerOpen(true)}>Escrever ou importar documento</Button></div>
       {composerOpen ? <DocumentComposer initialTitle={title} onCancel={()=>setComposerOpen(false)} onPdf={(file,documentTitle)=>{beginUpload(file);setTitle(documentTitle);setAutoFilledTitle(null);setServerTitleError(null);setComposerOpen(false);}} /> : null}
+      {templateMode && <section className="panel mb-4 p-5"><label className="block text-sm font-semibold" htmlFor="template-role-names">Funções de assinatura (uma por linha)</label><textarea id="template-role-names" rows={3} maxLength={6100} className="field-input mt-2 w-full" value={roles} disabled={isCreatingDraft} onChange={event=>setRoles(event.target.value)} /><p className="mt-2 text-xs text-(--secondary)">Ex.: Cliente, Empresa. Os nomes e e-mails reais serão informados somente ao usar o modelo.</p>{!roleNames.success && <p role="alert" className="text-sm text-(--danger)">Informe funções válidas e distintas.</p>}</section>}
       <UploadShellLayout
+        templateMode={templateMode}
         canContinue={canContinue}
         errorMessage={errorMessage}
         isBusy={isCreatingDraft}

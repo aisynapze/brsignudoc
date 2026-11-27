@@ -168,6 +168,8 @@ export const envelopeRecordSchema = z.object({
    * Simple, or signed by each signer with a certificate in their own name
    * through a signing provider. See provider-signing.ts.
    */
+  isTemplateDraft: z.boolean().optional(),
+  signaturePolicy: signaturePolicySchema.nullable().optional(),
   signatureLevel: signatureLevelSchema.optional(),
   signatureProvider: z.string().trim().min(1).nullable().optional(),
   /** The PDF as the last signer signed it, for provider signatures. */

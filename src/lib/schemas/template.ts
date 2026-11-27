@@ -69,6 +69,10 @@ export const templateRolesSchema = z
     }
   });
 
+export const templateDraftRoleNamesSchema = z.array(templateRoleNameSchema)
+  .min(1).max(MAX_SIGNERS_CEILING)
+  .refine(names => new Set(names.map(name => name.toLowerCase())).size === names.length, "Use nomes diferentes para cada função.");
+
 /** Saving an envelope as a template. */
 export const saveTemplateSchema = z.object({
   name: templateNameSchema,

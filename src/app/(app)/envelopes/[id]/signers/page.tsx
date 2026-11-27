@@ -37,6 +37,7 @@ export default async function SignersPage({ params, searchParams }: SignersPageP
       notFound();
     }
 
+    if (record.isTemplateDraft) redirect(`/envelopes/${id}/prepare`);
     if (record.status !== "draft") {
       redirect(`/envelopes/${id}`);
     }
