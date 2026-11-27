@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Undo2, Redo2,
   CalendarIcon,
   CaseSensitiveIcon,
   CircleDotIcon,
@@ -25,6 +26,7 @@ import {
   type SetStateAction,
 } from "react";
 
+import { startHistory, editHistory, undoHistory, redoHistory } from "@/lib/builder-history";
 import { type PrepareEnvelopeData } from "@/lib/envelopes";
 import {
   describeChoiceFieldProblem,
@@ -481,7 +483,11 @@ function PrepareLiveShellContent({
   );
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [armedTool, setArmedTool] = useState<PrepareFieldType | null>(null);
-  const [fields, setFields] = useState<PrepareField[]>(initialFields);
+  const [history, setHistory] = useState(() => startHistory<PrepareField[]>(initialFields));
+  const fields = history.present;
+  const historyRef = useRef(history);
+  const gestureStartRef = useRef<PrepareField[] | null>(null);
+  const pendingSavesRef = useRef(0);
   const [isMobileToolsOpen, setIsMobileToolsOpen] = useState(false);
   const openMobileToolsRef = useRef<HTMLButtonElement>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
@@ -514,7 +520,46 @@ function PrepareLiveShellContent({
     redirectPath: null,
   }));
 
-  currentFieldsRef.current = fields;
+  const equalFields = (a: PrepareField[], b: PrepareField[]) => serializeFieldRequest(a) === serializeFieldRequest(b);
+
+  function publishHistory(next: typeof history) {
+    historyRef.current = next;
+    currentFieldsRef.current = next.present;
+    setHistory(next);
+  }
+
+  const setFields: Dispatch<SetStateAction<PrepareField[]>> = update => {
+    const current = historyRef.current;
+    const next = typeof update === "function" ? update(current.present) : update;
+    if (equalFields(current.present, next)) return;
+    publishHistory(gestureStartRef.current
+      ? { ...current, present: next }
+      : editHistory(current, next, equalFields));
+  };
+
+  function handleFieldInteraction(active: boolean) {
+    if (active) {
+      gestureStartRef.current = historyRef.current.present;
+    } else {
+      const start = gestureStartRef.current;
+      gestureStartRef.current = null;
+      if (start) {
+        const current = historyRef.current;
+        publishHistory(editHistory({ ...current, present: start }, current.present, equalFields));
+      }
+    }
+    setIsFieldInteracting(active);
+  }
+
+  function travelHistory(direction: "undo" | "redo") {
+    if (gestureStartRef.current || isContinuing || isLeaving || isMobileToolsOpen) return;
+    const current = historyRef.current;
+    const next = direction === "undo" ? undoHistory(current) : redoHistory(current);
+    if (next === current) return;
+    publishHistory(next);
+    setSelectedFieldId(null);
+    setArmedTool(null);
+  }
 
   const backHref = `/envelopes/${envelopeId}/signers`;
 
@@ -619,7 +664,7 @@ function PrepareLiveShellContent({
 
       const unsaved = currentFieldsRef.current;
 
-      if (serializeFieldRequest(unsaved) === lastSavedSignatureRef.current) {
+      if (pendingSavesRef.current === 0 && serializeFieldRequest(unsaved) === lastSavedSignatureRef.current) {
         return;
       }
 
@@ -631,7 +676,8 @@ function PrepareLiveShellContent({
       // saves again, instead of having its next save refused.
       saveChainRef.current = saveChainRef.current.then(async () => {
         try {
-          const response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
+          let response: Response;
+    try { response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
             body: JSON.stringify({
               ...buildFieldRequest(unsaved),
               expectedRevision: fieldsRevisionRef.current,
@@ -725,7 +771,8 @@ function PrepareLiveShellContent({
   function persistFields(
     nextFields: readonly PrepareField[],
   ): Promise<PersistFieldsResult> {
-    const run = saveChainRef.current.then(() => sendFields(nextFields));
+    pendingSavesRef.current += 1;
+    const run = saveChainRef.current.then(() => sendFields(nextFields)).finally(() => { pendingSavesRef.current -= 1; });
 
     saveChainRef.current = run.then(
       () => undefined,
@@ -752,7 +799,11 @@ function PrepareLiveShellContent({
         "content-type": "application/json",
       },
       method: "PUT",
-    });
+    }); } catch {
+      setSaveError("Não foi possível salvar as alterações. Tente novamente.");
+      setSaveState("error");
+      return { ok: false, redirectPath: null };
+    }
     const payload = await parseJsonResponse<ReplaceFieldsResponse>(response);
 
     if (payload.error) {
@@ -769,22 +820,23 @@ function PrepareLiveShellContent({
       fieldsRevisionRef.current = payload.data.fieldsRevision;
     }
 
-    if (
-      serializeFieldRequest(currentFieldsRef.current) !== requestedSignature
-    ) {
-      return {
-        ok: false,
-        redirectPath: payload.data?.redirectPath ?? null,
-      };
-    }
-
+    // A successful older save still changes the server baseline. If Undo
+    // returned to the previous saved list while that request was in flight,
+    // queue the current snapshot even when its earlier autosave was skipped.
     const savedFields = payload.data?.fields
       ? buildLiveFields(payload.data.fields)
       : [...nextFields];
-    const savedSignature = serializeFieldRequest(savedFields);
+    lastSavedSignatureRef.current = serializeFieldRequest(savedFields);
 
-    lastSavedSignatureRef.current = savedSignature;
-    setFields(savedFields);
+    if (serializeFieldRequest(currentFieldsRef.current) !== requestedSignature) {
+      if (!gestureStartRef.current && pendingSavesRef.current === 1) {
+        void persistFieldsRef.current(currentFieldsRef.current);
+      }
+      return { ok: false, redirectPath: payload.data?.redirectPath ?? null };
+    }
+
+    // Canonical server responses are not user edits.
+    publishHistory({ ...historyRef.current, present: savedFields });
     setSaveState("saved");
 
     return {
@@ -798,7 +850,7 @@ function PrepareLiveShellContent({
   useEffect(() => {
     const nextSignature = serializeFieldRequest(fields);
 
-    if (nextSignature === lastSavedSignatureRef.current) {
+    if (nextSignature === lastSavedSignatureRef.current && pendingSavesRef.current === 0) {
       return;
     }
 
@@ -826,18 +878,19 @@ function PrepareLiveShellContent({
   }, [fields, isFieldInteracting]);
 
   async function handleContinue() {
-    if (!canContinue || isContinuing) {
+    if (!canContinue || isContinuing || isLeaving || isFieldInteracting) {
       return;
     }
 
     setIsContinuing(true);
 
     try {
-      const currentSignature = serializeFieldRequest(fields);
+      if (autosaveTimeoutRef.current) { window.clearTimeout(autosaveTimeoutRef.current); autosaveTimeoutRef.current = null; }
+      const currentSignature = serializeFieldRequest(currentFieldsRef.current);
       let redirectPath = `/envelopes/${envelopeId}/review`;
 
-      if (currentSignature !== lastSavedSignatureRef.current) {
-        const saveResult = await persistFields(fields);
+      if (pendingSavesRef.current > 0 || currentSignature !== lastSavedSignatureRef.current) {
+        const saveResult = await persistFields(currentFieldsRef.current);
 
         if (!saveResult.ok) {
           return;
@@ -869,7 +922,7 @@ function PrepareLiveShellContent({
     }
 
     if (
-      serializeFieldRequest(currentFieldsRef.current) ===
+      pendingSavesRef.current === 0 && serializeFieldRequest(currentFieldsRef.current) ===
       lastSavedSignatureRef.current
     ) {
       return;
@@ -939,7 +992,7 @@ function PrepareLiveShellContent({
     <CanvasShell
       backHref={backHref}
       backLabel="Voltar"
-      nextDisabled={!canContinue}
+      nextDisabled={!canContinue || isLeaving || isFieldInteracting}
       nextLabel="Avançar →"
       nextLoading={isContinuing}
       onBack={(event) => void handleBack(event)}
@@ -1005,7 +1058,7 @@ function PrepareLiveShellContent({
         </aside>
 
         <section className="flex min-w-0 flex-col gap-4 p-4 sm:p-5">
-          <div className="panel rounded-[1.25rem] px-4 py-3">
+          <div className="panel sticky top-[4.5rem] z-20 rounded-[1.25rem] px-4 py-3">
             <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
               <div className="flex justify-center lg:justify-start">
                 <DocumentZoomControls
@@ -1067,7 +1120,9 @@ function PrepareLiveShellContent({
                 </button>
               </div>
 
-              <div className="flex justify-center lg:justify-end">
+              <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-end">
+                <Button aria-label="Desfazer" title="Desfazer" type="button" variant="outline" size="icon" disabled={!history.past.length || isFieldInteracting || isContinuing || isLeaving} onClick={() => travelHistory("undo")}><Undo2 aria-hidden="true" /></Button>
+                <Button aria-label="Refazer" title="Refazer" type="button" variant="outline" size="icon" disabled={!history.future.length || isFieldInteracting || isContinuing || isLeaving} onClick={() => travelHistory("redo")}><Redo2 aria-hidden="true" /></Button>
                 <SaveStatusIndicator
                   onRetrySave={() =>
                     void persistFields(currentFieldsRef.current)
@@ -1109,6 +1164,15 @@ function PrepareLiveShellContent({
               </Button>
             </div>
           </div>
+
+          {pageCount > 1 ? <nav aria-label="Páginas do documento" className="flex max-w-full gap-2 overflow-x-auto pb-1">
+            {record.pages.map(page => <button type="button" key={page.pageNumber} aria-label={`Ir à página ${page.pageNumber}`} aria-current={activePage === page.pageNumber ? "page" : undefined} disabled={isFieldInteracting || isContinuing || isLeaving} onClick={() => changePage(page.pageNumber, pageCount, setActivePage, setSelectedFieldId, setArmedTool)} className={`flex min-w-16 shrink-0 flex-col items-center gap-1 rounded-xl border p-2 text-xs ${activePage === page.pageNumber ? "border-(--accent) bg-(--accent-soft)" : "border-(--border) bg-(--paper)"}`}>
+              <span aria-hidden="true" className="relative block h-14 w-10 overflow-hidden rounded-sm bg-white shadow-sm" style={{ aspectRatio: `${page.widthPt} / ${page.heightPt}` }}>
+                {fields.filter(field => field.page === page.pageNumber).map(field => <span key={field.id} className="absolute border border-(--accent) bg-(--accent-soft)" style={{ left: `${field.x*100}%`, top: `${field.y*100}%`, width: `${field.width*100}%`, height: `${field.height*100}%` }} />)}
+              </span>
+              {page.pageNumber}
+            </button>)}
+          </nav> : null}
 
           {/* Not a status region: the page has one, for "Saved". */}
           {choiceProblemMessage ? (
@@ -1215,7 +1279,7 @@ function PrepareLiveShellContent({
                               ? `Botão de opção: ${field.label}`
                               : getFieldTool(field.type).placeholderLabel
                           }
-                          onInteractionChange={setIsFieldInteracting}
+                          onInteractionChange={handleFieldInteraction}
                           onMove={(deltaX, deltaY) =>
                             moveField(field.id, deltaX, deltaY, setFields)
                           }
