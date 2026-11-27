@@ -33,3 +33,13 @@ Canonical authority: [specification](001-brazilian-signing-platform.md) and [gat
 | M2-09 | Separate legal review, protected records, locked eligibility and durable file cleanup | Legal retention decisions and DB/browser acceptance |
 
 D02/J01–J03 remain open. No production approval, no qualified-signature certification, and no full CI verification claimed.
+
+## M2-10–14 — privacy operations and acceptance
+
+| ID | Implemented scope | Remaining gate |
+|---|---|---|
+| M2-10 | Reviewed restore manifest, protected-envelope exclusions, referenced-file allowlist, credential/retry invalidation, isolated recovery procedure | Disposable restore drill; independent register reconciliation |
+| M2-11 | Structured provider/transfer inventory, approval fingerprint and approved public rendering | Actual deployment inventory, transfer mechanisms and D02 approval |
+| M2-12 | Incident contact, Portuguese RCIS procedure and restricted record template | Named owner, approved procedures and tabletop |
+| M2-13 | Admin real-route browser coverage, draft non-publication, denied requests and rights UI, existing signer consent/verification browser paths | Execute browser acceptance; approved Brazilian release remains inactive |
+| M2-14 | Real PostgreSQL restore exclusion and protected rollback fixtures, existing consent/profile negative tests | Execute disposable PostgreSQL cases; J02 remains open |

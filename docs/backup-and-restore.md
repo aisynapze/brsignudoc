@@ -49,15 +49,15 @@ You need a computer with Node.js 24 and a copy of this repository at the same ve
    export BLOB_READ_WRITE_TOKEN='vercel_blob_rw_…'   # the new Blob store
    export BACKUP_BLOB_READ_WRITE_TOKEN='vercel_blob_rw_…'
    npm run restore-backup -- --list                  # see which backups there are
-   npm run restore-backup                            # restore the newest one
+   npm run restore-backup -- --backup database/<name> --privacy-review /secure/review.json
    ```
 
-   `--backup database/<name>` restores an older one instead. The script applies the migrations, loads the database in one transaction (so a failed restore leaves nothing half done), then copies the files back to their own paths. It refuses a database that already has accounts in it, and a backup made by a newer SignuDoc than the copy you are running. If copying the files stops part way (a network error, or you stopped it), run `npm run restore-backup -- --files-only` to finish: it skips the database and every file that is already there.
+   `--backup database/<name>` restores an older one instead. The script applies the migrations, loads the database in one transaction (so a failed restore leaves nothing half done), then copies the files back to their own paths. It refuses a database that already has accounts in it, and a backup made by a newer SignuDoc than the copy you are running. If copying the files stops part way (a network error, or you stopped it), run `npm run restore-backup -- --files-only --backup database/<name> --privacy-review /secure/review.json` against the same isolated database to finish. It rechecks the reconciled file references; unreferenced files are not copied.
 
-4. Connect the new database and Blob store to the install's Vercel project (or a new one) in place of the old ones, keep `BETTER_AUTH_SECRET` the same as before, and deploy. Two-step sign-in keys are encrypted with that secret, and session cookies are signed with it; if it changes, everyone is signed out, and nobody who used two-step sign-in can finish signing in until their setup is cleared (see the note on two-step sign-in in [self-hosting](self-hosting.md#sign-in-security)).
+4. **Before any deployment**, complete the privacy reconciliation and release checklist below. Connect the new database and Blob store to the install's Vercel project (or a new one) in place of the old ones, keep `BETTER_AUTH_SECRET` the same as before, and deploy. Two-step sign-in keys are encrypted with that secret, and session cookies are signed with it; if it changes, everyone is signed out, and nobody who used two-step sign-in can finish signing in until their setup is cleared (see the note on two-step sign-in in [self-hosting](self-hosting.md#sign-in-security)).
 5. Sign in, open a finished document, and check its audit trail and download.
 
-What a restore brings back: everything in the database at the time of the backup, and every file as of the last run. A document sent after the last backup is not in it. The hash chains in both audit trails come back exactly as they were, so they still verify.
+What a restore brings back: the reviewed database snapshot (excluding reviewed eligible whole-envelope deletions), and referenced durable files available in the backup. File versions are not a point-in-time snapshot; verify original and signed hashes and audit chains before release. A document sent after the last backup is not in it. The hash chains in both audit trails come back exactly as they were, so they still verify.
 
 What a restore does not bring back: anything that lets someone in. A backup holds sign-ins and links as they were when it was made, including ones that were signed out, used or replaced since, so the restore ends them all:
 
@@ -65,7 +65,7 @@ What a restore does not bring back: anything that lets someone in. A backup hold
 - Every signing link stops working. For each envelope still out for signature, send a reminder from its page: that emails the signer a new link. The usual wait between reminders starts over with the restore, so you can send one at once. Embedded envelopes get no reminders: the app that shows them asks for a new link through the API's [embed-link endpoint](api.md#embedded-signing).
 - A signature that was under way at a signing provider has to be started again.
 
-Passwords and API keys come back as they were at the time of the backup. If someone changed a password, or an administrator revoked an API key, after the backup was made, do it again. If the restore follows a break-in, also change `BETTER_AUTH_SECRET` (everyone using two-step sign-in then sets it up again, see step 4).
+API keys and recipient download tokens are invalidated; restored webhook endpoints are disabled and pending deliveries marked failed. Reissue only after review. Password hashes come back as they were at backup time; reset affected passwords or require resets before exposure. Reconcile post-backup revocations and recipient changes. If the restore follows a break-in, also change `BETTER_AUTH_SECRET` (everyone using two-step sign-in then sets it up again, see step 4).
 
 ## In a security review
 
@@ -74,3 +74,17 @@ Passwords and API keys come back as they were at the time of the backup. If some
 - **Location and access:** a private Vercel Blob store chosen by the deployer, ideally in another Vercel team. Only its read-write token can read it.
 - **Encryption:** Vercel Blob encrypts stored data at rest (see Vercel's security documentation). The database copy holds the same data as the database, including password hashes and the encrypted two-step sign-in keys, so treat the backup store's token like the database password.
 - **Restore testing:** the procedure above, run by the deployer on a schedule they choose.
+
+## Brazilian privacy reconciliation (M2-10)
+
+Restore only into a network-isolated database and private file store, with application ingress, scheduled jobs, mail and integrations disabled. The restore CLI requires an independent privacy/retention review manifest; keep the authoritative register outside the backup failure domain. Do not fabricate an empty manifest. Example shape (synthetic identifiers only):
+
+```json
+{"backupPath":"database/<exact-name>.ndjson.gz","reviewedAt":"2026-11-27T00:00:00Z","reference":"PRIV-REVIEW-001","excludedEnvelopeIds":[],"excludedFileKeys":[]}
+```
+
+Use the exact selected backup path. The reference points to the restricted review register, not a person or email. Compare the register from snapshot time through recovery, including erased accounts, corrected recipients, withdrawn channel permissions, retention decisions, deleted files and webhook payloads. Whole-envelope exclusions are applied only to non-Part-11 terminal envelopes; a protected or active version aborts restore and requires a reviewed offline decision. Do not edit historical audit chains. Draft participant corrections, historical webhook payloads, account erasures, legal holds, backup expiry and post-backup retention decisions require manual reconciliation against the independent register; this manifest is not a complete automatic replay engine.
+
+Before file copy, the CLI derives allowed keys from retained database references, excludes pending deletions and explicit excluded keys, rejects contradictory live references, orphan objects already in the target and missing required artifacts. Thumbnails and derived recipient certificates may require separate integrity checks. Neither copying nor a valid manifest certifies legal safety. Run `--skip-files` for isolated database-only recovery; use the same backup and review for `--files-only` after manual reconciliation. For `--skip-files` against an existing file store, independently check the store for excluded/unreferenced objects before release.
+
+**Release checklist:** review register reconciled and signed by responsible owner; restored accounts and credentials reviewed; no erased data exposed; source/final PDF hashes, certificate files and audit chains checked; active recipients and WhatsApp permissions revalidated; outbound endpoints reviewed and re-enabled deliberately; backups and copies remain private with approved retention; incident/recovery record closed. The CLI does not deploy or activate the target. Keep it isolated until every item is approved.

@@ -188,3 +188,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## M2-11/12 — provider transparency and privacy incident procedure
 
 - Add optional backwards-readable structured provider inventory and incident reporting contact to the legal profile (acknowledgment v2). Required core categories and resolved transfer review before release pin can activate; optional actual providers must be declared by operator. No runtime vendor/location/contract assumptions. Publish only approved details in privacy/contact pages. Add Portuguese incident procedure and restricted evidence template; replace misleading generic 72h placeholder for Brazilian incidents. Official ANPD RCIS and transfer regulation referenced. No incident registry or regulator notification automation; legal owner and tabletop still required. Tests authored, no CI run.
+
+## M2-13/14 — integration acceptance fixtures
+
+- Extend real browser first-run/admin flow with provider draft editor, stale-save denial, public draft non-disclosure, identity/legal review gates and real POST export/DELETE erasure; anonymous routes negative coverage. Add PostgreSQL backup restore exclusion and protected rollback cases, orphan/pending file filtering and missing required-artifact fail-closed checks. Document isolation, independent rights register, restore retry and release checklist. J01–J03 remain unchecked. No full CI triggered or runtime PostgreSQL/Chromium claim.

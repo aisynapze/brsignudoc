@@ -865,20 +865,23 @@ export async function listPrivacyRestoreKeys(database: Pick<DbPool, "query">, ex
   }>(`SELECT id, user_id AS "userId", source_pdf_key AS "sourcePdfKey",
     signed_pdf_key AS "signedPdfKey", evidence_key AS "evidenceKey", revision_key AS "revisionKey" FROM envelopes`);
   const allowed = new Set<string>();
+  const required = new Set<string>();
   for (const row of rows.rows) {
     allowed.add(row.sourcePdfKey);
+    required.add(row.sourcePdfKey);
     allowed.add(buildEnvelopeThumbnailKey({ envelopeId: row.id, userId: row.userId, sourcePdfKey: row.sourcePdfKey }));
-    if (row.signedPdfKey) allowed.add(row.signedPdfKey);
-    if (row.revisionKey) allowed.add(row.revisionKey);
+    if (row.signedPdfKey) { allowed.add(row.signedPdfKey); required.add(row.signedPdfKey); }
+    if (row.revisionKey) { allowed.add(row.revisionKey); required.add(row.revisionKey); }
     if (row.evidenceKey) {
       allowed.add(row.evidenceKey);
+      required.add(row.evidenceKey);
       allowed.add(getRecipientCertificateKey(row.evidenceKey));
     }
   }
   const other = await database.query<{ key: string }>(
     "SELECT source_pdf_key AS key FROM templates UNION SELECT image_key AS key FROM fields WHERE image_key IS NOT NULL",
   );
-  for (const row of other.rows) allowed.add(row.key);
+  for (const row of other.rows) { allowed.add(row.key); required.add(row.key); }
   const pending = await database.query<{ key: string }>("SELECT storage_key AS key FROM pending_file_deletions");
   const denied = new Set([...excludedKeys, ...pending.rows.map(row => row.key)]);
   // An exclusion that still has a live reference needs a manual decision;
@@ -886,7 +889,7 @@ export async function listPrivacyRestoreKeys(database: Pick<DbPool, "query">, ex
   for (const key of denied) {
     if (allowed.has(key)) throw new RestoreError("A restored record still references an excluded file. Reconcile offline before copying.");
   }
-  return { allowed, denied };
+  return { allowed, denied, required };
 }
 
 /** Copies the backed-up files into the install's store, at their own paths. */
@@ -897,7 +900,7 @@ export async function restoreFiles({
 }: {
   source: BackupStore;
   target: BackupStore;
-  privacy?: { allowed: ReadonlySet<string>; denied: ReadonlySet<string> };
+  privacy?: { allowed: ReadonlySet<string>; denied: ReadonlySet<string>; required?: ReadonlySet<string> };
 }): Promise<{ copied: number; failures: string[]; skipped: number }> {
   const copies = await listAll(source, FILES_PREFIX);
   // A file already there at the same size was copied by an earlier run that
@@ -908,6 +911,16 @@ export async function restoreFiles({
   const failures: string[] = [];
   let copied = 0;
   let skipped = 0;
+  if (privacy) {
+    // Existing orphans in a retry target are not silently accepted.
+    if ([...present.keys()].some(key => !mayRestoreFile(key, privacy.allowed, privacy.denied))) {
+      throw new RestoreError("Restore target contains an unreferenced or excluded object; reconcile the isolated store first.");
+    }
+    const available = new Set(copies.map(copy => copy.pathname.slice(FILES_PREFIX.length)));
+    if ([...(privacy.required ?? [])].some(key => !mayRestoreFile(key, privacy.allowed, privacy.denied) || (!available.has(key) && !present.has(key)))) {
+      throw new RestoreError("Required durable artifacts are missing or excluded; reconcile before release.");
+    }
+  }
 
   for (const copy of copies) {
     const key = copy.pathname.slice(FILES_PREFIX.length);

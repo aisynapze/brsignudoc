@@ -146,6 +146,49 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await expect(adminPage.getByLabel("E-mail de suporte")).toHaveValue(
       supportEmail,
     );
+    // M2: exercise the real administrator routes and draft editor. Draft
+    // provider identity is never shown to a public visitor before approval.
+    await expect(adminPage.getByRole("button", { name: "Salvar minuta jurídica" })).toBeDisabled();
+    await adminPage.getByLabel("Operador da instalação").fill("Operador fixture M2");
+    await adminPage.getByLabel("Controlador informado para revisão").fill("Controlador fixture M2");
+    await adminPage.getByLabel("E-mail para solicitações de privacidade").fill("privacy-m2@example.test");
+    await adminPage.getByRole("button", { name: "Preencher campos vazios com minutas de referência" }).click();
+    await adminPage.getByRole("button", { name: "Adicionar fornecedor" }).click();
+    await adminPage.getByLabel("Nome do fornecedor").fill("Fornecedor fixture privado");
+    await adminPage.getByLabel("Finalidade", { exact: true }).fill("Hospedagem de teste");
+    await adminPage.getByLabel("Categorias de dados").fill("Registros de teste");
+    await adminPage.getByLabel("Países ou regiões de tratamento").fill("Brasil");
+    await adminPage.getByLabel("Transferência", { exact: true }).selectOption("domestic");
+    await adminPage.getByLabel("Canal de comunicação de incidentes").fill("incident-m2@example.test");
+    await adminPage.getByText("Confirmo que estes dados são para revisão jurídica", { exact: false }).click();
+    await adminPage.getByRole("button", { name: "Salvar minuta jurídica" }).click();
+    await expect(adminPage.getByText("Minuta salva para revisão. Nenhuma política foi ativada.")).toBeVisible();
+    const legal = await adminContext.request.get("/api/admin/br-legal");
+    expect(legal.status()).toBe(200);
+    const savedLegal = await legal.json();
+    expect(savedLegal.approved).toBe(false);
+    expect(savedLegal.profile.providers[0].provider).toBe("Fornecedor fixture privado");
+    expect((await adminContext.request.put("/api/admin/br-legal", { data: {
+      profile: savedLegal.profile, expectedDigest: null, acknowledgmentVersion: "br-legal-review-v2", acknowledged: true,
+    } })).status()).toBe(409);
+    const publicLegal = await adminContext.request.get("/privacy");
+    expect(await publicLegal.text()).not.toContain("Fornecedor fixture privado");
+    const rightsEmail = "no-record-m2@example.test";
+    await adminPage.getByLabel("E-mail do signatário").fill(rightsEmail);
+    await expect(adminPage.getByRole("button", { name: "Baixar dados (JSON)" })).toBeDisabled();
+    expect((await adminContext.request.post("/api/admin/signer-data", { data: { email: rightsEmail } })).status()).toBe(400);
+    await adminPage.getByText("Confirmo que verifiquei a identidade e a autorização", { exact: false }).click();
+    const downloadPromise = adminPage.waitForEvent("download");
+    await adminPage.getByRole("button", { name: "Baixar dados (JSON)" }).click();
+    const exported = await downloadPromise;
+    expect(exported.suggestedFilename()).toBe("signer-data.json");
+    await adminPage.getByLabel("Confirmar exclusão").fill(rightsEmail);
+    await expect(adminPage.getByRole("button", { name: "Excluir registros deste signatário" })).toBeDisabled();
+    expect((await adminContext.request.delete("/api/admin/signer-data", { data: { email: rightsEmail, confirmation: rightsEmail } })).status()).toBe(400);
+    await adminPage.getByText("Confirmo que verifiquei a identidade do solicitante, as obrigações de guarda", { exact: false }).click();
+    await adminPage.getByRole("button", { name: "Excluir registros deste signatário" }).click();
+    await expect(adminPage.getByText("Envelopes concluídos excluídos: 0.", { exact: false })).toBeVisible();
+
     // The starting sign-up rule is the administrator's own email domain.
     await expect(adminPage.getByLabel("Domínios de e-mail")).toHaveValue(
       "example.com",

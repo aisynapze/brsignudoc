@@ -11,6 +11,7 @@ import {
   type BackupStore,
   DATABASE_PREFIX,
   findLatestDatabaseBackup,
+  listPrivacyRestoreKeys,
   restoreDatabase,
   restoreFiles,
   RestoreError,
@@ -676,4 +677,57 @@ test("a file whose copy fails before it is read is let go, in a backup and in a 
 
   assert.deepEqual(restored.failures, ["files/b.pdf"]);
   assert.equal(cancelled, 2, "the backup's copy was given up");
+});
+
+test("privacy-reviewed restore excludes erased envelopes and orphaned or pending files", async () => {
+  const userId = await addUser("privacy-restore@example.test");
+  const keep = randomUUID();
+  const erase = randomUUID();
+  const pending = "pending/deleted.pdf";
+  const source = memoryStore();
+  const target = memoryStore();
+  for (const id of [keep, erase]) {
+    await database.query(`INSERT INTO envelopes
+      (id, user_id, title, status, source_pdf_key, source_pdf_filename, source_pdf_size_bytes, page_count, source_pdf_hash)
+      VALUES ($1,$2,'Fixture','voided',$3,'fixture.pdf',10,1,$4)`,
+      [id, userId, `test/${id}.pdf`, "a".repeat(64)]);
+    await source.put(`test/${id}.pdf`, Buffer.from("fixture"), { contentType: "application/pdf" });
+  }
+  await database.query("INSERT INTO pending_file_deletions (storage_key, envelope_id, queued_at) VALUES ($1,$2,1)", [pending, erase]);
+  await source.put(pending, Buffer.from("deleted"), { contentType: "application/pdf" });
+  await source.put("orphan.pdf", Buffer.from("orphan"), { contentType: "application/pdf" });
+  const summary = await runBackup({ database, keepDays: 30, source, target });
+  await clearTables();
+  const review = { backupPath: summary.databaseBackup, reviewedAt: new Date().toISOString(), reference: "PRIV-TEST", excludedEnvelopeIds: [erase], excludedFileKeys: [pending] };
+  try {
+    await restoreDatabase({ backupPath: summary.databaseBackup, database, store: target, privacyReview: review });
+    assert.deepEqual((await database.query("SELECT id FROM envelopes WHERE id = ANY($1::text[])", [[keep, erase]])).rows, [{ id: keep }]);
+    await assert.rejects(listPrivacyRestoreKeys(database, [`test/${keep}.pdf`]), /excluded file/);
+    const privacy = await listPrivacyRestoreKeys(database, [pending]);
+    const restored = memoryStore();
+    const result = await restoreFiles({ source: target, target: restored, privacy });
+    assert.equal(result.copied, 1);
+    assert.equal(result.failures.length, 0);
+    assert.deepEqual([...restored.objects.keys()], [`test/${keep}.pdf`]);
+    await restored.put("orphan.pdf", Buffer.from("orphan"), { contentType: "application/pdf" });
+    await assert.rejects(restoreFiles({ source: target, target: restored, privacy }), /unreferenced/);
+  } finally {
+    await database.query("DELETE FROM pending_file_deletions WHERE storage_key=$1", [pending]);
+  }
+});
+
+test("privacy review cannot silently delete a protected restored envelope", async () => {
+  const userId = await addUser("protected-restore@example.test");
+  const id = randomUUID();
+  await database.query(`INSERT INTO envelopes
+    (id,user_id,title,status,source_pdf_key,source_pdf_filename,source_pdf_size_bytes,page_count,source_pdf_hash,part11)
+    VALUES ($1,$2,'Protected','voided','protected.pdf','fixture.pdf',10,1,$3,true)`, [id,userId,"b".repeat(64)]);
+  const protectedBackup = memoryStore();
+  const summary = await runBackup({ database, keepDays: 30, source: memoryStore(), target: protectedBackup });
+  await clearTables();
+  await assert.rejects(restoreDatabase({
+    backupPath: summary.databaseBackup, database, store: protectedBackup,
+    privacyReview: { backupPath: summary.databaseBackup, reviewedAt: new Date().toISOString(), reference: "PRIV-PROTECTED", excludedEnvelopeIds: [id], excludedFileKeys: [] },
+  }), /active or protected/);
+  assert.equal((await database.query("SELECT id FROM envelopes WHERE id=$1", [id])).rowCount, 0);
 });

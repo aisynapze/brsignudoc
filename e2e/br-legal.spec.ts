@@ -40,3 +40,12 @@ test("public contact and accessibility pages disclose limitations without claimi
   await page.getByRole("link", { name: "página de contato" }).click();
   await expect(page.getByRole("heading", { name: "Contato", exact: true })).toBeVisible();
 });
+
+test("anonymous callers cannot read or change legal drafts or request personal-data export", async ({ request }) => {
+  for (const response of [
+    await request.get("/api/admin/br-legal"),
+    await request.put("/api/admin/br-legal", { data: {} }),
+    await request.post("/api/admin/signer-data", { data: { email: "fixture@example.test", identityConfirmed: true } }),
+    await request.delete("/api/admin/signer-data", { data: { email: "fixture@example.test", confirmation: "fixture@example.test", legalReviewConfirmed: true } }),
+  ]) expect([401, 403]).toContain(response.status());
+});
