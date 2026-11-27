@@ -2,10 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { getDb, queryOne, type DbPool } from "./db/connection.ts";
 import { findSignatures, fillSignature } from "./services/pdf-incremental.ts";
-import {
-  prepareRevisionZero,
-  prepareSignerRevision,
-} from "./services/pdf-revision.ts";
+import { prepareCertificateRevision } from "./certificate-revision.ts";
 import { requestDocumentTimestamp, sha256Hex } from "./services/pdf-seal.ts";
 import {
   decryptPrivateKey,
@@ -127,11 +124,6 @@ function returnUrlFor(env: EnvSource): string {
   return new URL(PROVIDER_RETURN_PATH, appUrl).toString();
 }
 
-function signatureFieldName(name: string, index: number): string {
-  // Dots separate the parts of a field's name in a PDF form.
-  return `Signature ${String(index + 1)} - ${name.replace(/\./g, " ").slice(0, 80)}`;
-}
-
 /**
  * Prepares the signer's revision and sends them to the provider. Returns
  * where to send the signer's browser.
@@ -175,47 +167,12 @@ export async function startProviderSigning(
   }
 
   const returnUrl = returnUrlFor(env);
-  let base: Uint8Array;
-
-  if (context.envelope.revisionKey) {
-    base = (await storageService.getObject(context.envelope.revisionKey)).body;
-
-    if (sha256Hex(base) !== context.envelope.revisionSha256) {
-      throw new SigningMutationError(
-        "The signed document stored for this envelope has changed. Ask the sender for help.",
-        500,
-      );
-    }
-  } else {
-    const source = (
-      await storageService.getObject(context.envelope.sourcePdfKey)
-    ).body;
-
-    if (sha256Hex(source) !== context.envelope.sourcePdfHash) {
-      throw new SigningMutationError(
-        "The stored document no longer matches the one that was sent for signing.",
-        500,
-      );
-    }
-
-    base = await prepareRevisionZero(source);
-  }
-
   const signer = context.signer;
-  const revision = await prepareSignerRevision(base, {
-    fields: prepared.signerFields,
-    images: prepared.images,
-    pages: context.pages,
-    signature: {
-      fieldName: signatureFieldName(signer.name, prepared.signerIndex),
-      name: signer.name,
-      reason:
-        level === "qualified"
-          ? "Qualified electronic signature"
-          : "Advanced electronic signature",
-      signingTime: new Date(submittedAt * 1000),
-    },
-  });
+  const revision = await prepareCertificateRevision(
+    prepared,
+    storageService,
+    level === "qualified" ? "Qualified electronic signature" : "Advanced electronic signature",
+  );
   const sessionId = randomBytes(24).toString("base64url");
   const revisionKey = buildSignerRevisionKey({
     envelopeId: context.envelope.id,

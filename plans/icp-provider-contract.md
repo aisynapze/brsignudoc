@@ -28,3 +28,7 @@ Official artifacts must be acquired and reviewed with signed LPA, applicable DOC
 | Independent final PDF VALIDAR evidence | Pending |
 
 The staging validation-report boundary must be called only with locally verified authoritative evidence from a reviewed server validator. Synthetic test reports never represent a real trust result. No production adapter may use client or unauthenticated callback claims as evidence. The worker must never collect A3 credentials, upload private keys or reuse installation seal secrets.
+
+### Implemented session/revision staging
+
+The unmounted local A1 session functions now prepare a real incremental PDF revision, store a token-bound encrypted session, validate the exact response and candidate signed PDF, and discard it without changing the envelope. They need an approved server validator that performs actual identity, path, policy, revocation and final profile validation. Neither the injected test report nor the returned staging hash authorizes a final signature. Browser/network integration, final seal policy, actual committed submit and live routes are still pending.

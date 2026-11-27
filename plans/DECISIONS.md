@@ -46,3 +46,7 @@ Use one account-scoped receipt correlation registry instead of copying a separat
 ## M3 staging decisions
 
 Explicit br_simple_v1 only describes the platform method, not Brazilian legal qualification; no new legal policy activation. Qualified ICP selection is deliberately rejected even if a legacy provider is configured. Canonical signed attribute primitive is intentionally narrow RSA/SHA-256 and generic explicit policy, not a claim of AD-RB compliance. The local worker is an unmounted feasibility implementation, not a production PKCS#12 surface. No custom PKIX implementation or untrusted provider result is accepted as trust evidence. D03/D04 approval and actual browser/PSC/validator evidence remain required.
+
+## Local A1 staging lifecycle boundary
+
+Reuse existing session table and revision cleanup rather than inventing a second signing session engine. Staging uses an injected server-only validator interface; no actual approved adapter is registered. Successful staging validation does not mark a qualified signature, and its temporary session terminates as failed with secrets cleared because completed is reserved for committed signatures. The final commit path and public routes remain blocked by the official policy, identity binding, browser feasibility and validation/sealing evidence. Do not remove the existing ICP guard merely because a synthetic fixture produced a valid CMS.

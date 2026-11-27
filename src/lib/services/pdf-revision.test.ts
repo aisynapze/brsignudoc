@@ -24,6 +24,8 @@ import {
   encodeSmallInteger,
 } from "./der.ts";
 import { fillSignature, findSignatures } from "./pdf-incremental.ts";
+import { fillValidatedLocalRevision } from "./local-a1-revision.ts";
+import { prepareLocalPolicyAttributes, type IcpPolicyPin } from "./icp-brasil-policy.ts";
 import {
   addLongTermValidation,
   createValidationFetch,
@@ -596,4 +598,44 @@ test("an RSA-PSS signature is checked only with a mask it says it uses", async (
 
 test("the signature slot fits a chain and a timestamp", () => {
   assert.ok(SIGNER_SIGNATURE_BYTES >= 16_384);
+});
+
+
+test("two synthetic local A1 revisions preserve prior signatures and exact PDF prefixes", async () => {
+  await withPki(async pki => {
+    const clock = Math.floor(Date.now()/1000);
+    const pin: IcpPolicyPin = {
+      profile:"AD-RB",policyOid:"1.3.6.1.4.1.32473.1",policyVersion:"fixture",
+      policyDigest:"a".repeat(64),trustBundleVersion:"fixture",
+      rootFingerprints:[createHash("sha256").update(pki.caCertificate).digest("hex")],
+      approvalDigest:"b".repeat(64),validFrom:clock-60,validUntil:clock+600,
+    };
+    let base = await prepareRevisionZero(await makeSource());
+    const prior: Uint8Array[]=[];
+    for (const [index, fields] of [aliceFields,bobFields].entries()) {
+      const name = index===0?"Alice Example":"Bob Example";
+      const signer=pki.issueSigner({commonName:name});
+      const certificates=[signer.certificate,pki.caCertificate];
+      const prepared=await prepareSignerRevision(base,{fields,images:new Map(),pages:[],
+        signature:{fieldName:"Synthetic A1 "+index,name,signingTime:new Date(clock*1000)}});
+      const attributes=prepareLocalPolicyAttributes(pin,certificates,prepared.digest,clock);
+      const signature=sign("sha256",attributes.signedAttributesDer,signer.privateKeyPem);
+      const filled=fillValidatedLocalRevision({prepared:prepared.bytes,
+        preparedSha256:createHash("sha256").update(prepared.bytes).digest("hex"),
+        pin,certificates,contentDigest:prepared.digest,
+        signedAttributesDer:attributes.signedAttributesDer,signature,now:clock});
+      assert.equal(filled.signatureCount,index+1);
+      assert.deepEqual(Buffer.from(filled.bytes.subarray(0,base.length)),Buffer.from(base));
+      prior.push(filled.bytes);
+      base=filled.bytes;
+    }
+    const signatures=findSignatures(base);
+    assert.equal(signatures.length,2);
+    assert.deepEqual(signatures[0]?.contents,findSignatures(prior[0]!)[0]?.contents);
+    for(const signature of signatures){
+      const [start,length,resume,remaining]=signature.byteRange;
+      const digest=createHash("sha256").update(base.subarray(start,start+length)).update(base.subarray(resume,resume+remaining)).digest();
+      assert.doesNotThrow(()=>checkSignerSignature(signature.contents,digest,{level:"advanced",now:new Date(clock*1000)}));
+    }
+  });
 });
