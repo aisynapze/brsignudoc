@@ -148,3 +148,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## 2026-11-27 — Upstream PR #257 backport
 
 - Port viewer-local envelope detail timestamps from NYLLON-SOFTWARE/SignuDoc#257 (ebea666), using pt-BR 24-hour formatting and explicit GMT offsets. Keep dashboard, API, signed artifacts, email and audit exports unchanged; retain UTC descriptions in data. Include fork-specific WhatsApp operational timestamps. Add unit and browser coverage for Brazilian zones, UTC SSR, hydration and focus refresh. Source integration only; existing build/type failures remain and no full CI dispatched.
+
+## 2026-11-27 — M2 legal and verification implementation slice
+
+- Add review-only versioned Brazilian disclosure snapshot fixture with digest and mutation tests; no production selection or change to legacy consent. Add a concrete Portuguese review package for terms, privacy, signer notice, assurance, accessibility, contact and retention decisions. Replace misleading GDPR-specific fallback signer notice with a Portuguese factual description, preserving configured privacy URL and hosted routing; does not assert controller role, legal basis or provider transfers. Add manual official ITI link with no automatic upload and independent hash-match browser regression. D02/J01 and J02/J03 remain open; no legal certification, no tests executed in repository, no CI dispatched. Review recipient correction export/erasure separately before release.

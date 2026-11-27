@@ -75,6 +75,18 @@ export function createDisclosureSnapshot(
   return { ...value, digest: digestOf(value) };
 }
 
+/** Review fixture only. Never use this for a live send until D02 is approved. */
+export function createBrazilianDraftDisclosureSnapshot(
+  party: DisclosureParty,
+): DisclosureSnapshot {
+  const value = {
+    version: BR_DRAFT_DISCLOSURE_VERSION,
+    sections: buildBrazilianDraftDisclosure(party),
+    statement: BR_DRAFT_CONSENT_STATEMENT,
+  };
+  return { ...value, digest: digestOf(value) };
+}
+
 export function parseDisclosureSnapshot(input: unknown): DisclosureSnapshot {
   const snapshot = snapshotSchema.parse(input);
   if (digestOf(snapshot) !== snapshot.digest) {

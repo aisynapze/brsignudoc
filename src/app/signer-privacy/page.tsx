@@ -10,11 +10,12 @@ import {
   type ResolvedSettings,
 } from "@/lib/settings";
 import { STALE_DRAFT_RETENTION_DAYS } from "@/lib/retention";
+import { buildPublicSupportLink } from "@/lib/legal";
 import { isHostedMode } from "@/lib/utils/env";
 
 export const metadata: Metadata = {
-  description: "How your information is used when you sign a document here.",
-  title: "Privacy notice for signers",
+  description: "Informações sobre dados usados no fluxo de assinatura.",
+  title: "Privacidade dos signatários",
 };
 
 async function loadSignerPrivacySettings(): Promise<ResolvedSettings> {
@@ -29,128 +30,82 @@ async function loadSignerPrivacySettings(): Promise<ResolvedSettings> {
   }
 }
 
-// A GDPR Article 13 notice for signers, built from the install's settings.
-// Shown in the footer when the organization has not linked its own privacy
-// policy. The organization remains the controller and should check it.
+// A factual fallback, not an approved Brazilian privacy policy. Preserve
+// the installation's configured policy and hosted-mode routing.
 export default async function SignerPrivacyPage() {
   await connection();
 
-  if (isHostedMode()) {
-    redirect("/privacy");
-  }
-
+  if (isHostedMode()) redirect("/privacy");
   const settings = await loadSignerPrivacySettings();
-
-  if (settings.hosted) {
-    redirect("/privacy");
-  }
-
-  if (settings.privacyUrl) {
-    redirect(settings.privacyUrl);
-  }
+  if (settings.hosted) redirect("/privacy");
+  if (settings.privacyUrl) redirect(settings.privacyUrl);
 
   const organization =
-    settings.organizationName?.trim() || "The organization that runs this site";
-  const contact = settings.supportAddress;
-  const retention = settings.retentionDays
-    ? `Finished documents and their audit trails are deleted ${String(settings.retentionDays)} days after they are finished.`
-    : "Finished documents and their audit trails are kept until the organization deletes them, because they are evidence of an agreement and many must be kept for years by law.";
+    settings.organizationName?.trim() || "A organização responsável pela instalação";
+  const contact = buildPublicSupportLink(settings.supportAddress);
 
   return (
     <PublicDocumentShell
-      description={`${organization} uses this site to send documents for electronic signature. This notice says what is collected about you when you sign, why, and what you can do about it.`}
-      lastUpdated="2026-11-13"
-      title="Privacy notice for signers"
+      title="Privacidade dos signatários"
+      description="Informações técnicas sobre o fluxo de assinatura. Esta página não substitui a política de privacidade da organização responsável."
     >
       <section className="space-y-3">
-        <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          Who is responsible
-        </h2>
+        <h2 className="text-xl font-extrabold text-(--fg)">Contato e política aplicável</h2>
         <p>
-          {organization} is responsible for your information (the
-          &ldquo;controller&rdquo;).{" "}
+          {organization} administra esta instalação. Solicite a identificação
+          do controlador, a política aplicável, as finalidades e bases legais
+          ao responsável pelo tratamento.
+        </p>
+        <p>
           {contact ? (
-            <>
-              Contact them at{" "}
-              <a className="underline" href={`mailto:${contact}`}>
-                {contact}
-              </a>
-              .
-            </>
+            <>Contato de suporte: <a className="underline" href={contact.href}>{contact.address}</a>.</>
           ) : (
-            "Contact them through the person who sent you the document."
+            "Se não houver contato de suporte configurado, procure o remetente do documento."
           )}
         </p>
       </section>
-
       <section className="space-y-3">
-        <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          What is collected
-        </h2>
+        <h2 className="text-xl font-extrabold text-(--fg)">Dados usados no fluxo</h2>
         <ul className="list-disc space-y-2 pl-6">
-          <li>Your name and email address, given by the sender.</li>
-          <li>
-            What you enter: your signature or initials (typed or drawn), dates,
-            text and checkboxes, or your reason for declining.
-          </li>
-          <li>
-            Evidence of signing: when you opened, agreed and signed, your IP
-            address, your browser&apos;s description of itself, and the checks
-            you passed (such as an emailed code).
-          </li>
-          <li>Records of the emails sent to you about the document.</li>
+          <li>Nome, e-mail e dados fornecidos pelo remetente.</li>
+          <li>Campos preenchidos, assinatura ou iniciais e eventual motivo de recusa.</li>
+          <li>Eventos de assinatura, horários, IP, informações do navegador e verificações realizadas.</li>
+          <li>Registros das comunicações sobre o documento.</li>
         </ul>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          Why, and on what basis
-        </h2>
         <p>
-          To let you review and sign the document, to deliver copies, and to
-          keep evidence of who signed what and when. The basis is taking steps
-          for or performing a contract you are part of (GDPR Article 6(1)(b)),
-          the organization&apos;s legitimate interest in being able to prove the
-          agreement (Article 6(1)(f)), and any legal duty to keep records
-          (Article 6(1)(c)).
+          Esses dados permitem apresentar o documento, executar o fluxo de
+          assinatura, disponibilizar cópias e registrar evidências. Concordar
+          com registros eletrônicos não significa autorizar todo tratamento
+          de dados nem comunicações por WhatsApp.
         </p>
       </section>
-
       <section className="space-y-3">
-        <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          Who else handles it
-        </h2>
+        <h2 className="text-xl font-extrabold text-(--fg)">Serviços e armazenamento</h2>
         <p>
-          The other parties to the document see your name, email and signature.
-          The services that run this site process it for {organization}: the
-          hosting provider (Vercel), the database provider (such as Neon), file
-          storage (Vercel Blob) and the email provider (Resend). Some are based
-          in the United States; where information leaves the European Economic
-          Area, it is protected by the EU-US Data Privacy Framework or by
-          standard contractual clauses.
+          A instalação utiliza serviços de hospedagem, banco de dados,
+          armazenamento e e-mail conforme a configuração do operador.
+          Solicite à organização informações sobre fornecedores, compartilhamento,
+          localização dos dados e eventuais transferências internacionais.
         </p>
       </section>
-
       <section className="space-y-3">
-        <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          How long it is kept
-        </h2>
+        <h2 className="text-xl font-extrabold text-(--fg)">Retenção</h2>
         <p>
-          {retention} Unsent drafts are deleted after{" "}
-          {String(STALE_DRAFT_RETENTION_DAYS)} days without changes.
+          {settings.retentionDays
+            ? `A configuração de retenção de envelopes finalizados é de ${settings.retentionDays} dias. Há registros e exceções sujeitos a regras próprias.`
+            : "Não há prazo automático de retenção de envelopes finalizados configurado."}
+          {" "}Rascunhos inativos estão sujeitos à rotina de limpeza após {STALE_DRAFT_RETENTION_DAYS} dias.
+          A configuração técnica não determina, por si só, a obrigação legal de guarda.
         </p>
       </section>
-
       <section className="space-y-3">
-        <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          Your rights
-        </h2>
+        <h2 className="text-xl font-extrabold text-(--fg)">Solicitações sobre seus dados</h2>
         <p>
-          You can ask {organization} for a copy of your information, to correct
-          it, to restrict or object to its use, or to erase it. A signed record
-          may be kept despite a request to erase it while it is needed as
-          evidence or by law (GDPR Article 17(3)). You can also complain to the
-          data protection authority where you live or work.
+          Entre em contato com a organização para solicitar acesso, correção,
+          informações sobre o tratamento ou exclusão, conforme a legislação
+          aplicável. A eliminação depende da análise de obrigações de guarda,
+          direitos de terceiros e integridade dos documentos assinados.
+          Não envie senhas ou chaves privadas.
         </p>
       </section>
     </PublicDocumentShell>

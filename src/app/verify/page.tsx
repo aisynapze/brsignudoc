@@ -31,6 +31,30 @@ export default function VerifyPage() {
             nem uma assinatura qualificada ICP-Brasil.
           </p>
         </section>
+        <section className="space-y-3">
+          <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
+            Validação independente de assinaturas eletrônicas
+          </h2>
+          <p>
+            Para documentos assinados com certificado ICP-Brasil ou outra
+            infraestrutura reconhecida pelo ITI, consulte o serviço oficial
+            de validação. Uma correspondência de SHA-256 neste site não
+            indica aprovação pelo ITI. O certificado de auditoria não é o
+            certificado digital do signatário.
+          </p>
+          <p>
+            Nenhum arquivo é enviado automaticamente ao ITI. Antes de enviar
+            um documento a outro serviço, confira se você tem autorização.
+          </p>
+          <a
+            className="underline underline-offset-4"
+            href="https://validar.iti.gov.br/"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Acessar VALIDAR (ITI)
+          </a>
+        </section>
       </div>
     </PublicDocumentShell>
   );
