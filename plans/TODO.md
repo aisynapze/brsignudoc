@@ -52,3 +52,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - #135 PDF thumbnail navigation implemented; run focused desktop/mobile browser regression and compare rendered UI before closing redesign acceptance.
 
 - #135 alignment, distribution and drag snapping implemented; focused unit and desktop/mobile acceptance pending.
+
+- #135 dashboard bulk actions implemented; execute focused unit/browser regression and review visual parity.

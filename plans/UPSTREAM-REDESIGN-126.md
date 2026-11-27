@@ -53,3 +53,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - #135: replace outline-only page map with real PDF.js thumbnails using a shared navigator document, visibility-bounded render work, preserved field overlays, desktop vertical rail and phone horizontal strip. Existing authorized PDF URL and save/navigation semantics retained. Focused desktop/mobile browser regression authored; visual/runtime acceptance pending.
 
 - #135: explicit current-page field selection, six alignment actions, equal-edge-gap horizontal/vertical distribution, opt-out drag snapping in viewport CSS pixels and transient guide lines implemented. All geometry writes use existing history/revision-aware autosave; no group metadata mutation. Visual/browser acceptance pending.
+
+- #135: dashboard page-local explicit selection, completed PDF downloads, owner-view reminders and confirmed draft deletion. Reuse existing authorized APIs, keep team/admin mutations hidden, preserve partial/uncertain outcomes, sequential requests and no automatic retries. Unit fixtures authored; browser acceptance pending.

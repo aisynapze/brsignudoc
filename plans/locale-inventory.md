@@ -448,3 +448,6 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/components/envelopes/pdf-page-navigator.tsx` | pt-BR page navigation and accessible names implemented; runtime evidence pending |
 
 | `src/lib/builder-layout.ts` | Pending source and line review; pure geometry, no UI strings |
+
+| `src/lib/dashboard-bulk.ts` | Pending source and line review; technical mutation result keys |
+| `src/components/dashboard/dashboard-bulk-bar.tsx` | Portuguese presentation implemented; browser acceptance pending |

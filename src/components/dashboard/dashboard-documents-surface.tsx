@@ -100,7 +100,10 @@ type DashboardDocumentsHeaderProps = {
   views?: readonly DashboardView[];
 };
 
+type DocumentSelection = { ids: readonly string[]; disabled: boolean; onToggle: (id: string) => void };
+
 type DashboardDocumentsPanelProps = {
+  selection?: DocumentSelection;
   envelopes: readonly DashboardEnvelopeListItem[];
   filteredEnvelopes: readonly DashboardEnvelopeListItem[];
   interactive?: boolean;
@@ -116,6 +119,7 @@ type DashboardDocumentsPanelProps = {
 };
 
 type EnvelopeGridProps = {
+  selection?: DocumentSelection;
   envelopes: readonly DashboardEnvelopeListItem[];
   interactive: boolean;
 };
@@ -203,6 +207,7 @@ export function DashboardDocumentsPanel({
   searchValue,
   selectedFilter,
   view,
+  selection,
 }: DashboardDocumentsPanelProps) {
   const hasSeededEnvelopes = envelopes.length > 0;
 
@@ -272,7 +277,7 @@ export function DashboardDocumentsPanel({
       ) : null}
 
       {filteredEnvelopes.length > 0 ? (
-        <EnvelopeGrid envelopes={filteredEnvelopes} interactive={interactive} />
+        <EnvelopeGrid envelopes={filteredEnvelopes} interactive={interactive} selection={selection} />
       ) : hasSeededEnvelopes || searchValue || selectedFilter !== "All" || pagination?.newerHref ? (
         <NoResultsState interactive={interactive} onReset={onReset} />
       ) : null}
@@ -346,14 +351,17 @@ function ErrorBanner({ interactive, onRetry }: ErrorBannerProps) {
   );
 }
 
-function EnvelopeGrid({ envelopes, interactive }: EnvelopeGridProps) {
+function EnvelopeGrid({ envelopes, interactive, selection }: EnvelopeGridProps) {
   if (interactive) return (
     <div className="space-y-5">
       {groupDashboardDocuments(envelopes).map(group => (
         <section key={group.key} aria-label={`Documentos de ${group.label}`}>
           <h2 className="mb-2 px-1 text-sm font-semibold text-(--secondary)">{group.label}</h2>
           <ul className="panel divide-y divide-(--border) overflow-hidden">
-            {group.documents.map(envelope => <li key={envelope.id} className="min-w-0"><EnvelopeRow envelope={envelope} /></li>)}
+            {group.documents.map(envelope => <li key={envelope.id} className="flex min-w-0 items-center">
+              {selection ? <label className="flex min-h-11 w-12 shrink-0 items-center justify-center"><input type="checkbox" aria-label={`Selecionar ${envelope.title}`} checked={selection.ids.includes(envelope.id)} disabled={selection.disabled} onChange={() => selection.onToggle(envelope.id)} /></label> : null}
+              <div className="min-w-0 flex-1"><EnvelopeRow envelope={envelope} /></div>
+            </li>)}
           </ul>
         </section>
       ))}

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import type { DocumentsOverview } from "@/lib/activity";
 import { PlusIcon } from "lucide-react";
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import { DashboardBulkBar } from "./dashboard-bulk-bar";
+import { Button } from "@/components/ui/button";
 
 import type { DashboardEnvelopeListItem } from "@/lib/envelopes";
 import {
@@ -45,6 +47,16 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const [searchValue, setSearchValue] = useState(initialSearch);
   const [selectedFilter, setSelectedFilter] = useState<DashboardFilter>(initialFilter);
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  useEffect(() => {
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !bulkBusy && !document.querySelector('[role="dialog"]')) { setSelectedIds([]); setSelecting(false); }
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [bulkBusy]);
 
   const envelopes =
     initialState === "empty"
@@ -68,12 +80,17 @@ export function DashboardShell({
     return matchesFilter && matchesSearch;
   });
   const isError = initialState === "error";
+  const visibleIds = selectedIds.filter(id => filteredEnvelopes.some(row => row.id === id));
 
   function handleSearchChange(event: ChangeEvent<HTMLInputElement>) {
+    if (bulkBusy) return;
+    setSelectedIds([]);
     setSearchValue(event.target.value);
   }
 
   function handleFilterChange(filter: DashboardFilter) {
+    if (bulkBusy) return;
+    setSelectedIds([]);
     if (initialFilter !== "All" || overview) {
       const params = new URLSearchParams();
       if (view && view !== "mine") params.set("view", view);
@@ -86,6 +103,8 @@ export function DashboardShell({
   }
 
   function handleResetFilters() {
+    if (bulkBusy) return;
+    setSelectedIds([]);
     if (initialSearch || initialFilter !== "All" || pagination?.newerHref) {
       // The list itself was searched, or is a later page: load the start.
       window.location.assign(dashboardViewHref(view ?? "mine"));
@@ -112,6 +131,11 @@ export function DashboardShell({
           <EmptyDashboardState />
         )
       ) : (
+        <>
+        {!isError && filteredEnvelopes.length ? <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button type="button" variant="outline" disabled={bulkBusy} aria-pressed={selecting} onClick={() => { setSelecting(!selecting); setSelectedIds([]); }}>{selecting ? "Sair da seleção" : "Selecionar documentos"}</Button>
+          {selecting ? <Button type="button" variant="ghost" disabled={bulkBusy} onClick={() => setSelectedIds(filteredEnvelopes.map(row => row.id))}>Selecionar esta página</Button> : null}
+        </div> : null}
         <DashboardDocumentsPanel
           envelopes={envelopes}
           filteredEnvelopes={filteredEnvelopes}
@@ -124,7 +148,10 @@ export function DashboardShell({
           searchValue={searchValue}
           view={view}
           selectedFilter={selectedFilter}
+          selection={selecting ? { ids: visibleIds, disabled: bulkBusy, onToggle: id => setSelectedIds(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id]) } : undefined}
         />
+        <DashboardBulkBar rows={filteredEnvelopes} selected={visibleIds} ownerView={!view || view === "mine"} onClear={() => { setSelectedIds([]); setSelecting(false); }} onProcessed={ids => setSelectedIds(current => current.filter(id => !ids.includes(id)))} onBusy={setBulkBusy} />
+        </>
       )}
     </div>
   );
