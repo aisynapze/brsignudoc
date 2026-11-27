@@ -201,6 +201,26 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       adminPage.getByText("E-mails capturados, não enviados"),
     ).toBeVisible();
 
+    // Registration invitation never changes the saved signup policy or creates an account.
+    const invitedEmail = `invite+${runId}@example.com`;
+    const anonymousInvite = await page.request.post("/api/admin/invitations", { data: { emails: [invitedEmail] } });
+    expect(anonymousInvite.status()).toBe(401);
+    const refusedInvite = await adminContext.request.post("/api/admin/invitations", { data: { emails: [invitedEmail, outsiderEmail] } });
+    expect(refusedInvite.status()).toBe(400);
+    await adminPage.getByLabel("E-mails dos convidados").fill(invitedEmail + "\n" + invitedEmail.toUpperCase());
+    await adminPage.getByRole("button", { name: "Enviar convites", exact: true }).click();
+    await expect(adminPage.getByText("1 aceito(s) pelo serviço de envio; 0 sem confirmação.", { exact: false })).toBeVisible();
+    const invitation = await waitForEmail({ template: "team_invitation", to: invitedEmail });
+    const invitationLink = extractLinks(invitation.text).find(link => new URL(link).pathname === "/signup");
+    expect(invitationLink).toBeDefined();
+    expect(new URL(invitationLink!).search).toBe("");
+    const invitationDb = new pg.Client({ connectionString: e2eDatabaseUrl });
+    await invitationDb.connect();
+    try {
+      const accounts = await invitationDb.query('SELECT id FROM public."user" WHERE email = $1', [invitedEmail]);
+      expect(accounts.rowCount).toBe(0);
+    } finally { await invitationDb.end(); }
+
     const testEmailResponse = await adminContext.request.post(
       "/api/admin/email",
       { data: { action: "send_test" } },
