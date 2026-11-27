@@ -849,7 +849,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await page.goto("/contacts");
     await page.getByLabel("Pesquisar contatos").fill(signerEmail);
     await page.getByRole("button", { name: "Pesquisar", exact: true }).click();
-    await page.getByRole("button", { name: new RegExp(signerEmail.replace(/[.*+?^$(){}|[\]\\]/g, "\\  await test.step("the dashboard shows the first page as a thumbnail", async () => {")) }).click();
+    await page.getByRole("button", { name: /Riley Recipient/ }).filter({ hasText: signerEmail }).click();
     const contact = page.getByRole("dialog", { name: "Riley Recipient" });
     await expect(contact.getByRole("link", { name: new RegExp(ENVELOPE_TITLE) })).toBeVisible();
     await expect(contact.getByRole("link", { name: "Enviar um documento" })).toBeVisible();
