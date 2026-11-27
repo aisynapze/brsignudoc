@@ -50,3 +50,6 @@ Explicit br_simple_v1 only describes the platform method, not Brazilian legal qu
 ## Local A1 staging lifecycle boundary
 
 Reuse existing session table and revision cleanup rather than inventing a second signing session engine. Staging uses an injected server-only validator interface; no actual approved adapter is registered. Successful staging validation does not mark a qualified signature, and its temporary session terminates as failed with secrets cleared because completed is reserved for committed signatures. The final commit path and public routes remain blocked by the official policy, identity binding, browser feasibility and validation/sealing evidence. Do not remove the existing ICP guard merely because a synthetic fixture produced a valid CMS.
+
+## M4 lifecycle wiring
+Wire existing sender flows against a hard-disabled runtime resolver and explicit synthetic test injection; no production feature flag bypass. Existing API v1 remains unchanged. The initial outcome event is recorded only while the envelope is sent and the attempt remains current-recipient scoped; late provider receipts and terminal-envelope attempts stay operational, not additions to sealed evidence. Pending D06 and retention decisions still prevent live activation.

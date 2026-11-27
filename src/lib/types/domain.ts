@@ -77,6 +77,7 @@ export const auditEventTypes = [
   "declined",
   "reminded_manual",
   "email_sent",
+  "whatsapp_invitation_outcome",
   "completed",
   "voided",
   "deadline_changed",

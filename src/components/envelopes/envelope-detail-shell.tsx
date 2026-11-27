@@ -31,6 +31,9 @@ import type {
 } from "@/lib/envelopes";
 import { BR_ENVELOPE_STATUS_LABELS, formatBrCount, formatBrReminderInterval, formatBrUtcTimestamp } from "@/lib/locale";
 import { WHATSAPP_STATUS_LABELS, type WhatsAppStatusView } from "@/lib/whatsapp-status-view";
+import type { WhatsAppDraftView } from "@/lib/whatsapp-runtime";
+import type { DraftWhatsAppEdit } from "@/lib/whatsapp-draft-contract";
+import { normalizeBrazilianWhatsAppPhone } from "@/lib/whatsapp-phone";
 import {
   DEFAULT_ENVELOPE_DEADLINE_DAYS,
   ENVELOPE_DEADLINE_DAY_OPTIONS,
@@ -63,6 +66,7 @@ type EnvelopeDetailShellProps = {
   record?: EnvelopeDetailData;
   scheduledDeletion?: EnvelopeDeletionNotice;
   whatsappStatuses?: readonly WhatsAppStatusView[];
+  whatsappPermissions?: WhatsAppDraftView;
 };
 
 type EnvelopeStatus = "draft" | "sent" | "completed" | "declined" | "voided";
@@ -155,6 +159,7 @@ export function EnvelopeDetailShell({
   record,
   scheduledDeletion,
   whatsappStatuses = [],
+  whatsappPermissions,
 }: EnvelopeDetailShellProps) {
   const isOwnEnvelope = ownerLabel === undefined;
   const [activeModal, setActiveModal] = useState<ModalState>(null);
@@ -337,10 +342,7 @@ export function EnvelopeDetailShell({
     }
   }
 
-  async function handleConfirmCorrectSigner(next: {
-    email: string;
-    name: string;
-  }) {
+  async function handleConfirmCorrectSigner(next: { email: string; name: string } & DraftWhatsAppEdit) {
     if (!correctingSigner) {
       return;
     }
@@ -1090,6 +1092,8 @@ export function EnvelopeDetailShell({
           email={correctingSigner.email}
           errorMessage={actionError}
           name={correctingSigner.name}
+          whatsappSaved={whatsappPermissions?.recipients[correctingSigner.id]}
+          whatsappEnabled={Boolean(whatsappPermissions?.enabled && (correctingSigner.role === "signer" || whatsappPermissions.approvalAvailable))}
           onCancel={() => {
             setActiveModal(null);
             setCorrectingSigner(null);
@@ -1485,7 +1489,9 @@ type CorrectSignerDialogProps = {
   errorMessage?: string | null;
   name: string;
   onCancel: () => void;
-  onConfirm: (next: { email: string; name: string }) => void | Promise<void>;
+  onConfirm: (next: { email: string; name: string } & DraftWhatsAppEdit) => void | Promise<void>;
+  whatsappSaved?: { maskedPhone: string | null; optedIn: boolean };
+  whatsappEnabled?: boolean;
   processing?: boolean;
 };
 
@@ -1496,9 +1502,16 @@ function CorrectSignerDialog({
   onCancel,
   onConfirm,
   processing = false,
+  whatsappSaved,
+  whatsappEnabled = false,
 }: CorrectSignerDialogProps) {
   const [nextName, setNextName] = useState(name);
   const [nextEmail, setNextEmail] = useState(email);
+  const [phone, setPhone] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [removePermission, setRemovePermission] = useState(false);
+  const identityChanged = nextName !== name || nextEmail.toLowerCase() !== email.toLowerCase();
+  const invalidPermission = confirmed && !normalizeBrazilianWhatsAppPhone(phone);
 
   return (
     <Dialog
@@ -1550,6 +1563,33 @@ function CorrectSignerDialog({
             />
           </label>
 
+          {whatsappSaved?.maskedPhone ? (
+            <p className="text-xs text-(--secondary)">WhatsApp salvo: {whatsappSaved.maskedPhone}{identityChanged ? " — a alteração revoga a permissão anterior." : ""}</p>
+          ) : null}
+          {whatsappSaved && !identityChanged ? (
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" checked={removePermission} disabled={processing}
+                onChange={event=>{setRemovePermission(event.target.checked);setConfirmed(false);}}/>
+              Remover celular e permissão de WhatsApp
+            </label>
+          ) : null}
+          {whatsappEnabled && !removePermission ? (
+            <div className="space-y-2">
+              <label className="grid gap-1">
+                <span className="text-sm font-semibold">Celular com DDD (novo convite)</span>
+                <input className="field-input" type="tel" autoComplete="off" maxLength={64} disabled={processing}
+                  placeholder="+55 11 91234-5678" value={phone}
+                  onChange={event=>{setPhone(event.target.value);setConfirmed(false);}} />
+              </label>
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" checked={confirmed} disabled={processing}
+                  onChange={event=>setConfirmed(event.target.checked)} />
+                Confirmo que o destinatário autorizou receber este convite também por WhatsApp.
+              </label>
+              {invalidPermission ? <p role="alert" className="text-xs text-(--danger)">Informe um celular válido com +55 e DDD.</p> : null}
+            </div>
+          ) : null}
+
           {errorMessage ? (
             <div className="notice notice-danger" role="alert">
               <p>{errorMessage}</p>
@@ -1566,7 +1606,12 @@ function CorrectSignerDialog({
             </ShellButton>
             <ShellButton
               loading={processing}
-              onClick={() => onConfirm({ email: nextEmail, name: nextName })}
+              disabled={invalidPermission}
+              onClick={() => onConfirm({ email: nextEmail, name: nextName,
+                ...(removePermission ? { whatsappPhone: null, whatsappOptIn: null } : confirmed ? {
+                  whatsappPhone: phone, whatsappOptIn: { confirmed: true, source: "sender_attestation" },
+                } : {}),
+              })}
             >
               {processing ? "Salvando..." : "Salvar"}
             </ShellButton>

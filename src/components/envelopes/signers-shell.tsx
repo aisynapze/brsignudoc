@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatusPanel } from "@/components/shared/status-panel";
 import { StepIndicator } from "@/components/shared/step-indicator";
 import type { DraftSignerStepData } from "@/lib/envelopes";
+import { normalizeBrazilianWhatsAppPhone } from "@/lib/whatsapp-phone";
 import { BR_ENVELOPE_STEPS } from "@/lib/locale";
 import {
   duplicateCopyRecipientEmailMessage,
@@ -50,6 +51,10 @@ type SignersShellProps = {
 type SignerField = "email" | "name";
 
 type SignerChecks = {
+  whatsappPhone: string;
+  whatsappMaskedPhone: string | null;
+  whatsappOptIn: boolean;
+  whatsappTouched: boolean;
   /** A new code typed by the sender. Empty means "no change". */
   accessCode: string;
   /** A code is saved on the server. */
@@ -78,6 +83,7 @@ type ShellSigner = SignerChecks & {
 };
 
 type SignerErrors = {
+  whatsappPhone?: string;
   accessCode?: string;
   email?: string;
   name?: string;
@@ -105,6 +111,10 @@ function createSigner(
   },
 ): ShellSigner {
   return {
+    whatsappPhone: overrides?.whatsappPhone ?? "",
+    whatsappMaskedPhone: overrides?.whatsappMaskedPhone ?? null,
+    whatsappOptIn: overrides?.whatsappOptIn ?? false,
+    whatsappTouched: false,
     accessCode: "",
     email: overrides?.email ?? "",
     hasAccessCode: overrides?.hasAccessCode ?? false,
@@ -190,6 +200,9 @@ function buildInitialModel(record?: DraftSignerStepData): InitialModel {
   const signers = sorted.map((signer, index) =>
     createSigner(signer.id, {
       email: signer.email,
+      whatsappPhone: record?.whatsapp?.recipients[signer.id]?.phone ?? "",
+      whatsappMaskedPhone: record?.whatsapp?.recipients[signer.id]?.maskedPhone ?? null,
+      whatsappOptIn: record?.whatsapp?.recipients[signer.id]?.optedIn ?? false,
       hasAccessCode: signer.hasAccessCode,
       name: signer.name,
       requireEmailCode: signer.requireEmailCode,
@@ -294,6 +307,9 @@ function buildSignerErrors(signers: readonly ShellSigner[]) {
       signerErrors.accessCode = "Use de 4 a 64 caracteres";
     }
 
+    if (signer.whatsappTouched && signer.whatsappOptIn && !normalizeBrazilianWhatsAppPhone(signer.whatsappPhone)) {
+      signerErrors.whatsappPhone = "Informe um celular brasileiro válido com +55 e DDD.";
+    }
     errorsBySignerId[signer.localId] = signerErrors;
   }
 
@@ -301,7 +317,7 @@ function buildSignerErrors(signers: readonly ShellSigner[]) {
 }
 
 function hasSignerErrors(errors: SignerErrors) {
-  return Boolean(errors.name || errors.email || errors.accessCode);
+  return Boolean(errors.name || errors.email || errors.accessCode || errors.whatsappPhone);
 }
 
 function reorderSigners(
@@ -344,6 +360,10 @@ function buildSignerRequest(
       // Part 11 mode has no approvers (envelopes.ts).
       role: part11Mode ? "signer" : signer.role,
       signatureMeaning: signer.signatureMeaning,
+      ...(signer.whatsappTouched ? signer.whatsappOptIn ? {
+        whatsappPhone: signer.whatsappPhone,
+        whatsappOptIn: { confirmed: true, source: "sender_attestation" },
+      } : { whatsappPhone: null, whatsappOptIn: null } : {}),
       signOrder: index + 1,
       signingStep: steps[index],
     })),
@@ -391,6 +411,9 @@ function SignerCard({
   onRoleChange,
   onTogetherChange,
   accessCodeError,
+  whatsappEnabled = false,
+  whatsappApprovalAvailable = false,
+  whatsappPhoneError,
   part11Mode = false,
   previousStepLabel,
   showStep,
@@ -399,6 +422,9 @@ function SignerCard({
   stepSize,
 }: {
   accessCodeError?: string;
+  whatsappEnabled?: boolean;
+  whatsappApprovalAvailable?: boolean;
+  whatsappPhoneError?: string;
   part11Mode?: boolean;
   /** Who signs in the step before this signer's, as "Signer 2". */
   previousStepLabel: string | null;
@@ -606,6 +632,55 @@ function SignerCard({
             </span>
           </label>
         </div>
+
+        <fieldset className="grid gap-2 rounded-2xl bg-white p-4 text-sm text-(--fg)" disabled={disabled}>
+          <legend className="px-1 font-semibold">Convite por WhatsApp (opcional)</legend>
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              checked={signer.whatsappOptIn}
+              disabled={!(whatsappEnabled && !part11Mode &&
+                (signer.role === "signer" || whatsappApprovalAvailable)) && !signer.whatsappOptIn}
+              onChange={(event) => onChecksChange({
+                whatsappOptIn: event.target.checked,
+                whatsappTouched: true,
+                ...(!event.target.checked ? { whatsappPhone: "", whatsappMaskedPhone: null } : {}),
+              })}
+            />
+            <span>Enviar link de assinatura também por WhatsApp</span>
+          </label>
+          {whatsappEnabled && !part11Mode && (signer.role === "signer" || whatsappApprovalAvailable) ? (
+            <>
+              <label className="grid gap-1">
+                <span className="font-semibold">Celular com DDD</span>
+                <input className="field-input" type="tel" inputMode="tel" autoComplete="off"
+                  aria-label={`Celular com DDD do signatário ${order}`}
+                  aria-invalid={Boolean(whatsappPhoneError)}
+                  value={signer.whatsappPhone} maxLength={64}
+                  placeholder="+55 11 91234-5678"
+                  onChange={(event) => onChecksChange({
+                    whatsappPhone: event.target.value, whatsappOptIn: false, whatsappTouched: true,
+                  })} />
+              </label>
+              <p className="text-xs text-(--secondary)">Ex.: +55 11 91234-5678. Confira o número e confirme que o destinatário autorizou receber o convite. A confirmação não valida a titularidade do número nem substitui a concordância com a assinatura. O e-mail continua obrigatório.</p>
+              {whatsappPhoneError ? <p role="alert" className="text-xs text-(--danger)">{whatsappPhoneError}</p> : null}
+            </>
+          ) : (
+            <p className="text-xs text-(--secondary)">
+              {part11Mode ? "Indisponível no modo Part 11." :
+                whatsappEnabled ? "Modelo de convite para aprovadores indisponível." :
+                  "Indisponível nesta instalação. Os convites são enviados por e-mail."}
+            </p>
+          )}
+          {signer.whatsappMaskedPhone && !whatsappEnabled ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>Celular salvo: {signer.whatsappMaskedPhone}</span>
+              <button type="button" className="font-semibold underline" onClick={() => onChecksChange({
+                whatsappPhone: "", whatsappMaskedPhone: null, whatsappOptIn: false, whatsappTouched: true,
+              })}>Remover celular e permissão</button>
+            </div>
+          ) : null}
+        </fieldset>
 
         {part11Mode ? (
           <label className="grid gap-2 rounded-2xl bg-white p-4 text-sm text-(--fg) sm:p-5">
@@ -897,6 +972,9 @@ export function SignersShell({
           ? {
               ...signer,
               [field]: value,
+              ...(signer[field] !== value && (signer.whatsappOptIn || signer.whatsappMaskedPhone || signer.whatsappPhone) ? {
+                whatsappPhone: "", whatsappMaskedPhone: null, whatsappOptIn: false, whatsappTouched: true,
+              } : {}),
             }
           : signer,
       ),
@@ -910,7 +988,12 @@ export function SignersShell({
     clearSubmitError();
     setSigners((currentSigners) =>
       currentSigners.map((signer) =>
-        signer.localId === signerLocalId ? { ...signer, ...patch } : signer,
+        signer.localId === signerLocalId ? {
+          ...signer, ...patch,
+          ...(patch.role !== undefined && patch.role !== signer.role && (signer.whatsappOptIn || signer.whatsappMaskedPhone || signer.whatsappPhone) ? {
+            whatsappPhone: "", whatsappMaskedPhone: null, whatsappOptIn: false, whatsappTouched: true,
+          } : {}),
+        } : signer,
       ),
     );
   }
@@ -1160,6 +1243,9 @@ export function SignersShell({
                   }
                   onBlur={(field) => handleSignerBlur(signer.localId, field)}
                   accessCodeError={errorsBySignerId[signer.localId]?.accessCode}
+                  whatsappEnabled={record?.whatsapp?.enabled ?? false}
+                  whatsappApprovalAvailable={record?.whatsapp?.approvalAvailable ?? false}
+                  whatsappPhoneError={errorsBySignerId[signer.localId]?.whatsappPhone}
                   onChecksChange={(patch) =>
                     handleSignerChecksChange(signer.localId, patch)
                   }

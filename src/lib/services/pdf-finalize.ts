@@ -1713,6 +1713,7 @@ const BR_AUDIT_EVENT_LABELS: Record<AuditEventRecord["event"], string> = {
   declined: "Assinatura recusada",
   reminded_manual: "Lembrete manual",
   email_sent: "Registro de envio de e-mail",
+  whatsapp_invitation_outcome: "Resultado do convite por WhatsApp",
   completed: "Envelope concluído",
   voided: "Envelope cancelado",
   deadline_changed: "Prazo alterado",
@@ -2266,6 +2267,10 @@ function describeEventEvidence(event: AuditEventRecord): string[] {
         .filter(Boolean)
         .join(" "),
     );
+  }
+
+  if (event.event === "whatsapp_invitation_outcome") {
+    details.push(metadata.outcome === "accepted" ? "Aceito pelo WhatsApp; entrega não confirmada" : metadata.outcome === "failed" ? "Falha no envio por WhatsApp" : "Resultado desconhecido");
   }
 
   if (event.event === "signer_corrected") {

@@ -343,6 +343,9 @@ export function ReviewShell({
                             <p className="truncate text-sm text-(--secondary)">
                               {signer.email}
                             </p>
+                            <p className="mt-1 text-xs text-(--secondary)">
+                              Convite: e-mail{record.whatsapp?.recipients[signer.id]?.optedIn ? ` + WhatsApp (${record.whatsapp.recipients[signer.id]?.maskedPhone ?? "celular não disponível"})` : ""}
+                            </p>
                           </div>
                           <span
                             className="pill w-fit"

@@ -98,6 +98,8 @@ import {
 } from "./services/email.ts";
 import { withUserEmailLegalFooter } from "./services/email-legal-footer.ts";
 import { buildSigningInvitationEmail } from "./services/signing-invitation-email.ts";
+import { configuredWhatsAppRuntime, optionalWhatsAppAfterEmail, readEnvelopeWhatsAppPermissions, whatsappDraftView, whatsappSendProblem, type WhatsAppRuntime, type WhatsAppDraftView } from "./whatsapp-runtime.ts";
+import { draftWhatsAppRequestSchema, draftWhatsAppSignerSchema, resolveDraftWhatsAppPermission } from "./whatsapp-draft-contract.ts";
 import {
   findTypedValueTooLongForField,
   loadInstallSealer,
@@ -210,6 +212,8 @@ type CorrectSentEnvelopeSignerContext = {
 
 type CorrectSentEnvelopeSignerOptions = {
   database?: DbPool;
+  uiWhatsApp?: boolean;
+  whatsappRuntime?: WhatsAppRuntime | null;
   emailService?: EmailService;
   nowUnixTimestamp?: number;
 };
@@ -218,6 +222,7 @@ type ExpectedRecipient = { email: string; name: string };
 
 type SendDraftEnvelopeOptions = {
   database?: DbPool;
+  whatsappRuntime?: WhatsAppRuntime | null;
   /**
    * The people the caller confirmed. When given, the draft is sent only if
    * its signers, in signing order, and its copy recipients are exactly
@@ -397,6 +402,7 @@ export type ReviewSignerSummary = {
 };
 
 export type ReviewEnvelopeData = {
+  whatsapp?: WhatsAppDraftView;
   canSend: boolean;
   /**
    * The install's signing provider, when the sender may choose signatures
@@ -432,6 +438,7 @@ export type DraftSignerStepSigner = {
 };
 
 export type DraftSignerStepData = {
+  whatsapp?: WhatsAppDraftView;
   copyRecipients: readonly CopyRecipientRecord[];
   envelopeId: string;
   /** The most signers this install allows on one envelope. */
@@ -1857,6 +1864,8 @@ function buildTimelineDescription(event: AuditEventRecord): string {
       return `${targetLabel} confirmou sua identidade`;
     case "verification_failed":
       return `Código de identidade incorreto informado para ${targetLabel}`;
+    case "whatsapp_invitation_outcome":
+      return event.metadata?.outcome === "accepted" ? "Convite aceito pelo WhatsApp (entrega não confirmada)" : event.metadata?.outcome === "failed" ? "Falha no convite por WhatsApp" : "Status do convite por WhatsApp desconhecido";
     case "email_sent":
       return typeof event.metadata?.recipient === "string"
         ? `E-mail aceito para entrega a ${event.metadata.recipient}`
@@ -2355,6 +2364,7 @@ export async function getDraftSignerStepDataForUser(
     copyRecipients: await listCopyRecipientsForEnvelopeId(envelopeId, database),
     envelopeId,
     maxSigners: getMaxSignersPerEnvelope(),
+    whatsapp: whatsappDraftView(await readEnvelopeWhatsAppPermissions(envelopeId, database), configuredWhatsAppRuntime(), true),
     part11Mode: (await readStoredSettings(database))?.part11Mode ?? false,
     signers: (await listSignersForEnvelopeId(envelopeId, database)).map(
       (signer) => ({
@@ -2609,11 +2619,15 @@ export async function getReviewEnvelopeDataForUser(
   const hasApprovers = signers.some((signer) => signer.role === "approver");
   const approverProblem =
     hasApprovers && part11Mode ? PART11_APPROVER_MESSAGE : null;
+  const whatsappRows = await readEnvelopeWhatsAppPermissions(envelopeId, database);
+  const whatsappRuntime = configuredWhatsAppRuntime();
   const disabledReason =
-    signingOrderProblem ?? choiceProblem ?? approverProblem;
+    signingOrderProblem ?? choiceProblem ?? approverProblem ??
+    whatsappSendProblem(whatsappRows, whatsappRuntime, "email", part11Mode);
 
   return {
     canSend: !isEmpty && !disabledReason,
+    whatsapp: whatsappDraftView(whatsappRows, whatsappRuntime, false),
     // Approvers approve on SignuDoc's own page, so a signing provider is
     // not offered alongside them (see sendDraftEnvelope).
     signingProvider:
@@ -2753,7 +2767,7 @@ export async function sendDraftEnvelope(
   userId: string,
   envelopeId: string,
   input: SendDraftEnvelopeInput,
-  { database = getDb(), expectedRecipients }: SendDraftEnvelopeOptions = {},
+  { database = getDb(), expectedRecipients, whatsappRuntime = configuredWhatsAppRuntime() }: SendDraftEnvelopeOptions = {},
 ): Promise<SendDraftEnvelopeResult> {
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
@@ -3070,13 +3084,11 @@ export async function sendDraftEnvelope(
         [JSON.stringify(disclosureSnapshot), envelopeId],
       );
 
-      const selectedWhatsApp = await queryOne<{ selected: boolean }>(tx,
-        "SELECT EXISTS (SELECT 1 FROM signers WHERE envelope_id = $1 AND whatsapp_opt_in_at IS NOT NULL) AS selected",
-        [envelopeId],
+      const whatsappProblem = whatsappSendProblem(
+        await readEnvelopeWhatsAppPermissions(envelopeId, tx), whatsappRuntime,
+        delivery, disclosureSettings.part11Mode || part11,
       );
-      if (selectedWhatsApp?.selected) {
-        throw new EnvelopeMutationError("O envio por WhatsApp ainda não está habilitado nesta instalação.", 503);
-      }
+      if (whatsappProblem) throw new EnvelopeMutationError(whatsappProblem, 503);
 
       // The signers and fields were read and checked before this
       // transaction began. The update above holds the envelope's row,
@@ -3457,6 +3469,16 @@ export async function sendDraftEnvelope(
     );
   });
 
+  // The held envelope.sent webhook is already released; optional delivery
+  // must not delay it or change the first-email rollback behavior.
+  for (const signer of firstSigners) {
+    if (!invitationMessageIds.has(signer.id)) continue;
+    await optionalWhatsAppAfterEmail(whatsappRuntime, {
+      envelopeId, signerId: signer.id, email: signer.email, senderName: input.senderName,
+      signingUrl: issuedLinks.get(signer.id)!.url, purpose: "initial",
+    }, database);
+  }
+
   return sendEnvelopeResponseSchema.parse({
     envelopeId,
     expiresAt,
@@ -3610,10 +3632,14 @@ export async function correctSentEnvelopeSigner(
   {
     database = getDb(),
     emailService,
+    uiWhatsApp = false,
+    whatsappRuntime = configuredWhatsAppRuntime(),
     nowUnixTimestamp = Math.floor(Date.now() / 1000),
   }: CorrectSentEnvelopeSignerOptions = {},
 ): Promise<CorrectSentSignerResult> {
   const parsedInput = correctSentSignerSchema.parse(input);
+  const whatsappEdit = uiWhatsApp ? draftWhatsAppSignerSchema.parse(input) : {};
+  let secondaryInvitation: Parameters<typeof optionalWhatsAppAfterEmail>[1] | null = null;
 
   if (await isEmbeddedEnvelope(envelopeId, database, userId)) {
     throw new EnvelopeMutationError(EMBEDDED_SIGNER_CORRECTION_MESSAGE, 409);
@@ -3625,7 +3651,7 @@ export async function correctSentEnvelopeSigner(
   const branding = await getBranding();
   const emailAddresses = emailService ? null : await resolveEmailAddresses();
 
-  return withTransaction(async (tx) => {
+  const response = await withTransaction(async (tx) => {
     const envelope = await queryOne<{
       delivery: string;
       expiresAt: number | null;
@@ -3737,10 +3763,35 @@ export async function correctSentEnvelopeSigner(
     const nextName = parsedInput.name ?? signer.name;
     const nextEmail = parsedInput.email ?? signer.email;
 
-    if (
-      nextName === signer.name &&
-      nextEmail.toLowerCase() === signer.email.toLowerCase()
-    ) {
+    const identityChanged = nextName !== signer.name || nextEmail.toLowerCase() !== signer.email.toLowerCase();
+    const previous = (await readEnvelopeWhatsAppPermissions(envelopeId, tx)).find(row=>row.id===signerId);
+    const oldPermission = { phone: previous?.phone ?? null, optedInAt: previous?.optedInAt ?? null,
+      source: previous?.source === "sender_attestation" ? "sender_attestation" as const : null };
+    let permission;
+    try {
+      permission = resolveDraftWhatsAppPermission(oldPermission, whatsappEdit, {
+        enabled: whatsappRuntime !== null,
+        eligible: signer.role === "signer" || Boolean(whatsappRuntime?.transport.approvalTemplate),
+        identityChanged, now: nowUnixTimestamp,
+      });
+    } catch {
+      throw new EnvelopeMutationError("Confira o celular e a permissão de WhatsApp. O envio deve estar habilitado para este destinatário.", 400);
+    }
+    const permissionChanged = permission.phone !== oldPermission.phone ||
+      permission.optedInAt !== oldPermission.optedInAt || permission.source !== oldPermission.source;
+    // Revocation alone must not rotate a valid email link or send an
+    // unsolicited notice. The current revision is hidden from delivery UI.
+    if (!identityChanged && permissionChanged && permission.optedInAt === null) {
+      await tx.query(`
+        update signers set whatsapp_phone=null, whatsapp_opt_in_at=null, whatsapp_opt_in_source=null,
+          whatsapp_recipient_revision=whatsapp_recipient_revision+1, updated_at=$2
+        where id=$1 and envelope_id=$3
+      `, [signerId,nowUnixTimestamp,envelopeId]);
+      return correctSentSignerResponseSchema.parse({
+        email: signer.email, envelopeId, invitationSent:false, name:signer.name, signerId,
+      });
+    }
+    if (!identityChanged && !permissionChanged) {
       return correctSentSignerResponseSchema.parse({
         email: signer.email,
         envelopeId,
@@ -3805,9 +3856,9 @@ export async function correctSentEnvelopeSigner(
           name = $1,
           email = $2,
           whatsapp_recipient_revision = whatsapp_recipient_revision + 1,
-          whatsapp_phone = NULL,
-          whatsapp_opt_in_at = NULL,
-          whatsapp_opt_in_source = NULL,
+          whatsapp_phone = $9,
+          whatsapp_opt_in_at = $10,
+          whatsapp_opt_in_source = $11,
           signing_token_hash = $3,
           signing_token_expires_at = $4,
           last_notified_at = $5,
@@ -3830,6 +3881,7 @@ export async function correctSentEnvelopeSigner(
         nowUnixTimestamp,
         signerId,
         envelopeId,
+        permission.phone, permission.optedInAt, permission.source,
       ],
     );
 
@@ -3903,6 +3955,8 @@ export async function correctSentEnvelopeSigner(
         tx,
       );
 
+      secondaryInvitation = { envelopeId, signerId, email: nextEmail, senderName: context.senderName,
+        signingUrl: issuedLink.url, purpose: "correction" };
       return correctSentSignerResponseSchema.parse({
         email: nextEmail,
         envelopeId,
@@ -3941,6 +3995,8 @@ export async function correctSentEnvelopeSigner(
       signerId,
     });
   }, database);
+  if (secondaryInvitation) await optionalWhatsAppAfterEmail(whatsappRuntime, secondaryInvitation, database);
+  return response;
 }
 
 /**
@@ -4536,8 +4592,11 @@ export async function replaceDraftEnvelopeSigners(
   envelopeId: string,
   input: unknown,
   database: DbPool = getDb(),
+  options: { uiWhatsApp?: boolean; whatsappRuntime?: WhatsAppRuntime | null } = {},
 ): Promise<ReplaceDraftSignersResult> {
   const parsedInput = replaceSignersSchema.parse(input);
+  const whatsappEdits = options.uiWhatsApp ? draftWhatsAppRequestSchema.parse(input).signers : [];
+  const whatsappRuntime = options.whatsappRuntime === undefined ? configuredWhatsAppRuntime() : options.whatsappRuntime;
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
   if (!envelope) {
@@ -4652,6 +4711,7 @@ export async function replaceDraftEnvelopeSigners(
       signatureMeaning: signer.signatureMeaning,
       signOrder: index + 1,
       signingStep: signingSteps[index]!,
+      whatsappEdit: whatsappEdits[index],
     };
   });
 
@@ -4670,6 +4730,8 @@ export async function replaceDraftEnvelopeSigners(
       lockedSigners.map((signer) => [signer.id, signer.role ?? "signer"]),
     );
     const lockedSignerIdentity = new Map(lockedSigners.map(signer => [signer.id, signer]));
+    const whatsappBefore = new Map((await readEnvelopeWhatsAppPermissions(envelopeId, tx)).map(row => [row.id, row]));
+    const whatsappEligible = !(await readStoredSettings(tx))?.part11Mode && !await isEmbeddedEnvelope(envelopeId, tx, userId);
 
     // Reject a stale save whose signer ID existed in the pre-lock snapshot
     // but was removed concurrently before this transaction acquired the lock;
@@ -4805,6 +4867,30 @@ export async function replaceDraftEnvelopeSigners(
             signer.role,
           ],
         );
+      }
+      if (signer.whatsappEdit) {
+        const previous = whatsappBefore.get(signer.id);
+        const previousIdentity = lockedSignerIdentity.get(signer.id);
+        const identityChanged = !previousIdentity || previousIdentity.email.toLowerCase() !== signer.email.toLowerCase() ||
+          previousIdentity.name !== signer.name || previousRole !== signer.role;
+        try {
+          const permission = resolveDraftWhatsAppPermission(
+            { phone: previous?.phone ?? null, optedInAt: previous?.optedInAt ?? null,
+              source: previous?.source === "sender_attestation" ? "sender_attestation" : null },
+            signer.whatsappEdit,
+            { enabled: whatsappRuntime !== null, eligible: whatsappEligible &&
+                (signer.role === "signer" || Boolean(whatsappRuntime?.transport.approvalTemplate)),
+              identityChanged, now: updatedAt },
+          );
+          await tx.query(`
+            update signers set whatsapp_phone=$2, whatsapp_opt_in_at=$3, whatsapp_opt_in_source=$4,
+              whatsapp_recipient_revision=whatsapp_recipient_revision +
+                case when whatsapp_phone is distinct from $2 then 1 else 0 end
+            where id=$1 and envelope_id=$5
+          `, [signer.id, permission.phone, permission.optedInAt, permission.source, envelopeId]);
+        } catch {
+          throw new EnvelopeMutationError("Confira o celular e a permissão de WhatsApp. O envio deve estar habilitado para este destinatário.", 400);
+        }
       }
     }
 

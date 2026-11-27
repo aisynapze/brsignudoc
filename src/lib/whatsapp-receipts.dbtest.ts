@@ -12,6 +12,8 @@ import { createWhatsAppWebhookHandlers } from "./whatsapp-webhook.ts";
 import { saveDraftWhatsAppPermission, WhatsAppPermissionError } from "./whatsapp-permissions.ts";
 import { deliverWhatsAppAfterEmail } from "./whatsapp-delivery.ts";
 import { exportSignerData } from "./signer-data.ts";
+import { replaceDraftEnvelopeSigners } from "./envelopes.ts";
+import { optionalWhatsAppAfterEmail } from "./whatsapp-runtime.ts";
 
 let database: pg.Pool;
 const users: string[] = [];
@@ -172,4 +174,37 @@ test("signer export includes only current recipient revision metadata and no raw
   await database.query("update signers set whatsapp_recipient_revision=whatsapp_recipient_revision+1, whatsapp_phone=null, whatsapp_opt_in_at=null, whatsapp_opt_in_source=null where id=$1",[f.signerId]);
   const corrected=await exportSignerData(f.email,database);
   assert.equal(corrected.envelopes.find(e=>e.envelopeId===f.envelopeId)?.whatsapp,undefined);
+});
+
+test("UI-only draft write is atomic, opt-out works while disabled and non-owner cannot edit", async () => {
+  const f=await fixture("draft"), a=account();
+  const runtime={transport:{...a,graphVersion:"v27.0",accessToken:"fixture",appUrl:"https://sign.example.test",inviteTemplate:"fixture_sign"}};
+  const edit={id:f.signerId,name:"Recipient",email:f.email,whatsappPhone:"+55 16 91234-5678",
+    whatsappOptIn:{confirmed:true,source:"sender_attestation"}};
+  await assert.rejects(replaceDraftEnvelopeSigners("outsider",f.envelopeId,{signers:[edit]},database,{uiWhatsApp:true,whatsappRuntime:runtime}));
+  await assert.rejects(replaceDraftEnvelopeSigners(f.userId,f.envelopeId,{signers:[edit]},database,{uiWhatsApp:true,whatsappRuntime:null}));
+  await replaceDraftEnvelopeSigners(f.userId,f.envelopeId,{signers:[edit]},database);
+  const read=async()=> (await database.query("select whatsapp_phone,whatsapp_opt_in_at from signers where id=$1",[f.signerId])).rows[0];
+  assert.equal((await read()).whatsapp_phone,null);
+  await replaceDraftEnvelopeSigners(f.userId,f.envelopeId,{signers:[edit]},database,{uiWhatsApp:true,whatsappRuntime:runtime});
+  assert.equal((await read()).whatsapp_phone,"+5516912345678");
+  await replaceDraftEnvelopeSigners(f.userId,f.envelopeId,{signers:[{...edit,whatsappPhone:null,whatsappOptIn:null}]},database,{uiWhatsApp:true,whatsappRuntime:null});
+  assert.equal((await read()).whatsapp_phone,null);
+  assert.equal((await read()).whatsapp_opt_in_at,null);
+});
+
+test("optional channel outcome is recorded without raw link or phone and failure does not reject email",async()=>{
+  const f=await fixture(), a=account();
+  const input={envelopeId:f.envelopeId,signerId:f.signerId,email:f.email,
+    signingUrl:"https://sign.example.test/sign/"+f.issued.token,senderName:"Owner",purpose:"initial" as const};
+  const config={...a,graphVersion:"v27.0",accessToken:"fixture",appUrl:"https://sign.example.test",inviteTemplate:"fixture_sign"};
+  await optionalWhatsAppAfterEmail({transport:config,fetcher:async()=>new Response("fixture",{status:503})},input,database);
+  const rows=await listLatestWhatsAppAttemptsForOwner(f.userId,f.envelopeId,database);
+  assert.equal(rows[0]?.status,"unknown");
+  const events=await database.query("select metadata from audit_events where envelope_id=$1 and event='whatsapp_invitation_outcome'",[f.envelopeId]);
+  assert.equal(events.rowCount,1);
+  assert.equal(events.rows[0]?.metadata.outcome,"unknown");
+  assert.ok(!JSON.stringify(events.rows).includes(f.issued.token));
+  assert.ok(!JSON.stringify(events.rows).includes("5516912345678"));
+  assert.equal((await database.query("select status from envelopes where id=$1",[f.envelopeId])).rows[0]?.status,"sent");
 });

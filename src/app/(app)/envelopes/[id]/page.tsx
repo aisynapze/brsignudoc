@@ -14,6 +14,7 @@ import { getEnvelopeDetailDataForUser } from "@/lib/envelopes";
 import { formatBrUtcDate } from "@/lib/locale";
 import { listLatestWhatsAppAttemptsForOwner } from "@/lib/whatsapp-invites";
 import type { WhatsAppStatusView } from "@/lib/whatsapp-status-view";
+import { configuredWhatsAppRuntime, readEnvelopeWhatsAppPermissions, whatsappDraftView, type WhatsAppDraftView } from "@/lib/whatsapp-runtime";
 
 type EnvelopeDetailPageProps = {
   params: Promise<{
@@ -34,6 +35,7 @@ export default async function EnvelopeDetailPage({
   let ownerListView: "all" | "team" = "all";
   let scheduledDeletion: EnvelopeDeletionNotice | undefined;
   let whatsappStatuses: WhatsAppStatusView[] = [];
+  let whatsappPermissions: WhatsAppDraftView | undefined;
 
   try {
     const session = await getAuthSession();
@@ -47,6 +49,7 @@ export default async function EnvelopeDetailPage({
       : null;
     initialState = detailRecord ? undefined : "not-found";
     if (session && access?.viewerIsOwner && detailRecord) {
+      whatsappPermissions = whatsappDraftView(await readEnvelopeWhatsAppPermissions(id,getDb()), configuredWhatsAppRuntime(), false);
       whatsappStatuses = (await listLatestWhatsAppAttemptsForOwner(session.user.id, id, getDb())).map(
         ({ signerId, status, attemptedAt, sentAt, deliveredAt, readAt, failedAt }) =>
           ({ signerId, status, attemptedAt, sentAt, deliveredAt, readAt, failedAt }),
@@ -90,6 +93,7 @@ export default async function EnvelopeDetailPage({
       record={detailRecord ?? undefined}
       scheduledDeletion={scheduledDeletion}
       whatsappStatuses={whatsappStatuses}
+      whatsappPermissions={whatsappPermissions}
     />
   );
 }

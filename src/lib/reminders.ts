@@ -1,3 +1,4 @@
+import { configuredWhatsAppRuntime, optionalWhatsAppAfterEmail, type WhatsAppRuntime } from "./whatsapp-runtime.ts";
 import { type Branding } from "./branding.ts";
 import {
   formatDeadline,
@@ -117,6 +118,7 @@ type PersistedReminder = {
 
 type SendReminderOptions = {
   database?: DbPool;
+  whatsappRuntime?: WhatsAppRuntime | null;
   emailService?: EmailService;
   nowUnixTimestamp?: number;
 };
@@ -564,6 +566,7 @@ async function deliverReminder(
   kind: ReminderRequest["kind"],
   database: DbPool,
   emailService: EmailService,
+  whatsappRuntime: WhatsAppRuntime | null = null,
 ): Promise<void> {
   const template = kind === "automatic" ? "automatic_reminder" : "manual_nudge";
   let reminderMessageId: string | undefined;
@@ -674,6 +677,10 @@ async function deliverReminder(
     },
     database,
   );
+  if (kind === "manual") await optionalWhatsAppAfterEmail(whatsappRuntime, {
+    envelopeId: persisted.envelopeId, signerId: persisted.signerId, email: persisted.signerEmail,
+    senderName: persisted.senderName, signingUrl: persisted.issuedLink.url, purpose: "manual_reminder",
+  }, database);
 }
 
 export async function sendManualEnvelopeNudge(
@@ -683,6 +690,7 @@ export async function sendManualEnvelopeNudge(
   {
     database = getDb(),
     emailService,
+    whatsappRuntime = configuredWhatsAppRuntime(),
     nowUnixTimestamp = Math.floor(Date.now() / 1000),
   }: SendReminderOptions = {},
 ) {
@@ -749,7 +757,7 @@ export async function sendManualEnvelopeNudge(
     }
 
     try {
-      await deliverReminder(persisted, "manual", database, service);
+      await deliverReminder(persisted, "manual", database, service, whatsappRuntime);
       reminded.push(persisted);
     } catch (error) {
       // Put back as it was by deliverReminder. The others still go, and

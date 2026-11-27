@@ -36,6 +36,7 @@ export async function PUT(
       id,
       body,
       getDb(),
+      { uiWhatsApp: true },
     );
 
     return NextResponse.json(result, { status: 200 });

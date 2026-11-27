@@ -80,6 +80,7 @@ import {
   storeRecipientEnvelopeCertificatePdf,
 } from "./services/pdf-finalize.ts";
 import { buildSigningInvitationEmail } from "./services/signing-invitation-email.ts";
+import { configuredWhatsAppRuntime, optionalWhatsAppAfterEmail, type WhatsAppRuntime } from "./whatsapp-runtime.ts";
 import { readEmbedEvidence } from "./embedding.ts";
 import { issueSigningLink } from "./services/signing-links.ts";
 import { signingProviderById } from "./services/signing-providers.ts";
@@ -274,6 +275,7 @@ export type ProviderSignatureCompletion = {
 
 type SubmitSigningOptions = {
   database?: DbPool;
+  whatsappRuntime?: WhatsAppRuntime | null;
   emailService?: EmailService;
   /** Set when a signing provider signed: see provider-signing.ts. */
   providerSignature?: ProviderSignatureCompletion;
@@ -2755,6 +2757,7 @@ async function submitSigningOnce(
   {
     database = getDb(),
     emailService: givenEmailService,
+    whatsappRuntime = configuredWhatsAppRuntime(),
     providerSignature,
     requestMeta = {},
     storageService: givenStorageService,
@@ -3156,6 +3159,11 @@ async function submitSigningOnce(
             },
             database,
           );
+          await optionalWhatsAppAfterEmail(whatsappRuntime, {
+            envelopeId: context.envelope.id, signerId: nextSignerDelivery.id,
+            email: nextSignerDelivery.email, senderName: normalizeSenderName(context.sender),
+            signingUrl: nextSignerDelivery.url, purpose: "next_step",
+          }, database);
         } catch (error) {
           console.error(
             `Failed to send next signer invitation for envelope ${context.envelope.id} to ${nextSignerDelivery.email}:`,
