@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import pg from "pg";
+import { randomUUID } from "node:crypto";
+import { createBrazilianDraftDisclosureSnapshot } from "../src/lib/disclosure-snapshot";
+import { issueOpaqueToken } from "../src/lib/services/opaque-tokens";
 
 import {
   e2eDatabaseUrl,
@@ -598,6 +601,11 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       name: "Enviar este envelope?",
     });
 
+    await expect(confirmation.getByRole("button", { name: "Enviar agora" })).toBeDisabled();
+    const stale = await page.request.post(`/api/envelopes/${envelopeId}/send`, {
+      data: { permittedUseConfirmed: true, permittedUseVersion: "stale-m2-fixture", expiresInDays: 7, reminderIntervalDays: 2 },
+    });
+    expect(stale.status()).toBe(409);
     await confirmation.getByRole("checkbox").check();
     await confirmation.getByRole("button", { name: "Enviar agora" }).click();
 
@@ -632,6 +640,57 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       expect(result.rows[0]?.sectionCount).toBeGreaterThan(0);
     } finally {
       await snapshotDb.end();
+    }
+  });
+
+  await test.step("Brazilian disclosure browser acceptance uses an isolated synthetic snapshot", async () => {
+    const db = new pg.Client({ connectionString: e2eDatabaseUrl });
+    const fixture = randomUUID();
+    const slot = randomUUID();
+    const link = issueOpaqueToken({ expiresInSeconds: 600 });
+    const snapshot = createBrazilianDraftDisclosureSnapshot({
+      senderName: "Empresa de teste", contactAddress: "support@example.test",
+    });
+    const isolated = await browser.newContext();
+    await db.connect();
+    try {
+      // The real send above remains legacy. This synthetic snapshot is only
+      // a disposable browser fixture; it does not activate D02 or send mail.
+      await db.query(`INSERT INTO envelopes
+        (id,user_id,title,status,source_pdf_key,source_pdf_filename,source_pdf_size_bytes,page_count,source_pdf_hash,sent_at,disclosure_snapshot)
+        SELECT $1,user_id,'Fixture brasileira','sent',source_pdf_key,source_pdf_filename,source_pdf_size_bytes,page_count,source_pdf_hash,$3,$4::jsonb
+        FROM envelopes WHERE id=$2`, [fixture,envelopeId,link.iat,JSON.stringify(snapshot)]);
+      await db.query(`INSERT INTO signers
+        (id,envelope_id,name,email,sign_order,status,signing_token_hash,signing_token_expires_at,last_notified_at)
+        VALUES ($1,$2,'Fixture','br-consent-fixture@example.test',1,'notified',$3,$4,$5)`, [slot,fixture,link.tokenHash,link.exp,link.iat]);
+      await db.query(`INSERT INTO fields (id,envelope_id,signer_id,type,page,x,y,width,height)
+        VALUES ($1,$2,$3,'signature',1,0.1,0.1,0.2,0.1)`, [randomUUID(),fixture,slot]);
+      const signerPage = await isolated.newPage();
+      await signerPage.goto(`/sign/${link.token}`);
+      const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
+      await expect(consent.getByText(snapshot.statement)).toBeVisible();
+      await expect(consent.getByText("Não é uma autorização para receber mensagens de WhatsApp", { exact: false })).toBeVisible();
+      const consentUrl = `/api/signing/${link.token}/consent`;
+      const wrong = await isolated.request.post(consentUrl, {
+        data: { disclosureVersion: snapshot.version, disclosureDigest: "f".repeat(64) },
+      });
+      expect(wrong.status()).toBe(409);
+      await consent.getByRole("checkbox", { name: snapshot.statement }).check();
+      const response = signerPage.waitForResponse(r => r.url().endsWith("/consent") && r.request().method() === "POST");
+      await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+      const accepted = await response;
+      expect(accepted.status()).toBe(200);
+      expect(accepted.request().postDataJSON()).toEqual({ disclosureVersion: snapshot.version, disclosureDigest: snapshot.digest });
+      await expect(consent).toBeHidden();
+      const evidence = await db.query("SELECT metadata FROM audit_events WHERE envelope_id=$1 AND event='consented'", [fixture]);
+      expect(evidence.rows).toHaveLength(1);
+      expect(evidence.rows[0].metadata).toMatchObject({ disclosureDigest: snapshot.digest, statement: snapshot.statement });
+    } finally {
+      await isolated.close();
+      // Only remove fixture rows; its source file is referenced by the real envelope.
+      await db.query("DELETE FROM webhook_deliveries WHERE envelope_id=$1", [fixture]);
+      await db.query("DELETE FROM envelopes WHERE id=$1", [fixture]);
+      await db.end();
     }
   });
 

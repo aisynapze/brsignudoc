@@ -41,5 +41,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 | M2-10 | Reviewed restore manifest, protected-envelope exclusions, referenced-file allowlist, credential/retry invalidation, isolated recovery procedure | Disposable restore drill; independent register reconciliation |
 | M2-11 | Structured provider/transfer inventory, approval fingerprint and approved public rendering | Actual deployment inventory, transfer mechanisms and D02 approval |
 | M2-12 | Incident contact, Portuguese RCIS procedure and restricted record template | Named owner, approved procedures and tabletop |
-| M2-13 | Admin real-route browser coverage, draft non-publication, denied requests and rights UI, existing signer consent/verification browser paths | Execute browser acceptance; approved Brazilian release remains inactive |
+| M2-13 | Admin real-route browser coverage, draft non-publication, denied requests and rights UI, stale sender version and synthetic Brazilian signer digest acceptance, existing legacy consent/verification browser paths | Execute browser acceptance; approved Brazilian release remains inactive |
 | M2-14 | Real PostgreSQL restore exclusion and protected rollback fixtures, recipient correction export/erasure fixture, existing consent/profile negative tests | Execute disposable PostgreSQL cases; J02 remains open |
