@@ -137,7 +137,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/downloads/renew-download-button.tsx` | Pending source and line review |
 | `src/components/envelopes/envelope-detail-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/components/envelopes/interactive-placed-field.tsx` | Portuguese sender UI implemented; runtime evidence pending |
-| `src/components/envelopes/pdf-page-canvas.tsx` | Pending source and line review |
+| `src/components/envelopes/pdf-page-canvas.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/envelopes/prepare-live-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; shared PDF preview and choice validation messages pending |
 | `src/components/envelopes/review-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; legacy legal/Part 11 text preserved, remaining server error mapping pending |
 | `src/components/envelopes/signer-palette.ts` | Pending source and line review |
@@ -173,17 +173,17 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/settings/webhooks-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/setup/setup-shell.tsx` | Pending source and line review |
 | `src/components/shared/document-thumbnail.tsx` | Pending source and line review |
-| `src/components/shared/document-viewport.tsx` | Pending source and line review |
+| `src/components/shared/document-viewport.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/shared/form-shell.tsx` | Pending source and line review |
 | `src/components/shared/page-header.tsx` | Pending source and line review |
 | `src/components/shared/shell-state.ts` | Pending source and line review |
 | `src/components/shared/status-panel.tsx` | Pending source and line review |
 | `src/components/shared/step-indicator.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/signing/embed-parent-message.tsx` | Pending source and line review |
-| `src/components/signing/signer-verification-screen.tsx` | Pending source and line review |
-| `src/components/signing/signing-done-shell.tsx` | Pending source and line review |
-| `src/components/signing/signing-live-shell.tsx` | Pending source and line review |
-| `src/components/signing/signing-shell.tsx` | Pending source and line review |
+| `src/components/signing/signer-verification-screen.tsx` | Portuguese presentation implemented; runtime acceptance pending; raw verification errors remain pending |
+| `src/components/signing/signing-done-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending |
+| `src/components/signing/signing-live-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending; historical consent/Part 11 statements, drawn signature payload markers and remaining API errors preserved |
+| `src/components/signing/signing-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/signing/signing-state-screen.tsx` | Pending source and line review |
 | `src/components/templates/bulk-send-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending; CSV contract and legacy permitted-use text preserved |
 | `src/components/templates/save-template-dialog.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |

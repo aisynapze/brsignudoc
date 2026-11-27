@@ -14,3 +14,11 @@ for (const viewport of [
     await expect(page.getByLabel("PDF para conferência")).toBeVisible();
   });
 }
+
+test("an invalid signing link presents a Portuguese terminal screen", async ({ page }) => {
+  await page.goto("/sign/invalid-localization-fixture");
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await expect(page.getByRole("heading", { name: "Este link expirou" })).toBeVisible();
+  await expect(page.getByText("Solicite um novo link de assinatura ao remetente.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Finalizar" })).toHaveCount(0);
+});

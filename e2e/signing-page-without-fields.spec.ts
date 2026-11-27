@@ -65,23 +65,23 @@ test("a page with no fields for the signer stays readable", async ({
 
     await signerPage.goto(extractLink(invitation.text, "/sign/"));
 
-    const consent = signerPage.getByRole("dialog", { name: "Before you sign" });
+    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
 
     await consent
       .getByRole("checkbox", {
         name: "I agree to use electronic records and signatures",
       })
       .check();
-    await consent.getByRole("button", { name: "Agree and continue" }).click();
+    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
     await expect(consent).toBeHidden();
 
     // The page opens on the signer's field.
-    await expect(signerPage.getByText("Page 2 of 2")).toBeVisible();
-    await expect(signerPage.getByText("Current signer view")).toBeVisible();
+    await expect(signerPage.getByText("Página 2 de 2")).toBeVisible();
+    await expect(signerPage.getByText("Visão do signatário atual")).toBeVisible();
 
-    await signerPage.getByRole("button", { name: "Previous page" }).click();
-    await expect(signerPage.getByText("Page 1 of 2")).toBeVisible();
-    await expect(signerPage.getByText("No fields on this page")).toBeVisible();
+    await signerPage.getByRole("button", { name: "Página anterior" }).click();
+    await expect(signerPage.getByText("Página 1 de 2")).toBeVisible();
+    await expect(signerPage.getByText("Nenhum campo nesta página")).toBeVisible();
     await expect(
       signerPage.getByText("No signer fields on this page"),
     ).toHaveCount(0);

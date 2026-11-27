@@ -24,7 +24,7 @@ test("on a short phone the Field tools sheet keeps Done in view, and Escape clos
   await page.getByRole("button", { name: "Avançar →" }).click();
   await expect(page).toHaveURL(/\/prepare$/);
   await expect(
-    page.getByRole("img", { name: "Rendered PDF page 1" }),
+    page.getByRole("img", { name: "Página PDF renderizada 1" }),
   ).toBeVisible();
 
   // A short, narrow phone screen, as in the report.

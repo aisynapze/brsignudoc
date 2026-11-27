@@ -29,7 +29,7 @@ test("Back from Place fields keeps a field placed just before it", async ({
   await page.getByRole("button", { name: "Avançar →" }).click();
   await expect(page).toHaveURL(/\/prepare$/);
   await expect(
-    page.getByRole("img", { name: "Rendered PDF page 1" }),
+    page.getByRole("img", { name: "Página PDF renderizada 1" }),
   ).toBeVisible();
 
   const back = page.getByRole("link", { exact: true, name: "Voltar" });

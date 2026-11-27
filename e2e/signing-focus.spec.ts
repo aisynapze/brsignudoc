@@ -64,22 +64,22 @@ test("closing the signature dialog puts focus back on the field that opened it",
 
     await signerPage.goto(extractLink(invitation.text, "/sign/"));
 
-    const consent = signerPage.getByRole("dialog", { name: "Before you sign" });
+    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
 
     await consent
       .getByRole("checkbox", {
         name: "I agree to use electronic records and signatures",
       })
       .check();
-    await consent.getByRole("button", { name: "Agree and continue" }).click();
+    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
     await expect(consent).toBeHidden();
 
     const field = signerPage.getByRole("button", {
       exact: true,
-      name: "Signature",
+      name: "Assinatura",
     });
     const dialog = signerPage.getByRole("dialog", {
-      name: "Add your signature",
+      name: "Adicionar assinatura",
     });
 
     await field.focus();
@@ -100,7 +100,7 @@ test("closing the signature dialog puts focus back on the field that opened it",
 
     await field.focus();
     await signerPage.keyboard.press("Enter");
-    await dialog.getByRole("button", { name: "Apply signature" }).click();
+    await dialog.getByRole("button", { name: "Aplicar assinatura" }).click();
     await expect(dialog).toBeHidden();
     await expect(field).toBeFocused();
 

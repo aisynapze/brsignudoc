@@ -69,25 +69,25 @@ test("a signer is asked before a reload throws away what they entered", async ({
 
     await signerPage.goto(extractLink(invitation.text, "/sign/"));
 
-    const consent = signerPage.getByRole("dialog", { name: "Before you sign" });
+    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
 
     await consent
       .getByRole("checkbox", {
         name: "I agree to use electronic records and signatures",
       })
       .check();
-    await consent.getByRole("button", { name: "Agree and continue" }).click();
+    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
     await expect(consent).toBeHidden();
     await signerPage
-      .getByRole("button", { exact: true, name: "Signature" })
+      .getByRole("button", { exact: true, name: "Assinatura" })
       .click();
     await signerPage
-      .getByRole("dialog", { name: "Add your signature" })
-      .getByRole("button", { name: "Apply signature" })
+      .getByRole("dialog", { name: "Adicionar assinatura" })
+      .getByRole("button", { name: "Aplicar assinatura" })
       .click();
-    await signerPage.getByLabel("Enter text").fill(ANSWER);
+    await signerPage.getByLabel("Digite o texto").fill(ANSWER);
 
-    const finish = signerPage.getByRole("button", { name: "Finish" });
+    const finish = signerPage.getByRole("button", { name: "Finalizar" });
 
     await expect(finish).toBeEnabled();
 
@@ -104,14 +104,14 @@ test("a signer is asked before a reload throws away what they entered", async ({
     });
     await expect.poll(() => dialogTypes).toEqual(["beforeunload"]);
 
-    await expect(signerPage.getByLabel("Enter text")).toHaveValue(ANSWER);
+    await expect(signerPage.getByLabel("Digite o texto")).toHaveValue(ANSWER);
     await expect(finish).toBeEnabled();
 
     // Finishing leaves the page with no question asked.
     await finish.click();
     await signerPage
-      .getByRole("dialog", { name: "Finish signing?" })
-      .getByRole("button", { name: "Finish signing" })
+      .getByRole("dialog", { name: "Finalizar assinatura?" })
+      .getByRole("button", { name: "Finalizar assinatura" })
       .click();
     await expect(signerPage).toHaveURL(/\/sign\/[^/]+\/done/);
     await signerContext.close();
