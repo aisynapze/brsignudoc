@@ -10,6 +10,7 @@ import { EmbeddingPanel } from "@/components/settings/embedding-panel";
 import { Part11Panel } from "@/components/settings/part11-panel";
 import { PeoplePanel } from "@/components/settings/people-panel";
 import { SecurityPanel } from "@/components/settings/security-panel";
+import { BrLegalPanel } from "@/components/settings/br-legal-panel";
 import { SignerDataPanel } from "@/components/settings/signer-data-panel";
 import { TeamsPanel } from "@/components/settings/teams-panel";
 import { WebhooksPanel } from "@/components/settings/webhooks-panel";
@@ -614,6 +615,7 @@ export function OrganizationSettings({
 
         {!values.hosted ? <EmbeddingPanel /> : null}
 
+        <BrLegalPanel />
         <SignerDataPanel />
       </div>
     </section>

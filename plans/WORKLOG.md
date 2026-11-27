@@ -152,3 +152,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## 2026-11-27 — M2 legal and verification implementation slice
 
 - Add review-only versioned Brazilian disclosure snapshot fixture with digest and mutation tests; no production selection or change to legacy consent. Add a concrete Portuguese review package for terms, privacy, signer notice, assurance, accessibility, contact and retention decisions. Replace misleading GDPR-specific fallback signer notice with a Portuguese factual description, preserving configured privacy URL and hosted routing; does not assert controller role, legal basis or provider transfers. Add manual official ITI link with no automatic upload and independent hash-match browser regression. D02/J01 and J02/J03 remain open; no legal certification, no tests executed in repository, no CI dispatched. Review recipient correction export/erasure separately before release.
+
+## M2-01–06 — draft legal configuration
+
+- Add administrator-only legal profile persistence and UI with exact acknowledgment version, stale-save rejection and atomic audit digest. Drafts are not published or activated; D02 remains open. No tests or CI executed in this slice.
