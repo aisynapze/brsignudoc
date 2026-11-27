@@ -17,7 +17,13 @@ test("arrange selected fields as one undoable edit and keep it on reload", async
   await page.getByRole("button", { name: "Avançar →" }).click();
   await expect(page).toHaveURL(/\/prepare$/);
 
-  for (const [x, y] of [[0.25, 0.25], [0.65, 0.65]]) {
+  const tool = page.getByRole("button", { name: "Assinatura", exact: true });
+  const viewport = page.locator("[data-field-viewport]");
+  const bounds = await viewport.boundingBox();
+  expect(bounds).not.toBeNull();
+  await tool.dragTo(viewport, { targetPosition: { x: bounds!.width * 0.25, y: Math.min(bounds!.height * 0.25, 100) } });
+  await expect(page.locator('[data-placed-field="true"]')).toHaveCount(1);
+  for (const [x, y] of [[0.65, 0.65]]) {
     await page.getByRole("button", { name: "Assinatura", exact: true }).click();
     const target = page.getByLabel("Inserir Assinatura na página 1");
     const box = await target.boundingBox();

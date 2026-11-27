@@ -297,3 +297,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## #138 — composer interactions
 
 - Expose existing rich-editor commands: strike, checklist, justification, indent/outdent, clear format, hyperlinks, line spacing, date, decorative signature lines, horizontal rules, superscript/subscript and full table row/column/header/border operations. Use a controlled imported margin display, localize inserted date and signature lines, prevent stale saved ranges after replacement, block keyboard/drop edits during processing. New explicit scheme link validation; no external asset fetch, new dependency or persistence. Unit tests authored, browser/PDF acceptance pending.
+
+## #135 — compact desktop tool dock
+
+- Move desktop field tools to the sticky canvas toolbar, preserve the mobile sheet and click placement, add internal-only desktop drag/drop with captured page/signer context, no external drop insertion, cancellation cleanup and visual target outline. Keyboard activation places at page center. Reuse existing placement/history/revision contracts. Expand existing builder and composer browser regressions. Link editing preserves editor text formatting only; PDF URI annotations are not implemented, explicitly disclose in the UI. Exact link helper/test blobs 92fd1f72c411ba87e3d6d2728d789d0a7c862445 / 357f7c86295f795c6eb9f1f75ea9bc83802e2aa2 verified locally; Node 22.16.0 2/2 passed and isolated strict tsc passed. Browser and full app validation pending. No CI dispatched.

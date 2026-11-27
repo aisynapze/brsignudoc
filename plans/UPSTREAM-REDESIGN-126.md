@@ -69,3 +69,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - #133 shared controlled search input adapted to Documents, Contacts and People with explicit clear, keyboard Escape, preserved server search semantics, theme tokens and no duplicate shortcut binding. Browser acceptance pending.
 
 - #138: expose existing rich-edit commands through Portuguese controls, explicit link editing, accurate imported margins, and processing lock for keyboard/drop. Signature lines are decorative only; existing PDF handoff and signer-field lifecycle remain authoritative.
+
+- #135: compact sticky desktop dock, drag/drop with in-memory source and page/signer checks, keyboard-centered placement, existing mobile sheet. #138: editor hyperlink UI does not claim exported PDF annotation support. Both require browser verification.

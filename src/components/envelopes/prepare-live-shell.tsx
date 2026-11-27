@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
   type Dispatch,
+  type DragEvent as ReactDragEvent,
   type PointerEvent as ReactPointerEvent,
   type MutableRefObject,
   type RefObject,
@@ -490,6 +491,8 @@ function PrepareLiveShellContent({
   );
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [armedTool, setArmedTool] = useState<PrepareFieldType | null>(null);
+  const toolDragRef = useRef<{ tool: PrepareFieldType; signerId: string; page: number } | null>(null);
+  const [draggedTool, setDraggedTool] = useState<PrepareFieldType | null>(null);
   const [history, setHistory] = useState(() => startHistory<PrepareField[]>(initialFields));
   const fields = history.present;
   const historyRef = useRef(history);
@@ -583,6 +586,30 @@ function PrepareLiveShellContent({
   const pageFields = fields.filter((field) => field.page === activePage);
   const layoutIds = layoutSelection.page === activePage ? layoutSelection.ids.filter(id => pageFields.some(field => field.id === id)) : [];
   const layoutDisabled = isFieldInteracting || isContinuing || isLeaving;
+
+  function endToolDrag() {
+    toolDragRef.current = null;
+    setDraggedTool(null);
+  }
+
+  function startToolDrag(event: ReactDragEvent<HTMLButtonElement>, tool: PrepareFieldType) {
+    if (layoutDisabled || !selectedSignerId) { event.preventDefault(); return; }
+    toolDragRef.current = { tool, signerId: selectedSignerId, page: activePage };
+    event.dataTransfer.effectAllowed = "copy";
+    event.dataTransfer.setData("application/x-signudoc-field", tool);
+    setArmedTool(null);
+    setDraggedTool(tool);
+  }
+
+  function dropTool(event: ReactDragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    const source = toolDragRef.current;
+    endToolDrag();
+    if (!source || layoutDisabled || source.page !== activePage || event.dataTransfer.getData("application/x-signudoc-field") !== source.tool || !signers.some(signer => signer.id === source.signerId)) return;
+    placeField(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY, activePage, source.tool, fieldCounterRef, source.signerId, setArmedTool, setFields, setSelectedFieldId);
+    setSelectedSignerId(source.signerId);
+    setLayoutSelection({ page: activePage, ids: [] });
+  }
 
   function toggleLayoutField(id: string) {
     if (layoutDisabled) return;
@@ -1089,26 +1116,7 @@ function PrepareLiveShellContent({
       <div className="grid min-h-[calc(100vh-73px)] lg:grid-cols-[272px_minmax(0,1fr)_304px]">
         <aside className="hidden lg:block">
           <div className="sticky top-[4.5rem] flex max-h-[calc(100vh-4.5rem)] flex-col gap-4 overflow-y-auto py-5 pl-5">
-            <section className="panel space-y-3 rounded-[1.25rem] p-4">
-              <p className="section-eyebrow px-1">Campos</p>
-              <div className="grid gap-2">
-                {fieldTools.map((tool) => (
-                  <FieldToolButton
-                    isActive={armedTool === tool.type}
-                    key={tool.type}
-                    onSelect={() =>
-                      handleToolSelect(
-                        tool.type,
-                        setArmedTool,
-                        setSelectedFieldId,
-                        setIsMobileToolsOpen,
-                      )
-                    }
-                    tool={tool}
-                  />
-                ))}
-              </div>
-            </section>
+
 
             <section className="panel space-y-3 rounded-[1.25rem] p-4">
               <div className="flex items-center justify-between px-1">
@@ -1217,6 +1225,13 @@ function PrepareLiveShellContent({
                   saveState={saveState}
                 />
               </div>
+            </div>
+            <div className="mt-3 hidden flex-wrap items-center justify-center gap-1 border-t border-(--border) pt-2 lg:flex" role="group" aria-label="Ferramentas de campos">
+              {fieldTools.map(tool => {
+                const Icon = fieldToolIcons[tool.type];
+                return <Button key={tool.type} type="button" variant={armedTool === tool.type ? "default" : "ghost"} size="icon" aria-label={tool.label} aria-pressed={armedTool === tool.type} title={tool.label} disabled={layoutDisabled} draggable={!layoutDisabled} onDragStart={event => startToolDrag(event, tool.type)} onDragEnd={endToolDrag} onClick={() => { setLayoutSelection({ page: activePage, ids: [] }); handleToolSelect(tool.type, setArmedTool, setSelectedFieldId, setIsMobileToolsOpen); }}><Icon aria-hidden="true" /></Button>;
+              })}
+              <span className="basis-full text-center text-xs text-(--secondary)">Clique ou arraste um campo para o PDF.</span>
             </div>
             {duplicateIds.length ? <div role="group" aria-label="Ações dos campos" className="mt-3 flex flex-wrap items-center gap-2 border-t border-(--border) pt-3">
               <span className="mr-auto text-xs font-semibold text-(--secondary)">{duplicateIds.length} campo(s) selecionado(s)</span>
@@ -1335,8 +1350,10 @@ function PrepareLiveShellContent({
                   }}
                 >
                   <div
-                    className="relative overflow-hidden"
+                    className={`relative overflow-hidden ${draggedTool ? "ring-2 ring-inset ring-(--accent)" : ""}`}
                     data-field-viewport
+                    onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = toolDragRef.current && !layoutDisabled ? "copy" : "none"; }}
+                    onDrop={dropTool}
                     onPointerDown={(event) =>
                       clearSelectedFieldFromViewportClick(
                         event,
@@ -1358,8 +1375,10 @@ function PrepareLiveShellContent({
                         aria-label={`Inserir ${getFieldTool(armedTool).label} na página ${activePage}`}
                         className="absolute inset-0 z-10 cursor-copy bg-transparent"
                         onClick={(event) =>
-                          placeField(
-                            event,
+                          !layoutDisabled && placeField(
+                            event.currentTarget.getBoundingClientRect(),
+                            event.detail === 0 ? undefined : event.clientX,
+                            event.detail === 0 ? undefined : event.clientY,
                             activePage,
                             armedTool,
                             fieldCounterRef,
@@ -1369,6 +1388,7 @@ function PrepareLiveShellContent({
                             setSelectedFieldId,
                           )
                         }
+                        disabled={layoutDisabled}
                         type="button"
                       >
                         <span className="sr-only">
@@ -1434,6 +1454,7 @@ function PrepareLiveShellContent({
                     {snapGuides.x !== undefined ? <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-12 w-px bg-(--accent)" style={{ left: `${snapGuides.x * 100}%` }} /> : null}
                     {snapGuides.y !== undefined ? <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-12 h-px bg-(--accent)" style={{ top: `${snapGuides.y * 100}%` }} /> : null}
 
+                    {draggedTool ? <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-11 rounded-md border-2 border-dashed border-(--accent)" /> : null}
                     {armedTool ? (
                       <div className="pointer-events-none absolute inset-x-4 bottom-4 z-11 rounded-2xl bg-white/95 px-4 py-3 shadow-(--shadow-lift) ring-1 ring-[rgb(var(--accent-rgb)/0.18)] sm:inset-x-6 sm:bottom-6">
                         <p className="text-[0.8125rem] font-bold text-(--accent-ink)">
@@ -1517,14 +1538,11 @@ function PrepareLiveShellContent({
         <MobileFieldToolsSheet
           armedTool={armedTool}
           onClose={() => setIsMobileToolsOpen(false)}
-          onSelectTool={(tool) =>
-            handleToolSelect(
-              tool,
-              setArmedTool,
-              setSelectedFieldId,
-              setIsMobileToolsOpen,
-            )
-          }
+          onSelectTool={(tool) => {
+            if (layoutDisabled) return;
+            setLayoutSelection({ page: activePage, ids: [] });
+            handleToolSelect(tool, setArmedTool, setSelectedFieldId, setIsMobileToolsOpen);
+          }}
           returnFocusRef={openMobileToolsRef}
         />
       ) : null}
@@ -2113,7 +2131,9 @@ function handleToolSelect(
 }
 
 function placeField(
-  event: MouseEvent<HTMLButtonElement>,
+  pageRect: Pick<DOMRect, "left" | "top" | "width" | "height">,
+  clientX: number | undefined,
+  clientY: number | undefined,
   activePage: number,
   armedTool: PrepareFieldType,
   fieldCounterRef: MutableRefObject<number>,
@@ -2122,11 +2142,11 @@ function placeField(
   setFields: Dispatch<SetStateAction<PrepareField[]>>,
   setSelectedFieldId: Dispatch<SetStateAction<string | null>>,
 ) {
-  const pageRect = event.currentTarget.getBoundingClientRect();
+  if (pageRect.width <= 0 || pageRect.height <= 0 || !selectedSignerId) return;
   const tool = getFieldTool(armedTool);
   const nextRect = placeFieldAtViewportPoint({
-    clientX: event.clientX - pageRect.left,
-    clientY: event.clientY - pageRect.top,
+    clientX: clientX === undefined ? pageRect.width / 2 : clientX - pageRect.left,
+    clientY: clientY === undefined ? pageRect.height / 2 : clientY - pageRect.top,
     fieldHeight: tool.defaultHeight,
     fieldWidth: tool.defaultWidth,
     viewportHeight: pageRect.height,

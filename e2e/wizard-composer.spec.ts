@@ -8,6 +8,17 @@ test("compose a PDF and create a role-only template without sending it", async (
   await page.getByRole("button", {name:"Escrever ou importar documento"}).click();
   await page.getByLabel("Título do documento").fill("Modelo de teste");
   await page.getByRole("textbox", {name:"Conteúdo do documento"}).fill("Contrato de prestação de serviços.\nSão Paulo, Brasil.");
+  await page.getByRole("textbox", {name:"Conteúdo do documento"}).press("End");
+  await page.getByRole("button", {name:"Inserir ou editar link"}).click();
+  await page.getByLabel("Endereço do link").fill("javascript:alert(1)");
+  await page.getByRole("button", {name:"Aplicar link"}).click();
+  await expect(page.getByText("Informe um endereço https://, http://, mailto: ou tel: válido.")).toBeVisible();
+  await page.getByLabel("Endereço do link").fill("https://example.com");
+  await page.getByRole("button", {name:"Aplicar link"}).click();
+  await expect(page.getByRole("textbox", {name:"Conteúdo do documento"}).locator("a")).toHaveAttribute("href", "https://example.com/");
+  await page.getByText("Mais opções de edição", {exact:true}).click();
+  await page.getByRole("button", {name:"Linhas para assinatura", exact:true}).click();
+  await expect(page.getByRole("textbox", {name:"Conteúdo do documento"})).toContainText("Nome completo");
   await page.getByRole("button", {name:"Gerar PDF para revisão"}).click();
   await expect(page.getByRole("region",{name:"PDF gerado"})).toBeVisible();
   await page.getByRole("button",{name:"Usar este PDF"}).click();

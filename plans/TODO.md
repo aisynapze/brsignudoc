@@ -68,3 +68,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - #133 shared search input adapted to three real consumers; focused browser/accessibility acceptance pending.
 
 - #138 composer editing controls expanded; focused link and browser/PDF acceptance pending.
+
+- #135 compact desktop tool dock, internal drag/drop and keyboard-centered placement implemented; browser acceptance pending. Composer URI annotations remain outside this source batch; do not claim clickable PDF links.
