@@ -30,6 +30,8 @@ import {
   deleteTemplate,
   getUseTemplateDataForUser,
   listTemplatesForUser,
+  renameTemplate,
+  getTemplateDocumentForUser,
   MAX_TEMPLATES_PER_USER,
   saveEnvelopeAsTemplate,
   TemplateError,
@@ -771,4 +773,17 @@ test("a template saved while its account is being deleted leaves no document beh
       .rowCount,
     0,
   );
+});
+
+
+test("template rename and original PDF are owner scoped", async () => {
+  const owner = await createUser(), outsider = await createUser();
+  const { envelopeId } = await createPreparedDraft(owner);
+  const template = await saveEnvelopeAsTemplate(owner, envelopeId, { name: "Original" }, { database, storageService });
+  await assert.rejects(renameTemplate(outsider, template.id, "Foreign", database), assertTemplateError(404));
+  await assert.rejects(getTemplateDocumentForUser(outsider, template.id, {database,storageService}), assertTemplateError(404));
+  await assert.rejects(renameTemplate(owner, template.id, " ", database), assertTemplateError(400));
+  assert.equal((await renameTemplate(owner, template.id, " Renomeado ", database)).name, "Renomeado");
+  assert.equal((await getUseTemplateDataForUser(owner, template.id, database))?.name, "Renomeado");
+  assert.deepEqual((await getTemplateDocumentForUser(owner, template.id, { database, storageService })).body, sourcePdf);
 });

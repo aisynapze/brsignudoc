@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -29,6 +30,8 @@ export function TemplatesShell({
   templates = [],
 }: TemplatesShellProps) {
   const router = useRouter();
+  const [search, setSearch] = useState("");
+  const filtered = templates.filter(template => [template.name, ...template.roleNames].some(value => value.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))));
   const [pendingDelete, setPendingDelete] = useState<TemplateListItem | null>(
     null,
   );
@@ -84,6 +87,7 @@ export function TemplatesShell({
   return (
     <div className="space-y-5">
       <PageHeader description={pageDescription} title="Modelos" />
+      {templates.length ? <label className="block max-w-md text-sm font-medium">Pesquisar modelos<input type="search" className="field-input mt-1 w-full" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Nome do modelo ou participante" /></label> : null}
 
       {templates.length === 0 ? (
         <section
@@ -113,15 +117,16 @@ export function TemplatesShell({
           data-animate="enter"
           data-animate-delay="1"
         >
+          {filtered.length === 0 ? <p role="status" className="py-8 text-center text-sm text-(--secondary)">Nenhum modelo corresponde à busca.</p> : null}
           <ul className="space-y-3">
-            {templates.map((template) => (
+            {filtered.map((template) => (
               <li
                 className="well flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
                 key={template.id}
               >
                 <div className="min-w-0 space-y-2">
-                  <h2 className="truncate text-[1.0625rem] font-extrabold text-(--fg)">
-                    {template.name}
+                  <h2 className="break-words text-[1.0625rem] font-semibold text-(--fg)">
+                    <Link href={`/templates/${template.id}`} className="hover:underline">{template.name}</Link>
                   </h2>
                   <p className="text-sm leading-6 text-(--secondary)">
                     {template.pageCountLabel} · {template.fieldCountLabel} ·

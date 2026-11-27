@@ -29,6 +29,7 @@ import { fieldPlacementListSchema } from "./schemas/field.ts";
 import {
   saveTemplateSchema,
   templateRolesSchema,
+  templateNameSchema,
   useTemplateSchema,
   type TemplateRole,
 } from "./schemas/template.ts";
@@ -767,4 +768,25 @@ export async function deleteTemplate(
     templateId,
     userId,
   ]);
+}
+
+/** Names and original files are owner-scoped, including administrators. */
+export async function renameTemplate(userId: string, templateId: string, name: unknown, database: DbExecutor = getDb()): Promise<SavedTemplate> {
+  const parsed = templateNameSchema.safeParse(name);
+  if (!parsed.success) throw new TemplateError("Informe um nome de modelo válido (até 160 caracteres).", 400);
+  const updated = await queryOne<SavedTemplate>(database, "UPDATE templates SET name = $3 WHERE id = $1 AND user_id = $2 RETURNING id, name", [templateId, userId, parsed.data]);
+  if (!updated) throw new TemplateError("Modelo não encontrado.", 404);
+  return updated;
+}
+
+export async function getTemplateDocumentForUser(userId: string, templateId: string, { database = getDb(), storageService }: TemplateOptions = {}) {
+  const template = await getTemplateRow(userId, templateId, database);
+  if (!template) throw new TemplateError("Modelo não encontrado.", 404);
+  try {
+    const object = await (storageService ?? createStorageService()).getObject(template.sourcePdfKey);
+    return { body: object.body, filename: template.sourcePdfFilename };
+  } catch (error) {
+    if (error instanceof StorageObjectNotFoundError) throw new TemplateError("Documento do modelo não encontrado.", 404);
+    throw new TemplateError("Não foi possível carregar o documento do modelo.", 503);
+  }
 }
