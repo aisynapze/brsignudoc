@@ -12,6 +12,7 @@ import {
   ENVELOPE_TITLE_REQUIRED_MESSAGE,
   ENVELOPE_TITLE_TOO_LONG_MESSAGE,
   getEnvelopeTitleLengthError,
+  localizeUploadMessage,
   suggestEnvelopeTitle,
   validateEnvelopeTitle,
 } from "./upload-validation.ts";
@@ -198,4 +199,24 @@ test("non-file upload, direct-upload, rate-limit, and server errors keep the sel
       target: "upload",
     },
   );
+});
+
+test("Portuguese upload errors preserve classification and selected-file behavior", () => {
+  const title = classifyEnvelopeCreateFailure({
+    error: "Envelope title must be 160 characters or fewer.",
+    status: 400,
+  });
+  assert.equal(title.target, "title");
+  assert.equal(title.clearSelectedFile, false);
+  assert.equal(
+    localizeUploadMessage(title.message),
+    "O título deve ter no máximo 160 caracteres.",
+  );
+  const locked = classifyEnvelopeCreateFailure({
+    error: "This PDF is password-protected or encrypted. Please upload an unlocked PDF.",
+    status: 400,
+  });
+  assert.equal(locked.target, "upload");
+  assert.equal(locked.clearSelectedFile, true);
+  assert.match(localizeUploadMessage(locked.message), /PDF desbloqueado/);
 });

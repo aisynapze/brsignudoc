@@ -23,7 +23,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/(auth)/signup/page.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/app/(auth)/two-step-setup/page.tsx` | Pending source and line review |
 | `src/app/(canvas)/envelopes/[id]/prepare/page.tsx` | Pending source and line review |
-| `src/app/(canvas)/error.tsx` | Pending source and line review |
+| `src/app/(canvas)/error.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/app/(canvas)/layout.tsx` | Pending source and line review |
 | `src/app/(canvas)/loading.tsx` | Pending source and line review |
 | `src/app/accessibility/page.tsx` | Pending source and line review |
@@ -136,13 +136,13 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/dashboard/dashboard-shell.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/downloads/renew-download-button.tsx` | Pending source and line review |
 | `src/components/envelopes/envelope-detail-shell.tsx` | Pending source and line review |
-| `src/components/envelopes/interactive-placed-field.tsx` | Pending source and line review |
+| `src/components/envelopes/interactive-placed-field.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/envelopes/pdf-page-canvas.tsx` | Pending source and line review |
-| `src/components/envelopes/prepare-live-shell.tsx` | Pending source and line review |
-| `src/components/envelopes/review-shell.tsx` | Pending source and line review |
+| `src/components/envelopes/prepare-live-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; shared PDF preview and choice validation messages pending |
+| `src/components/envelopes/review-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; legacy legal/Part 11 text preserved, remaining server error mapping pending |
 | `src/components/envelopes/signer-palette.ts` | Pending source and line review |
-| `src/components/envelopes/signers-shell.tsx` | Pending source and line review |
-| `src/components/envelopes/upload-shell.tsx` | Pending source and line review |
+| `src/components/envelopes/signers-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; legacy legal/Part 11 text preserved, remaining server error mapping pending |
+| `src/components/envelopes/upload-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/landing/dashboard-preview.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/landing/landing-session-actions.tsx` | Pending source and line review |
 | `src/components/landing/landing-shell.tsx` | Pending source and line review |
@@ -150,7 +150,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/layout/auth-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/layout/brand.tsx` | Reviewed; dynamic configured brand, no layout change |
 | `src/components/layout/branding-provider.tsx` | Pending source and line review |
-| `src/components/layout/canvas-shell.tsx` | Pending source and line review |
+| `src/components/layout/canvas-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/layout/legal-inline-text.tsx` | Pending source and line review |
 | `src/components/layout/nav-items.tsx` | Navigation labels updated; browser checks pending |
 | `src/components/layout/public-document-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
@@ -178,7 +178,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/shared/page-header.tsx` | Pending source and line review |
 | `src/components/shared/shell-state.ts` | Pending source and line review |
 | `src/components/shared/status-panel.tsx` | Pending source and line review |
-| `src/components/shared/step-indicator.tsx` | Pending source and line review |
+| `src/components/shared/step-indicator.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/signing/embed-parent-message.tsx` | Pending source and line review |
 | `src/components/signing/signer-verification-screen.tsx` | Pending source and line review |
 | `src/components/signing/signing-done-shell.tsx` | Pending source and line review |
@@ -346,7 +346,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/text-truncate.ts` | Pending source and line review |
 | `src/lib/two-factor-view.ts` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/lib/types/domain.ts` | Pending source and line review |
-| `src/lib/upload-validation.ts` | Pending source and line review |
+| `src/lib/upload-validation.ts` | Portuguese sender UI implemented; runtime evidence pending; original classifier/API strings retained |
 | `src/lib/utils/canonical-json.ts` | Pending source and line review |
 | `src/lib/utils/env.ts` | Pending source and line review |
 | `src/lib/utils/html.ts` | Pending source and line review |

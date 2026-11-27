@@ -36,3 +36,6 @@ export function formatBrCount(
 ): string {
   return `${numberFormatter.format(count)} ${count === 1 ? singular : plural}`;
 }
+
+// Display labels for the existing four-step sender workflow.
+export const BR_ENVELOPE_STEPS = ["Enviar", "Signatários", "Inserir campos", "Revisar"];

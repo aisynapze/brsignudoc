@@ -180,3 +180,37 @@ export function classifyEnvelopeCreateFailure(input: {
     target: "upload",
   };
 }
+
+/** Translate recognized upload errors only after the existing classifier runs. */
+export function localizeUploadMessage(message: string): string {
+  switch (message.trim().toLowerCase()) {
+    case ENVELOPE_TITLE_REQUIRED_MESSAGE.toLowerCase():
+      return "Informe o título do envelope.";
+    case ENVELOPE_TITLE_TOO_LONG_MESSAGE.toLowerCase():
+      return `O título deve ter no máximo ${ENVELOPE_TITLE_MAX_LENGTH} caracteres.`;
+    case ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE.toLowerCase():
+      return `Limite de ${ENVELOPE_TITLE_MAX_LENGTH} caracteres atingido.`;
+    case "this pdf is password-protected or encrypted. please upload an unlocked pdf.":
+      return "O PDF está protegido por senha ou criptografia. Envie um PDF desbloqueado.";
+    case "we couldn't render this pdf in the editor. please export it as a standard pdf and try again.":
+      return "Não foi possível exibir o PDF no editor. Exporte-o como um PDF padrão e tente novamente.";
+    case "only pdf files are supported. please upload a valid pdf.":
+      return "Somente arquivos PDF são aceitos. Envie um PDF válido.";
+    case "this file exceeds the 20 mb limit.":
+      return "O arquivo excede o limite de 20 MB.";
+    case `this pdf has more than ${MAX_PDF_PAGES} pages. split it into smaller documents.`:
+      return `O PDF tem mais de ${MAX_PDF_PAGES} páginas. Divida-o em documentos menores.`;
+    case "we couldn't read this pdf. please upload a valid file.":
+      return "Não foi possível ler o PDF. Envie um arquivo válido.";
+    case "this pdf uses an unsupported format. please export it as a standard pdf.":
+      return "O formato do PDF não é aceito. Exporte-o como um PDF padrão.";
+    case "a pdf file is required.":
+      return "É necessário enviar um arquivo PDF.";
+    case "the upload could not be read. choose the pdf again and retry.":
+      return "Não foi possível ler o envio. Selecione novamente o PDF e tente outra vez.";
+    case DEFAULT_CREATE_ERROR_MESSAGE.toLowerCase():
+      return "Algo deu errado. Tente novamente.";
+    default:
+      return message;
+  }
+}

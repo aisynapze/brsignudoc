@@ -411,10 +411,10 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     const pdfPath = await writeSamplePdf(testInfo.outputPath("sample.pdf"));
 
     await page.goto("/envelopes/new");
-    await page.getByLabel("Envelope title").fill(ENVELOPE_TITLE);
-    await page.getByLabel("Upload PDF").setInputFiles(pdfPath);
+    await page.getByLabel("Título do envelope").fill(ENVELOPE_TITLE);
+    await page.getByLabel("Enviar PDF").setInputFiles(pdfPath);
     await expect(page.getByText("sample.pdf")).toBeVisible();
-    await page.getByRole("button", { name: "Next ->" }).click();
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
 
     envelopeId = /\/envelopes\/([^/]+)\/signers$/.exec(page.url())?.[1] ?? "";
@@ -422,26 +422,26 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
   });
 
   await test.step("add a signer", async () => {
-    await page.getByLabel("Signer 1 name").fill("Riley Recipient");
-    await page.getByLabel("Signer 1 email").fill(signerEmail);
+    await page.getByLabel("Nome do signatário 1").fill("Riley Recipient");
+    await page.getByLabel("E-mail do signatário 1").fill(signerEmail);
     // Someone who gets the finished document without signing it.
-    await page.getByRole("button", { name: "+ Add a copy recipient" }).click();
-    await page.getByLabel("Copy recipient 1 name").fill("Casey Copy");
-    await page.getByLabel("Copy recipient 1 email").fill(copyEmail);
+    await page.getByRole("button", { name: "+ Adicionar destinatário de cópia" }).click();
+    await page.getByLabel("Nome do destinatário de cópia 1").fill("Casey Copy");
+    await page.getByLabel("E-mail do destinatário de cópia 1").fill(copyEmail);
 
     // One extra check per signer. Each choice is saved, read back, and
     // replaced by the next one; the recipient later signs with no check,
     // which shows the server dropped the earlier ones.
-    const accessCode = page.getByLabel("Signer 1 access code");
+    const accessCode = page.getByLabel("Código de acesso do signatário 1");
     const choice = (label: string) =>
-      page.getByLabel(`Signer 1 check: ${label}`);
-    const none = choice("No extra check");
+      page.getByLabel(`Verificação do signatário 1: ${label}`);
+    const none = choice("Sem verificação adicional");
     const emailCode = choice(
-      "Email them a one-time code when they open the link",
+      "Enviar um código de uso único por e-mail ao abrir o link",
     );
-    const ownCode = choice("Ask for an access code you give them yourself");
+    const ownCode = choice("Solicitar um código de acesso fornecido por você");
     const saveAndReopen = async () => {
-      await page.getByRole("button", { name: "Next →" }).click();
+      await page.getByRole("button", { name: "Avançar →" }).click();
       await expect(page).toHaveURL(/\/prepare$/);
       await page.goto(`/envelopes/${envelopeId}/signers`);
     };
@@ -453,13 +453,13 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await expect(accessCode).toBeVisible();
     // Picking an access code without typing one blocks the next step.
     await expect(
-      page.getByText("Type the code you will give them"),
+      page.getByText("Informe o código que será fornecido ao signatário"),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Next →" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Avançar →" })).toBeDisabled();
     await accessCode.fill("4444");
     await saveAndReopen();
     await expect(ownCode).toBeChecked();
-    await expect(page.getByText("(a code is set;")).toBeVisible();
+    await expect(page.getByText("(há um código definido;")).toBeVisible();
 
     await emailCode.check();
     await expect(accessCode).toHaveCount(0);
@@ -470,7 +470,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await none.check();
     await saveAndReopen();
     await expect(none).toBeChecked();
-    await page.getByRole("button", { name: "Next →" }).click();
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/prepare$/);
   });
 
@@ -478,9 +478,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await expect(
       page.getByRole("img", { name: "Rendered PDF page 1" }),
     ).toBeVisible();
-    await page.getByRole("button", { exact: true, name: "Signature" }).click();
+    await page.getByRole("button", { exact: true, name: "Assinatura" }).click();
 
-    const placementTarget = page.getByLabel("Place Signature on page 1");
+    const placementTarget = page.getByLabel("Inserir Assinatura na página 1");
     const box = await placementTarget.boundingBox();
 
     expect(box).not.toBeNull();
@@ -488,57 +488,57 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       position: { x: box!.width * 0.3, y: box!.height * 0.7 },
     });
     await expect(
-      page.getByRole("button", { name: "Riley Recipient · Sign" }),
+      page.getByRole("button", { name: "Riley Recipient · Assinar" }),
     ).toBeVisible();
-    await expect(page.getByText("Signature ready")).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText("Saved");
+    await expect(page.getByText("Assinatura pronta")).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("Salvo");
 
     // One of each field the signer answers by typing a number or choosing.
     const placeField = async (tool: string, x: number, y: number) => {
       await page.getByRole("button", { exact: true, name: tool }).click();
-      await page.getByLabel(`Place ${tool} on page 1`).click({
+      await page.getByLabel(`Inserir ${tool} na página 1`).click({
         position: { x: box!.width * x, y: box!.height * y },
       });
     };
 
-    await placeField("Number", 0.25, 0.3);
-    await placeField("Dropdown", 0.5, 0.3);
+    await placeField("Número", 0.25, 0.3);
+    await placeField("Lista suspensa", 0.5, 0.3);
 
     // Until a dropdown has choices the draft is saved but cannot go on.
-    await expect(page.getByRole("button", { name: "Next →" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Avançar →" })).toBeDisabled();
     await page
-      .getByRole("textbox", { name: "Choices" })
+      .getByRole("textbox", { name: "Opções" })
       .fill("Monthly\nYearly");
 
     // The field editor is on the page twice, for narrow and for wide
     // windows. The one that was not typed in shows what was saved, so
     // typing in it after the window changes width cannot undo the choices.
     await page.setViewportSize({ height: 900, width: 800 });
-    await expect(page.getByRole("textbox", { name: "Choices" })).toHaveValue(
+    await expect(page.getByRole("textbox", { name: "Opções" })).toHaveValue(
       "Monthly\nYearly",
     );
     await page.setViewportSize({ height: 900, width: 1440 });
-    await expect(page.getByRole("textbox", { name: "Choices" })).toHaveValue(
+    await expect(page.getByRole("textbox", { name: "Opções" })).toHaveValue(
       "Monthly\nYearly",
     );
 
-    await placeField("Radio button", 0.25, 0.4);
+    await placeField("Botão de opção", 0.25, 0.4);
     await page
-      .getByRole("textbox", { name: "What this button means" })
+      .getByRole("textbox", { name: "Significado desta opção" })
       .fill("Yes");
     await page
-      .getByRole("button", { name: "+ Add a button to this group" })
+      .getByRole("button", { name: "+ Adicionar opção ao grupo" })
       .click();
     await page
-      .getByRole("textbox", { name: "What this button means" })
+      .getByRole("textbox", { name: "Significado desta opção" })
       .fill("No");
     await page.setViewportSize({ height: 900, width: 800 });
     await expect(
-      page.getByRole("textbox", { name: "What this button means" }),
+      page.getByRole("textbox", { name: "Significado desta opção" }),
     ).toHaveValue("No");
     await page.setViewportSize({ height: 900, width: 1440 });
-    await expect(page.getByRole("button", { name: "Next →" })).toBeEnabled();
-    await page.getByRole("button", { name: "Next →" }).click();
+    await expect(page.getByRole("button", { name: "Avançar →" })).toBeEnabled();
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/review$/);
   });
 
@@ -547,16 +547,16 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       page.getByRole("heading", { name: ENVELOPE_TITLE }),
     ).toBeVisible();
     // The sender decides how long signers get and how often to nudge them.
-    await page.getByLabel("Signing deadline").selectOption("7");
-    await page.getByLabel("Automatic reminders").selectOption("2");
-    await page.getByRole("button", { name: "Send envelope" }).click();
+    await page.getByLabel("Prazo para assinatura").selectOption("7");
+    await page.getByLabel("Lembretes automáticos").selectOption("2");
+    await page.getByRole("button", { name: "Enviar envelope" }).click();
 
     const confirmation = page.getByRole("dialog", {
-      name: "Send this envelope?",
+      name: "Enviar este envelope?",
     });
 
     await confirmation.getByRole("checkbox").check();
-    await confirmation.getByRole("button", { name: "Send now" }).click();
+    await confirmation.getByRole("button", { name: "Enviar agora" }).click();
 
     await expect(page).toHaveURL(new RegExp(`/envelopes/${envelopeId}$`));
     await expect(page.getByText(/^Expires .+\.$/)).toBeVisible();
@@ -798,9 +798,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       page.getByRole("heading", { name: "Works agreement, phase 2" }),
     ).toBeVisible();
     await expect(page.getByText("Sasha Second")).toBeVisible();
-    await expect(page.getByText("(4 fields)")).toBeVisible();
+    await expect(page.getByText("(4 campos)")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Send envelope" }),
+      page.getByRole("button", { name: "Enviar envelope" }),
     ).toBeEnabled();
   });
 
@@ -967,45 +967,45 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
     const pdfPath = await writeSamplePdf(testInfo.outputPath("batch.pdf"));
 
     await page.goto("/envelopes/new");
-    await page.getByLabel("Envelope title").fill("Batch record 42");
-    await page.getByLabel("Upload PDF").setInputFiles(pdfPath);
-    await page.getByRole("button", { name: "Next ->" }).click();
+    await page.getByLabel("Título do envelope").fill("Batch record 42");
+    await page.getByLabel("Enviar PDF").setInputFiles(pdfPath);
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
     envelopeId = /\/envelopes\/([^/]+)\/signers$/.exec(page.url())?.[1] ?? "";
 
-    await page.getByLabel("Signer 1 name").fill(signerName);
-    await page.getByLabel("Signer 1 email").fill(signerEmail);
+    await page.getByLabel("Nome do signatário 1").fill(signerName);
+    await page.getByLabel("E-mail do signatário 1").fill(signerEmail);
     // No meaning, no way on.
-    await expect(page.getByRole("button", { name: "Next →" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Avançar →" })).toBeDisabled();
     await page
-      .getByLabel("Signer 1 signature meaning")
+      .getByLabel("Significado da assinatura do signatário 1")
       .selectOption("approval");
     await expect(page.getByText("I approve this document.")).toBeVisible();
-    await page.getByRole("button", { name: "Next →" }).click();
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/prepare$/);
 
-    await page.getByRole("button", { exact: true, name: "Signature" }).click();
+    await page.getByRole("button", { exact: true, name: "Assinatura" }).click();
 
-    const placementTarget = page.getByLabel("Place Signature on page 1");
+    const placementTarget = page.getByLabel("Inserir Assinatura na página 1");
     const box = await placementTarget.boundingBox();
 
     await placementTarget.click({
       position: { x: box!.width * 0.3, y: box!.height * 0.6 },
     });
-    await expect(page.getByRole("status")).toHaveText("Saved");
-    await page.getByRole("button", { name: "Next →" }).click();
+    await expect(page.getByRole("status")).toHaveText("Salvo");
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/review$/);
   });
 
   async function trySend() {
-    await page.getByRole("button", { name: "Send envelope" }).click();
+    await page.getByRole("button", { name: "Enviar envelope" }).click();
 
     const confirmation = page.getByRole("dialog", {
-      name: "Send this envelope?",
+      name: "Enviar este envelope?",
     });
 
     await confirmation.getByRole("checkbox").check();
-    await confirmation.getByRole("button", { name: "Send now" }).click();
+    await confirmation.getByRole("button", { name: "Enviar agora" }).click();
   }
 
   await test.step("it is not sent until an administrator confirms who the signer is", async () => {
@@ -1177,42 +1177,44 @@ test("a signer signs with a qualified signature in their own name, through the s
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await page.goto("/envelopes/new");
-    await page.getByLabel("Envelope title").fill("Supply agreement");
-    await page.getByLabel("Upload PDF").setInputFiles(pdfPath);
-    await page.getByRole("button", { name: "Next ->" }).click();
+    await page.getByLabel("Título do envelope").fill("Supply agreement");
+    await page.getByLabel("Enviar PDF").setInputFiles(pdfPath);
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
     envelopeId = /\/envelopes\/([^/]+)\/signers$/.exec(page.url())?.[1] ?? "";
 
-    await page.getByLabel("Signer 1 name").fill(signerName);
-    await page.getByLabel("Signer 1 email").fill(signerEmail);
-    await page.getByRole("button", { name: "Next →" }).click();
+    await page.getByLabel("Nome do signatário 1").fill(signerName);
+    await page.getByLabel("E-mail do signatário 1").fill(signerEmail);
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/prepare$/);
 
-    await page.getByRole("button", { exact: true, name: "Signature" }).click();
+    await page.getByRole("button", { exact: true, name: "Assinatura" }).click();
 
-    const placementTarget = page.getByLabel("Place Signature on page 1");
+    const placementTarget = page.getByLabel("Inserir Assinatura na página 1");
     const box = await placementTarget.boundingBox();
 
     await placementTarget.click({
       position: { x: box!.width * 0.3, y: box!.height * 0.6 },
     });
-    await expect(page.getByRole("status")).toHaveText("Saved");
-    await page.getByRole("button", { name: "Next →" }).click();
+    await expect(page.getByRole("status")).toHaveText("Salvo");
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/review$/);
 
-    await page.getByLabel("Signature type").selectOption("qualified");
-    await expect(page.getByText(/this is not legal advice/)).toBeVisible();
-    await page.getByRole("button", { name: "Send envelope" }).click();
+    await page.getByLabel("Tipo de assinatura").selectOption("qualified");
+    await expect(page.getByText(/isto não é orientação jurídica/)).toBeVisible();
+    await page.getByRole("button", { name: "Enviar envelope" }).click();
 
     const confirmation = page.getByRole("dialog", {
-      name: "Send this envelope?",
+      name: "Enviar este envelope?",
     });
 
     await expect(
-      confirmation.getByText(`Signature type: ${signatureType}.`),
+      confirmation.getByText(
+        "Tipo de assinatura: Assinaturas eletrônicas qualificadas via eID Easy (provedor legado).",
+      ),
     ).toBeVisible();
     await confirmation.getByRole("checkbox").check();
-    await confirmation.getByRole("button", { name: "Send now" }).click();
+    await confirmation.getByRole("button", { name: "Enviar agora" }).click();
     await expect(page).toHaveURL(new RegExp(`/envelopes/${envelopeId}$`));
     await expect(page.getByText(signatureType)).toBeVisible();
   });
@@ -1324,36 +1326,36 @@ test("a signer who declines is told the decline was recorded, not that the link 
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await page.goto("/envelopes/new");
-    await page.getByLabel("Envelope title").fill("Terms to decline");
-    await page.getByLabel("Upload PDF").setInputFiles(pdfPath);
-    await page.getByRole("button", { name: "Next ->" }).click();
+    await page.getByLabel("Título do envelope").fill("Terms to decline");
+    await page.getByLabel("Enviar PDF").setInputFiles(pdfPath);
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
     envelopeId = /\/envelopes\/([^/]+)\/signers$/.exec(page.url())?.[1] ?? "";
 
-    await page.getByLabel("Signer 1 name").fill("Dana Decliner");
-    await page.getByLabel("Signer 1 email").fill(signerEmail);
-    await page.getByRole("button", { name: "Next →" }).click();
+    await page.getByLabel("Nome do signatário 1").fill("Dana Decliner");
+    await page.getByLabel("E-mail do signatário 1").fill(signerEmail);
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/prepare$/);
 
-    await page.getByRole("button", { exact: true, name: "Signature" }).click();
+    await page.getByRole("button", { exact: true, name: "Assinatura" }).click();
 
-    const placementTarget = page.getByLabel("Place Signature on page 1");
+    const placementTarget = page.getByLabel("Inserir Assinatura na página 1");
     const box = await placementTarget.boundingBox();
 
     await placementTarget.click({
       position: { x: box!.width * 0.3, y: box!.height * 0.6 },
     });
-    await expect(page.getByRole("status")).toHaveText("Saved");
-    await page.getByRole("button", { name: "Next →" }).click();
+    await expect(page.getByRole("status")).toHaveText("Salvo");
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/review$/);
-    await page.getByRole("button", { name: "Send envelope" }).click();
+    await page.getByRole("button", { name: "Enviar envelope" }).click();
 
     const confirmation = page.getByRole("dialog", {
-      name: "Send this envelope?",
+      name: "Enviar este envelope?",
     });
 
     await confirmation.getByRole("checkbox").check();
-    await confirmation.getByRole("button", { name: "Send now" }).click();
+    await confirmation.getByRole("button", { name: "Enviar agora" }).click();
     await expect(page).toHaveURL(new RegExp(`/envelopes/${envelopeId}$`));
   });
 
@@ -1454,7 +1456,7 @@ test("a signer who declines is told the decline was recorded, not that the link 
 
     // Enter searches every envelope, the sender's address included.
     const search = page.getByRole("searchbox", {
-      name: "Search by title or email...",
+      name: "Buscar por título ou e-mail...",
     });
 
     await search.fill(memberEmail);
@@ -1471,7 +1473,7 @@ test("a signer who declines is told the decline was recorded, not that the link 
     await expect(search).toHaveValue("");
     await card.click();
     await expect(page).toHaveURL(new RegExp(`/envelopes/${envelopeId}$`));
-    await expect(page.getByText(`Enviado por ${senderLabel}`)).toBeVisible();
+    await expect(page.getByText(`Sent by ${senderLabel}`)).toBeVisible();
     // What changes the envelope stays with its sender.
     await expect(
       page.getByRole("button", { name: "Copy to new draft" }),
@@ -1601,20 +1603,20 @@ test("a long Text answer keeps the signing page within the window", async ({
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await page.goto("/envelopes/new");
-    await page.getByLabel("Envelope title").fill("Form with a long answer");
-    await page.getByLabel("Upload PDF").setInputFiles(pdfPath);
-    await page.getByRole("button", { name: "Next ->" }).click();
+    await page.getByLabel("Título do envelope").fill("Form with a long answer");
+    await page.getByLabel("Enviar PDF").setInputFiles(pdfPath);
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
 
-    await page.getByLabel("Signer 1 name").fill("Lee Longanswer");
-    await page.getByLabel("Signer 1 email").fill(signerEmail);
-    await page.getByRole("button", { name: "Next →" }).click();
+    await page.getByLabel("Nome do signatário 1").fill("Lee Longanswer");
+    await page.getByLabel("E-mail do signatário 1").fill(signerEmail);
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/prepare$/);
 
     const placeField = async (tool: string, x: number, y: number) => {
       await page.getByRole("button", { exact: true, name: tool }).click();
 
-      const target = page.getByLabel(`Place ${tool} on page 1`);
+      const target = page.getByLabel(`Inserir ${tool} na página 1`);
       const box = await target.boundingBox();
 
       expect(box).not.toBeNull();
@@ -1623,20 +1625,20 @@ test("a long Text answer keeps the signing page within the window", async ({
       });
     };
 
-    await placeField("Signature", 0.3, 0.7);
-    await expect(page.getByRole("status")).toHaveText("Saved");
-    await placeField("Text", 0.3, 0.4);
-    await expect(page.getByRole("status")).toHaveText("Saved");
-    await page.getByRole("button", { name: "Next →" }).click();
+    await placeField("Assinatura", 0.3, 0.7);
+    await expect(page.getByRole("status")).toHaveText("Salvo");
+    await placeField("Texto", 0.3, 0.4);
+    await expect(page.getByRole("status")).toHaveText("Salvo");
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/review$/);
-    await page.getByRole("button", { name: "Send envelope" }).click();
+    await page.getByRole("button", { name: "Enviar envelope" }).click();
 
     const confirmation = page.getByRole("dialog", {
-      name: "Send this envelope?",
+      name: "Enviar este envelope?",
     });
 
     await confirmation.getByRole("checkbox").check();
-    await confirmation.getByRole("button", { name: "Send now" }).click();
+    await confirmation.getByRole("button", { name: "Enviar agora" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+$/);
   });
 
@@ -1731,9 +1733,9 @@ test("with local disk storage a PDF just under 20 MB uploads, and a larger reque
     );
 
     await page.goto("/envelopes/new");
-    await page.getByLabel("Envelope title").fill("Large agreement");
-    await page.getByLabel("Upload PDF").setInputFiles(pdfPath);
-    await page.getByRole("button", { name: "Next ->" }).click();
+    await page.getByLabel("Título do envelope").fill("Large agreement");
+    await page.getByLabel("Enviar PDF").setInputFiles(pdfPath);
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
   });
 

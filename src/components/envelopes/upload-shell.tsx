@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StepIndicator } from "@/components/shared/step-indicator";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { BR_ENVELOPE_STEPS } from "@/lib/locale";
 import { cacheDraftPdfBlob } from "@/lib/draft-pdf-cache";
 import {
   renderPdfThumbnail,
@@ -34,11 +35,12 @@ import {
   ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE,
   ENVELOPE_TITLE_MAX_LENGTH,
   getEnvelopeTitleLengthError,
+  localizeUploadMessage,
   suggestEnvelopeTitle,
   validateEnvelopeTitle,
 } from "@/lib/upload-validation";
 
-const envelopeSteps = ["Upload", "Signers", "Place fields", "Review"];
+const envelopeSteps = BR_ENVELOPE_STEPS;
 const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
 
 type UploadErrorCode = "invalid-type" | "preview-unavailable" | "too-large";
@@ -50,16 +52,16 @@ type UploadSummary = {
 };
 
 const errorMessageMap: Record<UploadErrorCode, string> = {
-  "invalid-type": "Only PDF files are supported. Please upload a valid PDF.",
-  "preview-unavailable": PREVIEW_UNAVAILABLE_MESSAGE,
-  "too-large": "This file exceeds the 20 MB limit.",
+  "invalid-type": "Somente arquivos PDF são aceitos. Envie um PDF válido.",
+  "preview-unavailable": localizeUploadMessage(PREVIEW_UNAVAILABLE_MESSAGE),
+  "too-large": "O arquivo excede o limite de 20 MB.",
 };
 
 function formatFileSize(sizeInBytes: number) {
   const sizeInMegabytes = sizeInBytes / (1024 * 1024);
 
   if (sizeInMegabytes >= 1) {
-    return `${sizeInMegabytes.toFixed(1)} MB`;
+    return `${sizeInMegabytes.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
   }
 
   return `${Math.max(1, Math.round(sizeInBytes / 1024))} KB`;
@@ -120,11 +122,11 @@ function UploadShellLayout({
       <PageHeader
         action={
           <Link className="btn-quiet min-h-11 px-4" href="/templates">
-            Start from a template
+            Usar um modelo
           </Link>
         }
-        description="Step 1 of 4 - Upload document"
-        title="New envelope"
+        description="Etapa 1 de 4 — Enviar documento"
+        title="Novo envelope"
       />
 
       <StepIndicator current={1} steps={envelopeSteps} />
@@ -139,18 +141,18 @@ function UploadShellLayout({
             disabled={isBusy}
             error={titleError ?? undefined}
             helper={titleHelper ?? undefined}
-            label="Envelope title"
+            label="Título do envelope"
             maxLength={ENVELOPE_TITLE_MAX_LENGTH}
             name="envelope-title"
             onChange={onTitleChange}
-            placeholder="e.g., NDA - Client Bravo"
+            placeholder="Ex.: Contrato de prestação de serviços"
             readOnly={false}
             value={title}
           />
 
           <div
             aria-busy={isBusy}
-            aria-label="Document upload dropzone"
+            aria-label="Área de envio do documento"
             className={cn(
               "cursor-pointer rounded-[1.25rem] border-2 border-dashed px-6 py-10 text-center transition sm:px-10 sm:py-12",
               dropzoneClasses,
@@ -167,7 +169,7 @@ function UploadShellLayout({
               {isBusy ? (
                 <>
                   <div
-                    aria-label="Upload progress"
+                    aria-label="Progresso do envio"
                     className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-white"
                     role="progressbar"
                   >
@@ -175,10 +177,10 @@ function UploadShellLayout({
                   </div>
                   <div className="space-y-1.5">
                     <p className="text-lg font-bold tracking-[-0.02em] text-(--fg)">
-                      Uploading...
+                      Enviando...
                     </p>
                     <p className="text-sm leading-6 text-(--secondary)">
-                      Validating the PDF before you continue to signer setup.
+                      Validando o PDF antes de configurar os signatários.
                     </p>
                   </div>
                 </>
@@ -193,17 +195,17 @@ function UploadShellLayout({
                   </span>
                   <div className="space-y-1.5">
                     <p className="text-lg font-bold tracking-[-0.02em] text-(--fg)">
-                      Drag and drop your PDF here
+                      Arraste e solte seu PDF aqui
                     </p>
                     <p className="text-sm text-(--secondary)">
-                      or{" "}
+                      ou{" "}
                       <span className="font-bold text-(--accent-ink) underline decoration-[rgb(var(--accent-rgb)/0.35)] underline-offset-4">
-                        click to browse
+                        clique para selecionar
                       </span>
                     </p>
                   </div>
                   <p className="text-[0.8125rem] font-medium text-(--tertiary)">
-                    PDF only - 20 MB max
+                    Somente PDF — máximo de 20 MB
                   </p>
                 </>
               )}
@@ -252,7 +254,7 @@ function UploadShellLayout({
                 type="button"
                 variant="outline"
               >
-                Remove
+                Remover
               </Button>
             </section>
           ) : null}
@@ -263,7 +265,7 @@ function UploadShellLayout({
               loading={isSubmitting}
               onClick={onContinue}
             >
-              Next -&gt;
+              Avançar →
             </ShellButton>
           </div>
         </div>
@@ -487,7 +489,7 @@ export function UploadShell({ directUploadPrefix = null }: UploadShellProps) {
     const clientTitleError = validateEnvelopeTitle(title);
 
     if (clientTitleError) {
-      setServerTitleError(clientTitleError);
+      setServerTitleError(localizeUploadMessage(clientTitleError));
       return;
     }
 
@@ -508,7 +510,7 @@ export function UploadShell({ directUploadPrefix = null }: UploadShellProps) {
           "Failed to validate the PDF preview before draft creation.",
           error,
         );
-        setErrorMessage(describePdfPreviewFailure(error));
+        setErrorMessage(localizeUploadMessage(describePdfPreviewFailure(error)));
         setIsCreatingDraft(false);
         return;
       }
@@ -529,9 +531,9 @@ export function UploadShell({ directUploadPrefix = null }: UploadShellProps) {
         });
 
         if (failure.target === "title") {
-          setServerTitleError(failure.message);
+          setServerTitleError(localizeUploadMessage(failure.message));
         } else {
-          setErrorMessage(failure.message);
+          setErrorMessage(localizeUploadMessage(failure.message));
         }
 
         if (failure.clearSelectedFile) {
@@ -567,15 +569,18 @@ export function UploadShell({ directUploadPrefix = null }: UploadShellProps) {
         router.push(redirectPath);
       });
     } catch {
-      setErrorMessage("Something went wrong. Please try again.");
+      setErrorMessage("Algo deu errado. Tente novamente.");
       setIsCreatingDraft(false);
     }
   }
 
-  const titleError = getEnvelopeTitleLengthError(title) ?? serverTitleError;
+  const lengthError = getEnvelopeTitleLengthError(title);
+  const titleError = lengthError
+    ? localizeUploadMessage(lengthError)
+    : serverTitleError;
   const titleHelper =
     !titleError && title.length >= ENVELOPE_TITLE_MAX_LENGTH
-      ? ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE
+      ? localizeUploadMessage(ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE)
       : null;
   const canContinue =
     !isCreatingDraft &&
@@ -603,7 +608,7 @@ export function UploadShell({ directUploadPrefix = null }: UploadShellProps) {
     >
       <input
         accept=".pdf,application/pdf"
-        aria-label="Upload PDF"
+        aria-label="Enviar PDF"
         className="sr-only"
         onChange={handleInputChange}
         ref={fileInputRef}

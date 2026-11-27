@@ -8,7 +8,9 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/login");
+    await page.goto("/verify");
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+    await expect(page.getByRole("heading", { name: "Conferir documento" })).toBeVisible();
+    await expect(page.getByLabel("PDF para conferência")).toBeVisible();
   });
 }

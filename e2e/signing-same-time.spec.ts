@@ -65,45 +65,45 @@ test("two signers of one step sign in any order, then the next step is invited",
     const pdfPath = await writeSamplePdf(testInfo.outputPath("together.pdf"));
 
     await page.goto("/envelopes/new");
-    await page.getByLabel("Envelope title").fill("Signing at the same time");
-    await page.getByLabel("Upload PDF").setInputFiles(pdfPath);
-    await page.getByRole("button", { name: "Next ->" }).click();
+    await page.getByLabel("Título do envelope").fill("Signing at the same time");
+    await page.getByLabel("Enviar PDF").setInputFiles(pdfPath);
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
 
     for (const [index, signer] of SIGNERS.entries()) {
       if (index > 0) {
         await page
-          .getByRole("button", { name: "+ Add another signer" })
+          .getByRole("button", { name: "+ Adicionar signatário" })
           .click();
       }
 
       await page
-        .getByLabel(`Signer ${String(index + 1)} name`)
+        .getByLabel(`Nome do signatário ${String(index + 1)}`)
         .fill(signer.name);
       await page
-        .getByLabel(`Signer ${String(index + 1)} email`)
+        .getByLabel(`E-mail do signatário ${String(index + 1)}`)
         .fill(signer.email);
     }
 
     await page
-      .getByRole("checkbox", { name: "Sign at the same time as Signer 1" })
+      .getByRole("checkbox", { name: "Assinar junto com o signatário 1" })
       .check();
     await expect(
-      page.getByRole("checkbox", { name: "Sign at the same time as Signer 2" }),
+      page.getByRole("checkbox", { name: "Assinar junto com o signatário 2" }),
     ).not.toBeChecked();
-    await page.getByRole("button", { name: "Next →" }).click();
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/prepare$/);
 
-    const placementTarget = page.getByLabel("Place Signature on page 1");
+    const placementTarget = page.getByLabel("Inserir Assinatura na página 1");
 
     for (const [index, signer] of SIGNERS.entries()) {
       await page
         .getByRole("button", {
-          name: new RegExp(`${signer.name} \\d+ fields? placed`),
+          name: new RegExp(`${signer.name} \\d+ campos? inseridos?`),
         })
         .click();
       await page
-        .getByRole("button", { exact: true, name: "Signature" })
+        .getByRole("button", { exact: true, name: "Assinatura" })
         .click();
 
       const box = await placementTarget.boundingBox();
@@ -114,25 +114,25 @@ test("two signers of one step sign in any order, then the next step is invited",
           y: box!.height * (0.2 + index * 0.25),
         },
       });
-      await expect(page.getByRole("status")).toHaveText("Saved");
+      await expect(page.getByRole("status")).toHaveText("Salvo");
     }
 
-    await page.getByRole("button", { name: "Next →" }).click();
+    await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/review$/);
     await expect(
-      page.getByText("everyone numbered 1 receives an email", { exact: false }),
+      page.getByText("todos da etapa 1 recebem um e-mail", { exact: false }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Send envelope" }).click();
+    await page.getByRole("button", { name: "Enviar envelope" }).click();
 
     const confirmation = page.getByRole("dialog", {
-      name: "Send this envelope?",
+      name: "Enviar este envelope?",
     });
 
     await expect(confirmation).toContainText(
-      "Avery Together and Blake Together will be notified immediately, to sign at the same time.",
+      "Avery Together e Blake Together receberão a notificação imediatamente para assinar ao mesmo tempo.",
     );
     await confirmation.getByRole("checkbox").check();
-    await confirmation.getByRole("button", { name: "Send now" }).click();
+    await confirmation.getByRole("button", { name: "Enviar agora" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+$/);
   });
 
