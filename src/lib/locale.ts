@@ -1,2 +1,38 @@
 // The default for human-facing application content; never an API identifier.
 export const DEFAULT_LOCALE = "pt-BR";
+
+export const BR_ENVELOPE_STATUS_LABELS = {
+  completed: "Concluído",
+  declined: "Recusado",
+  draft: "Rascunho",
+  sent: "Enviado",
+  voided: "Cancelado",
+} as const;
+
+const utcDate = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
+  dateStyle: "short",
+  timeZone: "UTC",
+});
+const utcTimestamp = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+const numberFormatter = new Intl.NumberFormat(DEFAULT_LOCALE);
+
+// These are display-only helpers. Preserve UTC and stored Unix seconds.
+export function formatBrUtcDate(timestamp: number): string {
+  return utcDate.format(new Date(timestamp * 1000));
+}
+
+export function formatBrUtcTimestamp(timestamp: number): string {
+  return `${utcTimestamp.format(new Date(timestamp * 1000))} UTC`;
+}
+
+export function formatBrCount(
+  count: number,
+  singular: string,
+  plural: string,
+): string {
+  return `${numberFormatter.format(count)} ${count === 1 ? singular : plural}`;
+}

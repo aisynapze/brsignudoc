@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ChangeEventHandler, ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
+import { BR_ENVELOPE_STATUS_LABELS } from "@/lib/locale";
 import type { DashboardEnvelopeListItem } from "@/lib/envelopes";
 import {
   DocumentThumbnail,
@@ -22,9 +23,9 @@ export type DashboardView = "all" | "mine" | "team";
 const dashboardViews: readonly DashboardView[] = ["mine", "team", "all"];
 
 const viewLabels: Record<DashboardView, string> = {
-  all: "Everyone's",
-  mine: "Mine",
-  team: "My team",
+  all: "Da organização",
+  mine: "Meus",
+  team: "Minha equipe",
 };
 
 /** The view named in the address, or one's own envelopes. */
@@ -69,15 +70,18 @@ export const dashboardStatusFilterMap: Record<
 };
 
 const documentsDescription =
-  "Track drafts, sent envelopes, and completed agreements in one place.";
+  "Acompanhe rascunhos, envelopes enviados e documentos concluídos.";
 
-const statusLabelMap: Record<EnvelopeStatus, string> = {
-  completed: "Completed",
-  declined: "Declined",
-  draft: "Draft",
-  sent: "Sent",
-  voided: "Voided",
+const filterLabels: Record<DashboardFilter, string> = {
+  All: "Todos",
+  Draft: "Rascunhos",
+  Sent: "Enviados",
+  Completed: "Concluídos",
+  Declined: "Recusados",
+  Voided: "Cancelados",
 };
+
+const statusLabelMap = BR_ENVELOPE_STATUS_LABELS;
 
 const statusPillClasses: Record<EnvelopeStatus, string> = {
   completed: "pill-success",
@@ -137,7 +141,7 @@ export function DashboardDocumentsHeader({
         className="size-[1.125rem]"
         strokeWidth={2.4}
       />
-      New envelope
+      Novo envelope
     </>
   );
 
@@ -153,21 +157,21 @@ export function DashboardDocumentsHeader({
         }
         description={
           view === "all"
-            ? "Every envelope in your organization, whoever sent it."
+            ? "Todos os envelopes da organização, independentemente do remetente."
             : view === "team"
-              ? "Your envelopes, and the ones your teammates have sent."
+              ? "Seus envelopes e os enviados pela sua equipe."
               : documentsDescription
         }
         title={
           view === "all"
-            ? "All envelopes"
+            ? "Todos os envelopes"
             : view === "team"
-              ? "Team envelopes"
-              : "Documents"
+              ? "Envelopes da equipe"
+              : "Documentos"
         }
       />
       {view && interactive && views.length > 1 ? (
-        <nav aria-label="Whose envelopes" className="segmented self-start">
+        <nav aria-label="Origem dos envelopes" className="segmented self-start">
           {views.map((option) => (
             <Link
               aria-current={view === option ? "page" : undefined}
@@ -205,7 +209,7 @@ export function DashboardDocumentsPanel({
     <section className="space-y-4" data-animate="enter" data-animate-delay="1">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div
-          aria-label="Filter documents"
+          aria-label="Filtrar documentos"
           className="segmented self-start"
           role="group"
         >
@@ -217,9 +221,9 @@ export function DashboardDocumentsPanel({
                 <span
                   className="segmented-item"
                   data-active={isActive}
-                  key={filter}
+                  key={filterLabels[filter]}
                 >
-                  {filter}
+                  {filterLabels[filter]}
                 </span>
               );
             }
@@ -228,11 +232,11 @@ export function DashboardDocumentsPanel({
               <button
                 aria-pressed={isActive}
                 className="segmented-item"
-                key={filter}
+                key={filterLabels[filter]}
                 onClick={() => onFilterChange?.(filter)}
                 type="button"
               >
-                {filter}
+                {filterLabels[filter]}
               </button>
             );
           })}
@@ -247,11 +251,11 @@ export function DashboardDocumentsPanel({
           <label className="flex min-h-[2.625rem] w-full items-center gap-2.5 rounded-xl bg-white px-3.5 text-(--tertiary) transition focus-within:ring-3 focus-within:ring-ring/50">
             <SearchIcon aria-hidden="true" className="size-4 shrink-0" />
             <input
-              aria-label="Search by title or email..."
+              aria-label="Buscar por título ou e-mail..."
               className="min-w-0 flex-1 bg-transparent py-2 text-sm text-(--fg) outline-none placeholder:text-(--placeholder)"
               name="q"
               onChange={interactive ? onSearchChange : undefined}
-              placeholder="Search by title or email..."
+              placeholder="Buscar por título ou e-mail..."
               readOnly={!interactive}
               tabIndex={interactive ? undefined : -1}
               type="search"
@@ -274,21 +278,21 @@ export function DashboardDocumentsPanel({
       {!isError && (hasSeededEnvelopes || pagination?.newerHref) ? (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <p className="text-[0.8125rem] text-(--tertiary)">
-            Showing {filteredEnvelopes.length} of {envelopes.length} envelopes
+            Exibindo {filteredEnvelopes.length} de {envelopes.length} envelopes
             {pagination?.newerHref || pagination?.olderHref
-              ? " on this page"
+              ? " nesta página"
               : ""}
           </p>
           {interactive && (pagination?.newerHref || pagination?.olderHref) ? (
-            <nav aria-label="Pages" className="flex items-center gap-2">
+            <nav aria-label="Páginas" className="flex items-center gap-2">
               {pagination.newerHref ? (
                 <ShellButton href={pagination.newerHref} variant="secondary">
-                  Newer
+                  Mais recentes
                 </ShellButton>
               ) : null}
               {pagination.olderHref ? (
                 <ShellButton href={pagination.olderHref} variant="secondary">
-                  Older
+                  Mais antigos
                 </ShellButton>
               ) : null}
             </nav>
@@ -327,14 +331,14 @@ function ErrorBanner({ interactive, onRetry }: ErrorBannerProps) {
       role="alert"
     >
       <p className="text-sm font-semibold text-(--danger)">
-        We couldn&apos;t load your documents. Please try again.
+        Não foi possível carregar seus documentos. Tente novamente.
       </p>
       {interactive ? (
         <ShellButton onClick={onRetry} variant="secondary">
-          Retry
+          Tentar novamente
         </ShellButton>
       ) : (
-        <StaticShellButton variant="secondary">Retry</StaticShellButton>
+        <StaticShellButton variant="secondary">Tentar novamente</StaticShellButton>
       )}
     </div>
   );
@@ -385,7 +389,7 @@ function EnvelopeCard({
         </span>
         {envelope.senderLabel ? (
           <span className="block truncate text-[0.8125rem] text-(--secondary)">
-            <span className="sr-only">Sent by </span>
+            <span className="sr-only">Enviado por </span>
             {envelope.senderLabel}
           </span>
         ) : null}
@@ -397,7 +401,7 @@ function EnvelopeCard({
       <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-1 pb-0.5">
         <span
           aria-label={`Status: ${
-            envelope.expired ? "Expired" : statusLabelMap[envelope.status]
+            envelope.expired ? "Expirado" : statusLabelMap[envelope.status]
           }`}
           className={cn(
             "pill",
@@ -409,7 +413,7 @@ function EnvelopeCard({
           {envelope.statusLabel}
         </span>
         <span className="text-xs text-(--tertiary)">
-          <span className="sr-only">Created </span>
+          <span className="sr-only">Criado em </span>
           {envelope.createdAtLabel}
         </span>
       </span>
@@ -442,7 +446,7 @@ function UploadCard({ interactive }: { interactive: boolean }) {
       <span className="inline-flex size-11 items-center justify-center rounded-[0.875rem] bg-(--accent-soft) text-(--accent)">
         <PlusIcon aria-hidden="true" className="size-5" strokeWidth={2.4} />
       </span>
-      Upload a PDF
+      Enviar PDF
     </>
   );
   const className =
@@ -470,19 +474,19 @@ function NoResultsState({ interactive, onReset }: NoResultsStateProps) {
     <div className="panel px-6 py-12 text-center">
       <div className="mx-auto max-w-md space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          No documents match your search
+          Nenhum documento corresponde à busca
         </h2>
         <p className="text-sm leading-6 text-(--secondary)">
-          Try a different title, signer email, or status filter.
+          Tente outro título, e-mail de signatário ou filtro de status.
         </p>
         <div className="flex justify-center pt-2">
           {interactive ? (
             <ShellButton onClick={onReset} variant="secondary">
-              Reset filters
+              Limpar filtros
             </ShellButton>
           ) : (
             <StaticShellButton variant="secondary">
-              Reset filters
+              Limpar filtros
             </StaticShellButton>
           )}
         </div>

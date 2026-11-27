@@ -5,30 +5,30 @@ import { VerifyForm } from "@/components/verify/verify-form";
 
 export const metadata: Metadata = {
   description:
-    "Check that a signed PDF or audit certificate is exactly the file this site produced.",
-  title: "Verify a document",
+    "Confira se o SHA-256 do PDF ou certificado de auditoria corresponde a um arquivo emitido por este site.",
+  title: "Conferir documento",
 };
 
 export default function VerifyPage() {
   return (
     <PublicDocumentShell
-      description="Check that a signed PDF or audit certificate is exactly the file this site produced when signing finished. Any change to the file, however small, gives a different fingerprint."
-      title="Verify a document"
+      description="Confira se o SHA-256 do arquivo corresponde ao PDF ou certificado de auditoria emitido por este site. Alterações no arquivo mudam seu resumo criptográfico. Esta consulta não é uma validação de assinatura digital."
+      title="Conferir documento"
     >
       <div className="mx-auto w-full max-w-[52rem] space-y-8">
         <VerifyForm />
         <section className="space-y-3">
           <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-            Checking the seal in a PDF reader
+            Como conferir o selo em um leitor de PDF
           </h2>
           <p>
-            Finished documents and certificates also carry a digital seal. Open
-            the file in Adobe Acrobat Reader or another PDF reader and look at
-            its signature panel. The reader says whether the document has been
-            changed since it was sealed. Unless the organization has installed a
-            certificate from a certificate authority, the reader will also say
-            the signer&apos;s identity is unknown; that is expected and does not
-            affect the check for changes.
+            Os documentos finalizados e certificados de auditoria também
+            podem conter um selo digital. Abra o arquivo em um leitor de PDF,
+            como Adobe Acrobat Reader, e consulte o painel de assinaturas para
+            conferir alterações posteriores ao selo. A indicação de confiança
+            do certificado depende da cadeia de certificação. O selo da
+            plataforma não comprova, por si só, a identidade de cada signatário
+            nem uma assinatura qualificada ICP-Brasil.
           </p>
         </section>
       </div>

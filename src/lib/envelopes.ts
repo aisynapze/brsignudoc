@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
 
+import {
+  BR_ENVELOPE_STATUS_LABELS,
+  formatBrCount,
+  formatBrUtcDate,
+} from "./locale.ts";
+
 import { type Branding } from "./branding.ts";
 import { removeUnclaimedEnvelopeCertificates } from "./certificate-cleanup.ts";
 import {
@@ -1504,7 +1510,7 @@ function buildDashboardContextLine(
 ): string {
   if (envelope.status === "completed") {
     const sentTo = signers.map((signer) => signer.email).join(", ");
-    return sentTo.length > 0 ? `Sent to: ${sentTo}` : "Sent to: —";
+    return sentTo.length > 0 ? `Enviado para: ${sentTo}` : "Enviado para: —";
   }
 
   if (envelope.status === "sent") {
@@ -1521,40 +1527,34 @@ function buildDashboardContextLine(
         : "—";
 
     if (isEnvelopeExpired(envelope, Math.floor(Date.now() / 1000))) {
-      return `Expired ${formatShortDate(envelope.expiresAt!)} · was waiting on: ${waitingOn}`;
+      return `Expirou em ${formatBrUtcDate(envelope.expiresAt!)} · aguardava: ${waitingOn}`;
     }
 
-    return `Waiting on: ${waitingOn}`;
+    return `Aguardando: ${waitingOn}`;
   }
 
   if (envelope.status === "declined") {
     const declinedSigner = signers.find(
       (signer) => signer.status === "declined",
     );
-    return `${declinedSigner?.role === "approver" ? "Rejected" : "Declined"} by: ${declinedSigner?.email ?? "—"}`;
+    return `${declinedSigner?.role === "approver" ? "Rejeitado" : "Recusado"} por: ${declinedSigner?.email ?? "—"}`;
   }
 
   if (envelope.status === "voided") {
-    return `Voided on ${formatShortDate(envelope.voidedAt ?? envelope.updatedAt)}`;
+    return `Cancelado em ${formatBrUtcDate(envelope.voidedAt ?? envelope.updatedAt)}`;
   }
 
-  return `${pluralize(signers.length, "signer")} · ${pluralize(fields.length, "field")} placed`;
+  return `${formatBrCount(signers.length, "signatário", "signatários")} · ${formatBrCount(fields.length, "campo inserido", "campos inseridos")}`;
 }
 
-const dashboardStatusLabels: Record<EnvelopeRecord["status"], string> = {
-  completed: "Completed",
-  declined: "Declined",
-  draft: "Draft",
-  sent: "Sent",
-  voided: "Voided",
-};
+const dashboardStatusLabels = BR_ENVELOPE_STATUS_LABELS;
 
 function buildDashboardStatusLabel(
   envelope: EnvelopeRecord,
   signers: readonly PersistedSignerRecord[],
 ): string {
   if (isEnvelopeExpired(envelope, Math.floor(Date.now() / 1000))) {
-    return "Expired";
+    return "Expirado";
   }
 
   // With one signer "Sent" says it all. With several, say how many are done.
@@ -1564,8 +1564,10 @@ function buildDashboardStatusLabel(
     ).length;
 
     // An approval is a turn done, not a signature.
-    return `${String(signedCount)} of ${String(signers.length)} ${
-      signers.some((signer) => signer.role === "approver") ? "done" : "signed"
+    return `${String(signedCount)} de ${String(signers.length)} ${
+      signers.some((signer) => signer.role === "approver")
+        ? "participações concluídas"
+        : "assinaturas"
     }`;
   }
 
@@ -2181,11 +2183,11 @@ async function listEnvelopes(
                   ownerEmail: sender.email,
                   ownerName: sender.name,
                 })
-              : "Unknown sender",
+              : "Remetente desconhecido",
           }
         : {}),
       contextLine: buildDashboardContextLine(envelope, signers, fields),
-      createdAtLabel: formatShortDate(envelope.createdAt),
+      createdAtLabel: formatBrUtcDate(envelope.createdAt),
       expired: isEnvelopeExpired(envelope, Math.floor(Date.now() / 1000)),
       id: envelope.id,
       // The search on the server matches copy recipients too.

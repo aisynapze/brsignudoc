@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { DEFAULT_LOCALE } from "./locale.ts";
+import {
+  DEFAULT_LOCALE,
+  formatBrCount,
+  formatBrUtcDate,
+  formatBrUtcTimestamp,
+} from "./locale.ts";
 
 test("Brazilian Portuguese is the default locale", () => {
   assert.equal(DEFAULT_LOCALE, "pt-BR");
@@ -9,4 +14,16 @@ test("Brazilian Portuguese is the default locale", () => {
     "pt-BR",
   ]);
   assert.equal(new Intl.NumberFormat(DEFAULT_LOCALE).format(1234.5), "1.234,5");
+});
+
+test("localized UTC dates retain the original instant and calendar day", () => {
+  const timestamp = Date.UTC(2026, 0, 1, 1, 30) / 1000;
+  assert.equal(formatBrUtcDate(timestamp), "01/01/2026");
+  assert.match(formatBrUtcTimestamp(timestamp), /1 de janeiro de 2026.*01:30 UTC$/);
+});
+
+test("Portuguese counts support explicit singular and plural forms", () => {
+  assert.equal(formatBrCount(0, "campo", "campos"), "0 campos");
+  assert.equal(formatBrCount(1, "signatário", "signatários"), "1 signatário");
+  assert.equal(formatBrCount(1234, "campo", "campos"), "1.234 campos");
 });

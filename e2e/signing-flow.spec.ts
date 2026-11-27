@@ -357,7 +357,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(
-      page.getByRole("heading", { name: "No documents yet" }),
+      page.getByRole("heading", { name: "Nenhum documento ainda" }),
     ).toBeVisible();
 
     // An ordinary account gets none of the administrator's controls.
@@ -1442,10 +1442,10 @@ test("a signer who declines is told the decline was recorded, not that the link 
     await expect(
       page.getByRole("heading", { name: "Terms to decline" }),
     ).toHaveCount(0);
-    await page.getByRole("link", { name: "Everyone's" }).click();
+    await page.getByRole("link", { name: "Da organização" }).click();
     await expect(page).toHaveURL(/\/dashboard\?view=all$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: "All envelopes" }),
+      page.getByRole("heading", { level: 1, name: "Todos os envelopes" }),
     ).toBeVisible();
 
     const card = page.getByRole("link").filter({ hasText: "Terms to decline" });
@@ -1463,15 +1463,15 @@ test("a signer who declines is told the decline was recorded, not that the link 
     await expect(card).toBeVisible();
 
     // Switching views drops the search, in the box too.
-    await page.getByRole("link", { name: "Mine" }).click();
+    await page.getByRole("link", { name: "Meus" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(search).toHaveValue("");
-    await page.getByRole("link", { name: "Everyone's" }).click();
+    await page.getByRole("link", { name: "Da organização" }).click();
     await expect(page).toHaveURL(/\/dashboard\?view=all$/);
     await expect(search).toHaveValue("");
     await card.click();
     await expect(page).toHaveURL(new RegExp(`/envelopes/${envelopeId}$`));
-    await expect(page.getByText(`Sent by ${senderLabel}`)).toBeVisible();
+    await expect(page.getByText(`Enviado por ${senderLabel}`)).toBeVisible();
     // What changes the envelope stays with its sender.
     await expect(
       page.getByRole("button", { name: "Copy to new draft" }),

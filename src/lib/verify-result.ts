@@ -2,6 +2,8 @@
 // database imports so the Verify form can format verdicts directly on the
 // client while unit tests cover the exact wording in Node.
 
+import { formatBrCount, formatBrUtcTimestamp } from "./locale.ts";
+
 export type VerifyFileKind = "signed-document" | "certificate";
 
 export type VerifyEnvelopeStatus = "completed" | "declined" | "voided";
@@ -37,81 +39,64 @@ export type VerifyVerdict = {
   tone: "danger" | "success";
 };
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "long",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
-
 const STATUS_WORDS: Record<VerifyEnvelopeStatus, string> = {
-  completed: "completed",
-  declined: "declined",
-  voided: "voided",
+  completed: "concluído",
+  declined: "recusado",
+  voided: "cancelado",
 };
 
-function formatUtcTimestamp(timestamp: number): string {
-  return `${dateFormatter.format(new Date(timestamp * 1000))} UTC`;
-}
+const MATCH_LIMIT =
+  "Esta conferência de SHA-256 não valida assinaturas digitais, certificados ICP-Brasil ou a identidade de signatários.";
 
 export function formatVerifyVerdict(result: VerifyResult): VerifyVerdict {
   if (!result.match) {
     return {
       detail:
-        "This site has no record of this exact file. It may be an unsigned copy, have been changed or saved again by another program, come from somewhere else, or belong to a record that has been removed. Check the digital seal in a PDF reader, or ask the sender for their copy.",
-      heading: "No match.",
+        "Este site não possui registro deste arquivo exato. Pode ser uma cópia não assinada, alterada ou salva novamente por outro programa, proveniente de outro serviço ou vinculada a um registro removido. Confira o selo digital em um leitor de PDF ou solicite uma cópia ao remetente.",
+      heading: "Nenhuma correspondência.",
       tone: "danger",
     };
   }
 
   const fileLabel =
     result.fileKind === "signed-document"
-      ? "signed document"
-      : "audit certificate";
+      ? "documento assinado"
+      : "certificado de auditoria";
+  const heading = result.title
+    ? `O SHA-256 corresponde ao ${fileLabel} emitido por este site para “${result.title}”.`
+    : `O SHA-256 corresponde ao ${fileLabel} emitido por este site.`;
+  const details: string[] = [];
 
-  if (result.envelopeDeleted) {
-    const heading = result.title
-      ? `This file is unchanged. It is the ${fileLabel} this site produced for \u201c${result.title}\u201d.`
-      : `This file is unchanged. It is the ${fileLabel} this site produced.`;
-    const details: string[] = [];
-
-    if (result.status) {
-      details.push(
-        `The envelope was ${STATUS_WORDS[result.status]}${
-          result.finishedAt !== null
-            ? ` on ${formatUtcTimestamp(result.finishedAt)}`
-            : ""
-        }.`,
-      );
-    }
-
+  if (result.status) {
     details.push(
-      result.deletedAt !== null
-        ? `Its envelope record was deleted from this site on ${formatUtcTimestamp(result.deletedAt)}.`
-        : "Its envelope record has since been deleted from this site.",
+      `O envelope foi ${STATUS_WORDS[result.status]}${
+        result.finishedAt !== null
+          ? ` em ${formatBrUtcTimestamp(result.finishedAt)}`
+          : ""
+      }.`,
     );
-
-    if (result.envelopeId) {
-      details.push(`Envelope ID ${result.envelopeId}.`);
-    }
-
-    return {
-      detail: details.join(" "),
-      heading,
-      tone: "success",
-    };
   }
 
-  return {
-    detail: `The envelope was ${STATUS_WORDS[result.status]}${
-      result.finishedAt !== null
-        ? ` on ${formatUtcTimestamp(result.finishedAt)}`
-        : ""
-    } with ${result.signerCount} signer${result.signerCount === 1 ? "" : "s"}${
-      result.approverCount
-        ? ` and ${result.approverCount} approver${result.approverCount === 1 ? "" : "s"}`
-        : ""
-    }. Envelope ID ${result.envelopeId}.`,
-    heading: `This file is unchanged. It is the ${fileLabel} this site produced for \u201c${result.title}\u201d.`,
-    tone: "success",
-  };
+  if (result.envelopeDeleted) {
+    details.push(
+      result.deletedAt !== null
+        ? `O registro do envelope foi excluído deste site em ${formatBrUtcTimestamp(result.deletedAt)}.`
+        : "O registro do envelope foi excluído deste site.",
+    );
+  } else {
+    details.push(
+      `Participantes: ${formatBrCount(result.signerCount, "signatário", "signatários")}${
+        result.approverCount
+          ? ` e ${formatBrCount(result.approverCount, "aprovador", "aprovadores")}`
+          : ""
+      }.`,
+    );
+  }
+
+  if (result.envelopeId) {
+    details.push(`ID do envelope: ${result.envelopeId}.`);
+  }
+  details.push(MATCH_LIMIT);
+
+  return { detail: details.join(" "), heading, tone: "success" };
 }

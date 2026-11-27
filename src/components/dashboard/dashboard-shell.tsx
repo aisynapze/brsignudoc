@@ -123,10 +123,10 @@ function EmptyInstallState() {
       data-animate-delay="1"
     >
       <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-(--fg)">
-        No envelopes yet
+        Nenhum envelope ainda
       </h2>
       <p className="mt-2 text-[0.9375rem] leading-6 text-(--secondary)">
-        Nobody in your organization has started an envelope.
+        Nenhuma pessoa da organização iniciou um envelope.
       </p>
     </section>
   );
@@ -145,10 +145,10 @@ function EmptyDashboardState() {
         </span>
         <div className="space-y-2">
           <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-(--fg)">
-            No documents yet
+            Nenhum documento ainda
           </h2>
           <p className="text-[0.9375rem] leading-6 text-(--secondary)">
-            Upload a PDF and send it for signatures in minutes.
+            Envie um PDF para assinatura em poucos minutos.
           </p>
         </div>
         <ShellButton href="/envelopes/new">
@@ -157,7 +157,7 @@ function EmptyDashboardState() {
             className="size-[1.125rem]"
             strokeWidth={2.4}
           />
-          New envelope
+          Novo envelope
         </ShellButton>
       </div>
     </section>

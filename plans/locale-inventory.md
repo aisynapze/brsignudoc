@@ -126,14 +126,14 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/sign/[token]/page.tsx` | Pending source and line review |
 | `src/app/signer-privacy/page.tsx` | Pending source and line review |
 | `src/app/terms/page.tsx` | Pending source and line review |
-| `src/app/verify/page.tsx` | Pending source and line review |
+| `src/app/verify/page.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/auth/login-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/signup-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/sso-button.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/two-step-setup-required.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/contact/contact-form.tsx` | Pending source and line review |
-| `src/components/dashboard/dashboard-documents-surface.tsx` | Pending source and line review |
-| `src/components/dashboard/dashboard-shell.tsx` | Pending source and line review |
+| `src/components/dashboard/dashboard-documents-surface.tsx` | pt-BR presentation implemented; regression evidence pending |
+| `src/components/dashboard/dashboard-shell.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/downloads/renew-download-button.tsx` | Pending source and line review |
 | `src/components/envelopes/envelope-detail-shell.tsx` | Pending source and line review |
 | `src/components/envelopes/interactive-placed-field.tsx` | Pending source and line review |
@@ -143,7 +143,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/envelopes/signer-palette.ts` | Pending source and line review |
 | `src/components/envelopes/signers-shell.tsx` | Pending source and line review |
 | `src/components/envelopes/upload-shell.tsx` | Pending source and line review |
-| `src/components/landing/dashboard-preview.tsx` | Pending source and line review |
+| `src/components/landing/dashboard-preview.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/landing/landing-session-actions.tsx` | Pending source and line review |
 | `src/components/landing/landing-shell.tsx` | Pending source and line review |
 | `src/components/layout/app-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
@@ -203,7 +203,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/ui/textarea.tsx` | Pending source and line review |
 | `src/components/ui/toggle.tsx` | Pending source and line review |
 | `src/components/ui/tooltip.tsx` | Pending source and line review |
-| `src/components/verify/verify-form.tsx` | Pending source and line review |
+| `src/components/verify/verify-form.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/lib/account.ts` | Pending source and line review |
 | `src/lib/api-keys.ts` | Pending source and line review |
 | `src/lib/api/body.ts` | Pending source and line review |
@@ -249,14 +249,14 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/envelope-deadline.ts` | Pending source and line review |
 | `src/lib/envelope-deletion.ts` | Pending source and line review |
 | `src/lib/envelope-schedule.ts` | Pending source and line review |
-| `src/lib/envelopes.ts` | Pending source and line review |
+| `src/lib/envelopes.ts` | Dashboard view-model localized; detail, review, email and other outputs pending |
 | `src/lib/field-choices.ts` | Pending source and line review |
 | `src/lib/hooks/use-mobile.ts` | Pending source and line review |
 | `src/lib/hosted-pages.ts` | Pending source and line review |
 | `src/lib/initials.ts` | Pending source and line review |
 | `src/lib/install.ts` | Pending source and line review |
 | `src/lib/legal.ts` | Pending source and line review |
-| `src/lib/locale.ts` | Default locale added; helper expansion only for demonstrated duplication |
+| `src/lib/locale.ts` | pt-BR presentation implemented; regression evidence pending |
 | `src/lib/name-match.ts` | Pending source and line review |
 | `src/lib/organization-settings.ts` | Pending source and line review |
 | `src/lib/part11.ts` | Pending source and line review |
@@ -352,7 +352,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/utils/html.ts` | Pending source and line review |
 | `src/lib/utils/limited-body.ts` | Pending source and line review |
 | `src/lib/utils/pdf-coords.ts` | Pending source and line review |
-| `src/lib/verify-result.ts` | Pending source and line review |
+| `src/lib/verify-result.ts` | pt-BR presentation implemented; regression evidence pending |
 | `src/lib/verify.ts` | Pending source and line review |
 | `src/lib/webhooks/admin-route.ts` | Pending source and line review |
 | `src/lib/webhooks/deliver.ts` | Pending source and line review |
