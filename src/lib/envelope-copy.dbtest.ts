@@ -642,7 +642,7 @@ test("a completed envelope is copied into a new draft with people, fields and a 
 
   assert.deepEqual(
     detail.timeline.map((event) => event.description),
-    ["Copied from an earlier envelope"],
+    ["Copiado de um envelope anterior"],
   );
   assert.deepEqual(await verifyAuditChain(copied.id, database), {
     chainedEvents: 1,

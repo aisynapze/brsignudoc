@@ -50,7 +50,7 @@ test("Back from Add signers stays in the same draft", async ({
   await expect(page).toHaveURL(new RegExp(`/envelopes/${envelopeId}$`));
   await expect(page.getByRole("heading", { name: TITLE })).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Continue editing" }),
+    page.getByRole("link", { name: "Continuar edição" }),
   ).toBeVisible();
   expect(await countDrafts(TITLE)).toBe(1);
 });

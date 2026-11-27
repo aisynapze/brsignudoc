@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   DEFAULT_LOCALE,
   formatBrCount,
+  formatBrReminderInterval,
   formatBrUtcDate,
   formatBrUtcTimestamp,
 } from "./locale.ts";
@@ -26,4 +27,11 @@ test("Portuguese counts support explicit singular and plural forms", () => {
   assert.equal(formatBrCount(0, "campo", "campos"), "0 campos");
   assert.equal(formatBrCount(1, "signatário", "signatários"), "1 signatário");
   assert.equal(formatBrCount(1234, "campo", "campos"), "1.234 campos");
+});
+
+test("Portuguese reminder labels preserve each numeric choice", () => {
+  assert.equal(formatBrReminderInterval(null), "Desativados");
+  assert.equal(formatBrReminderInterval(1), "Todos os dias");
+  assert.equal(formatBrReminderInterval(7), "Toda semana");
+  assert.equal(formatBrReminderInterval(2), "A cada 2 dias");
 });

@@ -95,7 +95,7 @@ test("on a wide screen a completed envelope's buttons wrap instead of covering i
 
       await expect(heading).toBeVisible();
       await expect(
-        page.getByText("Download certificate").first(),
+        page.getByText("Baixar certificado").first(),
       ).toBeVisible();
 
       const layout = await heading.evaluate((title) => {

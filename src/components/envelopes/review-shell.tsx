@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { ReviewEnvelopeData } from "@/lib/envelopes";
-import { BR_ENVELOPE_STEPS, formatBrCount } from "@/lib/locale";
+import { BR_ENVELOPE_STEPS, formatBrCount, formatBrReminderInterval } from "@/lib/locale";
 import { PERMITTED_USE_PATH } from "@/lib/permitted-uses";
 
 import {
@@ -31,12 +31,6 @@ const envelopeSteps = BR_ENVELOPE_STEPS;
 const redirectDelayMs = 1200;
 const defaultSendErrorMessage = "Não foi possível enviar. Tente novamente.";
 
-function describeReminderInterval(days: number | null): string {
-  if (days === null) return "Desativados";
-  if (days === 1) return "Todos os dias";
-  if (days === 7) return "Toda semana";
-  return `A cada ${days} dias`;
-}
 
 type ReviewShellProps = {
   envelopeId: string;
@@ -445,10 +439,10 @@ export function ReviewShell({
                     }
                     value={reminderDays ?? "off"}
                   >
-                    <option value="off">{describeReminderInterval(null)}</option>
+                    <option value="off">{formatBrReminderInterval(null)}</option>
                     {ENVELOPE_REMINDER_DAY_OPTIONS.map((days) => (
                       <option key={days} value={days}>
-                        {describeReminderInterval(days)}
+                        {formatBrReminderInterval(days)}
                       </option>
                     ))}
                   </select>

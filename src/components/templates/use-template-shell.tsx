@@ -6,7 +6,7 @@ import { getSignerPalette } from "@/components/envelopes/signer-palette";
 import { ShellButton } from "@/components/shared/form-shell";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusPanel } from "@/components/shared/status-panel";
-import { duplicateSignerEmailMessage } from "@/lib/schemas/signer";
+
 import type { UseTemplateData } from "@/lib/templates";
 
 type UseTemplateShellProps = {
@@ -26,7 +26,7 @@ type PersonErrors = {
 };
 
 const validEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const genericError = "Something went wrong. Please try again.";
+const genericError = "Algo deu errado. Tente novamente.";
 
 function findErrors(people: readonly Person[]): PersonErrors[] {
   const emailCounts = new Map<string, number>();
@@ -44,13 +44,13 @@ function findErrors(people: readonly Person[]): PersonErrors[] {
     const email = person.email.trim().toLowerCase();
 
     if (person.name.trim().length === 0) {
-      errors.name = "Name is required";
+      errors.name = "Informe o nome";
     }
 
     if (!validEmailPattern.test(email)) {
-      errors.email = "Enter a valid email address";
+      errors.email = "Informe um e-mail válido";
     } else if ((emailCounts.get(email) ?? 0) > 1) {
-      errors.email = duplicateSignerEmailMessage;
+      errors.email = "Cada signatário deve ter um e-mail exclusivo.";
     }
 
     return errors;
@@ -73,14 +73,14 @@ export function UseTemplateShell({
   if (!template) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Use a template" />
+        <PageHeader title="Usar modelo" />
         <StatusPanel
-          action={{ href: "/templates", label: "Back to templates" }}
+          action={{ href: "/templates", label: "Voltar aos modelos" }}
           description={
             errorMessage ??
-            "We couldn't load this template. Try again in a moment."
+            "Não foi possível carregar o modelo. Tente novamente."
           }
-          title="This template can't be used"
+          title="Este modelo não pode ser utilizado"
           tone="error"
         />
       </div>
@@ -89,7 +89,7 @@ export function UseTemplateShell({
 
   const errors = findErrors(people);
   const titleError =
-    title.trim().length === 0 ? "Give the envelope a title" : undefined;
+    title.trim().length === 0 ? "Informe o título do envelope" : undefined;
   const canSubmit =
     !titleError && errors.every((error) => !error.name && !error.email);
 
@@ -142,7 +142,7 @@ export function UseTemplateShell({
     <div className="space-y-5">
       <PageHeader
         description={`${template.name} · ${template.pageCountLabel} · ${template.fieldCountLabel}`}
-        title="Use a template"
+        title="Usar modelo"
       />
 
       <form
@@ -154,7 +154,7 @@ export function UseTemplateShell({
       >
         <label className="grid max-w-xl gap-1.5">
           <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-            Envelope title
+            Título do envelope
           </span>
           <input
             aria-invalid={showErrors && titleError ? true : undefined}
@@ -181,11 +181,11 @@ export function UseTemplateShell({
         <div className="space-y-3">
           <div className="space-y-1">
             <h2 className="text-lg font-extrabold text-(--fg)">
-              Who is signing this time?
+              Quem vai assinar desta vez?
             </h2>
             <p className="text-sm leading-6 text-(--secondary)">
-              They receive the document in this order. The fields are already
-              placed for each of them.
+              Os participantes recebem o documento nesta ordem. Os campos já
+              estão posicionados para cada um.
             </p>
           </div>
 
@@ -216,31 +216,31 @@ export function UseTemplateShell({
                   role.step !== undefined &&
                   template.roles[index - 1]?.step === role.step ? (
                     <p className="mt-2 text-[0.8125rem] leading-5 text-(--secondary)">
-                      Signs at the same time as{" "}
+                      Assina ao mesmo tempo que{" "}
                       {template.roles[index - 1]?.name}.
                     </p>
                   ) : null}
                   {role.kind === "approver" ? (
                     <p className="mt-2 text-[0.8125rem] leading-5 text-(--secondary)">
-                      Approves or rejects the document, with no fields.
+                      Aprova ou rejeita o documento, sem campos.
                     </p>
                   ) : null}
 
                   <div className="mt-3 grid gap-x-4 gap-y-3 md:grid-cols-2">
                     <label className="grid auto-rows-min gap-1.5">
                       <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-                        Name
+                        Nome
                       </span>
                       <input
                         aria-invalid={nameError ? true : undefined}
-                        aria-label={`${role.name} name`}
+                        aria-label={`Nome: ${role.name}`}
                         className="field-input"
                         disabled={isSubmitting}
                         maxLength={120}
                         onChange={(event) =>
                           updatePerson(index, { name: event.target.value })
                         }
-                        placeholder="Jane Smith"
+                        placeholder="Maria Silva"
                         type="text"
                         value={person.name}
                       />
@@ -256,18 +256,18 @@ export function UseTemplateShell({
 
                     <label className="grid auto-rows-min gap-1.5">
                       <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-                        Email
+                        E-mail
                       </span>
                       <input
                         aria-invalid={emailError ? true : undefined}
-                        aria-label={`${role.name} email`}
+                        aria-label={`E-mail: ${role.name}`}
                         className="field-input"
                         disabled={isSubmitting}
                         maxLength={320}
                         onChange={(event) =>
                           updatePerson(index, { email: event.target.value })
                         }
-                        placeholder="jane@company.com"
+                        placeholder="maria@empresa.com.br"
                         type="email"
                         value={person.email}
                       />
@@ -288,9 +288,9 @@ export function UseTemplateShell({
         </div>
 
         <p className="text-sm leading-6 text-(--secondary)">
-          Nothing is sent yet. You will see the review step next, where you can
-          still change the fields, add people who get a copy, or add an extra
-          check before signing.
+          Nada será enviado agora. Na próxima etapa, você poderá revisar os campos,
+          adicionar destinatários de cópia ou configurar uma verificação
+          adicional antes da assinatura.
         </p>
 
         {submitError ? (
@@ -305,10 +305,10 @@ export function UseTemplateShell({
             href="/templates"
             variant="secondary"
           >
-            Cancel
+            Cancelar
           </ShellButton>
           <ShellButton loading={isSubmitting} type="submit">
-            {isSubmitting ? "Creating..." : "Create draft"}
+            {isSubmitting ? "Criando..." : "Criar rascunho"}
           </ShellButton>
         </div>
       </form>

@@ -4,6 +4,7 @@ import {
   BR_ENVELOPE_STATUS_LABELS,
   formatBrCount,
   formatBrUtcDate,
+  formatBrUtcTimestamp,
 } from "./locale.ts";
 
 import { type Branding } from "./branding.ts";
@@ -128,7 +129,6 @@ import {
   THUMBNAIL_CONTENT_TYPE,
 } from "./services/thumbnails.ts";
 import {
-  formatReminderAvailableAt,
   getManualNudgeAvailableAt,
   isManualNudgeAvailable,
 } from "./services/reminders.ts";
@@ -622,28 +622,6 @@ const TIMELINE_TONE_MAP: Record<
   viewed: "neutral",
   voided: "danger",
 };
-
-const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-  year: "numeric",
-});
-
-const longDateFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-  year: "numeric",
-});
-
-const timelineDateFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  month: "short",
-  timeZone: "UTC",
-});
 
 export async function createDraftEnvelope(
   userId: string,
@@ -1192,22 +1170,6 @@ function buildInClausePlaceholders(length: number, startAt = 1): string {
     { length },
     (_, index) => `$${String(index + startAt)}`,
   ).join(", ");
-}
-
-function pluralize(count: number, singular: string, plural = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
-function formatShortDate(timestamp: number): string {
-  return shortDateFormatter.format(new Date(timestamp * 1000));
-}
-
-function formatLongDate(timestamp: number): string {
-  return longDateFormatter.format(new Date(timestamp * 1000));
-}
-
-function formatTimelineTimestamp(timestamp: number): string {
-  return timelineDateFormatter.format(new Date(timestamp * 1000));
 }
 
 function formatFileSize(sizeBytes: number): string {
@@ -1766,60 +1728,15 @@ function buildVoidNotificationEmail(input: {
   };
 }
 
-const SIGNATURE_LEVEL_NAMES = {
-  advanced: "advanced electronic signature",
-  qualified: "qualified electronic signature",
-} as const;
 
-function providerName(id: string | null | undefined): string | null {
-  if (!id) {
-    return null;
-  }
-
-  return (
-    signingProviderById(id as SigningProviderId)?.name ??
-    (id === "eideasy" ? "eID Easy" : id)
-  );
-}
-
-function describeSignatureType(envelope: EnvelopeRecord): string | null {
-  const level = envelope.signatureLevel;
-
-  if (!level || level === "simple") {
-    return null;
-  }
-
-  const name = SIGNATURE_LEVEL_NAMES[level];
-  const through = providerName(envelope.signatureProvider);
-
-  return `${name[0]!.toUpperCase()}${name.slice(1)}s${through ? ` through ${through}` : ""}`;
-}
-
-/** "with a qualified electronic signature through eID Easy", or null. */
-function describeProviderSignature(metadata: unknown): string | null {
-  if (typeof metadata !== "object" || metadata === null) {
-    return null;
-  }
-
-  const signature = (metadata as { providerSignature?: unknown })
-    .providerSignature;
-
-  if (typeof signature !== "object" || signature === null) {
-    return null;
-  }
-
-  const { level, provider } = signature as {
-    level?: unknown;
-    provider?: unknown;
-  };
 
   if (level !== "advanced" && level !== "qualified") {
     return null;
   }
 
-  return `with ${level === "advanced" ? "an" : "a"} ${SIGNATURE_LEVEL_NAMES[level]}${
-    typeof provider === "string" ? ` through ${provider}` : ""
-  }`;
+  return `com assinatura eletrônica ${level === "advanced" ? "avançada" : "qualificada"}${
+    typeof provider === "string" ? ` via ${provider}` : ""
+  } (provedor legado)`;
 }
 
 function buildTimelineDescription(event: AuditEventRecord): string {
@@ -1836,13 +1753,13 @@ function buildTimelineDescription(event: AuditEventRecord): string {
     event.metadata.reason.trim().length > 0
       ? event.metadata.reason.trim()
       : null;
-  const targetLabel = signerName ?? event.actorEmail ?? signerEmail ?? "signer";
+  const targetLabel = signerName ?? event.actorEmail ?? signerEmail ?? "signatário";
 
   switch (event.event) {
     case "copied":
-      return "Copied from an earlier envelope";
+      return "Copiado de um envelope anterior";
     case "created":
-      return "Envelope created";
+      return "Envelope criado";
     case "sent": {
       // A first step of several signers names them all.
       const stepSigners = Array.isArray(event.metadata?.stepSigners)
@@ -1857,58 +1774,58 @@ function buildTimelineDescription(event: AuditEventRecord): string {
         : [];
 
       return stepSigners.length > 1
-        ? `Sent to ${joinNames(stepSigners)} to sign at the same time`
-        : `Sent to ${targetLabel}`;
+        ? `Enviado para ${new Intl.ListFormat("pt-BR").format(stepSigners)} para assinatura simultânea`
+        : `Enviado para ${targetLabel}`;
     }
     case "viewed":
-      return `Viewed by ${targetLabel}`;
+      return `Visualizado por ${targetLabel}`;
     case "signed":
       return typeof event.metadata?.part11 === "object" &&
         event.metadata.part11 !== null &&
         "meaning" in event.metadata.part11 &&
         typeof event.metadata.part11.meaning === "string"
-        ? `Signed by ${targetLabel} (${signatureMeaningLabel(parseSignatureMeaning(event.metadata.part11.meaning)) ?? event.metadata.part11.meaning}, password given again)`
+        ? `Assinado por ${targetLabel} (${signatureMeaningLabel(parseSignatureMeaning(event.metadata.part11.meaning)) ?? event.metadata.part11.meaning}, senha informada novamente)`
         : describeProviderSignature(event.metadata)
-          ? `Signed by ${targetLabel} ${describeProviderSignature(event.metadata)!}`
-          : `Signed by ${targetLabel}`;
+          ? `Assinado por ${targetLabel} ${describeProviderSignature(event.metadata)!}`
+          : `Assinado por ${targetLabel}`;
     case "declined":
       return declineReason
-        ? `Declined by ${targetLabel} — ${declineReason}`
-        : `Declined by ${targetLabel}`;
+        ? `Recusado por ${targetLabel} — ${declineReason}`
+        : `Recusado por ${targetLabel}`;
     case "approved":
-      return `Approved by ${targetLabel}`;
+      return `Aprovado por ${targetLabel}`;
     case "rejected":
       return declineReason
-        ? `Rejected by ${targetLabel} — ${declineReason}`
-        : `Rejected by ${targetLabel}`;
+        ? `Rejeitado por ${targetLabel} — ${declineReason}`
+        : `Rejeitado por ${targetLabel}`;
     case "reminded_manual":
-      return `Manual reminder sent to ${targetLabel}`;
+      return `Lembrete manual enviado para ${targetLabel}`;
     case "reminded_auto":
-      return `Automatic reminder sent to ${targetLabel}`;
+      return `Lembrete automático enviado para ${targetLabel}`;
     case "consented":
-      return `${targetLabel} agreed to use electronic records and signatures`;
+      return `${targetLabel} aceitou utilizar registros e assinaturas eletrônicas`;
     case "verified":
-      return `${targetLabel} confirmed their identity`;
+      return `${targetLabel} confirmou sua identidade`;
     case "verification_failed":
-      return `Wrong identity code entered for ${targetLabel}`;
+      return `Código de identidade incorreto informado para ${targetLabel}`;
     case "email_sent":
       return typeof event.metadata?.recipient === "string"
-        ? `Email accepted for delivery to ${event.metadata.recipient}`
-        : "Email accepted for delivery";
+        ? `E-mail aceito para entrega a ${event.metadata.recipient}`
+        : "E-mail aceito para entrega";
     case "completed":
-      return "Final signed PDF and certificate generated";
+      return "PDF final assinado e certificado gerados";
     case "voided":
       return declineReason
-        ? `Envelope voided by sender — ${declineReason}`
-        : "Envelope voided by sender";
+        ? `Envelope cancelado pelo remetente — ${declineReason}`
+        : "Envelope cancelado pelo remetente";
     case "reauthentication_failed":
-      return `Wrong password given while signing for ${targetLabel}`;
+      return `Senha incorreta informada durante a assinatura de ${targetLabel}`;
     case "deadline_changed":
       return typeof event.metadata?.expiresAt === "number"
-        ? `Deadline set to ${formatDeadline(event.metadata.expiresAt)}`
-        : "Deadline changed";
+        ? `Prazo definido para ${formatBrUtcTimestamp(event.metadata.expiresAt)}`
+        : "Prazo alterado";
     case "expired":
-      return "Deadline passed before everyone signed";
+      return "Prazo expirado antes da conclusão das assinaturas";
     case "signer_corrected":
       return describeSignerCorrectedEvent(event.metadata);
     default:
@@ -1924,31 +1841,31 @@ function buildDetailSignerStatusLabel(
   const approver = signer.role === "approver";
 
   if (signer.status === "signed" && signer.signedAt) {
-    return `${approver ? "Approved" : "Signed"} ${formatShortDate(signer.signedAt)}`;
+    return `${approver ? "Aprovado" : "Assinado"} ${formatBrUtcDate(signer.signedAt)}`;
   }
 
   if (signer.status === "declined" && signer.declinedAt) {
-    return `${approver ? "Rejected" : "Declined"} ${formatShortDate(signer.declinedAt)}`;
+    return `${approver ? "Rejeitado" : "Recusado"} ${formatBrUtcDate(signer.declinedAt)}`;
   }
 
   if (signer.status === "notified") {
     const sentAt = signer.lastNotifiedAt ?? signer.turnStartedAt;
     if (envelope.status === "voided") {
       return sentAt
-        ? `Notified ${formatShortDate(sentAt)}`
-        : "Notified before void";
+        ? `Notificado em ${formatBrUtcDate(sentAt)}`
+        : "Notificado antes do cancelamento";
     }
 
-    return sentAt ? `Sent ${formatShortDate(sentAt)}` : undefined;
+    return sentAt ? `Enviado em ${formatBrUtcDate(sentAt)}` : undefined;
   }
 
   if (envelope.status === "draft") {
     return previousSignerName
-      ? `Ready to notify after ${previousSignerName}`
-      : "Ready to notify after send";
+      ? `Aguardando conclusão da etapa de ${previousSignerName}`
+      : "Pronto para notificar após o envio";
   }
 
-  return "No notification sent";
+  return "Nenhuma notificação enviada";
 }
 
 function buildDetailSignerMetaLabel(
@@ -1960,52 +1877,52 @@ function buildDetailSignerMetaLabel(
 
   if (envelope.status === "voided" && signer.status === "notified") {
     return approver
-      ? "Last notified approver before void"
-      : "Last notified signer before void";
+      ? "Último aprovador notificado antes do cancelamento"
+      : "Último signatário notificado antes do cancelamento";
   }
 
   if (signer.status === "declined" && signer.declineReason) {
-    return `${approver ? "Rejection" : "Decline"} reason: ${signer.declineReason}`;
+    return `Motivo da ${approver ? "rejeição" : "recusa"}: ${signer.declineReason}`;
   }
 
   // An approver has no fields to count.
   if (approver) {
     if (envelope.status === "declined" && signer.status === "pending") {
-      return "Skipped after decline";
+      return "Ignorado após a recusa";
     }
 
     if (envelope.status === "voided" && signer.status === "pending") {
-      return "Not reached before void";
+      return "Etapa não iniciada antes do cancelamento";
     }
 
     if (signer.status === "signed") {
-      return "Approved";
+      return "Aprovado";
     }
 
     if (signer.status === "declined") {
-      return "Rejected";
+      return "Rejeitado";
     }
 
-    return signer.status === "notified" ? "Current approver" : "Approver";
+    return signer.status === "notified" ? "Aprovador atual" : "Aprovador";
   }
 
   if (envelope.status === "declined" && signer.status === "pending") {
-    return "Skipped after decline";
+    return "Ignorado após a recusa";
   }
 
   if (envelope.status === "voided" && signer.status === "pending") {
-    return "Not reached before void";
+    return "Etapa não iniciada antes do cancelamento";
   }
 
   if (signer.status === "signed") {
-    return `${pluralize(assignedFieldCount, "field")} completed`;
+    return formatBrCount(assignedFieldCount, "campo concluído", "campos concluídos");
   }
 
   if (signer.status === "notified") {
-    return "Current signer";
+    return "Signatário atual";
   }
 
-  return `${pluralize(assignedFieldCount, "field")} assigned`;
+  return formatBrCount(assignedFieldCount, "campo atribuído", "campos atribuídos");
 }
 
 /** One page of a dashboard list, newest first. */
@@ -2259,7 +2176,7 @@ export async function getEnvelopeDetailDataForUser(
   const timeline = auditEvents.map((event) => ({
     description: buildTimelineDescription(event),
     id: event.id,
-    timestamp: formatTimelineTimestamp(event.createdAt),
+    timestamp: formatBrUtcTimestamp(event.createdAt),
     tone: TIMELINE_TONE_MAP[event.event],
   }));
 
@@ -2338,21 +2255,21 @@ export async function getEnvelopeDetailDataForUser(
       canSend,
       nextAvailableAtLabel:
         !canSend && typeof nextAvailableAt === "number"
-          ? formatReminderAvailableAt(nextAvailableAt)
+          ? formatBrUtcTimestamp(nextAvailableAt)
           : null,
     };
   }
 
   return {
     copyRecipients,
-    createdAtLabel: formatLongDate(envelope.createdAt),
+    createdAtLabel: formatBrUtcDate(envelope.createdAt),
     deadline:
       envelope.status === "sent"
         ? {
             expired,
             expiresAtLabel:
               typeof envelope.expiresAt === "number"
-                ? formatDeadline(envelope.expiresAt)
+                ? formatBrUtcTimestamp(envelope.expiresAt)
                 : null,
           }
         : null,

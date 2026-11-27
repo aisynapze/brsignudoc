@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { formatBrCount, formatBrUtcDate } from "./locale.ts";
+
 import {
   type DbExecutor,
   type DbPool,
@@ -139,16 +141,7 @@ const TEMPLATE_COLUMNS = `
   created_at AS "createdAt"
 `;
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-  year: "numeric",
-});
 
-function countLabel(count: number, singular: string): string {
-  return `${String(count)} ${count === 1 ? singular : `${singular}s`}`;
-}
 
 // A list must still open when one template's stored contents cannot be
 // read, so the names and the count are taken leniently here. Using a
@@ -219,11 +212,11 @@ export async function listTemplatesForUser(
   );
 
   return rows.map((row) => ({
-    createdAtLabel: dateFormatter.format(new Date(row.createdAt * 1000)),
-    fieldCountLabel: countLabel(countFields(row.fields), "field"),
+    createdAtLabel: formatBrUtcDate(row.createdAt),
+    fieldCountLabel: formatBrCount(countFields(row.fields), "campo", "campos"),
     id: row.id,
     name: row.name,
-    pageCountLabel: countLabel(row.pageCount, "page"),
+    pageCountLabel: formatBrCount(row.pageCount, "página", "páginas"),
     roleNames: readRoleNames(row.roles),
   }));
 }
@@ -405,11 +398,11 @@ export async function getTemplateForBulkSend(
   }
 
   return {
-    fieldCountLabel: countLabel(countFields(row.fields), "field"),
+    fieldCountLabel: formatBrCount(countFields(row.fields), "campo", "campos"),
     fields: row.fields,
     id: row.id,
     name: row.name,
-    pageCountLabel: countLabel(row.pageCount, "page"),
+    pageCountLabel: formatBrCount(row.pageCount, "página", "páginas"),
     roles: roles.data,
     sourcePdfFilename: row.sourcePdfFilename,
     sourcePdfKey: row.sourcePdfKey,

@@ -5,7 +5,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | Source file | Review status |
 |---|---|
 | `src/app/(app)/dashboard/page.tsx` | Pending source and line review |
-| `src/app/(app)/envelopes/[id]/page.tsx` | Pending source and line review |
+| `src/app/(app)/envelopes/[id]/page.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/app/(app)/envelopes/[id]/review/page.tsx` | Pending source and line review |
 | `src/app/(app)/envelopes/[id]/signers/page.tsx` | Pending source and line review |
 | `src/app/(app)/envelopes/new/page.tsx` | Pending source and line review |
@@ -135,7 +135,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/dashboard/dashboard-documents-surface.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/dashboard/dashboard-shell.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/downloads/renew-download-button.tsx` | Pending source and line review |
-| `src/components/envelopes/envelope-detail-shell.tsx` | Pending source and line review |
+| `src/components/envelopes/envelope-detail-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/components/envelopes/interactive-placed-field.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/envelopes/pdf-page-canvas.tsx` | Pending source and line review |
 | `src/components/envelopes/prepare-live-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; shared PDF preview and choice validation messages pending |
@@ -185,10 +185,10 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/signing/signing-live-shell.tsx` | Pending source and line review |
 | `src/components/signing/signing-shell.tsx` | Pending source and line review |
 | `src/components/signing/signing-state-screen.tsx` | Pending source and line review |
-| `src/components/templates/bulk-send-shell.tsx` | Pending source and line review |
-| `src/components/templates/save-template-dialog.tsx` | Pending source and line review |
-| `src/components/templates/templates-shell.tsx` | Pending source and line review |
-| `src/components/templates/use-template-shell.tsx` | Pending source and line review |
+| `src/components/templates/bulk-send-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending; CSV contract and legacy permitted-use text preserved |
+| `src/components/templates/save-template-dialog.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
+| `src/components/templates/templates-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
+| `src/components/templates/use-template-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/components/ui/button.tsx` | Pending source and line review |
 | `src/components/ui/card.tsx` | Pending source and line review |
 | `src/components/ui/checkbox.tsx` | Pending source and line review |
@@ -249,7 +249,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/envelope-deadline.ts` | Pending source and line review |
 | `src/lib/envelope-deletion.ts` | Pending source and line review |
 | `src/lib/envelope-schedule.ts` | Pending source and line review |
-| `src/lib/envelopes.ts` | Dashboard view-model localized; detail, review, email and other outputs pending |
+| `src/lib/envelopes.ts` | Dashboard and detail view models localized; other review, email and API error output pending; stored audit metadata unchanged |
 | `src/lib/field-choices.ts` | Pending source and line review |
 | `src/lib/hooks/use-mobile.ts` | Pending source and line review |
 | `src/lib/hosted-pages.ts` | Pending source and line review |
@@ -342,7 +342,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/software-update.ts` | Pending source and line review |
 | `src/lib/team-routes.ts` | Pending source and line review |
 | `src/lib/teams.ts` | Pending source and line review |
-| `src/lib/templates.ts` | Pending source and line review |
+| `src/lib/templates.ts` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/lib/text-truncate.ts` | Pending source and line review |
 | `src/lib/two-factor-view.ts` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/lib/types/domain.ts` | Pending source and line review |
