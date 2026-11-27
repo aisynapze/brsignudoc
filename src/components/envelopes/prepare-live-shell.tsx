@@ -27,6 +27,7 @@ import {
 } from "react";
 
 import { startHistory, editHistory, undoHistory, redoHistory } from "@/lib/builder-history";
+import { arrangeFields, snapField, type LayoutAction } from "@/lib/builder-layout";
 import { type PrepareEnvelopeData } from "@/lib/envelopes";
 import {
   describeChoiceFieldProblem,
@@ -488,6 +489,10 @@ function PrepareLiveShellContent({
   const fields = history.present;
   const historyRef = useRef(history);
   const gestureStartRef = useRef<PrepareField[] | null>(null);
+  const rawDragRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const [snapEnabled, setSnapEnabled] = useState(true);
+  const [snapGuides, setSnapGuides] = useState<Partial<Record<"x" | "y", number>>>({});
+  const [layoutSelection, setLayoutSelection] = useState<{ page: number; ids: string[] }>({ page: 1, ids: [] });
   const pendingSavesRef = useRef(0);
   const [isMobileToolsOpen, setIsMobileToolsOpen] = useState(false);
   const openMobileToolsRef = useRef<HTMLButtonElement>(null);
@@ -539,6 +544,8 @@ function PrepareLiveShellContent({
   };
 
   function handleFieldInteraction(active: boolean) {
+    rawDragRef.current = null;
+    setSnapGuides({});
     if (active) {
       gestureStartRef.current = historyRef.current.present;
     } else {
@@ -566,6 +573,33 @@ function PrepareLiveShellContent({
 
   const pageCount = record.pages.length;
   const pageFields = fields.filter((field) => field.page === activePage);
+  const layoutIds = layoutSelection.page === activePage ? layoutSelection.ids.filter(id => pageFields.some(field => field.id === id)) : [];
+  const layoutDisabled = isFieldInteracting || isContinuing || isLeaving;
+
+  function toggleLayoutField(id: string) {
+    if (layoutDisabled) return;
+    setLayoutSelection({ page: activePage, ids: layoutIds.includes(id) ? layoutIds.filter(value => value !== id) : [...layoutIds, id] });
+  }
+
+  function applyLayout(action: LayoutAction) {
+    if (layoutDisabled) return;
+    setFields(current => arrangeFields(current, layoutIds, activePage, action));
+  }
+
+  function moveWithSnap(id: string, deltaX: number, deltaY: number) {
+    if (!snapEnabled) { moveField(id, deltaX, deltaY, setFields); return; }
+    const current = historyRef.current.present;
+    const field = current.find(item => item.id === id);
+    if (!field) return;
+    const viewport = paperGridRef.current?.querySelector("[data-field-viewport]")?.getBoundingClientRect();
+    if (!viewport) { moveField(id, deltaX, deltaY, setFields); return; }
+    const previous = rawDragRef.current?.id === id ? rawDragRef.current : field;
+    const raw = { ...field, ...moveFieldRect({ rect: { ...field, x: previous.x, y: previous.y }, deltaX, deltaY }) };
+    rawDragRef.current = { id, x: raw.x, y: raw.y };
+    const result = snapField(raw, field, current, viewport);
+    setSnapGuides(result.guides);
+    setFields(items => items.map(item => item.id === id ? { ...item, ...result.rect } : item));
+  }
   const activePageRecord =
     record.pages.find((page) => page.pageNumber === activePage) ??
     record.pages[0];
@@ -1183,6 +1217,38 @@ function PrepareLiveShellContent({
             </div>
           </div>
 
+          <details className="panel rounded-[1.25rem] p-3">
+            <summary className="cursor-pointer px-2 py-2 text-sm font-semibold text-(--fg)">Alinhamento e distribuição</summary>
+            <div className="space-y-3 px-2 pb-2 pt-3">
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input type="checkbox" checked={snapEnabled} disabled={layoutDisabled} onChange={event => setSnapEnabled(event.target.checked)} />
+                Ajustar automaticamente ao arrastar
+              </label>
+              <p className="text-xs text-(--secondary)">Selecione campos desta página. O alinhamento mantém o tamanho; a distribuição exige espaço entre três ou mais campos.</p>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" type="button" disabled={layoutDisabled || !pageFields.length} onClick={() => setLayoutSelection({ page: activePage, ids: pageFields.map(field => field.id) })}>Selecionar todos</Button>
+                <Button variant="ghost" type="button" disabled={layoutDisabled || !layoutIds.length} onClick={() => setLayoutSelection({ page: activePage, ids: [] })}>Limpar seleção</Button>
+              </div>
+              <div className="max-h-40 overflow-y-auto">
+                {pageFields.map((field, index) => (
+                  <label className="flex min-h-11 items-center gap-2 border-b border-(--border) text-sm" key={field.id}>
+                    <input type="checkbox" checked={layoutIds.includes(field.id)} disabled={layoutDisabled} onChange={() => toggleLayoutField(field.id)} />
+                    <span>{index + 1}. {getFieldTool(field.type).label} · {signers.find(signer => signer.id === field.signerId)?.name}</span>
+                  </label>
+                ))}
+              </div>
+              <div role="group" aria-label="Posicionar campos selecionados" className="flex flex-wrap gap-2">
+                {([
+                  ["left", "Esquerda"], ["center", "Centro horizontal"], ["right", "Direita"],
+                  ["top", "Topo"], ["middle", "Centro vertical"], ["bottom", "Base"],
+                  ["distribute-x", "Distribuir horizontalmente"], ["distribute-y", "Distribuir verticalmente"],
+                ] as const).map(([action, label]) => (
+                  <Button key={action} type="button" variant="outline" disabled={layoutDisabled || layoutIds.length < (action.startsWith("distribute") ? 3 : 2)} onClick={() => applyLayout(action)}>{label}</Button>
+                ))}
+              </div>
+            </div>
+          </details>
+
           {/* Not a status region: the page has one, for "Saved". */}
           {choiceProblemMessage ? (
             <p aria-live="polite" className="notice notice-warning">
@@ -1302,9 +1368,8 @@ function PrepareLiveShellContent({
                               : getFieldTool(field.type).placeholderLabel
                           }
                           onInteractionChange={handleFieldInteraction}
-                          onMove={(deltaX, deltaY) =>
-                            moveField(field.id, deltaX, deltaY, setFields)
-                          }
+                          onMove={(deltaX, deltaY) => moveWithSnap(field.id, deltaX, deltaY)}
+                          layoutSelected={layoutIds.includes(field.id)}
                           onResize={(corner, deltaX, deltaY) =>
                             resizeField(
                               field.id,
@@ -1323,6 +1388,9 @@ function PrepareLiveShellContent({
                         />
                       );
                     })}
+
+                    {snapGuides.x !== undefined ? <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-12 w-px bg-(--accent)" style={{ left: `${snapGuides.x * 100}%` }} /> : null}
+                    {snapGuides.y !== undefined ? <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-12 h-px bg-(--accent)" style={{ top: `${snapGuides.y * 100}%` }} /> : null}
 
                     {armedTool ? (
                       <div className="pointer-events-none absolute inset-x-4 bottom-4 z-11 rounded-2xl bg-white/95 px-4 py-3 shadow-(--shadow-lift) ring-1 ring-[rgb(var(--accent-rgb)/0.18)] sm:inset-x-6 sm:bottom-6">

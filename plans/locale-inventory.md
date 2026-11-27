@@ -446,3 +446,5 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 The automated inventory gate checks every non-test TypeScript source in app, components and lib, including new paths. A status beginning `Reviewed —` requires file:line evidence and documented exceptions; `Intentional technical exception:` and `Intentional historical exception:` are reserved for reviewed non-localizable contracts. Pending rows deliberately fail L01. The checker does not replace rendered UI, email or PDF acceptance.
 
 | `src/components/envelopes/pdf-page-navigator.tsx` | pt-BR page navigation and accessible names implemented; runtime evidence pending |
+
+| `src/lib/builder-layout.ts` | Pending source and line review; pure geometry, no UI strings |

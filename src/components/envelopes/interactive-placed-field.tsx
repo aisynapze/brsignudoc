@@ -51,6 +51,7 @@ type InteractivePlacedFieldProps = {
     y: number;
   };
   isSelected: boolean;
+  layoutSelected?: boolean;
   label: string;
   onInteractionChange?: (isActive: boolean) => void;
   onMove: (deltaX: number, deltaY: number) => void;
@@ -79,6 +80,7 @@ export function InteractivePlacedField({
   coordinateScale,
   field,
   isSelected,
+  layoutSelected = false,
   label,
   onInteractionChange,
   onMove,
@@ -221,7 +223,7 @@ export function InteractivePlacedField({
         isSelected
           ? "ring-4 ring-[rgba(28,29,43,0.10)]"
           : "hover:ring-2 hover:ring-[rgba(28,29,43,0.08)]"
-      } cursor-grab ${isRadio ? "rounded-full p-0" : isCheckbox ? "rounded-[0.25rem] p-0" : "rounded-[0.375rem] px-2 py-1"}`}
+      } ${layoutSelected ? "outline-2 outline-offset-2 outline-(--accent)" : ""} cursor-grab ${isRadio ? "rounded-full p-0" : isCheckbox ? "rounded-[0.25rem] p-0" : "rounded-[0.375rem] px-2 py-1"}`}
       onKeyDown={handleKeyboardSelect}
       onPointerCancel={endGesture}
       onPointerDown={(event) => beginGesture(event, "move")}

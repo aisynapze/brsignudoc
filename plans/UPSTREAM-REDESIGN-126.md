@@ -51,3 +51,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - Local isolated builder history tests: 2/2 passed against exact GitHub blobs. Composer, email, DB, browser and typecheck require execution; a dedicated redesign verification ref runs only targeted unit tests and typecheck. Do not report success without results.
 
 - #135: replace outline-only page map with real PDF.js thumbnails using a shared navigator document, visibility-bounded render work, preserved field overlays, desktop vertical rail and phone horizontal strip. Existing authorized PDF URL and save/navigation semantics retained. Focused desktop/mobile browser regression authored; visual/runtime acceptance pending.
+
+- #135: explicit current-page field selection, six alignment actions, equal-edge-gap horizontal/vertical distribution, opt-out drag snapping in viewport CSS pixels and transient guide lines implemented. All geometry writes use existing history/revision-aware autosave; no group metadata mutation. Visual/browser acceptance pending.

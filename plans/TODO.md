@@ -50,3 +50,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - L01 checker authored, inventory refreshed with newly introduced source paths. Pending reviews intentionally block the success marker. No localization gate promoted.
 
 - #135 PDF thumbnail navigation implemented; run focused desktop/mobile browser regression and compare rendered UI before closing redesign acceptance.
+
+- #135 alignment, distribution and drag snapping implemented; focused unit and desktop/mobile acceptance pending.

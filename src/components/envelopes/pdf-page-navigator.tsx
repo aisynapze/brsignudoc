@@ -168,7 +168,7 @@ export function PdfPageNavigator({
     if (inner.bottom > outer.bottom) nav.scrollTop += inner.bottom - outer.bottom;
   }, [activePage]);
 
-  const document = loaded?.url === documentUrl ? loaded.document : null;
+  const document = loaded && loaded.url === documentUrl ? loaded.document : null;
   const byPage = new Map<number, PageField[]>();
   for (const field of fields) {
     const items = byPage.get(field.page) ?? [];
