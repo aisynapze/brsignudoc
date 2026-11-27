@@ -32,3 +32,9 @@ Replace the full-ci commit marker with an explicit trusted verification ref, ver
 ## Specialized CI policy (supersedes all-or-nothing scheduling)
 
 Use one workflow with separate static, unit, build, database and browser jobs. Select only the relevant specialist via the trusted verification ref or manual suite choice. Main pushes run static and unit; release is explicit and comprises static, unit, DB and browser (the latter builds and checks traces once). Full acceptance requires all applicable successful jobs on the exact release SHA plus external/manual gates. No automatic full-suite jobs for implementation pushes, no auto-retries of browser failures, no remote npm cache, no duplication of production builds within a release. No new verification refs are created until explicitly needed. Upstream-only maintenance workflows remain separate. Main branch protection/required-check settings are not changed by this decision.
+
+## Consent snapshot and independent staging decisions
+
+New envelopes freeze their disclosure at the existing draft-to-sent transaction. Historical NULL snapshots intentionally preserve original resolver semantics (including custom settings behavior) rather than backfill words never recorded. Legacy default remains active until D02; the Brazilian proposal is isolated and cannot be selected by the live builder. The digest is a consistency check, not independent notarization or a replacement for the audit chain. Source document hash is stored with new consent events. No new legal approval inferred.
+
+D05/D07 permit independent WhatsApp normalization, permission and receipt-verification core code. D06 remains pending. Do not expose a webhook endpoint or activate outbound sends before approved contract, configuration, persistence/early-receipt handoff and retention decisions. No new API contract or production provider behavior implied.

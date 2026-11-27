@@ -77,7 +77,8 @@ import {
   parseSignatureMeaning,
   signatureMeaningLabel,
 } from "./part11.ts";
-import { getBranding, readStoredSettings } from "./settings.ts";
+import { getBranding, readStoredSettings, resolveSettings } from "./settings.ts";
+import { createDisclosureSnapshot } from "./disclosure-snapshot.ts";
 import { type RecipientRole, type SignatureMeaning } from "./types/domain.ts";
 import { importPdfDocument } from "./services/document-import.ts";
 import {
@@ -3031,6 +3032,29 @@ export async function sendDraftEnvelope(
         );
       }
 
+      // Capture the actual sender and settings in the send transaction.
+      // The snapshot is not copied into a fresh draft or reconstructed later.
+      const sender = await queryOne<{ name: string | null; email: string }>(
+        tx,
+        'SELECT name, email FROM "user" WHERE id = $1',
+        [userId],
+      );
+      if (!sender) {
+        throw new EnvelopeMutationError("Sender account not found.", 404);
+      }
+      const disclosureSettings = resolveSettings(await readStoredSettings(tx));
+      const disclosureSnapshot = createDisclosureSnapshot(
+        {
+          senderName: sender.name?.trim() ? sender.name : sender.email,
+          contactAddress: disclosureSettings.supportAddress ?? sender.email,
+        },
+        disclosureSettings.consentDisclosure,
+      );
+      await tx.query(
+        "UPDATE envelopes SET disclosure_snapshot = $1::jsonb WHERE id = $2",
+        [JSON.stringify(disclosureSnapshot), envelopeId],
+      );
+
       // The signers and fields were read and checked before this
       // transaction began. The update above holds the envelope's row,
       // which everything that changes a draft's signers or fields takes
@@ -3272,6 +3296,7 @@ export async function sendDraftEnvelope(
           UPDATE envelopes
           SET
             status = 'draft',
+            disclosure_snapshot = NULL,
             sent_at = NULL,
             expires_at = NULL,
             reminder_interval_days = NULL,

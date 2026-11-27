@@ -363,3 +363,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/webhooks/safe-post.ts` | Pending source and line review |
 | `src/lib/webhooks/signing.ts` | Pending source and line review |
 | `src/lib/whole-characters.ts` | Pending source and line review |
+
+| `src/lib/disclosure-snapshot.ts` | Legacy version frozen at send; proposed Portuguese draft inactive pending D02; exact snapshot evidence | 
+| `src/lib/whatsapp-phone.ts` | Brazilian mobile validation and permission core; not wired | 
+| `src/lib/services/whatsapp-receipts.ts` | Technical provider wire fields preserved; no live route | 

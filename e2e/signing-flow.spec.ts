@@ -564,6 +564,32 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       page.getByText("Lembretes automáticos: a cada 2 dias."),
     ).toBeVisible();
     await expect(page.getByText("Casey Copy")).toBeVisible();
+
+    // A real draft-to-sent transition freezes the disclosure, not merely
+    // a fixture that inserts a snapshot directly.
+    const snapshotDb = new pg.Client({ connectionString: e2eDatabaseUrl });
+    await snapshotDb.connect();
+    try {
+      const result = await snapshotDb.query<{
+        version: string;
+        digest: string;
+        statement: string;
+        sectionCount: number;
+      }>(
+        `select disclosure_snapshot->>'version' as version,
+                disclosure_snapshot->>'digest' as digest,
+                disclosure_snapshot->>'statement' as statement,
+                jsonb_array_length(disclosure_snapshot->'sections') as "sectionCount"
+           from envelopes where id = $1`,
+        [envelopeId],
+      );
+      expect(result.rows[0]?.digest).toMatch(/^[a-f0-9]{64}$/);
+      expect(result.rows[0]?.version).toBeTruthy();
+      expect(result.rows[0]?.statement).toBeTruthy();
+      expect(result.rows[0]?.sectionCount).toBeGreaterThan(0);
+    } finally {
+      await snapshotDb.end();
+    }
   });
 
   const invitation = await waitForEmail({

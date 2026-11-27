@@ -112,6 +112,7 @@ import {
   getDisclosureVersion,
   normalizeCustomDisclosure,
 } from "./electronic-records-disclosure.ts";
+import { parseDisclosureSnapshot } from "./disclosure-snapshot.ts";
 import {
   checkAccessCode,
   checkEmailCode,
@@ -1819,8 +1820,19 @@ async function readSignerDisclosure(
   context: SigningContext,
   database: DbExecutor,
 ) {
-  // Read fresh, not from the short settings cache, so the words and the
-  // support address in them are the ones saved right now.
+  const row = await queryOne<{ snapshot: unknown }>(database,
+    "SELECT disclosure_snapshot AS snapshot FROM envelopes WHERE id = $1",
+    [context.envelope.id],
+  );
+  if (!row) {
+    throw new SigningMutationError("Envelope not found.", 404);
+  }
+  if (row.snapshot !== null) {
+    const snapshot = parseDisclosureSnapshot(row.snapshot);
+    return { ...snapshot, customDisclosure: null };
+  }
+  // Legacy envelopes without a snapshot retain their historical behavior.
+  // Do not retrofit current wording onto accepted historical records.
   const settings = resolveSettings(await readStoredSettings(database));
   const customDisclosure = normalizeCustomDisclosure(
     settings.consentDisclosure,
@@ -1837,6 +1849,8 @@ async function readSignerDisclosure(
   return {
     customDisclosure,
     sections,
+    statement: CONSENT_STATEMENT,
+    digest: null,
     // A custom disclosure is named by the words as this signer reads them,
     // filled in, so a change to the support address or the sender's name
     // after the page loaded is refused too, and the record holds the words
@@ -1936,12 +1950,16 @@ export async function recordSignerConsent(
           // disclosure can be changed or taken away later, so the words the
           // signer saw, filled in as they read them, are kept with the
           // record.
-          ...(disclosure.customDisclosure === null
+          ...(disclosure.customDisclosure === null && disclosure.digest === null
             ? {}
             : {
                 disclosureText: disclosureSectionsAsText(disclosure.sections),
               }),
-          statement: CONSENT_STATEMENT,
+          statement: disclosure.statement,
+          ...(disclosure.digest === null ? {} : {
+            disclosureDigest: disclosure.digest,
+            documentSha256: context.envelope.sourcePdfHash,
+          }),
         },
         userAgent: requestMeta.userAgent ?? null,
       },
@@ -2168,7 +2186,7 @@ export async function getSigningPayloadForToken(
     currentSignerFields,
     disclosure: {
       sections: disclosure.sections,
-      statement: CONSENT_STATEMENT,
+      statement: disclosure.statement,
       version: disclosure.version,
     },
     declineUrl: getSigningDeclineUrl(token),
