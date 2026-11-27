@@ -21,12 +21,42 @@ export function SignerDataPanel() {
   const [confirmation, setConfirmation] = useState("");
   const [legalReview, setLegalReview] = useState(false);
   const [isErasing, setIsErasing] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [identityConfirmed, setIdentityConfirmed] = useState(false);
   const [message, setMessage] = useState<{
     text: string;
     tone: "error" | "success";
   } | null>(null);
   const trimmed = email.trim();
-  const exportHref = `/api/admin/signer-data?email=${encodeURIComponent(trimmed)}`;
+  async function downloadData() {
+    setIsExporting(true);
+    setMessage(null);
+    try {
+      const response = await fetch("/api/admin/signer-data", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: trimmed, identityConfirmed }),
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.error ?? "Não foi possível exportar os dados.");
+      }
+      const url = URL.createObjectURL(await response.blob());
+      try {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "signer-data.json";
+        link.click();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      setIdentityConfirmed(false);
+      setMessage({ tone: "success", text: "Exportação preparada. Entregue somente ao solicitante autorizado." });
+    } catch (error) {
+      setMessage({ tone: "error", text: error instanceof Error ? error.message : "Não foi possível exportar os dados." });
+    } finally {
+      setIsExporting(false);
+    }
+  }
 
   async function erase() {
     setIsErasing(true);
@@ -93,22 +123,21 @@ export function SignerDataPanel() {
         <FieldShell
           label="E-mail do signatário"
           name="signer-data-email"
-          onChange={(event) => { setEmail(event.target.value); setLegalReview(false); setConfirmation(""); }}
+          onChange={(event) => { setEmail(event.target.value); setLegalReview(false); setIdentityConfirmed(false); setConfirmation(""); }}
           placeholder="jane@company.com"
           readOnly={false}
           type="email"
           value={email}
         />
-        <a
-          aria-disabled={trimmed.length === 0}
-          className={`btn-quiet min-h-12 w-fit px-5 text-sm ${
-            trimmed.length === 0 ? "pointer-events-none" : ""
-          }`}
-          download
-          href={exportHref}
-        >
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={identityConfirmed} onChange={event => setIdentityConfirmed(event.target.checked)} />
+          Confirmo que verifiquei a identidade e a autorização do solicitante para receber estes dados.
+        </label>
+        <ShellButton className="w-fit" variant="secondary"
+          disabled={!trimmed || !identityConfirmed || isErasing}
+          loading={isExporting} onClick={() => void downloadData()}>
           Baixar dados (JSON)
-        </a>
+        </ShellButton>
         <FieldShell
           helper="Repita o e-mail para confirmar a exclusão. Esta ação não pode ser desfeita."
           label="Confirmar exclusão"
@@ -124,7 +153,7 @@ export function SignerDataPanel() {
         <ShellButton
           className="w-fit border-[rgba(180,35,24,0.35)] text-(--danger) hover:border-(--danger) hover:bg-(--danger-soft) hover:text-(--danger)"
           disabled={
-            !legalReview || trimmed.length === 0 ||
+            isExporting || !legalReview || trimmed.length === 0 ||
             confirmation.trim().toLowerCase() !== trimmed.toLowerCase()
           }
           loading={isErasing}

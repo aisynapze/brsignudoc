@@ -56,16 +56,22 @@ function errorResponse(error: unknown, request: Request) {
   );
 }
 
-/** GET ?email=...: a JSON file of everything stored about that signer. */
-export async function GET(request: Request) {
+/** POST keeps the subject email out of URLs and ordinary access logs. */
+export async function POST(request: Request) {
   const { response } = await guard(request, "export");
 
   if (response) {
     return response;
   }
 
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || body.identityConfirmed !== true) {
+    return NextResponse.json({ error: "Confirme a identidade e a autorização do solicitante antes de exportar." }, {
+      status: 400, headers: { "cache-control": "private, no-store" },
+    });
+  }
   try {
-    const email = new URL(request.url).searchParams.get("email");
+    const email: unknown = body.email;
     const data = await withTransaction(async tx => {
       await tx.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
       return exportSignerData(email, tx);
@@ -83,7 +89,7 @@ export async function GET(request: Request) {
   }
 }
 
-/** DELETE {email, confirmation}: erases that signer's records. */
+/** DELETE requires the email confirmation and separate legal review. */
 export async function DELETE(request: Request) {
   const { response } = await guard(request, "erase");
 
@@ -103,6 +109,7 @@ export async function DELETE(request: Request) {
   try {
     return NextResponse.json(
       await eraseSignerData(body.email, body.confirmation),
+      { headers: { "cache-control": "private, no-store" } },
     );
   } catch (error) {
     return errorResponse(error, request);
