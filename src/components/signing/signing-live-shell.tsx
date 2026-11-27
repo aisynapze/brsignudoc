@@ -915,7 +915,7 @@ export function SigningLiveShell({
         return;
       }
 
-      const fallbackRedirectPath = `${window.location.pathname.replace(/\/$/, "")}/done?title=${encodeURIComponent(record.envelopeTitle)}`;
+      const fallbackRedirectPath = `${window.location.pathname.replace(/\/$/, "")}/done${embedOrigin ? `?${new URLSearchParams({ origin: embedOrigin })}` : ""}`;
 
       if (embedOrigin) {
         postToEmbedParent(embedOrigin, {

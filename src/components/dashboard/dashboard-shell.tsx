@@ -150,9 +150,9 @@ export function DashboardShell({
           selectedFilter={selectedFilter}
           selection={selecting ? { ids: visibleIds, disabled: bulkBusy, onToggle: id => setSelectedIds(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id]) } : undefined}
         />
-        <DashboardBulkBar rows={filteredEnvelopes} selected={visibleIds} ownerView={!view || view === "mine"} onClear={() => { setSelectedIds([]); setSelecting(false); }} onProcessed={ids => setSelectedIds(current => current.filter(id => !ids.includes(id)))} onBusy={setBulkBusy} />
         </>
       )}
+        <DashboardBulkBar rows={filteredEnvelopes} selected={visibleIds} ownerView={!view || view === "mine"} onClear={() => { setSelectedIds([]); setSelecting(false); }} onProcessed={ids => setSelectedIds(current => current.filter(id => !ids.includes(id)))} onBusy={setBulkBusy} />
     </div>
   );
 }

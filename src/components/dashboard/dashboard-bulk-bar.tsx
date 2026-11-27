@@ -84,7 +84,7 @@ export function DashboardBulkBar({
           <DialogDescription>{confirm === "delete" ? `Serão excluídos até ${drafts.length} rascunhos ainda não enviados. Esta ação não pode ser desfeita.` : `Será solicitado um lembrete para cada um dos ${reminders.length} envelopes selecionados. As regras de intervalo e autorização continuam valendo.`}</DialogDescription>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setConfirm(null)}>Cancelar</Button>
-            <Button type="button" disabled={busy} onClick={() => { if (confirm) void mutate(confirm); }}>{confirm === "delete" ? "Confirmar exclusão" : "Confirmar lembretes"}</Button>
+            <Button type="button" variant={confirm === "delete" ? "destructive" : "default"} disabled={busy} onClick={() => { if (confirm) void mutate(confirm); }}>{confirm === "delete" ? "Confirmar exclusão" : "Confirmar lembretes"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
