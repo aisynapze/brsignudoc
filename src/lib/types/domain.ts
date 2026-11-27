@@ -118,6 +118,7 @@ export const emailTemplateKinds = [
   "contact_form",
   "email_verification",
   "signing_invitation",
+  "team_invitation",
   "signing_code",
   "change_email_confirmation",
   "manual_nudge",

@@ -57,3 +57,5 @@ Wire existing sender flows against a hard-disabled runtime resolver and explicit
 - Redesign receipt: preserve the retired-token boundary (status only). No title/identity/timestamp or download access on a spent token; no sessionStorage of receipt PII. A visual receipt is not cryptographic evidence. A richer authenticated receipt requires a separate approved access design. Do not treat URL parameters as proof of signature or approval.
 
 - Setup stages are client presentation only; no account creation, token validation, policy mutation or persistence until the existing final server transaction. Claim mode cannot enter new credentials. No local/session storage or URL fields for credentials.
+
+- Registration invitations are not team membership or privileged tokens. Offer them after setup in the existing administrator People section; no hosted-instance invitation UI or endpoint use. No auto-opening signup policy, no account creation or access grants; current saved policy must permit every recipient before send. Report provider acceptance, never final delivery.

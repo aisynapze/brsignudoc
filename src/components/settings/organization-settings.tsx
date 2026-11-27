@@ -9,6 +9,7 @@ import { BrandingPanel } from "@/components/settings/branding-panel";
 import { EmbeddingPanel } from "@/components/settings/embedding-panel";
 import { Part11Panel } from "@/components/settings/part11-panel";
 import { PeoplePanel } from "@/components/settings/people-panel";
+import { RegistrationInvitationsPanel } from "@/components/settings/registration-invitations-panel";
 import { SecurityPanel } from "@/components/settings/security-panel";
 import { BrLegalPanel } from "@/components/settings/br-legal-panel";
 import { SignerDataPanel } from "@/components/settings/signer-data-panel";
@@ -595,7 +596,7 @@ export function OrganizationSettings({
 
         {/* The hosted service's accounts are strangers to each other, not
             one organization, so it has no list of them here. */}
-        {!values.hosted ? <div id="settings-people" className="scroll-mt-28"><PeoplePanel part11Mode={values.part11Mode} /></div> : null}
+        {!values.hosted ? <div id="settings-people" className="scroll-mt-28"><div className="space-y-4"><PeoplePanel part11Mode={values.part11Mode} /><RegistrationInvitationsPanel /></div></div> : null}
 
         {!values.hosted ? <div id="settings-teams" className="scroll-mt-28"><TeamsPanel /></div> : null}
 

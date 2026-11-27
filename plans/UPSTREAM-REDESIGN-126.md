@@ -61,3 +61,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - #137: staged initial setup (organization, administrator account, delivery/review; claim skips account), back navigation, per-stage validation and routing of server errors, no intermediate mutations. Existing endpoint and final redirect unchanged. Browser acceptance pending.
 
 - #137 auth UI: accessible opt-in password visibility, numeric TOTP input, password clearing, network recovery, signup confirmation and compact responsive presentation. Existing Better Auth, SSO and verification endpoints retained; full visual acceptance remains open.
+
+- #137 account invitations: non-hosted administrator-only Settings/People panel and bounded registration email route. Saved signup policy applies to all recipients before sending; no account/team grant, no recipient PII in signup URL or security log, existing email legal footer. Runtime and visual acceptance pending.

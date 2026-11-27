@@ -455,3 +455,7 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/lib/signing-receipt.ts` | Pending source and line review; status-only technical contract |
 
 | `src/lib/setup-wizard.ts` | Pending source and line review; technical stage mapping |
+
+| `src/lib/registration-invitations.ts` | Pending source and line review; policy helper |
+| `src/app/api/admin/invitations/route.ts` | Portuguese responses; route acceptance pending |
+| `src/components/settings/registration-invitations-panel.tsx` | Portuguese UI; browser acceptance pending |

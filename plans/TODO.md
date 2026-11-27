@@ -60,3 +60,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - #137 setup wizard implemented; run focused setup helper and initial setup browser acceptance.
 
 - #137 authentication interaction and presentation updates implemented; browser verification and full visual parity pending.
+
+- #137 registration invitation source implemented; run focused policy, admin/negative route, capture-email and browser acceptance.
