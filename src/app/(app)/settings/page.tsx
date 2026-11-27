@@ -1,4 +1,5 @@
 import { OrganizationSettings } from "@/components/settings/organization-settings";
+import { SettingsNavigation } from "@/components/settings/settings-navigation";
 import { SettingsShell } from "@/components/settings/settings-shell";
 import { UpdatesPanel } from "@/components/settings/updates-panel";
 import { isAdminUser } from "@/lib/auth/admin";
@@ -24,9 +25,12 @@ export default async function SettingsPage() {
       session ? userHasPassword(session.user.id) : false,
     ]);
   const sso = readSsoConfig();
+  const organization = isAdmin ? toOrganizationSettingsView(resolveSettings(await readStoredSettings())) : null;
 
   return (
-    <div className="space-y-8">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <SettingsNavigation admin={isAdmin} hosted={organization?.hosted ?? false} />
+      <div className="min-w-0 space-y-8 [&_[id]]:scroll-mt-28">
       <SettingsShell
         closureBlockedReason={closureBlockedReason}
         initialProfile={{
@@ -40,16 +44,15 @@ export default async function SettingsPage() {
           ssoProviderName: sso?.name ?? null,
         }}
       />
-      {isAdmin ? (
+      {organization ? (
         <OrganizationSettings
           // Read fresh, not from the short-lived cache, so the form never
           // shows a value that was just replaced.
-          initialSettings={toOrganizationSettingsView(
-            resolveSettings(await readStoredSettings()),
-          )}
+          initialSettings={organization}
         />
       ) : null}
       {isAdmin ? <UpdatesPanel initialStatus={getUpdateStatus(null)} /> : null}
+      </div>
     </div>
   );
 }

@@ -584,7 +584,7 @@ export function SettingsShell({
 
       <section data-animate="enter" data-animate-delay="1">
         <div className="space-y-5">
-          <div className="panel space-y-5 p-6 sm:p-8">
+          <div id="profile" className="panel scroll-mt-28 space-y-5 p-6 sm:p-8">
             <SectionHeading title="Perfil" />
 
             <form className="space-y-5" onSubmit={handleProfileSubmit}>
@@ -624,7 +624,7 @@ export function SettingsShell({
             </form>
           </div>
 
-          <div className="panel p-6 sm:p-8">
+          <div id="password" className="panel scroll-mt-28 p-6 sm:p-8">
             <div className="space-y-5">
               <SectionHeading title="Senha" />
 
@@ -680,16 +680,16 @@ export function SettingsShell({
             </div>
           </div>
 
-          <TwoFactorPanel
+          <div id="two-step" className="scroll-mt-28"><TwoFactorPanel
             enabled={twoFactor.enabled}
             hasPassword={twoFactor.hasPassword ?? true}
             required={twoFactor.required}
             ssoProviderName={twoFactor.ssoProviderName ?? null}
-          />
+          /></div>
 
-          <SessionsPanel />
+          <div id="sessions" className="scroll-mt-28"><SessionsPanel /></div>
 
-          <div className="panel p-6 sm:p-8">
+          <div id="account-closure" className="panel scroll-mt-28 p-6 sm:p-8">
             <div className="space-y-5">
               <SectionHeading title="Zona de risco" />
               <p className="max-w-2xl text-sm leading-6 text-(--secondary)">

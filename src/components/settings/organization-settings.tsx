@@ -595,30 +595,30 @@ export function OrganizationSettings({
 
         {/* The hosted service's accounts are strangers to each other, not
             one organization, so it has no list of them here. */}
-        {!values.hosted ? <PeoplePanel part11Mode={values.part11Mode} /> : null}
+        {!values.hosted ? <div id="settings-people" className="scroll-mt-28"><PeoplePanel part11Mode={values.part11Mode} /></div> : null}
 
-        {!values.hosted ? <TeamsPanel /> : null}
+        {!values.hosted ? <div id="settings-teams" className="scroll-mt-28"><TeamsPanel /></div> : null}
 
         {!values.hosted ? (
-          <SecurityPanel
+          <div id="settings-security" className="scroll-mt-28"><SecurityPanel
             initialRequireTwoFactor={values.requireTwoFactor}
             initialSessionIdleMinutes={values.sessionIdleMinutes}
             initialSessionMaxHours={values.sessionMaxHours}
-          />
+          /></div>
         ) : null}
 
         {!values.hosted ? (
-          <Part11Panel initialEnabled={values.part11Mode} />
+          <div id="settings-part11" className="scroll-mt-28"><Part11Panel initialEnabled={values.part11Mode} /></div>
         ) : null}
 
-        {!values.hosted ? <ApiKeysPanel /> : null}
+        {!values.hosted ? <div id="settings-api-keys" className="scroll-mt-28"><ApiKeysPanel /></div> : null}
 
-        {!values.hosted ? <WebhooksPanel /> : null}
+        {!values.hosted ? <div id="settings-webhooks" className="scroll-mt-28"><WebhooksPanel /></div> : null}
 
-        {!values.hosted ? <EmbeddingPanel /> : null}
+        {!values.hosted ? <div id="settings-embedding" className="scroll-mt-28"><EmbeddingPanel /></div> : null}
 
-        <BrLegalPanel />
-        <SignerDataPanel />
+        <div id="br-legal" className="scroll-mt-28"><BrLegalPanel /></div>
+        <div id="signer-data" className="scroll-mt-28"><SignerDataPanel /></div>
       </div>
     </section>
   );

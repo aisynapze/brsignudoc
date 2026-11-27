@@ -676,8 +676,7 @@ function PrepareLiveShellContent({
       // saves again, instead of having its next save refused.
       saveChainRef.current = saveChainRef.current.then(async () => {
         try {
-          let response: Response;
-    try { response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
+          const response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
             body: JSON.stringify({
               ...buildFieldRequest(unsaved),
               expectedRevision: fieldsRevisionRef.current,
@@ -719,6 +718,22 @@ function PrepareLiveShellContent({
       flushUnsavedFields();
     };
   }, [envelopeId]);
+
+  // Undo/redo buttons also expose native shortcuts, but never take over a
+  // text input, modal, or other keyboard-driven control.
+  useEffect(() => {
+    function handleHistoryKey(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented || event.isComposing || isMobileToolsOpen || isContinuing || isLeaving || isFieldInteracting) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest("input,textarea,select,[contenteditable=true],[role=dialog]")) return;
+      const key = event.key.toLowerCase();
+      if (key !== "z" && key !== "y") return;
+      event.preventDefault();
+      travelHistory(key === "y" || event.shiftKey ? "redo" : "undo");
+    }
+    window.addEventListener("keydown", handleHistoryKey);
+    return () => window.removeEventListener("keydown", handleHistoryKey);
+  });
 
   useEffect(() => {
     if (!selectedFieldId) {
@@ -790,7 +805,8 @@ function PrepareLiveShellContent({
     setSaveError(null);
     setSaveState("saving");
 
-    const response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
+    let response: Response;
+    try { response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
       body: JSON.stringify({
         ...buildFieldRequest(nextFields),
         expectedRevision: fieldsRevisionRef.current,
@@ -806,8 +822,8 @@ function PrepareLiveShellContent({
     }
     const payload = await parseJsonResponse<ReplaceFieldsResponse>(response);
 
-    if (payload.error) {
-      setSaveError(payload.error);
+    if (payload.error || !payload.data || !Number.isInteger(payload.data.fieldsRevision)) {
+      setSaveError(payload.error ?? genericSubmitError);
       setSaveState("error");
       return {
         ok: false,
@@ -851,6 +867,7 @@ function PrepareLiveShellContent({
     const nextSignature = serializeFieldRequest(fields);
 
     if (nextSignature === lastSavedSignatureRef.current && pendingSavesRef.current === 0) {
+      setSaveState("saved");
       return;
     }
 
@@ -899,7 +916,7 @@ function PrepareLiveShellContent({
         redirectPath = saveResult.redirectPath ?? redirectPath;
       }
 
-      window.location.assign(redirectPath);
+      if (serializeFieldRequest(currentFieldsRef.current) === lastSavedSignatureRef.current) window.location.assign(redirectPath);
     } finally {
       setIsContinuing(false);
     }
@@ -930,7 +947,7 @@ function PrepareLiveShellContent({
 
     event.preventDefault();
 
-    if (isLeaving) {
+    if (isLeaving || isContinuing || isFieldInteracting) {
       return;
     }
 
@@ -944,7 +961,7 @@ function PrepareLiveShellContent({
     try {
       const saveResult = await persistFields(currentFieldsRef.current);
 
-      if (saveResult.ok) {
+      if (saveResult.ok && serializeFieldRequest(currentFieldsRef.current) === lastSavedSignatureRef.current) {
         window.location.assign(backHref);
       }
     } catch {
