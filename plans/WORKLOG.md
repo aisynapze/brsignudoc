@@ -200,3 +200,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## Upstream PR #134 — Activity and Contacts (data layer)
 
 - Port only feature commit c697e0ce1fab03cebd099443633d1f4505c1c94c from draft PR #134, excluding inherited redesign #133. Add owner-only activity and contacts queries, overview helper, pt-BR wording, approvals/rejections and explicit per-recipient waiting. Exclude copy recipients and approvers from signature totals; correct rolling-week arithmetic. Preserve current identity and exclude stand-in addresses. Bound paging, no-store responses, existing verified-session/2FA and rate limit; body-based UI contact search avoids PII in URLs. No migration/dependency change. Adapt upstream unit and PostgreSQL tests. Runtime verification pending.
+
+- Activity UI: existing design system, pt-BR filters, browser-local date groups, cursor paging, 30-second refresh replacing first page and cursor (paused when browsing older pages), abortable requests and actual retry. Authenticated verified-session and 2FA checks preserved.
