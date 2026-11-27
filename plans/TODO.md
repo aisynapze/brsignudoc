@@ -54,3 +54,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - #135 alignment, distribution and drag snapping implemented; focused unit and desktop/mobile acceptance pending.
 
 - #135 dashboard bulk actions implemented; execute focused unit/browser regression and review visual parity.
+
+- #136 verified completion receipt implemented for normal and embedded signing. Focused spent-link PostgreSQL and browser acceptance pending; rich identity/timestamp details intentionally not exposed through spent links.

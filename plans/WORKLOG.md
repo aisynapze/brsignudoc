@@ -269,3 +269,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## #135 — dashboard bulk actions
 
 - Added page-local selection and action bar for signed downloads, eligible reminders and confirmed draft deletion. Existing API owner checks, rate limits, audit and download access retained. Distinguish refused, failed and unknown mutation outcomes; do not retry uncertain commits. No new dependencies, API endpoints or migrations. Unit tests authored; runtime acceptance pending. No CI dispatched.
+
+## #136 — verified completion receipt
+
+- Server-backed status-only receipt, normal and embedded; no success from query parameters. Restrict to actually signed spent tokens, require correct channel and matching allowed embed origin, fail closed on unknown tokens or query failures. Do not expose document title, timestamps, identity or PDF through a spent token. Remove PII title from new done URLs. Preserve existing evidence, submission response schema, postMessage and email/download flow. Add database assertions to existing spent-link fixtures; no database/browser execution claimed. Include page in dashboard shell key to clear selection on pagination.

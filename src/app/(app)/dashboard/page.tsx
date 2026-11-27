@@ -133,7 +133,7 @@ export default async function DashboardPage({
   return (
     <DashboardShell
       // A new search or view starts the shell afresh, with its own search box.
-      key={`${view}:${search}:${status ?? ""}`}
+      key={`${view}:${search}:${status ?? ""}:${page}`}
       overview={overview}
       initialFilter={initialFilter}
       envelopes={result?.envelopes}

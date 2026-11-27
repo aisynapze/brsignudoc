@@ -360,20 +360,8 @@ function getSigningDeclineUrl(token: string): string {
   return `/api/signing/${encodeURIComponent(token)}/decline`;
 }
 
-function getSigningDoneRedirectPath(
-  token: string,
-  envelopeTitle: string,
-  approved = false,
-): string {
-  const searchParams = new URLSearchParams();
-
-  searchParams.set("title", envelopeTitle);
-
-  if (approved) {
-    searchParams.set("approved", "1");
-  }
-
-  return `/sign/${encodeURIComponent(token)}/done?${searchParams.toString()}`;
+function getSigningDoneRedirectPath(token: string): string {
+  return `/sign/${encodeURIComponent(token)}/done`;
 }
 
 function normalizeSenderName(sender: SenderRow): string {
@@ -2787,8 +2775,8 @@ async function submitSigningOnce(
     ? await readEmbedEvidence(context.envelope.id, context.signer.id, database)
     : null;
   const doneRedirectPath = embedded?.origin
-    ? `/embed/sign/${encodeURIComponent(token)}/done?${new URLSearchParams({ origin: embedded.origin, title: context.envelope.title, ...(approval ? { approved: "1" } : {}) }).toString()}`
-    : getSigningDoneRedirectPath(token, context.envelope.title, approval);
+    ? `/embed/sign/${encodeURIComponent(token)}/done?${new URLSearchParams({ origin: embedded.origin }).toString()}`
+    : getSigningDoneRedirectPath(token);
 
   if (approval !== isApprover(context.signer)) {
     throw new SigningMutationError(

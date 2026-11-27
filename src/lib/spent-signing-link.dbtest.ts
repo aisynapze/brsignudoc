@@ -12,6 +12,7 @@ import { afterStatement, openTestDatabase } from "./db/test-database.ts";
 import { ELECTRONIC_RECORDS_DISCLOSURE_VERSION } from "./electronic-records-disclosure.ts";
 import { sendDraftEnvelope, voidSentEnvelope } from "./envelopes.ts";
 import { issueSigningLink } from "./services/signing-links.ts";
+import { readSigningReceipt } from "./signing-receipt.ts";
 import {
   createStorageService,
   type StorageService,
@@ -219,6 +220,7 @@ test("a link reopened after the envelope is completed says it is complete", asyn
 
   await signEnvelope(envelope);
   assert.equal(await envelopeStatus(envelope.envelopeId), "completed");
+  assert.deepEqual(await readSigningReceipt(envelope.token, { kind: "email" }, database), { approved: false, state: "completed" });
 
   const reopened = await unavailableState(envelope.token);
 
@@ -360,4 +362,19 @@ test("an envelope voided while its invitation fails to send stays voided, link a
   // them, so their invitation still says it was voided.
   assert.equal(signer.rows[0]?.status, "notified");
   assert.ok(signer.rows[0]?.spent);
+});
+
+test("receipt rejects active, forged, declined and wrong-channel links; signed state follows the envelope", async () => {
+  const envelope = await createSentEnvelope({ withSecondSigner: true });
+  assert.equal(await readSigningReceipt(envelope.token, { kind: "email" }, database), null);
+  assert.equal(await readSigningReceipt("a".repeat(43), { kind: "email" }, database), null);
+  const result = await signEnvelope(envelope);
+  assert.equal(result.redirectPath.includes("?"), false);
+  assert.deepEqual(await readSigningReceipt(envelope.token, { kind: "email" }, database), { approved: false, state: "waiting" });
+  assert.equal(await readSigningReceipt(envelope.token, { kind: "embedded", origin: "https://example.test" }, database), null);
+  await voidSentEnvelope(envelope.userId, envelope.envelopeId, { senderEmail: "sam@example.test", senderName: "Sam Sender" }, { database });
+  assert.deepEqual(await readSigningReceipt(envelope.token, { kind: "email" }, database), { approved: false, state: "voided" });
+  const declined = await createSentEnvelope();
+  await declineSigningForToken(declined.token, { reason: "Fixture" }, { database });
+  assert.equal(await readSigningReceipt(declined.token, { kind: "email" }, database), null);
 });
