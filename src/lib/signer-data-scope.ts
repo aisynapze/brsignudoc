@@ -60,3 +60,20 @@ export function scopeSignerAuditEvent(row: Row, rawEmail: string): Row | null {
   result.metadata = scoped;
   return result;
 }
+
+/** Only the public participant fields are eligible for a subject export.
+ * Unknown nested payloads and internal identifiers such as API secrets are
+ * not copied even if a legacy webhook row happened to include them. */
+export function scopeWebhookParticipant(row: Row): Row {
+  const scoped: Row = {};
+  for (const key of [
+    "id", "name", "email", "role", "status", "order", "step", "ref",
+    "signedAt", "declinedAt", "viewedAt", "declineReason",
+  ]) {
+    const value = row[key];
+    if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+      scoped[key] = value;
+    }
+  }
+  return scoped;
+}

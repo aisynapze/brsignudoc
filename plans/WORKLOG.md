@@ -174,3 +174,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## M2-01/04/05 — approved policy consistency and consent digest
 
 - Approved policy takes precedence over hosted legacy pages and configured external branding links; a missing or changed pinned policy fails closed rather than silently displaying another text. Legacy links remain unchanged while D02 is inactive. New Brazilian consent requests require the exact displayed snapshot digest, and the signing client sends it. The concurrent replay branch returns the stored timestamp and rejects an unchanged token without recorded consent. Added a real PostgreSQL regression fixture for missing/mismatched digest and concurrent replay. D02 pin remains null. Repository tests not run in this slice.
+
+## M2-02/03/06/08/09 — legal persistence and export minimization
+
+- Serialize initial singleton legal profile writes even if app_settings has no row; retain optimistic digest and atomic audit semantics, record the reviewed-text fingerprint with acknowledgment. Add real PostgreSQL concurrent creation, stale update and rollback test. Restrict participant webhook export to known scalar fields, excluding unknown nested data and credentials; add pure regression test. Do not clear bulk-send failure reasons on active or Part 11 records; cleanup only within draft/finished erasure transactions. Export note explicitly identifies omissions and manual historical review. No legal approval or full CI dispatch.

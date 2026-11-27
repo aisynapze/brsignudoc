@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { scopeSignerAuditEvent } from "./signer-data-scope.ts";
+import { scopeSignerAuditEvent, scopeWebhookParticipant } from "./signer-data-scope.ts";
 
 test("reused signer ID does not expose the previous recipient or sender", () => {
   const correction = { envelopeId: "env", event: "signer_corrected", actorType: "sender", actorEmail: "owner@example.test", ipAddress: "192.0.2.1", userAgent: "owner agent", createdAt: 123,
@@ -19,4 +19,16 @@ test("own consent evidence is retained, arbitrary operational metadata is not", 
   const scoped = scopeSignerAuditEvent(row, "SIGNER@example.test");
   assert.deepEqual(scoped?.metadata, { signerEmail: "signer@example.test", disclosureVersion: "v1", statement: "Aceito" });
   assert.equal(scopeSignerAuditEvent({ ...row, metadata: { signerEmail: "other@example.test" } }, "signer@example.test"), null);
+});
+
+test("webhook participant export admits only known scalar fields", () => {
+  assert.deepEqual(scopeWebhookParticipant({
+    email: "signer@example.test", name: "Signer", status: "signed",
+    signedAt: "2026-11-27T00:00:00Z", declineReason: null,
+    token: "secret", metadata: { otherEmail: "other@example.test" },
+    ref: { embeddedSecret: "secret" },
+  }), {
+    email: "signer@example.test", name: "Signer", status: "signed",
+    signedAt: "2026-11-27T00:00:00Z", declineReason: null,
+  });
 });

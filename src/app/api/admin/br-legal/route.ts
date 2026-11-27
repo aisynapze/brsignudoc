@@ -38,8 +38,9 @@ export async function PUT(request: Request) {
           event: "settings_changed",
           metadata: { brLegalProfile: {
             previousDigest: body.data.expectedDigest, digest: next.digest,
+            reviewDigest: next.reviewDigest,
             acknowledgmentVersion: body.data.acknowledgmentVersion,
-            statement: BR_LEGAL_ACKNOWLEDGMENT, approved: false,
+            statement: BR_LEGAL_ACKNOWLEDGMENT, approved: next.approved,
           } },
         }, tx);
       }

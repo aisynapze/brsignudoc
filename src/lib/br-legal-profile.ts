@@ -55,9 +55,9 @@ export async function readBrLegalProfile(db: DbExecutor = getDb()): Promise<BrLe
   return { profile, digest, reviewDigest, approved: isApprovedLegalProfile(reviewDigest) };
 }
 
-/** Serialize saves via the existing installation settings row. Caller owns transaction. */
+/** Serialize singleton saves, including initial creation on an empty table. Caller owns transaction. */
 export async function saveBrLegalProfile(profile: BrLegalProfile, expectedDigest: string | null, db: DbExecutor): Promise<BrLegalProfileView | null> {
-  await db.query("SELECT id FROM public.app_settings WHERE id FOR UPDATE");
+  await db.query("LOCK TABLE public.br_legal_profile IN SHARE ROW EXCLUSIVE MODE");
   const before = await readBrLegalProfile(db);
   if (before.digest !== expectedDigest) return null;
   const parsed = brLegalProfileSchema.parse(profile);

@@ -7,7 +7,7 @@ import {
 } from "./db/connection.ts";
 import { deletePendingFile, listEnvelopeStorageKeys, queueFileDeletions } from "./retention.ts";
 import { createStorageService } from "./services/storage.ts";
-import { scopeSignerAuditEvent } from "./signer-data-scope.ts";
+import { scopeSignerAuditEvent, scopeWebhookParticipant } from "./signer-data-scope.ts";
 import { emailSchema } from "./schemas/common.ts";
 import { isMissingSchemaError } from "./settings.ts";
 
@@ -176,15 +176,15 @@ export function extractSignerWebhookPayload(
   }
 
   if (matchingSigners.length > 0) {
-    payload.signers = matchingSigners;
+    payload.signers = matchingSigners.map(scopeWebhookParticipant);
   }
 
   if (matchingCopyRecipients.length > 0) {
-    payload.copyRecipients = matchingCopyRecipients;
+    payload.copyRecipients = matchingCopyRecipients.map(scopeWebhookParticipant);
   }
 
   if (matchingSigner) {
-    payload.signer = matchingSigner;
+    payload.signer = scopeWebhookParticipant(matchingSigner);
   }
 
   if (
@@ -455,7 +455,7 @@ export type SignerDataExport = {
   webhookDeliveries: SignerWebhookDeliveryRow[];
 };
 
-/** Everything stored about one signer email, as JSON. */
+/** Attributable personal data for one signer email, as JSON; ambiguous historical evidence is omitted. */
 export async function exportSignerData(
   rawEmail: unknown,
   database: DbExecutor = getDb(),
@@ -518,7 +518,7 @@ export async function exportSignerData(
     envelopes,
     exportedAt: new Date().toISOString(),
     fields,
-    note: "Signed PDFs and audit certificates are not included here. Download them from each envelope, or ask the sender.",
+    note: "Exportação de dados atribuíveis ao e-mail informado. PDFs assinados e certificados de auditoria não estão incluídos. Evidências históricas sem atribuição inequívoca exigem revisão pelo responsável. Solicite documentos e informações complementares ao remetente.",
     webhookDeliveries,
   };
 }
@@ -605,24 +605,14 @@ export async function eraseSignerData(
           await tx.query(`DELETE FROM signers WHERE id = ANY($1::text[])`, [
             signerIds,
           ]);
+          if (signerIds.length) {
+            await tx.query("UPDATE bulk_send_batch_rows SET reason = NULL WHERE reason IS NOT NULL AND envelope_id = ANY($1::text[])", [draftIds]);
+          }
 
           return { removed: signerIds.length, stillDrafts: new Set(draftIds) };
         }, database);
   const raced = drafts.filter(
     (row) => !erasedFromDrafts.stillDrafts.has(row.envelopeId),
-  );
-
-  // A send-to-many batch keeps why a row failed, and that reason can name
-  // the signer (a Part 11 account problem does). Clear it for every
-  // envelope they are on, before finished ones are deleted and the row
-  // loses its link to them.
-  await database.query(
-    `
-      UPDATE bulk_send_batch_rows
-      SET reason = NULL
-      WHERE reason IS NOT NULL AND envelope_id = ANY($1::text[])
-    `,
-    [[...new Set(envelopes.map((row) => row.envelopeId))]],
   );
 
   const finishedEnvelopeIds = [
@@ -644,6 +634,9 @@ export async function eraseSignerData(
       const envelopeKeys = await listEnvelopeStorageKeys(id, tx);
       await queueFileDeletions(id, envelopeKeys, Math.floor(Date.now() / 1000), tx);
       keys.push(...envelopeKeys);
+    }
+    if (ids.length) {
+      await tx.query("UPDATE bulk_send_batch_rows SET reason = NULL WHERE reason IS NOT NULL AND envelope_id = ANY($1::text[])", [ids]);
     }
     const removed = ids.length ? await tx.query(
       "DELETE FROM envelopes WHERE id = ANY($1::text[])", [ids],
