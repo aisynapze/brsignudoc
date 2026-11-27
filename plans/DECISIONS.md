@@ -1,0 +1,18 @@
+# Decisions — v1.1.0
+
+Owner approved four scope decisions on 2026-11-27. These approvals are not implementation or external certification evidence.
+
+| ID | State | Approved scope / remaining decision or evidence |
+|---|---|---|
+| D01 | Approved | pt-BR default; no language selector; preserve stable API |
+| D02 | Pending | Legal scope, transaction categories, legal owner, approved wording and identity binding |
+| D03 | Methods approved; vendor pending | One accredited remote PSC plus local A1 (.pfx/.p12); no server key/password collection, no A3. Proposed one method per envelope and browser-local implementation; actual PSC contract, certificate/profile/browser feasibility, test access and binding remain pending. |
+| D04 | Pending | Current PAdES policy, trust bundle, signature algorithms and required timestamp profile |
+| D05 | Approved | Optional WhatsApp in addition to required primary email; no WhatsApp-only |
+| D06 | Pending | Meta WABA, approved templates, permission/opt-out, subscription, secrets and test numbers |
+| D07 | Tracking approved | Verified webhook delivery/read/sent/failure per attempt; unknown stays unknown, manual resend and no distributed queue. Minimal early receipt staging proposed because callback can precede HTTP response persistence; retention bounds require owner review; no chat or automatic ambiguous retries. |
+| D08 | Preserved baseline constraint | Preserve legacy evidence, no retroactive classification |
+
+Proposed implementation choices without additional product expansion: one method per envelope (both methods available across documents), A1 RSA/SHA-256 first subject to policy/feasibility, no A3 middleware, no new SDK without justified need, manual status refresh, minimal per-attempt persistence and bounded staging. If mixed methods, A3, extra algorithms or stronger delivery guarantees are required, obtain explicit scope approval. External acceptance is not implied by these defaults.
+
+Additional complexity decision record: concrete failure; evidence/likelihood; impact; minimal alternative; proposed complexity and maintenance cost; approval/decline; resulting scope and gate changes. Never record secret values.
