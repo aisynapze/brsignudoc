@@ -32,3 +32,11 @@ test("verification distinguishes a hash match from ICP-Brasil validation", async
   );
   await expect(page.getByText("Nenhum arquivo é enviado automaticamente ao ITI.", { exact: false })).toBeVisible();
 });
+
+test("public contact and accessibility pages disclose limitations without claiming certification", async ({ page }) => {
+  await page.goto("/accessibility");
+  await expect(page.getByRole("heading", { name: "Acessibilidade", exact: true })).toBeVisible();
+  await expect(page.getByText("Não declaramos conformidade", { exact: false })).toBeVisible();
+  await page.getByRole("link", { name: "página de contato" }).click();
+  await expect(page.getByRole("heading", { name: "Contato", exact: true })).toBeVisible();
+});

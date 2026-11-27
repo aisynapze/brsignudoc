@@ -17,3 +17,19 @@ Canonical authority: [specification](001-brazilian-signing-platform.md) and [gat
 | M3 | Remote PSC and local A1 | I01–I10 | M2, policy/provider | In progress: explicit signature policy persistence and API selection, fail-closed qualification, canonical RSA/SHA-256 CMS primitives, A1 worker/contract and synthetic tests; token-bound staging start/claim/validate/cancel and real PDF revision integration implemented; final signing commit, live routes/UI, browser feasibility, approved policy, PKIX/revocation/identity/ACT adapter, PSC and final PDF acceptance pending |
 | M4 | WhatsApp invitations and receipts | W01–W09 | M1, M2 privacy decisions | Staging backend and owner status UI implemented: additive schema, explicit permission repository, fixed-origin template transport, post-email bridge, durable receipt handoff, scoped export, cleanup/restore; sender editor/review/correction and post-email lifecycle callsites wired with production runtime hard-disabled; audit outcome mapping and regression tests added; public webhook mount and production activation blocked on D06/template/retention approval; verification requested |
 | M5 | Integrated release | R01–R04 | M0–M4 | Pending |
+
+## M2-01–09 — implementation and acceptance separation
+
+| ID | Implemented source scope | Outstanding acceptance |
+|---|---|---|
+| M2-01 | Portuguese factual public pages, editable draft starter, approved literal terms/privacy rendering, contact/accessibility | Approved wording and browser run |
+| M2-02 | Persistent operator/controller profile, concurrent save protection, admin UI | Real identities and DB run |
+| M2-03 | Privacy email configuration and approved public contact | Real channel and owner review |
+| M2-04 | Exact permitted-use version on single/bulk/API sends when pinned | D02 approval and integration tests |
+| M2-05 | Versioned Brazilian snapshot, digest-bound acceptance and replay safety | D02 pin, PostgreSQL/browser tests |
+| M2-06 | Versioned custom-disclosure/admin draft acknowledgment and audit fingerprints | Real DB audit rollback and browser tests |
+| M2-07 | Explicit email attribution; correction metadata isolation | Historical/ambiguous attribution review |
+| M2-08 | POST export, repeatable read, scoped metadata and participant field allowlist | DB/HTTP/browser acceptance |
+| M2-09 | Separate legal review, protected records, locked eligibility and durable file cleanup | Legal retention decisions and DB/browser acceptance |
+
+D02/J01–J03 remain open. No production approval, no qualified-signature certification, and no full CI verification claimed.

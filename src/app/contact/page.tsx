@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 
 import { ContactForm } from "@/components/contact/contact-form";
 import { PublicDocumentShell } from "@/components/layout/public-document-shell";
-import { requireHostedMode } from "@/lib/hosted-pages";
+import { connection } from "next/server";
+import { isHostedMode } from "@/lib/utils/env";
+import { readActiveBrLegalPolicy } from "@/lib/br-legal-profile";
+import { buildPublicSupportLink } from "@/lib/legal";
+import { findPublicSupportAddress } from "@/lib/public-contact";
 
 export const metadata: Metadata = {
   description:
@@ -11,7 +15,20 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  await requireHostedMode();
+  await connection();
+  const active = await readActiveBrLegalPolicy();
+  const support = buildPublicSupportLink(await findPublicSupportAddress());
+  const privacy = buildPublicSupportLink(active?.profile.privacyEmail);
+
+  if (!isHostedMode()) {
+    return (
+      <PublicDocumentShell title="Contato" description="Canais de atendimento desta instalação.">
+        {support ? <p>Suporte: <a className="underline" href={support.href}>{support.address}</a>.</p> : <p>Procure o remetente para obter o canal de suporte.</p>}
+        {privacy ? <p>Solicitações de privacidade: <a className="underline" href={privacy.href}>{privacy.address}</a>.</p> : <p>Para exercer direitos relacionados aos seus dados, solicite o canal apropriado ao responsável pelo tratamento.</p>}
+        <p>Não envie senhas, chaves privadas ou documentos desnecessários.</p>
+      </PublicDocumentShell>
+    );
+  }
 
   return (
     <PublicDocumentShell
@@ -20,6 +37,7 @@ export default async function ContactPage() {
       title="Contato"
     >
       <div className="mx-auto w-full max-w-[52rem]">
+        {privacy ? <p className="mb-4">Solicitações de privacidade: <a className="underline" href={privacy.href}>{privacy.address}</a>.</p> : null}
         <ContactForm />
       </div>
     </PublicDocumentShell>

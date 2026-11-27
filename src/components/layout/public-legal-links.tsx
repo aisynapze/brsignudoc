@@ -69,6 +69,8 @@ export function PublicLegalFooter({
               href: "/signer-privacy",
               label: labelVariant === "long" ? "Aviso de privacidade" : "Privacidade",
             },
+        { external: false, href: "/accessibility", label: labelVariant === "long" ? "Acessibilidade e assistência" : "Acessibilidade" },
+        { external: false, href: "/contact", label: "Contato" },
       ];
 
   // Which documents may be signed here: on every install.
