@@ -5,6 +5,7 @@ import { PublicDocumentShell } from "@/components/layout/public-document-shell";
 import { BrLegalPublic } from "@/components/layout/br-legal-public";
 import { connection } from "next/server";
 import { isHostedMode } from "@/lib/utils/env";
+import { readActiveBrLegalPolicy } from "@/lib/br-legal-profile";
 import { buildLegalContactParts } from "@/lib/legal";
 import { findPublicSupportAddress } from "@/lib/public-contact";
 
@@ -18,7 +19,8 @@ export default async function PrivacyPage() {
   await connection();
   // Keep the upstream hosted-service contract unchanged until the legal owner
   // approves its replacement. Self-hosted installations get factual guidance.
-  if (!isHostedMode()) return <BrLegalPublic kind="privacy" />;
+  const active = await readActiveBrLegalPolicy();
+  if (active || !isHostedMode()) return <BrLegalPublic kind="privacy" />;
 
   const privacyAddress = await findPublicSupportAddress();
 

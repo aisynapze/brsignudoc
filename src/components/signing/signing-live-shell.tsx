@@ -897,7 +897,10 @@ export function SigningLiveShell({
 
     try {
       const response = await fetch(record.consentUrl, {
-        body: JSON.stringify({ disclosureVersion: record.disclosure.version }),
+        body: JSON.stringify({
+          disclosureVersion: record.disclosure.version,
+          ...(record.disclosure.digest ? { disclosureDigest: record.disclosure.digest } : {}),
+        }),
         headers: { "content-type": "application/json" },
         method: "POST",
       });

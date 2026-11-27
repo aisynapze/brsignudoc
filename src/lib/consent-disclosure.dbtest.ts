@@ -9,7 +9,7 @@ import {
   ELECTRONIC_RECORDS_DISCLOSURE_VERSION,
   getDisclosureVersion,
 } from "./electronic-records-disclosure.ts";
-import { createDisclosureSnapshot } from "./disclosure-snapshot.ts";
+import { createBrazilianDraftDisclosureSnapshot, createDisclosureSnapshot } from "./disclosure-snapshot.ts";
 import { issueSigningLink } from "./services/signing-links.ts";
 import { invalidateSettingsCache } from "./settings.ts";
 import {
@@ -328,4 +328,41 @@ test("corrupt frozen disclosure fails closed instead of silently substituting se
     [envelopeId],
   );
   assert.equal(events.rows.length, 0);
+});
+
+test("Brazilian snapshot requires the exact displayed digest and replays return the persisted timestamp", async () => {
+  const { envelopeId, token } = await sentEnvelope();
+  // Synthetic fixture only: no production approval or activation.
+  const snapshot = createBrazilianDraftDisclosureSnapshot({
+    senderName: "Empresa Ágil", contactAddress: "help@example.test",
+  });
+  await database.query(
+    "update envelopes set disclosure_snapshot = $1::jsonb where id = $2",
+    [JSON.stringify(snapshot), envelopeId],
+  );
+  const payload = await getSigningPayloadForToken(token, { database });
+  assert.equal(payload.disclosure.digest, snapshot.digest);
+  for (const input of [
+    { disclosureVersion: snapshot.version },
+    { disclosureVersion: snapshot.version, disclosureDigest: "f".repeat(64) },
+  ]) {
+    await assert.rejects(
+      recordSignerConsent(token, input, { database }),
+      (error) => error instanceof SigningMutationError && error.statusCode === 409,
+    );
+  }
+  const input = { disclosureVersion: snapshot.version, disclosureDigest: snapshot.digest };
+  const [a, b] = await Promise.all([
+    recordSignerConsent(token, input, { database }),
+    recordSignerConsent(token, input, { database }),
+  ]);
+  assert.deepEqual(a, b);
+  const events = await database.query<{ created_at: number; metadata: Record<string, unknown> }>(
+    "select created_at, metadata from audit_events where envelope_id = $1 and event = 'consented'",
+    [envelopeId],
+  );
+  assert.equal(events.rows.length, 1);
+  assert.equal(Number(events.rows[0]?.created_at), a.consentedAt);
+  assert.equal(events.rows[0]?.metadata.disclosureDigest, snapshot.digest);
+  assert.equal(events.rows[0]?.metadata.statement, snapshot.statement);
 });

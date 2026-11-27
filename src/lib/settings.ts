@@ -1,3 +1,4 @@
+import { readActiveBrLegalPolicy } from "./br-legal-profile.ts";
 import { buildBranding, type Branding } from "./branding.ts";
 import {
   afterCommit,
@@ -358,7 +359,9 @@ export async function getSettings(
 export async function getBranding(
   env: EnvSource = process.env,
 ): Promise<Branding> {
-  return buildBranding(await getSettings(env));
+  const branding = buildBranding(await getSettings(env));
+  const active = await readActiveBrLegalPolicy();
+  return active ? { ...branding, termsUrl: "/terms", privacyUrl: "/privacy" } : branding;
 }
 
 export function toSignupPolicy(settings: AppSettings): SignupPolicy {

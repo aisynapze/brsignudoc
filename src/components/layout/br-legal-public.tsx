@@ -1,13 +1,13 @@
 import { PublicDocumentShell } from "@/components/layout/public-document-shell";
 import { buildPublicSupportLink } from "@/lib/legal";
-import { readBrLegalProfile } from "@/lib/br-legal-profile";
+import { readActiveBrLegalPolicy } from "@/lib/br-legal-profile";
 import { getSettings } from "@/lib/settings";
 
 /** Approved text is rendered literally; draft fields are never exposed. */
 export async function BrLegalPublic({ kind }: { kind: "terms" | "privacy" }) {
   const settings = await getSettings();
-  const record = await readBrLegalProfile().catch(() => null);
-  const approved = record?.approved ? record.profile : null;
+  const active = await readActiveBrLegalPolicy();
+  const approved = active?.profile ?? null;
   const title = kind === "terms" ? "Termos de uso" : "Política de privacidade";
   const external = kind === "terms" ? settings.termsUrl : settings.privacyUrl;
   const contact = buildPublicSupportLink(approved?.privacyEmail ?? settings.supportAddress);

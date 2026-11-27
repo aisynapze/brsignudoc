@@ -53,6 +53,7 @@ export const signingVisibleFieldSchema = signingFieldBaseSchema.extend({
 });
 
 export const signingDisclosureSchema = z.object({
+  digest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   sections: z.array(
     z.object({
       // Empty when the section is a plain paragraph with no heading.
@@ -165,6 +166,7 @@ export const signingFieldFitRequestSchema = z.object({
 });
 
 export const signerConsentRequestSchema = z.object({
+  disclosureDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   disclosureVersion: z.string().trim().min(1).max(40),
 });
 

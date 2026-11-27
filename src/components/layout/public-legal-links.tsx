@@ -50,7 +50,7 @@ export function PublicLegalFooter({
         ...(branding.termsUrl
           ? [
               {
-                external: true,
+                external: !branding.termsUrl.startsWith("/"),
                 href: branding.termsUrl,
                 label: labelVariant === "long" ? "Termos de serviço" : "Termos",
               },
@@ -60,7 +60,7 @@ export function PublicLegalFooter({
         // notice, built from the install's settings.
         branding.privacyUrl
           ? {
-              external: true,
+              external: !branding.privacyUrl.startsWith("/"),
               href: branding.privacyUrl,
               label: labelVariant === "long" ? "Política de privacidade" : "Privacidade",
             }

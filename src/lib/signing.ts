@@ -113,7 +113,7 @@ import {
   getDisclosureVersion,
   normalizeCustomDisclosure,
 } from "./electronic-records-disclosure.ts";
-import { parseDisclosureSnapshot } from "./disclosure-snapshot.ts";
+import { BR_DRAFT_DISCLOSURE_VERSION, parseDisclosureSnapshot } from "./disclosure-snapshot.ts";
 import {
   checkAccessCode,
   checkEmailCode,
@@ -1886,7 +1886,15 @@ export async function recordSignerConsent(
   const disclosure = await readSignerDisclosure(context, database);
   const disclosureVersion = disclosure.version;
 
-  if (parsed.disclosureVersion !== disclosureVersion) {
+  // A Brazilian consent must identify the exact rendered snapshot, not
+  // just the version shared by multiple documents. Legacy callers retain
+  // version-only compatibility for their existing policies.
+  if (
+    parsed.disclosureVersion !== disclosureVersion ||
+    (parsed.disclosureDigest !== undefined && parsed.disclosureDigest !== disclosure.digest) ||
+    (disclosureVersion === BR_DRAFT_DISCLOSURE_VERSION &&
+      (disclosure.digest === null || parsed.disclosureDigest !== disclosure.digest))
+  ) {
     throw new SigningMutationError(
       "The disclosure has changed. Reload the page to read the current one.",
       409,
@@ -1900,7 +1908,7 @@ export async function recordSignerConsent(
   const consentedAt = Math.floor(Date.now() / 1000);
   const presentedTokenHash = hashOpaqueToken(token);
 
-  await withTransaction(async (tx) => {
+  return withTransaction(async (tx) => {
     const updated = await tx.query(
       `
         UPDATE signers
@@ -1929,14 +1937,14 @@ export async function recordSignerConsent(
         [context.signer.id],
       );
 
-      if (!current || current.signingTokenHash !== presentedTokenHash) {
+      if (!current || current.signingTokenHash !== presentedTokenHash || current.consentedAt === null) {
         throw new SigningMutationError(
           "This signing link is no longer active.",
           409,
         );
       }
 
-      return;
+      return { consentedAt: current.consentedAt };
     }
 
     await recordAuditEvent(
@@ -1969,9 +1977,8 @@ export async function recordSignerConsent(
       },
       tx,
     );
+    return { consentedAt };
   }, database);
-
-  return { consentedAt };
 }
 
 /**
@@ -2189,6 +2196,7 @@ export async function getSigningPayloadForToken(
     consentedAt: checkState.consentedAt,
     currentSignerFields,
     disclosure: {
+      ...(disclosure.digest === null ? {} : { digest: disclosure.digest }),
       sections: disclosure.sections,
       statement: disclosure.statement,
       version: disclosure.version,
