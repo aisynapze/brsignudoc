@@ -471,34 +471,35 @@ export type EnvelopeDetailSignerView = {
   /** An approver's "signed" is an approval and "declined" a rejection. */
   role: RecipientRole;
   status: "declined" | "pending" | "signed" | "waiting";
-  statusDateLabel?: string;
+  statusDetail?: { label: string; timestamp?: number };
   /** The step of the signing order; signers who share one sign together. */
   step: number;
 };
 
 export type EnvelopeDetailTimelineItem = {
+  deadlineAt?: number;
   description: string;
   id: string;
-  timestamp: string;
+  timestamp: number;
   tone: "accent" | "danger" | "neutral" | "success";
 };
 
 export type EnvelopeDetailManualReminderState = {
   canSend: boolean;
-  nextAvailableAtLabel: string | null;
+  nextAvailableAt: number | null;
 };
 
 export type EnvelopeDetailDeadline = {
   /** True once the deadline has passed and nobody can sign any more. */
   expired: boolean;
   /** Null for an envelope sent before deadlines existed. */
-  expiresAtLabel: string | null;
+  expiresAt: number | null;
 };
 
 export type EnvelopeDetailData = {
   /** People who get a copy of the finished document without signing. */
   copyRecipients: readonly CopyRecipientRecord[];
-  createdAtLabel: string;
+  createdAt: number;
   /** Set while the envelope is out for signature. */
   deadline: EnvelopeDetailDeadline | null;
   /** Days between automatic reminders while it is out. Null when off. */
@@ -1891,39 +1892,41 @@ function buildTimelineDescription(event: AuditEventRecord): string {
   }
 }
 
-function buildDetailSignerStatusLabel(
+function buildDetailSignerStatusDetail(
   envelope: EnvelopeRecord,
   signer: PersistedSignerRecord,
   previousSignerName?: string,
-): string | undefined {
+): EnvelopeDetailSignerView["statusDetail"] {
   const approver = signer.role === "approver";
 
   if (signer.status === "signed" && signer.signedAt) {
-    return `${approver ? "Aprovado" : "Assinado"} ${formatBrUtcDate(signer.signedAt)}`;
+    return { label: approver ? "Aprovado em" : "Assinado em", timestamp: signer.signedAt };
   }
 
   if (signer.status === "declined" && signer.declinedAt) {
-    return `${approver ? "Rejeitado" : "Recusado"} ${formatBrUtcDate(signer.declinedAt)}`;
+    return { label: approver ? "Rejeitado em" : "Recusado em", timestamp: signer.declinedAt };
   }
 
   if (signer.status === "notified") {
     const sentAt = signer.lastNotifiedAt ?? signer.turnStartedAt;
     if (envelope.status === "voided") {
       return sentAt
-        ? `Notificado em ${formatBrUtcDate(sentAt)}`
-        : "Notificado antes do cancelamento";
+        ? { label: "Notificado em", timestamp: sentAt }
+        : { label: "Notificado antes do cancelamento" };
     }
 
-    return sentAt ? `Enviado em ${formatBrUtcDate(sentAt)}` : undefined;
+    return sentAt ? { label: "Enviado em", timestamp: sentAt } : undefined;
   }
 
   if (envelope.status === "draft") {
-    return previousSignerName
-      ? `Aguardando conclusão da etapa de ${previousSignerName}`
-      : "Pronto para notificar após o envio";
+    return {
+      label: previousSignerName
+        ? `Aguardando conclusão da etapa de ${previousSignerName}`
+        : "Pronto para notificar após o envio",
+    };
   }
 
-  return "Nenhuma notificação enviada";
+  return { label: "Nenhuma notificação enviada" };
 }
 
 function buildDetailSignerMetaLabel(
@@ -2233,9 +2236,13 @@ export async function getEnvelopeDetailDataForUser(
     ),
   );
   const timeline = auditEvents.map((event) => ({
+    ...(event.event === "deadline_changed" &&
+    typeof event.metadata?.expiresAt === "number"
+      ? { deadlineAt: event.metadata.expiresAt }
+      : {}),
     description: buildTimelineDescription(event),
     id: event.id,
-    timestamp: formatBrUtcTimestamp(event.createdAt),
+    timestamp: event.createdAt,
     tone: TIMELINE_TONE_MAP[event.event],
   }));
 
@@ -2272,7 +2279,7 @@ export async function getEnvelopeDetailDataForUser(
       order: signer.signOrder,
       role: signer.role ?? "signer",
       status: signerStatus,
-      statusDateLabel: buildDetailSignerStatusLabel(
+      statusDetail: buildDetailSignerStatusDetail(
         envelope,
         signer,
         previousSignerName,
@@ -2293,7 +2300,7 @@ export async function getEnvelopeDetailDataForUser(
 
   if (envelope.status === "sent" && waitingSigners.length > 0 && expired) {
     // A reminder would carry a link that no longer works.
-    manualReminder = { canSend: false, nextAvailableAtLabel: null };
+    manualReminder = { canSend: false, nextAvailableAt: null };
   } else if (envelope.status === "sent" && waitingSigners.length > 0) {
     const canSend = waitingSigners.some((signer) =>
       isManualNudgeAvailable(signer.lastNudgedAt, nowUnixTimestamp),
@@ -2312,24 +2319,18 @@ export async function getEnvelopeDetailDataForUser(
 
     manualReminder = {
       canSend,
-      nextAvailableAtLabel:
-        !canSend && typeof nextAvailableAt === "number"
-          ? formatBrUtcTimestamp(nextAvailableAt)
-          : null,
+      nextAvailableAt: !canSend && typeof nextAvailableAt === "number" ? nextAvailableAt : null,
     };
   }
 
   return {
     copyRecipients,
-    createdAtLabel: formatBrUtcDate(envelope.createdAt),
+    createdAt: envelope.createdAt,
     deadline:
       envelope.status === "sent"
         ? {
             expired,
-            expiresAtLabel:
-              typeof envelope.expiresAt === "number"
-                ? formatBrUtcTimestamp(envelope.expiresAt)
-                : null,
+            expiresAt: envelope.expiresAt ?? null,
           }
         : null,
     envelopeId,

@@ -15,6 +15,7 @@ import { type ReactNode, useState } from "react";
 
 import { DocumentThumbnail } from "@/components/shared/document-thumbnail";
 import { ShellButton } from "@/components/shared/form-shell";
+import { LocalTime } from "@/components/shared/local-time";
 import { Textarea } from "@/components/ui/textarea";
 import { StatusPanel } from "@/components/shared/status-panel";
 import { SaveTemplateDialog } from "@/components/templates/save-template-dialog";
@@ -29,7 +30,7 @@ import type {
   EnvelopeDetailData,
   EnvelopeDetailTimelineItem,
 } from "@/lib/envelopes";
-import { BR_ENVELOPE_STATUS_LABELS, formatBrCount, formatBrReminderInterval, formatBrUtcTimestamp } from "@/lib/locale";
+import { BR_ENVELOPE_STATUS_LABELS, formatBrCount, formatBrReminderInterval } from "@/lib/locale";
 import { WHATSAPP_STATUS_LABELS, type WhatsAppStatusView } from "@/lib/whatsapp-status-view";
 import type { WhatsAppDraftView } from "@/lib/whatsapp-runtime";
 import type { DraftWhatsAppEdit } from "@/lib/whatsapp-draft-contract";
@@ -43,7 +44,7 @@ import { getSignerPalette } from "./signer-palette";
 
 /** A finished envelope an administrator has scheduled to be deleted. */
 export type EnvelopeDeletionNotice = {
-  deleteOnLabel: string;
+  deleteAfter: number;
   /** Shown to administrators only. */
   reason: string | null;
   requestedByEmail: string;
@@ -86,14 +87,14 @@ type EnvelopeDetailSigner = {
   /** An approver's "signed" is shown as approved, "declined" as rejected. */
   role?: "approver" | "signer";
   status: SignerStatus;
-  statusDateLabel?: string;
+  statusDetail?: { label: string; timestamp?: number };
   /** Signers who share a step sign at the same time. */
   step?: number;
   tint?: string;
 };
 
 type EnvelopeDetailRecord = {
-  createdAtLabel: string;
+  createdAt: number;
   signers: readonly EnvelopeDetailSigner[];
   status: EnvelopeStatus;
   timeline: readonly EnvelopeDetailTimelineItem[];
@@ -228,7 +229,7 @@ export function EnvelopeDetailShell({
   }
 
   const activeRecord: EnvelopeDetailRecord = {
-    createdAtLabel: record.createdAtLabel,
+    createdAt: record.createdAt,
     signers: record.signers,
     status: record.status,
     timeline: record.timeline,
@@ -242,16 +243,26 @@ export function EnvelopeDetailShell({
     manualReminderState !== null &&
     !manualReminderState.canSend;
   const reminderHelperText =
-    activeRecord.status === "sent" && manualReminderState?.nextAvailableAtLabel
-      ? `Você poderá enviar outro lembrete após ${manualReminderState.nextAvailableAtLabel}.`
-      : null;
-  const deadlineText = !deadline
-    ? null
-    : isExpired
-      ? `Expirado em ${deadline.expiresAtLabel}. Ninguém poderá assinar até que você defina um novo prazo.`
-      : deadline.expiresAtLabel
-        ? `Expira em ${deadline.expiresAtLabel}.`
-        : "Sem prazo definido. Cada link de assinatura dura sete dias.";
+    activeRecord.status === "sent" &&
+    typeof manualReminderState?.nextAvailableAt === "number" ? (
+      <>
+        Você poderá enviar outro lembrete após{" "}
+        <LocalTime timestamp={manualReminderState.nextAvailableAt} />.
+      </>
+    ) : null;
+  const expiresAt = deadline?.expiresAt ?? null;
+  const deadlineText = !deadline ? null : expiresAt === null ? (
+    "Sem prazo definido. Cada link de assinatura dura sete dias."
+  ) : isExpired ? (
+    <>
+      Expirado em <LocalTime timestamp={expiresAt} />. Ninguém poderá assinar
+      até que você defina um novo prazo.
+    </>
+  ) : (
+    <>
+      Expira em <LocalTime timestamp={expiresAt} />.
+    </>
+  );
   const reminderIntervalDays = record.reminderIntervalDays ?? null;
   const remindersText =
     reminderIntervalDays === null
@@ -614,7 +625,8 @@ export function EnvelopeDetailShell({
                   {isExpired ? "Expirado" : statusLabelMap[activeRecord.status]}
                 </span>
                 <p className="text-sm text-(--secondary)">
-                  Criado em {activeRecord.createdAtLabel}
+                  Criado em{" "}
+                  <LocalTime format="date" timestamp={activeRecord.createdAt} />
                 </p>
                 {ownerLabel ? (
                   <p className="text-sm text-(--secondary)">
@@ -767,7 +779,8 @@ export function EnvelopeDetailShell({
             role="status"
           >
             <p className="font-semibold">
-              Exclusão agendada para {scheduledDeletion.deleteOnLabel}
+              Exclusão agendada para{" "}
+              <LocalTime format="date" timestamp={scheduledDeletion.deleteAfter} />
             </p>
             <p className="text-(--secondary)">
               {canDeleteFinished
@@ -932,11 +945,11 @@ export function EnvelopeDetailShell({
                           {whatsapp ? (
                             <div className="mt-2 space-y-1 text-xs text-(--secondary)">
                               <p className="font-semibold">WhatsApp: {WHATSAPP_STATUS_LABELS[whatsapp.status]}</p>
-                              <p>Tentativa em {formatBrUtcTimestamp(whatsapp.attemptedAt)}</p>
-                              {whatsapp.sentAt !== null ? <p>Enviado em {formatBrUtcTimestamp(whatsapp.sentAt)}</p> : null}
-                              {whatsapp.deliveredAt !== null ? <p>Entregue em {formatBrUtcTimestamp(whatsapp.deliveredAt)}</p> : null}
-                              {whatsapp.readAt !== null ? <p>Lido em {formatBrUtcTimestamp(whatsapp.readAt)}</p> : null}
-                              {whatsapp.failedAt !== null ? <p>Falha registrada em {formatBrUtcTimestamp(whatsapp.failedAt)}</p> : null}
+                              <p>Tentativa em <LocalTime timestamp={whatsapp.attemptedAt} /></p>
+                              {whatsapp.sentAt !== null ? <p>Enviado em <LocalTime timestamp={whatsapp.sentAt} /></p> : null}
+                              {whatsapp.deliveredAt !== null ? <p>Entregue em <LocalTime timestamp={whatsapp.deliveredAt} /></p> : null}
+                              {whatsapp.readAt !== null ? <p>Lido em <LocalTime timestamp={whatsapp.readAt} /></p> : null}
+                              {whatsapp.failedAt !== null ? <p>Falha registrada em <LocalTime timestamp={whatsapp.failedAt} /></p> : null}
                               <p>O status de entrega não comprova identidade ou assinatura. Recarregue para conferir novas atualizações.</p>
                             </div>
                           ) : null}
@@ -959,9 +972,18 @@ export function EnvelopeDetailShell({
                                 ? "Rejeitado"
                                 : signerStatusLabelMap[signer.status]}
                           </span>
-                          {signer.statusDateLabel ? (
+                          {signer.statusDetail ? (
                             <p className="text-xs text-(--tertiary)">
-                              {signer.statusDateLabel}
+                              {signer.statusDetail.label}
+                              {signer.statusDetail.timestamp !== undefined ? (
+                                <>
+                                  {" "}
+                                  <LocalTime
+                                    format="shortDate"
+                                    timestamp={signer.statusDetail.timestamp}
+                                  />
+                                </>
+                              ) : null}
                             </p>
                           ) : null}
                           {isOwnEnvelope &&
@@ -1047,10 +1069,16 @@ export function EnvelopeDetailShell({
                   />
                 ) : null}
                 <p className="text-[0.8125rem] font-semibold text-(--tertiary)">
-                  {event.timestamp}
+                  <LocalTime format="shortDateTime" timestamp={event.timestamp} />
                 </p>
                 <p className="mt-0.5 text-sm leading-6 text-(--fg)">
-                  {event.description}
+                  {event.deadlineAt === undefined ? (
+                    event.description
+                  ) : (
+                    <>
+                      Prazo definido para <LocalTime timestamp={event.deadlineAt} />
+                    </>
+                  )}
                 </p>
               </li>
             ))}

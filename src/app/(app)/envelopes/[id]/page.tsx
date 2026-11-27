@@ -11,7 +11,6 @@ import {
 } from "@/lib/envelope-access";
 import { getScheduledEnvelopeDeletion } from "@/lib/envelope-deletion";
 import { getEnvelopeDetailDataForUser } from "@/lib/envelopes";
-import { formatBrUtcDate } from "@/lib/locale";
 import { listLatestWhatsAppAttemptsForOwner } from "@/lib/whatsapp-invites";
 import type { WhatsAppStatusView } from "@/lib/whatsapp-status-view";
 import { configuredWhatsAppRuntime, readEnvelopeWhatsAppPermissions, whatsappDraftView, type WhatsAppDraftView } from "@/lib/whatsapp-runtime";
@@ -72,7 +71,7 @@ export default async function EnvelopeDetailPage({
 
     scheduledDeletion = scheduled
       ? {
-          deleteOnLabel: formatBrUtcDate(scheduled.deleteAfter),
+          deleteAfter: scheduled.deleteAfter,
           // Why is for administrators; the sender is told who asked.
           reason: canDeleteFinished ? scheduled.reason : null,
           requestedByEmail: scheduled.requestedByEmail,

@@ -144,3 +144,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 
 ## 2026-11-27 — M4 sender and lifecycle integration
 - Finish staged UI-only draft/correction permission contract and masked review/detail data; disabled production runtime cannot be enabled from configuration alone. Explicit opt-out clears phone and permission, without rotating an otherwise valid email link for permission removal alone. Initial, next-step, correction and manual reminder callsites run optional delivery after primary email acceptance; automatic reminders remain email-only. New outcome audit event is separate from late receipt milestones and is not appended once envelope is terminal. No public webhook mount or production delivery activation. Add unit and PostgreSQL regression cases for permission scope and optional outcome audit. User requested verification now; run specialized release profile on exact committed HEAD, not repeated per edit. Results pending.
+
+## 2026-11-27 — Upstream PR #257 backport
+
+- Port viewer-local envelope detail timestamps from NYLLON-SOFTWARE/SignuDoc#257 (ebea666), using pt-BR 24-hour formatting and explicit GMT offsets. Keep dashboard, API, signed artifacts, email and audit exports unchanged; retain UTC descriptions in data. Include fork-specific WhatsApp operational timestamps. Add unit and browser coverage for Brazilian zones, UTC SSR, hydration and focus refresh. Source integration only; existing build/type failures remain and no full CI dispatched.
