@@ -653,9 +653,15 @@ export async function eraseSignerData(
   }, database);
   let pendingFileDeletions = 0;
   if (result.keys.length) {
-    const storage = createStorageService();
-    for (const key of new Set(result.keys)) {
-      if (!(await deletePendingFile(key, database, storage))) pendingFileDeletions++;
+    const keys = new Set(result.keys);
+    let storage: ReturnType<typeof createStorageService> | null = null;
+    try { storage = createStorageService(); } catch { /* The committed cleanup queue remains durable. */ }
+    if (!storage) {
+      pendingFileDeletions = keys.size;
+    } else {
+      for (const key of keys) {
+        if (!(await deletePendingFile(key, database, storage))) pendingFileDeletions++;
+      }
     }
   }
   const { deletedEnvelopes, deletedWebhookDeliveries } = result;

@@ -28,4 +28,6 @@ export type BrLegalProfileView = {
   profile: BrLegalProfile | null;
   digest: string | null;
   approved: boolean;
+  /** Fingerprint of all candidate legal text, for the external D02 review. */
+  reviewDigest: string | null;
 };

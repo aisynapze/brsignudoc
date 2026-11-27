@@ -11,6 +11,7 @@ export function BrLegalPanel() {
   const [profile, setProfile] = useState(blank);
   const [digest, setDigest] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [reviewDigest, setReviewDigest] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [message, setMessage] = useState("");
@@ -23,6 +24,7 @@ export function BrLegalPanel() {
         const data = await response.json() as BrLegalProfileView;
         setProfile(data.profile ?? blank);
         setDigest(data.digest);
+        setReviewDigest(data.reviewDigest);
         setLoaded(true);
       } catch {
         if (!controller.signal.aborted) setMessage("Não foi possível carregar a configuração jurídica.");
@@ -42,6 +44,7 @@ export function BrLegalPanel() {
       if (!response.ok) throw new Error(data.error ?? "Não foi possível salvar.");
       setProfile(data.profile);
       setDigest(data.digest);
+      setReviewDigest(data.reviewDigest);
       setAgreed(false);
       setMessage("Minuta salva para revisão. Nenhuma política foi ativada.");
     } catch (error) {
@@ -81,6 +84,7 @@ export function BrLegalPanel() {
       <button className="btn-quiet px-4 py-2" type="button" disabled={!loaded || busy || !agreed} onClick={() => void save()}>
         Salvar minuta jurídica
       </button>
+      {reviewDigest ? <p className="break-all text-xs text-(--secondary)">Impressão digital da última minuta salva para revisão: {reviewDigest}</p> : null}
       {message ? <p role="status">{message}</p> : null}
     </section>
   );

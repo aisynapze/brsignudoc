@@ -36,9 +36,9 @@ export function resolveBrLegalPolicy(profile: BrLegalProfile | null, approvedDig
   return { profile, digest: approvedDigest, permittedUseVersion: `${BR_DRAFT_PERMITTED_USE_VERSION}:${approvedDigest}` };
 }
 
-export async function readActiveBrLegalPolicy(db: DbExecutor = getDb()) {
+export async function readActiveBrLegalPolicy(db?: DbExecutor) {
   if (RELEASE_APPROVED_DIGEST === null) return null;
-  return resolveBrLegalPolicy((await readBrLegalProfile(db)).profile, RELEASE_APPROVED_DIGEST);
+  return resolveBrLegalPolicy((await readBrLegalProfile(db ?? getDb())).profile, RELEASE_APPROVED_DIGEST);
 }
 
 export function permittedUseVersionMatches(requested: string | undefined, approved: ReturnType<typeof resolveBrLegalPolicy>): boolean {
@@ -48,10 +48,11 @@ export function permittedUseVersionMatches(requested: string | undefined, approv
 export async function readBrLegalProfile(db: DbExecutor = getDb()): Promise<BrLegalProfileView> {
   const row = await queryOne<{ profile: unknown }>(db,
     "SELECT profile FROM public.br_legal_profile WHERE id");
-  if (!row) return { profile: null, digest: null, approved: false };
+  if (!row) return { profile: null, digest: null, approved: false, reviewDigest: null };
   const profile = brLegalProfileSchema.parse(row.profile);
   const digest = legalProfileDigest(profile);
-  return { profile, digest, approved: isApprovedLegalProfile(legalPolicyDigest(profile)) };
+  const reviewDigest = legalPolicyDigest(profile);
+  return { profile, digest, reviewDigest, approved: isApprovedLegalProfile(reviewDigest) };
 }
 
 /** Serialize saves via the existing installation settings row. Caller owns transaction. */

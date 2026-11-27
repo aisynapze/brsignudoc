@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { DbExecutor } from "./db/connection.ts";
+import { CUSTOM_DISCLOSURE_NOTICE_VERSION } from "./consent-disclosure-notice.ts";
 import { standardDisclosureTemplate } from "./electronic-records-disclosure.ts";
 import {
   CONSENT_DISCLOSURE_NOTICE_REQUIRED,
@@ -296,6 +297,7 @@ test("a custom disclosure is tidied and saved, and empty puts the built-in one b
       ...form,
       consentDisclosure: "  ## Signing online\r\nYou agree to sign online.  ",
       consentDisclosureAcknowledged: true,
+      consentDisclosureNoticeVersion: CUSTOM_DISCLOSURE_NOTICE_VERSION,
     },
     current,
     saved.database,
@@ -454,6 +456,16 @@ test("a stale versioned disclosure acknowledgment is rejected", async () => {
       consentDisclosureAcknowledged: true,
       consentDisclosureNoticeVersion: "stale",
     }, resolveSettings(stored), fakeDatabase().database),
+    OrganizationSettingsError,
+  );
+});
+
+
+test("an unversioned custom disclosure acknowledgment cannot be recorded as the current notice", async () => {
+  await assert.rejects(
+    updateOrganizationSettings({
+      ...form, consentDisclosure: "Novo texto.", consentDisclosureAcknowledged: true,
+    }, resolveSettings(stored, {}), fakeDatabase().database),
     OrganizationSettingsError,
   );
 });

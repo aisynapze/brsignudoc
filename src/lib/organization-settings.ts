@@ -220,7 +220,7 @@ function withoutLockedFields(
 }
 
 export const CONSENT_DISCLOSURE_NOTICE_REQUIRED =
-  'Read the notice about changing what signers agree to, and press "I agree", before saving your own words.';
+  'Leia o aviso atualizado sobre o texto de aceite e confirme "Concordo" antes de salvar suas próprias palavras.';
 
 /**
  * Whether a save puts the administrator's own words in place of what
@@ -300,7 +300,7 @@ export async function updateOrganizationSettings(
   } else if (
     changesToOwnDisclosure(input.consentDisclosure, current) &&
     (input.consentDisclosureAcknowledged !== true ||
-      (input.consentDisclosureNoticeVersion !== undefined && input.consentDisclosureNoticeVersion !== CUSTOM_DISCLOSURE_NOTICE_VERSION))
+      input.consentDisclosureNoticeVersion !== CUSTOM_DISCLOSURE_NOTICE_VERSION)
   ) {
     fieldErrors.consentDisclosure = CONSENT_DISCLOSURE_NOTICE_REQUIRED;
   }

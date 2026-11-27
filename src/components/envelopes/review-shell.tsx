@@ -525,6 +525,7 @@ export function ReviewShell({
 
       {isConfirmationOpen ? (
         <SendConfirmationDialog
+          legalPolicy={record.legalPolicy}
           deadlineDays={deadlineDays}
           errorMessage={sendPhase === "error" ? sendError : null}
           firstSignerName={
@@ -560,6 +561,7 @@ export function ReviewShell({
 }
 
 type SendConfirmationDialogProps = {
+  legalPolicy?: ReviewEnvelopeData["legalPolicy"];
   /** Approvers in the signing order, who approve or reject. */
   approverCount: number;
   deadlineDays: number;
@@ -590,6 +592,7 @@ function describeSigningOrderPeople(
 }
 
 function SendConfirmationDialog({
+  legalPolicy,
   approverCount,
   deadlineDays,
   errorMessage,
@@ -652,9 +655,9 @@ function SendConfirmationDialog({
                 }
               />
               <span className="text-sm leading-6 text-(--secondary)">
-                {record?.legalPolicy ? (
+                {legalPolicy ? (
                   <>
-                    <span className="block whitespace-pre-wrap">{record.legalPolicy.text}</span>
+                    <span className="block whitespace-pre-wrap">{legalPolicy.text}</span>
                     Confirmo que este documento atende aos usos permitidos acima.
                   </>
                 ) : (

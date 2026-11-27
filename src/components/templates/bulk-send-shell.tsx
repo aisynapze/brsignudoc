@@ -602,6 +602,7 @@ export function BulkSendShell({
 
       {isConfirming && preview ? (
         <SendManyDialog
+          legalPolicy={legalPolicy}
           errorMessage={actionError}
           isSending={isSending}
           onCancel={() => {
@@ -691,6 +692,7 @@ function RowTable({
 }
 
 function SendManyDialog({
+  legalPolicy,
   errorMessage,
   isSending,
   onCancel,
@@ -699,6 +701,7 @@ function SendManyDialog({
   skippedCount,
   templateName,
 }: {
+  legalPolicy?: BulkSendShellProps["legalPolicy"];
   errorMessage: string | null;
   isSending: boolean;
   onCancel: () => void;
@@ -755,16 +758,16 @@ function SendManyDialog({
                     Confirmo que estes documentos atendem aos usos permitidos acima.
                   </>
                 ) : (<>
-                By sending, you confirm these documents are ordinary business
-                agreements and not a will, court order, legally required
-                consumer disclosure, or other{" "}
+                Ao enviar, você confirma que estes documentos são acordos comerciais
+                comuns, não testamentos, ordens judiciais, comunicações obrigatórias
+                ao consumidor ou outros{" "}
                 <a
                   className="font-semibold text-(--accent-ink) underline decoration-[rgb(var(--accent-rgb)/0.35)] underline-offset-4"
                   href={PERMITTED_USE_PATH}
                   rel="noreferrer"
                   target="_blank"
                 >
-                  document that cannot be signed electronically
+                  documentos fora dos usos permitidos
                 </a>
                 .
               </>)}
