@@ -1186,3 +1186,46 @@ test("local staging refuses unavailable trust, mismatched report and private wir
   assert.equal((await localSession(challenge.sessionId)).state,"failed");
   await assertNotCommitted(f);
 });
+
+
+test("initial and next-step WhatsApp invitations use current links only after primary email", async () => {
+  const draft = await createDraft();
+  const requests: string[] = [];
+  const runtime = {
+    transport: {
+      wabaId: "902100123", phoneNumberId: "902100456", graphVersion: "v27.0",
+      accessToken: "synthetic-only", appUrl: "https://sign.example.test",
+      inviteTemplate: "fixture_sign",
+    },
+    fetcher: (async (_url, init) => {
+      const wire = JSON.parse(String(init?.body));
+      const token = wire.template.components[1].parameters[0].text as string;
+      requests.push(token);
+      return Response.json({ messaging_product: "whatsapp", messages: [
+        { id: "wamid.lifecycle_" + requests.length + "_" + draft.envelopeId },
+      ] });
+    }) as typeof fetch,
+  };
+  const edit = (signer: {id:string;name:string}, email:string) => ({
+    id:signer.id,name:signer.name,email,
+    whatsappPhone:"+55 16 91234-5678",
+    whatsappOptIn:{confirmed:true,source:"sender_attestation"},
+  });
+  await replaceDraftEnvelopeSigners(draft.userId,draft.envelopeId,{
+    signers:[edit(draft.riley,"riley@example.test"),edit(draft.casey,"casey@example.test")],
+  },database,{uiWhatsApp:true,whatsappRuntime:runtime});
+  const input={senderEmail:"sam@example.test",senderName:"Sam Sender",signatureLevel:"simple" as const};
+  await assert.rejects(sendDraftEnvelope(draft.userId,draft.envelopeId,input,{database,whatsappRuntime:null}));
+  assert.equal(requests.length,0);
+  await sendDraftEnvelope(draft.userId,draft.envelopeId,input,{database,whatsappRuntime:runtime});
+  assert.equal(requests.length,1);
+  const first = await database.query("select signing_token_hash,status from signers where id=$1",[draft.riley.id]);
+  assert.equal(first.rows[0]?.signing_token_hash,createHash("sha256").update(requests[0]!).digest("hex"));
+  await recordSignerConsent(requests[0]!,{disclosureVersion:ELECTRONIC_RECORDS_DISCLOSURE_VERSION},{database});
+  await submitSigningForToken(requests[0]!,submissionFor(draft.riley),{database,storageService,whatsappRuntime:runtime});
+  assert.equal(requests.length,2);
+  const second=await database.query("select signing_token_hash,status from signers where id=$1",[draft.casey.id]);
+  assert.equal(second.rows[0]?.signing_token_hash,createHash("sha256").update(requests[1]!).digest("hex"));
+  const attempts=await database.query("select purpose,outcome from whatsapp_invitation_attempts where signer_id=any($1::text[]) order by purpose",[[draft.riley.id,draft.casey.id]]);
+  assert.deepEqual(attempts.rows,[{purpose:"initial",outcome:"accepted"},{purpose:"next_step",outcome:"accepted"}]);
+});
