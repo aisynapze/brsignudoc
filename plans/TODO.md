@@ -66,3 +66,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - #135 precision inspector and contextual duplicate controls implemented; run focused browser acceptance for geometry, history, keyboard and radio group duplication.
 
 - #133 shared search input adapted to three real consumers; focused browser/accessibility acceptance pending.
+
+- #138 composer editing controls expanded; focused link and browser/PDF acceptance pending.

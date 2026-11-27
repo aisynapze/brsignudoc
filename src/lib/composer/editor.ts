@@ -140,7 +140,7 @@ function rgbToHex(value: string) {
 }
 
 function today() {
-  return new Date().toLocaleDateString(undefined, {
+  return new Date().toLocaleDateString("pt-BR", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -251,6 +251,8 @@ export class ComposerEditor {
 
   setHtml(html: string, options: { record?: boolean } = {}) {
     this.flushCommit();
+    this.savedRange = null;
+    this.selectImage(null);
     this.root.innerHTML = sanitizeHtml(html) || EMPTY_DOCUMENT;
     this.normalize();
 
@@ -280,7 +282,7 @@ export class ComposerEditor {
     const selection = window.getSelection();
 
     if (
-      this.savedRange &&
+      this.savedRange && this.root.contains(this.savedRange.commonAncestorContainer) &&
       selection &&
       !this.root.contains(selection.anchorNode)
     ) {
@@ -318,7 +320,7 @@ export class ComposerEditor {
       return selection.getRangeAt(0);
     }
 
-    return this.savedRange;
+    return this.savedRange && this.root.contains(this.savedRange.commonAncestorContainer) ? this.savedRange : null;
   }
 
   // ── History ──────────────────────────────────────────────────────────
@@ -537,6 +539,7 @@ export class ComposerEditor {
   }
 
   private onKeyDown(event: KeyboardEvent) {
+    if (this.root.contentEditable !== "true") return;
     const mod = isMac() ? event.metaKey : event.ctrlKey;
     const key = event.key.toLowerCase();
 
@@ -824,6 +827,7 @@ export class ComposerEditor {
   }
 
   private onDrop(event: DragEvent) {
+    if (this.root.contentEditable !== "true") { event.preventDefault(); return; }
     if (this.internalDrag) {
       this.internalDrag = false;
       window.setTimeout(() => {
@@ -1774,7 +1778,7 @@ export class ComposerEditor {
 
   insertSignatureBlock() {
     this.insertContent(
-      `<p><br></p><p>______________________________</p><p>Signature</p><p><br></p><p>______________________________</p><p>Printed name</p><p><br></p><p>______________________________</p><p>Date</p>`,
+      `<p><br></p><p>______________________________</p><p>Assinatura</p><p><br></p><p>______________________________</p><p>Nome completo</p><p><br></p><p>______________________________</p><p>Data</p>`,
     );
   }
 

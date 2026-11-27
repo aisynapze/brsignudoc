@@ -67,3 +67,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - #135: sticky contextual duplication/deselect controls, precise position/size in PDF points, focused-field arrow-key nudge (Shift=10pt), capture-loss cleanup, and theme-aware canvas header. Duplicate complete same-page radio groups with independent group IDs; partial and cross-page groups refused. Preserve existing history and persistence. Visual acceptance pending.
 
 - #133 shared controlled search input adapted to Documents, Contacts and People with explicit clear, keyboard Escape, preserved server search semantics, theme tokens and no duplicate shortcut binding. Browser acceptance pending.
+
+- #138: expose existing rich-edit commands through Portuguese controls, explicit link editing, accurate imported margins, and processing lock for keyboard/drop. Signature lines are decorative only; existing PDF handoff and signer-field lifecycle remain authoritative.
