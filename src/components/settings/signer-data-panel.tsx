@@ -10,6 +10,7 @@ import { FieldShell, ShellButton } from "@/components/shared/form-shell";
 type ErasureResult = {
   deletedEnvelopes: number;
   deletedWebhookDeliveries?: number;
+  pendingFileDeletions?: number;
   removedFromDrafts: number;
   keptPart11?: { id: string; title: string }[];
   skippedInProgress: { id: string; title: string }[];
@@ -18,6 +19,7 @@ type ErasureResult = {
 export function SignerDataPanel() {
   const [email, setEmail] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [legalReview, setLegalReview] = useState(false);
   const [isErasing, setIsErasing] = useState(false);
   const [message, setMessage] = useState<{
     text: string;
@@ -32,7 +34,7 @@ export function SignerDataPanel() {
 
     try {
       const response = await fetch("/api/admin/signer-data", {
-        body: JSON.stringify({ confirmation, email: trimmed }),
+        body: JSON.stringify({ confirmation, email: trimmed, legalReviewConfirmed: legalReview }),
         headers: { "content-type": "application/json" },
         method: "DELETE",
       });
@@ -58,10 +60,11 @@ export function SignerDataPanel() {
         : "";
 
       setMessage({
-        text: `Envelopes concluídos excluídos: ${String(payload.deletedEnvelopes)}. Rascunhos dos quais o signatário foi removido: ${String(payload.removedFromDrafts)}.${webhookDeliveries}${skipped}${kept}`,
+        text: `Envelopes concluídos excluídos: ${String(payload.deletedEnvelopes)}. Rascunhos dos quais o signatário foi removido: ${String(payload.removedFromDrafts)}.${webhookDeliveries}${skipped}${kept}${payload.pendingFileDeletions ? ` Arquivos aguardando limpeza: ${payload.pendingFileDeletions}.` : ""}`,
         tone: "success",
       });
       setConfirmation("");
+      setLegalReview(false);
     } catch {
       setMessage({
         text: "Não foi possível concluir a solicitação.",
@@ -90,7 +93,7 @@ export function SignerDataPanel() {
         <FieldShell
           label="E-mail do signatário"
           name="signer-data-email"
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => { setEmail(event.target.value); setLegalReview(false); setConfirmation(""); }}
           placeholder="jane@company.com"
           readOnly={false}
           type="email"
@@ -114,10 +117,14 @@ export function SignerDataPanel() {
           readOnly={false}
           value={confirmation}
         />
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={legalReview} onChange={event => setLegalReview(event.target.checked)} />
+          Confirmo que verifiquei a identidade do solicitante, as obrigações de guarda e os direitos dos demais participantes. A exclusão remove envelopes inteiros e não pode ser desfeita.
+        </label>
         <ShellButton
           className="w-fit border-[rgba(180,35,24,0.35)] text-(--danger) hover:border-(--danger) hover:bg-(--danger-soft) hover:text-(--danger)"
           disabled={
-            trimmed.length === 0 ||
+            !legalReview || trimmed.length === 0 ||
             confirmation.trim().toLowerCase() !== trimmed.toLowerCase()
           }
           loading={isErasing}

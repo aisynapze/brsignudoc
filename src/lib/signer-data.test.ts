@@ -255,19 +255,13 @@ function createFakePool(state: FakeDbState): pg.Pool {
     }
 
     if (normalized.includes("FROM audit_events")) {
-      const envelopeIds = new Set(values[0] as string[]);
-      const email = String(values[1]).toLowerCase();
-      const signerIds = new Set(values[2] as string[]);
-      const rows = state.auditEvents
-        .filter(
-          (event) =>
-            envelopeIds.has(event.envelopeId) &&
-            (event.actorEmail?.toLowerCase() === email ||
-              (typeof event.metadata?.signerId === "string" &&
-                signerIds.has(event.metadata.signerId))),
-        )
-        .map((event) => ({ ...event }));
-
+      const email = String(values[0]).toLowerCase();
+      const rows = state.auditEvents.filter(event =>
+        (event.actorType === "signer" && event.actorEmail?.toLowerCase() === email) ||
+        String(event.metadata?.signerEmail ?? "").toLowerCase() === email ||
+        (event.event === "email_sent" && String(event.metadata?.recipient ?? "").toLowerCase() === email) ||
+        (event.event === "signer_corrected" && String(event.metadata?.previousEmail ?? "").toLowerCase() === email)
+      ).map(event => ({ ...event }));
       return { rowCount: rows.length, rows };
     }
 
@@ -426,6 +420,20 @@ function createFakePool(state: FakeDbState): pg.Pool {
       return { rowCount: beforeCount - state.signers.length, rows: [] };
     }
 
+    if (normalized.startsWith("SELECT e.id FROM envelopes e") && normalized.includes("FOR UPDATE OF e")) {
+      const ids = new Set(values[0] as string[]);
+      const email = String(values[1]).toLowerCase();
+      const rows = state.envelopes.filter(e => ids.has(e.id) && !e.part11 &&
+        ["completed", "declined", "voided"].includes(e.status) &&
+        state.signers.some(s => s.envelopeId === e.id && s.email.toLowerCase() === email)
+      ).map(e => ({ id: e.id }));
+      return { rowCount: rows.length, rows };
+    }
+    if (normalized.startsWith("INSERT INTO pending_file_deletions") ||
+        normalized.startsWith("DELETE FROM pending_file_deletions") ||
+        normalized.startsWith("UPDATE pending_file_deletions")) {
+      return { rowCount: 1, rows: [] };
+    }
     if (normalized.startsWith("UPDATE bulk_send_batch_rows")) {
       return { rowCount: 0, rows: [] };
     }

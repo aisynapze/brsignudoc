@@ -5,7 +5,9 @@ import {
   queryMany,
   withTransaction,
 } from "./db/connection.ts";
-import { deleteEnvelopesAndFiles } from "./retention.ts";
+import { deletePendingFile, listEnvelopeStorageKeys, queueFileDeletions } from "./retention.ts";
+import { createStorageService } from "./services/storage.ts";
+import { scopeSignerAuditEvent } from "./signer-data-scope.ts";
 import { emailSchema } from "./schemas/common.ts";
 import { isMissingSchemaError } from "./settings.ts";
 
@@ -496,17 +498,22 @@ export async function exportSignerData(
           metadata,
           created_at AS "createdAt"
         FROM audit_events
-        WHERE envelope_id = ANY($1::text[])
-          AND (lower(actor_email) = $2 OR metadata->>'signerId' = ANY($3::text[]))
+        WHERE (actor_type = 'signer' AND lower(actor_email) = $1)
+          OR lower(metadata->>'signerEmail') = $1
+          OR (event = 'email_sent' AND lower(metadata->>'recipient') = $1)
+          OR (event = 'signer_corrected' AND lower(metadata->>'previousEmail') = $1)
         ORDER BY created_at, sequence NULLS LAST
       `,
-      [envelopeIds, email, signerIds],
+      [email],
     ),
     listSignerWebhookDeliveries(email, envelopeIds, database),
   ]);
 
   return {
-    auditEvents,
+    auditEvents: auditEvents.flatMap(row => {
+      const scoped = scopeSignerAuditEvent(row, email);
+      return scoped ? [scoped] : [];
+    }),
     email,
     envelopes,
     exportedAt: new Date().toISOString(),
@@ -520,6 +527,8 @@ export type SignerErasureResult = {
   deletedEnvelopes: number;
   /** Stored webhook deliveries deleted for this signer, when any were removed. */
   deletedWebhookDeliveries?: number;
+  /** Failed physical removals remain on the durable cleanup queue. */
+  pendingFileDeletions?: number;
   /** Part 11 records, which an erasure request does not delete. */
   keptPart11: { id: string; title: string }[];
   removedFromDrafts: number;
@@ -619,40 +628,41 @@ export async function eraseSignerData(
   const finishedEnvelopeIds = [
     ...new Set(finished.map((row) => row.envelopeId)),
   ];
-  let deletedWebhookDeliveries = 0;
-  // webhook_deliveries has no foreign key to envelopes, so delete both in the
-  // same transaction when removing finished envelopes. An interruption or DB
-  // error therefore rolls back both deletions instead of leaving webhook
-  // payloads orphaned behind already-deleted envelopes.
-  const deletedEnvelopes =
-    finishedEnvelopeIds.length > 0
-      ? await deleteEnvelopesAndFiles(
-          finishedEnvelopeIds,
-          database,
-          undefined,
-          {
-            afterDeleteRows: async (tx) => {
-              deletedWebhookDeliveries = await deleteSignerWebhookDeliveries(
-                email,
-                finishedEnvelopeIds,
-                tx,
-                { inTransaction: true },
-              );
-            },
-          },
-        )
-      : 0;
-
-  if (finishedEnvelopeIds.length === 0) {
-    deletedWebhookDeliveries = await deleteSignerWebhookDeliveries(
-      email,
-      [],
-      database,
-    );
+  const result = await withTransaction(async tx => {
+    // Revalidate status, retention protection and the current recipient under
+    // the same envelope lock used by correction and scheduled deletion.
+    const eligible = await queryMany<{ id: string }>(tx, `
+      SELECT e.id FROM envelopes e
+      WHERE e.id = ANY($1::text[]) AND e.status IN ('completed','declined','voided')
+        AND NOT e.part11
+        AND EXISTS (SELECT 1 FROM signers s WHERE s.envelope_id=e.id AND lower(s.email)=$2)
+      ORDER BY e.id FOR UPDATE OF e
+    `, [finishedEnvelopeIds, email]);
+    const ids = eligible.map(row => row.id);
+    const keys: string[] = [];
+    for (const id of ids) {
+      const envelopeKeys = await listEnvelopeStorageKeys(id, tx);
+      await queueFileDeletions(id, envelopeKeys, Math.floor(Date.now() / 1000), tx);
+      keys.push(...envelopeKeys);
+    }
+    const removed = ids.length ? await tx.query(
+      "DELETE FROM envelopes WHERE id = ANY($1::text[])", [ids],
+    ) : { rowCount: 0 };
+    const deletedWebhookDeliveries = await deleteSignerWebhookDeliveries(email, ids, tx, { inTransaction: true });
+    return { deletedEnvelopes: removed.rowCount ?? 0, deletedWebhookDeliveries, keys };
+  }, database);
+  let pendingFileDeletions = 0;
+  if (result.keys.length) {
+    const storage = createStorageService();
+    for (const key of new Set(result.keys)) {
+      if (!(await deletePendingFile(key, database, storage))) pendingFileDeletions++;
+    }
   }
+  const { deletedEnvelopes, deletedWebhookDeliveries } = result;
 
   return {
     deletedEnvelopes,
+    ...(pendingFileDeletions ? { pendingFileDeletions } : {}),
     ...(deletedWebhookDeliveries > 0 ? { deletedWebhookDeliveries } : {}),
     keptPart11: keptPart11.map((row) => ({
       id: row.envelopeId,

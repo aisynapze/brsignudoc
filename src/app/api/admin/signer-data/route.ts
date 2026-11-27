@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { requireAdminSession } from "@/lib/auth/admin";
+import { getDb, withTransaction } from "@/lib/db/connection";
 import { logRouteError } from "@/lib/security/logging";
 import {
   applyRateLimit,
@@ -46,7 +47,7 @@ function errorResponse(error: unknown, request: Request) {
   logRouteError(error, {
     category: "signer_data_failure",
     message: "Unexpected failure while handling a signer data request.",
-    path: request.url,
+    path: new URL(request.url).pathname,
   });
 
   return NextResponse.json(
@@ -64,9 +65,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const data = await exportSignerData(
-      new URL(request.url).searchParams.get("email"),
-    );
+    const email = new URL(request.url).searchParams.get("email");
+    const data = await withTransaction(async tx => {
+      await tx.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
+      return exportSignerData(email, tx);
+    }, getDb());
 
     return new Response(JSON.stringify(data, null, 2), {
       headers: {
@@ -91,11 +94,15 @@ export async function DELETE(request: Request) {
   const body = (await request.json().catch(() => null)) as {
     confirmation?: unknown;
     email?: unknown;
+    legalReviewConfirmed?: unknown;
   } | null;
 
+  if (body?.legalReviewConfirmed !== true) {
+    return NextResponse.json({ error: "Confirme a análise de guarda legal e dos direitos dos demais participantes antes de excluir." }, { status: 400, headers: { "cache-control": "private, no-store" } });
+  }
   try {
     return NextResponse.json(
-      await eraseSignerData(body?.email, body?.confirmation),
+      await eraseSignerData(body.email, body.confirmation),
     );
   } catch (error) {
     return errorResponse(error, request);
