@@ -82,6 +82,14 @@ test("closing the signature dialog puts focus back on the field that opened it",
       name: "Adicionar assinatura",
     });
 
+    // Mobile navigation should focus the field without opening its dialog
+    // or entering any answer. Keep the existing focus assertions below.
+    const nextField = signerPage.getByRole("button", { name: "Próximo campo", exact: true });
+    await expect(nextField).toBeVisible();
+    await nextField.click();
+    await expect(field).toBeFocused();
+    await expect(dialog).toBeHidden();
+
     await field.focus();
     await expect(field).toBeFocused();
     await signerPage.keyboard.press("Enter");
@@ -103,6 +111,11 @@ test("closing the signature dialog puts focus back on the field that opened it",
     await dialog.getByRole("button", { name: "Aplicar assinatura" }).click();
     await expect(dialog).toBeHidden();
     await expect(field).toBeFocused();
+
+    const finish = signerPage.getByRole("button", { name: "Finalizar", exact: true });
+    await signerPage.getByRole("button", { name: "Ir para finalizar", exact: true }).click();
+    await expect(finish).toBeFocused();
+    await expect(signerPage.getByRole("dialog")).toBeHidden();
 
     await signerContext.close();
   });
