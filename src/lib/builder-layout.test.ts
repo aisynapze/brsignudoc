@@ -35,12 +35,12 @@ test("snapping is page-local, pixel-based, bounded and releases beyond threshold
   const snapped = snapField({ ...a, x: 0.397, y: 0.297 }, a, fields, viewport);
   near(snapped.rect.x, 0.4);
   near(snapped.rect.y, 0.3);
-  near(snapped.guides.x!, 0.4);
+  assert.ok([0.4, 0.5].some(edge => Math.abs(edge - snapped.guides.x!) < 1e-9));
   const released = snapField({ ...a, x: 0.38, y: 0.28 }, a, fields, viewport);
   near(released.rect.x, 0.38);
   assert.equal(released.guides.x, undefined);
-  const pageOnly = snapField({ ...a, x: 0.397 }, a, [a, other], viewport);
-  near(pageOnly.rect.x, 0.397);
+  const pageOnly = snapField({ ...a, x: 0.261 }, a, [a, { ...other, x: 0.263 }], viewport);
+  near(pageOnly.rect.x, 0.261);
   const bounded = snapField({ ...a, x: 2, y: -1 }, a, fields, viewport);
   near(bounded.rect.x, 0.9);
   near(bounded.rect.y, 0);

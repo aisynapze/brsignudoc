@@ -491,6 +491,7 @@ function PrepareLiveShellContent({
   const gestureStartRef = useRef<PrepareField[] | null>(null);
   const rawDragRef = useRef<{ id: string; x: number; y: number } | null>(null);
   const [snapEnabled, setSnapEnabled] = useState(true);
+  const [layoutMessage, setLayoutMessage] = useState("");
   const [snapGuides, setSnapGuides] = useState<Partial<Record<"x" | "y", number>>>({});
   const [layoutSelection, setLayoutSelection] = useState<{ page: number; ids: string[] }>({ page: 1, ids: [] });
   const pendingSavesRef = useRef(0);
@@ -578,12 +579,20 @@ function PrepareLiveShellContent({
 
   function toggleLayoutField(id: string) {
     if (layoutDisabled) return;
+    setLayoutMessage("");
     setLayoutSelection({ page: activePage, ids: layoutIds.includes(id) ? layoutIds.filter(value => value !== id) : [...layoutIds, id] });
   }
 
   function applyLayout(action: LayoutAction) {
     if (layoutDisabled) return;
-    setFields(current => arrangeFields(current, layoutIds, activePage, action));
+    const current = historyRef.current.present;
+    const next = arrangeFields(current, layoutIds, activePage, action);
+    if (equalFields(current, next)) {
+      setLayoutMessage(action.startsWith("distribute") ? "Não há espaço suficiente ou os campos já estão distribuídos." : "Os campos já estão alinhados.");
+      return;
+    }
+    setFields(next);
+    setLayoutMessage("Posição dos campos atualizada.");
   }
 
   function moveWithSnap(id: string, deltaX: number, deltaY: number) {
@@ -1237,6 +1246,7 @@ function PrepareLiveShellContent({
                   </label>
                 ))}
               </div>
+              <p aria-live="polite" className="text-xs text-(--secondary)">{layoutMessage}</p>
               <div role="group" aria-label="Posicionar campos selecionados" className="flex flex-wrap gap-2">
                 {([
                   ["left", "Esquerda"], ["center", "Centro horizontal"], ["right", "Direita"],
