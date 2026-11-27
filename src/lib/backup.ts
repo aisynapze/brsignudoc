@@ -5,6 +5,8 @@ import { createGunzip, createGzip } from "node:zlib";
 import { del, get, list, put } from "@vercel/blob";
 
 import { type DbPool, getDb } from "./db/connection.ts";
+import { buildEnvelopeThumbnailKey, getRecipientCertificateKey } from "./services/storage-keys.ts";
+import { mayRestoreFile, parseRestorePrivacyReview, type RestorePrivacyReview } from "./restore-privacy.ts";
 import { readEnv, type EnvSource } from "./utils/env.ts";
 
 // A daily copy of the install to a second Vercel Blob store, kept by the
@@ -616,11 +618,14 @@ export async function restoreDatabase({
   backupPath,
   database,
   store,
+  privacyReview,
 }: {
+  privacyReview?: RestorePrivacyReview;
   backupPath: string;
   database: DbPool;
   store: BackupStore;
 }): Promise<{ revoked: RevokedCredentials; rows: Record<string, number> }> {
+  const review = privacyReview ? parseRestorePrivacyReview(privacyReview, backupPath) : null;
   const found = await store.get(backupPath);
 
   if (!found) {
@@ -709,6 +714,10 @@ export async function restoreDatabase({
     await flush();
     await backfillRowsFromOlderBackup(client, backupMigrations);
 
+    // Reapply reviewed whole-envelope removals before committing. An older
+    // backup may contain an active or protected version: refuse rather than
+    // guessing whether that evidence can be destroyed.
+    if (review) await reconcileRestoredEnvelopes(client, review.excludedEnvelopeIds);
     const revoked = await revokeRestoredCredentials(client);
 
     await client.query("COMMIT");
@@ -779,8 +788,8 @@ export type RevokedCredentials = {
  *   again.
  *
  * The rate limit counts go too: they are kept for minutes, not as records.
- * Download links for finished documents are kept: nothing ends them early,
- * so the backup's are the same as the live ones were.
+ * Download tokens and API keys are also invalidated, and restored webhook
+ * endpoints and pending deliveries are disabled pending operator review.
  */
 export async function revokeRestoredCredentials(
   client: Pick<DbPool, "query">,
@@ -789,6 +798,11 @@ export async function revokeRestoredCredentials(
   const verifications = await client.query(`DELETE FROM verification`);
 
   await client.query(`DELETE FROM rate_limits`);
+  // Revocations and outbound consent changes after the backup cannot be inferred.
+  await client.query(`UPDATE api_keys SET revoked_at = extract(epoch from now())::bigint WHERE revoked_at IS NULL`);
+  await client.query(`DELETE FROM recipient_download_tokens`);
+  await client.query(`UPDATE webhook_endpoints SET enabled = false WHERE enabled`);
+  await client.query(`UPDATE webhook_deliveries SET status = 'failed', next_attempt_at = NULL, locked_until = NULL WHERE status = 'pending'`);
 
   // Unmatched receipts are operational staging, not signature evidence.
   // A restore never makes a new send or resumes an interrupted send.
@@ -828,13 +842,62 @@ export async function revokeRestoredCredentials(
   };
 }
 
+/** Offline only: the operator has confirmed these whole-envelope removals
+ * in an independent rights/retention register. No individual audit edits. */
+export async function reconcileRestoredEnvelopes(client: Pick<DbPool, "query">, ids: readonly string[]) {
+  if (!ids.length) return;
+  const protectedRows = await client.query(
+    "SELECT id FROM envelopes WHERE id = ANY($1::text[]) AND (part11 OR status NOT IN ('completed','declined','voided'))",
+    [ids],
+  );
+  if (protectedRows.rowCount) throw new RestoreError("Privacy review contains an active or protected restored envelope. Reconcile offline before release.");
+  await client.query("DELETE FROM webhook_deliveries WHERE envelope_id = ANY($1::text[])", [ids]);
+  await client.query("UPDATE bulk_send_batch_rows SET reason = NULL WHERE envelope_id = ANY($1::text[])", [ids]);
+  await client.query("DELETE FROM envelopes WHERE id = ANY($1::text[])", [ids]);
+}
+
+/** Only current referenced durable artifacts. Pending uploads and abandoned
+ * provider revisions do not belong in the restored production store. */
+export async function listPrivacyRestoreKeys(database: Pick<DbPool, "query">, excludedKeys: readonly string[]) {
+  const rows = await database.query<{
+    id: string; userId: string; sourcePdfKey: string; signedPdfKey: string | null;
+    evidenceKey: string | null; revisionKey: string | null;
+  }>(`SELECT id, user_id AS "userId", source_pdf_key AS "sourcePdfKey",
+    signed_pdf_key AS "signedPdfKey", evidence_key AS "evidenceKey", revision_key AS "revisionKey" FROM envelopes`);
+  const allowed = new Set<string>();
+  for (const row of rows.rows) {
+    allowed.add(row.sourcePdfKey);
+    allowed.add(buildEnvelopeThumbnailKey({ envelopeId: row.id, userId: row.userId, sourcePdfKey: row.sourcePdfKey }));
+    if (row.signedPdfKey) allowed.add(row.signedPdfKey);
+    if (row.revisionKey) allowed.add(row.revisionKey);
+    if (row.evidenceKey) {
+      allowed.add(row.evidenceKey);
+      allowed.add(getRecipientCertificateKey(row.evidenceKey));
+    }
+  }
+  const other = await database.query<{ key: string }>(
+    "SELECT source_pdf_key AS key FROM templates UNION SELECT image_key AS key FROM fields WHERE image_key IS NOT NULL",
+  );
+  for (const row of other.rows) allowed.add(row.key);
+  const pending = await database.query<{ key: string }>("SELECT storage_key AS key FROM pending_file_deletions");
+  const denied = new Set([...excludedKeys, ...pending.rows.map(row => row.key)]);
+  // An exclusion that still has a live reference needs a manual decision;
+  // do not silently create a broken envelope or template.
+  for (const key of denied) {
+    if (allowed.has(key)) throw new RestoreError("A restored record still references an excluded file. Reconcile offline before copying.");
+  }
+  return { allowed, denied };
+}
+
 /** Copies the backed-up files into the install's store, at their own paths. */
 export async function restoreFiles({
   source,
   target,
+  privacy,
 }: {
   source: BackupStore;
   target: BackupStore;
+  privacy?: { allowed: ReadonlySet<string>; denied: ReadonlySet<string> };
 }): Promise<{ copied: number; failures: string[]; skipped: number }> {
   const copies = await listAll(source, FILES_PREFIX);
   // A file already there at the same size was copied by an earlier run that
@@ -847,7 +910,9 @@ export async function restoreFiles({
   let skipped = 0;
 
   for (const copy of copies) {
-    if (present.get(copy.pathname.slice(FILES_PREFIX.length)) === copy.size) {
+    const key = copy.pathname.slice(FILES_PREFIX.length);
+    if (privacy && !mayRestoreFile(key, privacy.allowed, privacy.denied)) { skipped += 1; continue; }
+    if (present.get(key) === copy.size) {
       skipped += 1;
       continue;
     }

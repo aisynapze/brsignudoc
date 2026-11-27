@@ -16,11 +16,15 @@
 // so a restore that fails leaves the database as it was.
 
 import pg from "pg";
+import { readFile } from "node:fs/promises";
+import { parseRestorePrivacyReview } from "../src/lib/restore-privacy.ts";
 
 import {
   createVercelBlobStore,
   DATABASE_PREFIX,
   findLatestDatabaseBackup,
+  isBackupStoreTheAppStore,
+  listPrivacyRestoreKeys,
   restoreDatabase,
   restoreFiles,
 } from "../src/lib/backup.ts";
@@ -74,20 +78,19 @@ async function main() {
     process.exit(1);
   }
 
+  const backupPath = readArgument("--backup") ?? (await findLatestDatabaseBackup(backupStore));
+  const reviewPath = readArgument("--privacy-review");
+  if (!backupPath || !reviewPath) throw new Error("Select a backup and provide --privacy-review <local JSON file> from the independent privacy register.");
+  const review = parseRestorePrivacyReview(JSON.parse(await readFile(reviewPath, "utf8")), backupPath);
+  const connectionString = requireVariable("DATABASE_URL");
+  if (!skipFiles && isBackupStoreTheAppStore({ token: requireVariable("BACKUP_BLOB_READ_WRITE_TOKEN"), keepDays: 30 })) {
+    throw new Error("Restore target must not be the backup store.");
+  }
   const appStore = skipFiles
     ? null
     : createVercelBlobStore(requireVariable("BLOB_READ_WRITE_TOKEN"));
 
   if (!filesOnly) {
-    const connectionString = requireVariable("DATABASE_URL");
-    const backupPath =
-      readArgument("--backup") ?? (await findLatestDatabaseBackup(backupStore));
-
-    if (!backupPath) {
-      console.error("The backup store has no database backups yet.");
-      process.exit(1);
-    }
-
     console.log("Applying migrations…");
     await runMigrations({ connectionString });
 
@@ -100,6 +103,7 @@ async function main() {
         backupPath,
         database,
         store: backupStore,
+        privacyReview: review,
       });
 
       for (const [table, count] of Object.entries(rows)) {
@@ -123,9 +127,18 @@ async function main() {
   if (appStore) {
     console.log("Copying files…");
 
+    const database = new pg.Pool({ connectionString, max: 2 });
+    let privacy: Awaited<ReturnType<typeof listPrivacyRestoreKeys>>;
+    try {
+      // File-only retry must use the reconciled database, never the blob list alone.
+      const excluded = await database.query("SELECT id FROM envelopes WHERE id = ANY($1::text[])", [review.excludedEnvelopeIds]);
+      if (excluded.rowCount) throw new Error("Excluded envelopes remain in the restore target. Reconcile offline first.");
+      privacy = await listPrivacyRestoreKeys(database, review.excludedFileKeys);
+    } finally { await database.end(); }
     const { copied, failures, skipped } = await restoreFiles({
       source: backupStore,
       target: appStore,
+      privacy,
     });
 
     console.log(
@@ -135,10 +148,6 @@ async function main() {
     if (failures.length > 0) {
       console.error(`  ${String(failures.length)} could not be copied:`);
 
-      for (const pathname of failures) {
-        console.error(`    ${pathname}`);
-      }
-
       console.error(
         "  Run it again with --files-only to retry them; files already copied are skipped.",
       );
@@ -146,7 +155,7 @@ async function main() {
     }
   }
 
-  console.log("Done. Deploy the new install and sign in to check it.");
+  console.log("Restore copy finished. Keep the target isolated until privacy reconciliation, credential rotation and integrity checks are approved. Do not deploy automatically.");
 }
 
 main().catch((error: unknown) => {
