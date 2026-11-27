@@ -1,10 +1,11 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main, implement/brsignudoc-brazil-v1]
     paths-ignore:
-      - 'plans/**'
+      - "plans/**"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -16,6 +17,12 @@ permissions:
 jobs:
   verify:
     name: Full verification
+    # Run the complete suite only on a trusted final integration commit.
+    if: >-
+      github.ref == 'refs/heads/main' ||
+      (github.ref == 'refs/heads/implement/brsignudoc-brazil-v1' &&
+       (github.event_name == 'workflow_dispatch' ||
+        contains(github.event.head_commit.message, '[full-ci]')))
     runs-on: [self-hosted, Linux, X64, brsigndocu]
     services:
       postgres:
@@ -38,8 +45,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
+          package-manager-cache: false
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
       # Poppler's pdfsig, so the seal tests check signatures the way a PDF

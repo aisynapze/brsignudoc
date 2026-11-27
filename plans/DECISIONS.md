@@ -20,3 +20,7 @@ Additional complexity decision record: concrete failure; evidence/likelihood; im
 ## M0 execution decision
 
 - Owner authorized alphalap (Linux X64, brsigndocu) for CI on 2026-11-27. Restrict main CI to pushes on main and implement/brsignudoc-brazil-v1, not public pull-request events. Use existing service container lifecycle with a dynamic mapped port, no production credentials or host package installation. Runner assignment must be verified from actual jobs. Preserve all existing checks and add the required formatting check.
+
+## CI cadence and persistent runner cache (owner revision)
+
+Full verification runs once per integrated implementation batch explicitly requested using the full-ci commit marker (or eligible manual dispatch); ordinary implementation pushes do not acquire the runner. Main retains push verification. Use the runner's local npm cache, not GitHub remote package-manager caching. Preserve lockfile-based installation and all verification suites; planning authority and gate syntax are maintained independently of source formatting. No legal/provider approval or acceptance gate is waived.

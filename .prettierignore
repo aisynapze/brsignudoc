@@ -2,3 +2,6 @@
 node_modules
 public/pdfjs
 tsconfig.tsbuildinfo
+
+# Keep implementation authority and machine-readable gate syntax intact.
+plans/**
