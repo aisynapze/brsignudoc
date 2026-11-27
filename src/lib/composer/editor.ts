@@ -118,7 +118,7 @@ type NodeSelection = {
   focusOffset: number;
 };
 
-const HISTORY_LIMIT = 300;
+const HISTORY_LIMIT = 40;
 
 function isMac() {
   return (
@@ -1790,9 +1790,9 @@ export class ComposerEditor {
         );
         continue;
       }
-      if (file.size > 10 * 1024 * 1024) {
+      if (file.size > 4 * 1024 * 1024) {
         this.options.onNotice(
-          "That picture is larger than 10 MB. Choose a smaller one.",
+          "A imagem excede 4 MB. Escolha uma menor.",
         );
         continue;
       }
@@ -1804,10 +1804,11 @@ export class ComposerEditor {
       });
       const size = await new Promise<{ width: number }>((resolve) => {
         const probe = new Image();
-        probe.onload = () => resolve({ width: probe.naturalWidth });
+        probe.onload = () => resolve({ width: probe.naturalWidth * probe.naturalHeight <= 16_000_000 ? probe.naturalWidth : 0 });
         probe.onerror = () => resolve({ width: 0 });
         probe.src = src;
       });
+      if (!size.width) { this.options.onNotice("Imagem inválida ou muito grande."); continue; }
       const contentWidthPt =
         (this.root.getBoundingClientRect().width / this.zoom()) * 0.75;
       const widthPt = Math.min(

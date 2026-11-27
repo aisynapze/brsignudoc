@@ -2,6 +2,7 @@
 
 import { FileTextIcon, UploadIcon } from "lucide-react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   startTransition,
@@ -40,6 +41,7 @@ import {
   validateEnvelopeTitle,
 } from "@/lib/upload-validation";
 
+const DocumentComposer = dynamic(() => import("@/components/composer/document-composer"), { ssr: false });
 const envelopeSteps = BR_ENVELOPE_STEPS;
 const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
 
@@ -325,6 +327,7 @@ type UploadShellProps = {
 export function UploadShell({ directUploadPrefix = null, contactRecipientId }: UploadShellProps) {
   const router = useRouter();
   const [title, setTitle] = useState("");
+  const [composerOpen, setComposerOpen] = useState(false);
   const [summary, setSummary] = useState<UploadSummary | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [serverTitleError, setServerTitleError] = useState<string | null>(null);
@@ -617,6 +620,8 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId }: U
         ref={fileInputRef}
         type="file"
       />
+      <div className="mb-3 flex justify-end"><Button type="button" variant="outline" disabled={isCreatingDraft} onClick={()=>setComposerOpen(true)}>Escrever ou importar documento</Button></div>
+      {composerOpen ? <DocumentComposer initialTitle={title} onCancel={()=>setComposerOpen(false)} onPdf={(file,documentTitle)=>{beginUpload(file);setTitle(documentTitle);setAutoFilledTitle(null);setServerTitleError(null);setComposerOpen(false);}} /> : null}
       <UploadShellLayout
         canContinue={canContinue}
         errorMessage={errorMessage}
