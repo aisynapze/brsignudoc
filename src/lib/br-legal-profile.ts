@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { getDb, queryOne, type DbExecutor } from "./db/connection.ts";
-import { brLegalProfileSchema, type BrLegalProfile, type BrLegalProfileView } from "./br-legal-profile-contract.ts";
+import { brLegalProfileSchema, hasCompleteProviderReview, type BrLegalProfile, type BrLegalProfileView } from "./br-legal-profile-contract.ts";
 import { canonicalJson } from "./utils/canonical-json.ts";
 import { buildBrazilianDraftDisclosure, BR_DRAFT_CONSENT_STATEMENT, BR_DRAFT_DISCLOSURE_VERSION } from "./disclosure-snapshot.ts";
 import { BR_DRAFT_PERMITTED_USE_VERSION, PERMITTED_USE_VERSION } from "./permitted-uses.ts";
@@ -30,7 +30,7 @@ export function isApprovedLegalProfile(digest: string): boolean {
 
 export function resolveBrLegalPolicy(profile: BrLegalProfile | null, approvedDigest: string | null) {
   if (approvedDigest === null) return null;
-  if (!profile || legalPolicyDigest(profile) !== approvedDigest || !profile.terms || !profile.privacy || !profile.permittedUse) {
+  if (!profile || legalPolicyDigest(profile) !== approvedDigest || !profile.terms || !profile.privacy || !profile.permittedUse || !hasCompleteProviderReview(profile)) {
     throw new Error("Approved Brazilian legal configuration is unavailable or changed");
   }
   return { profile, digest: approvedDigest, permittedUseVersion: `${BR_DRAFT_PERMITTED_USE_VERSION}:${approvedDigest}` };

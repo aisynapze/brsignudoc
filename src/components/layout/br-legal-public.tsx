@@ -2,6 +2,7 @@ import { PublicDocumentShell } from "@/components/layout/public-document-shell";
 import { buildPublicSupportLink } from "@/lib/legal";
 import { readActiveBrLegalPolicy } from "@/lib/br-legal-profile";
 import { getSettings } from "@/lib/settings";
+import { providerCategoryLabels } from "@/lib/br-legal-profile-contract";
 
 /** Approved text is rendered literally; draft fields are never exposed. */
 export async function BrLegalPublic({ kind }: { kind: "terms" | "privacy" }) {
@@ -19,6 +20,21 @@ export async function BrLegalPublic({ kind }: { kind: "terms" | "privacy" }) {
         <>
           <p>Operador: {approved.operatorName}. Controlador: {approved.controllerName}.</p>
           <div className="whitespace-pre-wrap break-words">{approved[kind]}</div>
+          {kind === "privacy" ? (
+            <section className="space-y-3">
+              <h2 className="text-xl font-extrabold">Fornecedores e transferências</h2>
+              {(approved.providers ?? []).map((row, index) => (
+                <div className="well space-y-1 p-3" key={index}>
+                  <h3 className="font-semibold">{providerCategoryLabels[row.category]} — {row.provider}</h3>
+                  <p>Finalidade: {row.purpose}</p>
+                  <p>Dados: {row.dataCategories}</p>
+                  <p>Localização: {row.location}</p>
+                  <p>Transferência internacional: {row.transfer === "international" ? row.mechanism : "Não identificada na revisão"}</p>
+                </div>
+              ))}
+              <p>Canal de incidentes: {approved.incidentContact}</p>
+            </section>
+          ) : null}
         </>
       ) : (
         <section className="space-y-3">

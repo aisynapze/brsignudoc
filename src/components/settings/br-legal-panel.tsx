@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BR_LEGAL_DRAFT_TEXT } from "@/lib/br-legal-draft-text";
-import { BR_LEGAL_ACKNOWLEDGMENT, BR_LEGAL_PROFILE_VERSION, type BrLegalProfile, type BrLegalProfileView } from "@/lib/br-legal-profile-contract";
+import { BR_LEGAL_ACKNOWLEDGMENT, BR_LEGAL_PROFILE_VERSION, type BrLegalProfile, type BrLegalProfileView, providerCategories, providerCategoryLabels, type ProviderDisclosure } from "@/lib/br-legal-profile-contract";
 
 const blank: BrLegalProfile = {
   operatorName: "", controllerName: "", privacyEmail: "", terms: "", privacy: "", permittedUse: "",
@@ -55,6 +55,10 @@ export function BrLegalPanel() {
       setMessage(error instanceof Error ? error.message : "Não foi possível salvar.");
     } finally { setBusy(false); }
   }
+  function editProvider(index: number, patch: Partial<ProviderDisclosure>) {
+    setProfile(current => ({ ...current, providers: (current.providers ?? []).map((row, i) => i === index ? { ...row, ...patch } : row) }));
+    setAgreed(false);
+  }
   const fields = [
     ["operatorName", "Operador da instalação"],
     ["controllerName", "Controlador informado para revisão"],
@@ -96,6 +100,49 @@ export function BrLegalPanel() {
           )}
         </label>
       ))}
+      <div className="space-y-3">
+        <h4 className="font-semibold">Fornecedores e transferências internacionais</h4>
+        <p className="text-sm text-(--secondary)">Cadastre os serviços efetivamente utilizados, inclusive backups, integrações, WhatsApp e PSC quando aplicáveis. Não inclua credenciais, URLs privadas ou dados de titulares. A publicação depende de revisão D02.</p>
+        {(profile.providers ?? []).map((row, index) => (
+          <fieldset className="well space-y-2 p-3" key={index} disabled={!loaded || busy || approved}>
+            <legend>Fornecedor {index + 1}</legend>
+            <label className="block">Categoria
+              <select className="well block w-full p-2" value={row.category} onChange={e => editProvider(index, { category: e.target.value as ProviderDisclosure["category"] })}>
+                {providerCategories.map(category => <option key={category} value={category}>{providerCategoryLabels[category]}</option>)}
+              </select>
+            </label>
+            {([
+              ["provider", "Nome do fornecedor"],
+              ["purpose", "Finalidade"],
+              ["dataCategories", "Categorias de dados"],
+              ["location", "Países ou regiões de tratamento"],
+              ["mechanism", "Mecanismo de transferência (quando aplicável)"],
+            ] as const).map(([key, label]) => (
+              <label className="block" key={key}>{label}
+                <input className="well block w-full p-2" value={row[key]} maxLength={key === "provider" ? 200 : 1000}
+                  onChange={e => editProvider(index, { [key]: e.target.value })} />
+              </label>
+            ))}
+            <label className="block">Transferência
+              <select className="well block w-full p-2" value={row.transfer} onChange={e => editProvider(index, { transfer: e.target.value as ProviderDisclosure["transfer"] })}>
+                <option value="under_review">Em revisão</option>
+                <option value="domestic">Sem transferência internacional identificada</option>
+                <option value="international">Transferência internacional</option>
+              </select>
+            </label>
+            <button type="button" onClick={() => { setProfile(p => ({ ...p, providers: (p.providers ?? []).filter((_, i) => i !== index) })); setAgreed(false); }}>Remover fornecedor</button>
+          </fieldset>
+        ))}
+        <button className="btn-quiet px-4 py-2" type="button" disabled={!loaded || busy || approved || (profile.providers?.length ?? 0) >= 30}
+          onClick={() => {
+            setProfile(p => ({ ...p, providers: [...(p.providers ?? []), { category: "hosting", provider: "", purpose: "", dataCategories: "", location: "", transfer: "under_review", mechanism: "" }] }));
+            setAgreed(false);
+          }}>Adicionar fornecedor</button>
+        <label className="block">Canal de comunicação de incidentes
+          <input type="email" className="well block w-full p-2" value={profile.incidentContact ?? ""} disabled={!loaded || busy || approved}
+            onChange={e => { setProfile(p => ({ ...p, incidentContact: e.target.value || undefined })); setAgreed(false); }} />
+        </label>
+      </div>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={agreed} disabled={!loaded || busy || approved} onChange={e => setAgreed(e.target.checked)} />
         {BR_LEGAL_ACKNOWLEDGMENT}
