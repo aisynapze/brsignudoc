@@ -2,30 +2,118 @@ name: CI
 
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Verification suite to run
+        type: choice
+        required: true
+        default: static
+        options:
+          - static
+          - unit
+          - build
+          - database
+          - browser
+          - release
   push:
-    branches: [main, verify/brsignudoc-brazil-v1]
+    branches:
+      - main
+      - verify/brsignudoc-static
+      - verify/brsignudoc-unit
+      - verify/brsignudoc-build
+      - verify/brsignudoc-database
+      - verify/brsignudoc-browser
+      - verify/brsignudoc-brazil-v1
     paths-ignore:
       - "plans/**"
 
 permissions:
   contents: read
 
+# Only coalesce requests for the same ref and suite, not different specialists.
+concurrency:
+  group: ci-${{ github.ref }}-${{ inputs.suite || 'push' }}
+  cancel-in-progress: false
+
 jobs:
-  verify:
-    name: Full verification
-    # The verification ref is advanced explicitly to the reviewed implementation
-    # SHA. Ordinary development pushes do not trigger this workflow.
+  static:
+    name: Static checks
     if: >-
       github.repository == 'aisynapze/brsignudoc' &&
-      (github.ref == 'refs/heads/main' ||
-       github.ref == 'refs/heads/verify/brsignudoc-brazil-v1' ||
-       (github.event_name == 'workflow_dispatch' &&
-        github.ref == 'refs/heads/implement/brsignudoc-brazil-v1'))
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        (github.ref_name == 'main' || github.ref_name == 'implement/brsignudoc-brazil-v1') &&
+        (inputs.suite == 'static' || inputs.suite == 'release')) ||
+       (github.event_name == 'push' &&
+        (github.ref_name == 'verify/brsignudoc-static' || github.ref_name == 'verify/brsignudoc-brazil-v1' || github.ref_name == 'main')))
     runs-on: [self-hosted, Linux, X64, brsigndocu]
-    timeout-minutes: 60
-    concurrency:
-      group: brsignudoc-full-verification
-      cancel-in-progress: false
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-local-node
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run lint
+
+  unit:
+    name: Unit and PDF tests
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        (github.ref_name == 'main' || github.ref_name == 'implement/brsignudoc-brazil-v1') &&
+        (inputs.suite == 'unit' || inputs.suite == 'release')) ||
+       (github.event_name == 'push' &&
+        (github.ref_name == 'verify/brsignudoc-unit' || github.ref_name == 'verify/brsignudoc-brazil-v1' || github.ref_name == 'main')))
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-local-node
+      - name: Require PDF signature and text tools
+        run: command -v pdfsig && command -v pdftotext
+      - run: npm test
+
+  build:
+    name: Production build and traces
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        (github.ref_name == 'main' || github.ref_name == 'implement/brsignudoc-brazil-v1') &&
+        (inputs.suite == 'build')) ||
+       (github.event_name == 'push' &&
+        (github.ref_name == 'verify/brsignudoc-build')))
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-local-node
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Verify function dependency traces
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-function-traces.ts
+
+  database:
+    name: PostgreSQL integration
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        (github.ref_name == 'main' || github.ref_name == 'implement/brsignudoc-brazil-v1') &&
+        (inputs.suite == 'database' || inputs.suite == 'release')) ||
+       (github.event_name == 'push' &&
+        (github.ref_name == 'verify/brsignudoc-database' || github.ref_name == 'verify/brsignudoc-brazil-v1')))
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:17
@@ -44,33 +132,53 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - run: npm run format:check
-      - run: npm run typecheck
-      - run: npm run lint
-      # Poppler's pdfsig, so the seal tests check signatures the way a PDF
-      # reader does instead of skipping that part.
-      - run: command -v pdfsig && command -v pdftotext
-      - run: npm test
-      # With nothing configured, as on a first deployment whose database
-      # has not been connected yet: the build must not need any of it.
-      - run: npm run build
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
-      # The functions that draw PDFs must ship the fonts they read, and not
-      # the whole repository (issue #108).
-      - run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-function-traces.ts
-      # The tests that need a real Postgres: the rate limit statement and
-      # the cleanup job's lock.
+      - uses: ./.github/actions/setup-local-node
       - run: npm run test:db
         env:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+
+  browser:
+    name: Browser E2E and production build
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        (github.ref_name == 'main' || github.ref_name == 'implement/brsignudoc-brazil-v1') &&
+        (inputs.suite == 'browser' || inputs.suite == 'release')) ||
+       (github.event_name == 'push' &&
+        (github.ref_name == 'verify/brsignudoc-browser' || github.ref_name == 'verify/brsignudoc-brazil-v1')))
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: signudoc
+          POSTGRES_PASSWORD: signudoc
+          POSTGRES_DB: signudoc_e2e
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U signudoc -d signudoc_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-local-node
+      - name: Require PDF signature and text tools
+        run: command -v pdfsig && command -v pdftotext
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Verify function dependency traces
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-function-traces.ts
       - run: npx playwright install chromium
-      - run: npm run test:e2e -- --retries=0
+      - name: Browser tests using this job's production build
+        run: npm run test:e2e -- --retries=0
         env:
           E2E_REUSE_BUILD: "1"
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
