@@ -27,9 +27,9 @@ test("the button copies this repository and pre-fills its name", () => {
 
   assert.equal(
     link.searchParams.get("repository-url"),
-    "https://github.com/NYLLON-SOFTWARE/SignuDoc",
+    "https://github.com/aisynapze/brsignudoc",
   );
-  assert.equal(link.searchParams.get("project-name"), "signudoc");
+  assert.equal(link.searchParams.get("project-name"), "brsignudoc");
   assert.equal(link.searchParams.get("repository-name"), "signudoc");
 });
 
@@ -70,13 +70,21 @@ test("the agent deploy guide opens the same link as the button", () => {
 
   assert.ok(match, "docs/deploy-with-an-agent.md has no Deploy link");
 
-  const guideStores = new URL(match[0]).searchParams.get("stores");
+  const guideLink = new URL(match[0]);
+  const buttonLink = readDeployLink();
 
-  assert.equal(guideStores, readDeployLink().searchParams.get("stores"));
-  assert.equal(
-    new URL(match[0]).searchParams.get("repository-url"),
-    readDeployLink().searchParams.get("repository-url"),
-  );
+  for (const parameter of [
+    "stores",
+    "repository-url",
+    "project-name",
+    "repository-name",
+  ]) {
+    assert.equal(
+      guideLink.searchParams.get(parameter),
+      buttonLink.searchParams.get(parameter),
+      parameter,
+    );
+  }
 });
 
 test("the agent deploy guide checks Vercel's Hobby rule before picking free plans", () => {
@@ -115,12 +123,11 @@ test("the button's demo card is complete and its picture is in the repository", 
   // the repository, where the README shows the product.
   assert.equal(
     link.searchParams.get("demo-url"),
-    "https://github.com/NYLLON-SOFTWARE/SignuDoc",
+    "https://github.com/aisynapze/brsignudoc",
   );
 
   const image = link.searchParams.get("demo-image") ?? "";
-  const prefix =
-    "https://raw.githubusercontent.com/NYLLON-SOFTWARE/SignuDoc/main/";
+  const prefix = "https://raw.githubusercontent.com/aisynapze/brsignudoc/main/";
 
   assert.ok(image.startsWith(prefix), image);
   assert.ok(existsSync(path.join(repoRoot, image.slice(prefix.length))));

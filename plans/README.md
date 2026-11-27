@@ -4,7 +4,7 @@ Revised v1.1.0 on 2026-11-27 against `0fb28ec5781f7c2cd7891f0a8d203c2ebf5df21f`.
 
 | Milestone | Priority | Depends on | Status |
 |---|---|---|---|
-| M0 Baseline | P0 | — | TODO; CI evidence absent at audit baseline |
+| M0 Baseline | P0 | — | In progress; fork repair and self-hosted certification pending |
 | M1 Localization | P1 | M0 | TODO |
 | M2 Legal | P0 | M1 | TODO; legal sign-off external |
 | M3 ICP-Brasil remote + A1 | P0 | M2, approved methods, PSC/policy and local feasibility | TODO; vendor contract, local feasibility and both real tests external |

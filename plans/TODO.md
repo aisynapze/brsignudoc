@@ -1,0 +1,19 @@
+# BRSignuDoc implementation TODO
+
+Canonical authority: [specification](001-brazilian-signing-platform.md) and [gates](GATES.md). All 34 gates remain unchecked.
+
+| Task | Outcome | Gate | Dependency | Status |
+|---|---|---|---|---|
+| M0-01 | Pin HEAD and compare source baseline | B01 | None | Source comparison complete |
+| M0-02 | Repair fork deployment links and tests | B02 | M0-01 | Patched; verification pending |
+| M0-03 | Review ledger and run Unlazy status | B01–B05 | Pinned skill and checkout | Pending |
+| M0-04 | Trusted runner and isolated workflow | B01 | Owner authorization | Configured; actual runner assignment pending |
+| M0-05 | Format, typecheck, lint, unit suite | B02 | M0-02–04 | Pending |
+| M0-06 | Build and dependency traces | B03 | M0-05 | Pending |
+| M0-07 | Disposable PostgreSQL 17 | B04 | M0-04 | Hosted pass; self-hosted pending |
+| M0-08 | Chromium E2E and exact-head evidence | B01, B05 | M0-04 | Hosted pass; self-hosted pending |
+| M1 | Complete localization | L01–L03 | M0 | Pending |
+| M2 | Legal adaptation | J01–J03 | M1 | Pending; counsel approval external |
+| M3 | Remote PSC and local A1 | I01–I10 | M2, policy/provider | Pending |
+| M4 | WhatsApp invitations and receipts | W01–W09 | M1, M2 privacy decisions | Pending |
+| M5 | Integrated release | R01–R04 | M0–M4 | Pending |

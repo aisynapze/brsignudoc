@@ -21,3 +21,12 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Owner requested publication of the approved v1.1.0 documentation and references.
 - Archive integrity checked; pre-publication main HEAD confirmed at the planned baseline above, with no existing plans directory.
 - Publish documentation only, with a reference index for the pinned skill sources and primary authorities. All 34 implementation gates remain pending. No runtime checks or implementation changes are implied by this publication.
+
+## 2026-11-27 — M0 baseline repair and authorized runner
+
+- Verified starting branch and main at `9cef70ec4ac38ea1ad229abe714fb49ce97256f6`; prior source baseline comparison contains only planning files.
+- Hosted baseline run https://github.com/aisynapze/brsignudoc/actions/runs/46052305166 completed red: typecheck/lint pass, 586/589 unit tests pass, three fork deploy-link assertions fail; build/trace skipped. Disposable DB and Chromium E2E job passed on hosted runner only.
+- Owner authorized branch commits and identified self-hosted Linux X64 runner alphalap, label brsigndocu. Actual assignment remains to be proven by job evidence; runner administration endpoint unavailable through connector.
+- Align deployment guide and test assertions with fork README; preserve storage checks, upstream sync links and local asset checks. Correct 13 inherited zero-failure expectations for Node spec/TAP output. No acceptance gate checked.
+- CI: exact trusted branch pushes only, self-hosted label, no PR execution, no persisted checkout credentials, isolated PostgreSQL service with dynamic host port; use host prerequisites rather than sudo package installation. Keep full existing static/build/DB/browser suite and format check. Planning-only updates do not trigger CI. No changes to other upstream workflows.
+- Local checkout unavailable (DNS), Node 22 only; focused/static checks deferred to runner. Unlazy status/automatic evidence not yet executed. M1 remains dependent on verified M0. Next: inspect exact commit job outcomes and resolve baseline failures.

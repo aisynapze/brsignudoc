@@ -1,9 +1,10 @@
 name: CI
 
 on:
-  pull_request:
   push:
-    branches: [main]
+    branches: [main, implement/brsignudoc-brazil-v1]
+    paths-ignore:
+      - 'plans/**'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -15,19 +16,23 @@ permissions:
 jobs:
   check:
     name: Typecheck, lint, unit tests, build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npx prettier --check src/lib/deploy-button.test.ts
+      - run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/deploy-button.test.ts
       - run: npm run typecheck
       - run: npm run lint
       # Poppler's pdfsig, so the seal tests check signatures the way a PDF
       # reader does instead of skipping that part.
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - run: command -v pdfsig && command -v pdftotext
       - run: npm test
       # With nothing configured, as on a first deployment whose database
       # has not been connected yet: the build must not need any of it.
@@ -37,10 +42,11 @@ jobs:
       # The functions that draw PDFs must ship the fonts they read, and not
       # the whole repository (issue #108).
       - run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-function-traces.ts
+      - run: npm run format:check
 
   e2e:
     name: End-to-end test
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
     services:
       postgres:
         image: postgres:17
@@ -49,7 +55,7 @@ jobs:
           POSTGRES_PASSWORD: signudoc
           POSTGRES_DB: signudoc_e2e
         ports:
-          - 5432:5432
+          - 5432/tcp
         options: >-
           --health-cmd "pg_isready -U signudoc -d signudoc_e2e"
           --health-interval 5s
@@ -57,6 +63,8 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
@@ -66,11 +74,11 @@ jobs:
       # the cleanup job's lock.
       - run: npm run test:db
         env:
-          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:5432/signudoc_e2e
-      - run: npx playwright install --with-deps chromium
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - run: npx playwright install chromium
       - run: npm run test:e2e
         env:
-          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:5432/signudoc_e2e
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
       - uses: actions/upload-artifact@v6
         if: failure()
         with:

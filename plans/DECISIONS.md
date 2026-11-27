@@ -16,3 +16,7 @@ Owner approved four scope decisions on 2026-11-27. These approvals are not imple
 Proposed implementation choices without additional product expansion: one method per envelope (both methods available across documents), A1 RSA/SHA-256 first subject to policy/feasibility, no A3 middleware, no new SDK without justified need, manual status refresh, minimal per-attempt persistence and bounded staging. If mixed methods, A3, extra algorithms or stronger delivery guarantees are required, obtain explicit scope approval. External acceptance is not implied by these defaults.
 
 Additional complexity decision record: concrete failure; evidence/likelihood; impact; minimal alternative; proposed complexity and maintenance cost; approval/decline; resulting scope and gate changes. Never record secret values.
+
+## M0 execution decision
+
+- Owner authorized alphalap (Linux X64, brsigndocu) for CI on 2026-11-27. Restrict main CI to pushes on main and implement/brsignudoc-brazil-v1, not public pull-request events. Use existing service container lifecycle with a dynamic mapped port, no production credentials or host package installation. Runner assignment must be verified from actual jobs. Preserve all existing checks and add the required formatting check.
