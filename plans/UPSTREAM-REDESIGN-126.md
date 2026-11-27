@@ -18,3 +18,26 @@ Authority: upstream issue #126 and the six stacked PRs, evaluated at their exact
 - All UI routes preserve pt-BR and operator branding; shared UI contracts remain compatible. Prefer existing primitives; no blanket package-lock replacement. Do not claim pixel fidelity before browser comparisons.
 - Each later PR gets a separate bounded slice: compare immediate parent, map fork-specific contracts, implement and test, inspect screenshots desktop/mobile, update worklog and gates. Never activate D02 or claim legal approval from UI work.
 - Run focused unit/DB/browser tests only on changed subsystems during development. Full release certification is separate and not implied by upstream's own checks.
+
+## Latest-main regression carry-forward — 2026-11-27
+
+Upstream main inspected at 4719e6ece6690e015304522cc1c7ebecf25a5484. All fourteen referenced PRs are merged. BR branch already contains the substantive fixes listed below; do not duplicate migrations or blindly replace changed Portuguese/Brazilian modules. Source inspection is not runtime certification.
+
+| PR | Existing fork evidence to preserve |
+|---|---|
+| #170 | Envelope title wraps; action group flex-wrap without shrink-0. |
+| #165 | Prepare flushUnsavedFields and handleBack; CanvasShell onBack. |
+| #186 | fields_revision migration, expectedRevision schema, transaction comparison/revision bump, client revision ref. |
+| #180 | Phone field tools modal, Escape and focus restoration. |
+| #166 | Signers Back links to same envelope. |
+| #169 | beforeunload + intentional navigation and pageshow handling. |
+| #177 | minmax(0,1fr) signing grid, narrow layout. |
+| #181 | DialogFrame captures and restores focus. |
+| #172 | sent:false response, cooldown countdown and Portuguese message. |
+| #178 | spent_signing_token_hash migration, token lookup and invalidation paths. |
+| #168 | DialogContent minmax grid and wrap-break-word. |
+| #167 | canSendEmail + emailConnected signup feedback. |
+| #171 | PNG CRC and chunk completion validation; damaged-image rejection. |
+| #164 | getRequestClient passed for closure, role change and password-reset audits. |
+
+Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-header, wizard-field-tools-sheet, wizard-long-title; also wizard-prepare-back and wizard-signers-back. Keep the existing Portuguese assertions. Qualified signature selection race: disable controlled select and send controls through SSR until hydration, explicitly assert enabled and selected value in existing provider E2E; root cause not yet reproduced. Add grouped document rows and attention strip to #135, preserve thumbnail and status accessible labels. No upstream force-push, no claim of a full latest-main recut. The entire upstream delta still requires reconciliation before certification.

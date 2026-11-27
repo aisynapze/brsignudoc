@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { DocumentThumbnail } from "@/components/shared/document-thumbnail";
 import { ShellButton } from "@/components/shared/form-shell";
@@ -29,6 +29,10 @@ import { getSignerPalette } from "./signer-palette";
 
 const envelopeSteps = BR_ENVELOPE_STEPS;
 const redirectDelayMs = 1200;
+// SSR must not expose an enabled controlled selector before React owns it.
+const subscribeHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
 const defaultSendErrorMessage = "Não foi possível enviar. Tente novamente.";
 
 
@@ -96,6 +100,7 @@ export function ReviewShell({
   initialState,
   record,
 }: ReviewShellProps) {
+  const hydrated = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated);
   const [deadlineDays, setDeadlineDays] = useState<number>(
     DEFAULT_ENVELOPE_DEADLINE_DAYS,
   );
@@ -135,7 +140,7 @@ export function ReviewShell({
   }
 
   async function handleConfirmSend() {
-    if (sendPhase === "sending") {
+    if (!hydrated || sendPhase === "sending") {
       return;
     }
 
@@ -260,7 +265,7 @@ export function ReviewShell({
   // those signers cannot sign at the same time.
   const providerLevelBlocked =
     signsAtTheSameTime && signatureLevel !== "simple";
-  const canSend = Boolean(record.canSend) && !providerLevelBlocked;
+  const canSend = hydrated && Boolean(record.canSend) && !providerLevelBlocked;
 
   return (
     <div className="space-y-5">
@@ -416,7 +421,7 @@ export function ReviewShell({
                   </span>
                   <select
                     className="field-input"
-                    disabled={sendPhase === "sending" || Boolean(notice)}
+                    disabled={!hydrated || sendPhase === "sending" || Boolean(notice)}
                     onChange={(event) =>
                       setDeadlineDays(Number(event.target.value))
                     }
@@ -435,7 +440,7 @@ export function ReviewShell({
                   </span>
                   <select
                     className="field-input"
-                    disabled={sendPhase === "sending" || Boolean(notice)}
+                    disabled={!hydrated || sendPhase === "sending" || Boolean(notice)}
                     onChange={(event) =>
                       setReminderDays(
                         event.target.value === "off"
@@ -469,7 +474,7 @@ export function ReviewShell({
                   </span>
                   <select
                     className="field-input"
-                    disabled={sendPhase === "sending" || Boolean(notice)}
+                    disabled={!hydrated || sendPhase === "sending" || Boolean(notice)}
                     onChange={(event) =>
                       setSignatureLevel(event.target.value as SignatureLevel)
                     }

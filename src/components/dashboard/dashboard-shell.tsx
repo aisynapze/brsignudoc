@@ -103,7 +103,7 @@ export function DashboardShell({
   return (
     <div className="space-y-5">
       <DashboardDocumentsHeader view={view} views={views} />
-      {overview && !isError ? <OverviewCards overview={overview} /> : null}
+      {overview && !isError ? <><OverviewCards overview={overview} /><NeedsYou overview={overview} /></> : null}
 
       {initialState === "empty" ? (
         view === "all" ? (
@@ -193,5 +193,16 @@ function OverviewCards({ overview }: { overview: DocumentsOverview }) {
       {card.status === "sent" ? <p className="mt-2 text-xs text-(--secondary)">{overview.signaturesIn} de {overview.signaturesNeeded} assinaturas nos envelopes em andamento</p> : null}
       {card.status === "completed" ? <div aria-label="Conclusões nas últimas oito semanas" className="mt-3 flex h-8 items-end gap-1" role="img">{overview.completedByWeek.map((count, i) => <span key={i} title={`Semana ${i+1}: ${count}`} className="flex-1 rounded-sm bg-(--accent)" style={{height: `${count === 0 ? 4 : Math.max(12, count / Math.max(1, ...overview.completedByWeek) * 100)}%`}} />)}</div> : null}
     </Link>)}
+  </section>;
+}
+
+function NeedsYou({ overview }: { overview: DocumentsOverview }) {
+  if (overview.drafts + overview.templateDrafts + overview.expired === 0) return null;
+  return <section aria-label="Precisa da sua atenção" className="panel flex flex-wrap items-center justify-between gap-3 p-4">
+    <div><h2 className="font-semibold">Precisa da sua atenção</h2><p className="mt-1 text-sm text-(--secondary)">Conclua a preparação ou revise os prazos vencidos.</p></div>
+    <div className="flex flex-wrap gap-2">
+      {overview.drafts + overview.templateDrafts > 0 ? <ShellButton href="/dashboard?status=draft" variant="secondary">{overview.drafts + overview.templateDrafts} rascunhos</ShellButton> : null}
+      {overview.expired > 0 ? <ShellButton href="/dashboard?status=sent" variant="secondary">{overview.expired} expirados · revisar enviados</ShellButton> : null}
+    </div>
   </section>;
 }

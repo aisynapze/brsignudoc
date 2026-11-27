@@ -367,6 +367,8 @@ type PersistedFieldRecord = FieldRecord & {
 
 export type DashboardEnvelopeListItem = {
   contextLine: string;
+  /** Unix seconds for grouping; legacy preview fixtures may omit it. */
+  createdAt?: number;
   createdAtLabel: string;
   /** Out for signature and past its deadline. */
   expired?: boolean;
@@ -637,6 +639,7 @@ const TIMELINE_TONE_MAP: Record<
   verified: "neutral",
   viewed: "neutral",
   voided: "danger",
+  whatsapp_invitation_outcome: "neutral",
 };
 
 export async function createDraftEnvelope(
@@ -2169,6 +2172,7 @@ async function listEnvelopes(
           }
         : {}),
       contextLine: buildDashboardContextLine(envelope, signers, fields),
+      createdAt: envelope.createdAt,
       createdAtLabel: formatBrUtcDate(envelope.createdAt),
       expired: isEnvelopeExpired(envelope, Math.floor(Date.now() / 1000)),
       id: envelope.id,

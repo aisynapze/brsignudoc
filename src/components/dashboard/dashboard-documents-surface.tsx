@@ -2,6 +2,7 @@ import { PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import type { ChangeEventHandler, ReactNode } from "react";
 
+import { groupDashboardDocuments } from "@/lib/dashboard-groups";
 import { cn } from "@/lib/cn";
 import { BR_ENVELOPE_STATUS_LABELS } from "@/lib/locale";
 import type { DashboardEnvelopeListItem } from "@/lib/envelopes";
@@ -272,7 +273,7 @@ export function DashboardDocumentsPanel({
 
       {filteredEnvelopes.length > 0 ? (
         <EnvelopeGrid envelopes={filteredEnvelopes} interactive={interactive} />
-      ) : hasSeededEnvelopes || searchValue || pagination?.newerHref ? (
+      ) : hasSeededEnvelopes || searchValue || selectedFilter !== "All" || pagination?.newerHref ? (
         <NoResultsState interactive={interactive} onReset={onReset} />
       ) : null}
 
@@ -346,6 +347,19 @@ function ErrorBanner({ interactive, onRetry }: ErrorBannerProps) {
 }
 
 function EnvelopeGrid({ envelopes, interactive }: EnvelopeGridProps) {
+  if (interactive) return (
+    <div className="space-y-5">
+      {groupDashboardDocuments(envelopes).map(group => (
+        <section key={group.key} aria-label={`Documentos de ${group.label}`}>
+          <h2 className="mb-2 px-1 text-sm font-semibold text-(--secondary)">{group.label}</h2>
+          <ul className="panel divide-y divide-(--border) overflow-hidden">
+            {group.documents.map(envelope => <li key={envelope.id} className="min-w-0"><EnvelopeRow envelope={envelope} /></li>)}
+          </ul>
+        </section>
+      ))}
+      <ShellButton href="/envelopes/new" variant="secondary"><PlusIcon aria-hidden="true" className="size-4" /> Enviar PDF</ShellButton>
+    </div>
+  );
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
       {envelopes.map((envelope) => (
@@ -358,6 +372,18 @@ function EnvelopeGrid({ envelopes, interactive }: EnvelopeGridProps) {
       </li>
     </ul>
   );
+}
+
+function EnvelopeRow({ envelope }: { envelope: DashboardEnvelopeListItem }) {
+  return <Link href={`/envelopes/${envelope.id}`} className="group flex min-w-0 flex-wrap items-center gap-3 p-4 hover:bg-(--surface) sm:flex-nowrap">
+    <span className="flex h-20 w-16 shrink-0 items-center justify-center rounded-lg bg-(--surface) p-1.5"><DocumentThumbnail envelopeId={envelope.id} title={envelope.title} /></span>
+    <span className="min-w-0 flex-1 space-y-1">
+      <span role="heading" aria-level={2} className="block break-words font-semibold text-(--fg)">{envelope.title}</span>
+      {envelope.senderLabel ? <span className="block break-words text-xs text-(--secondary)">Enviado por {envelope.senderLabel}</span> : null}
+      <span className="block break-words text-sm text-(--secondary)">{envelope.contextLine}</span>
+    </span>
+    <span aria-label={`Status: ${envelope.expired ? "Expirado" : statusLabelMap[envelope.status]}`} className={cn("pill max-w-full shrink-0", envelope.expired ? "pill-danger" : statusPillClasses[envelope.status])}>{envelope.statusLabel}</span>
+  </Link>;
 }
 
 function EnvelopeCard({

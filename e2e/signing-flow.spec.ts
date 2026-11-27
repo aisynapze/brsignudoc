@@ -1379,7 +1379,12 @@ test("a signer signs with a qualified signature in their own name, through the s
     await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/review$/);
 
-    await page.getByLabel("Tipo de assinatura").selectOption("qualified");
+    const signatureTypeSelect = page.getByLabel("Tipo de assinatura");
+    // The control is deliberately disabled until hydration, rather than
+    // relying on an arbitrary delay or retrying a lost selection.
+    await expect(signatureTypeSelect).toBeEnabled();
+    await signatureTypeSelect.selectOption("qualified");
+    await expect(signatureTypeSelect).toHaveValue("qualified");
     await expect(page.getByText(/isto não é orientação jurídica/)).toBeVisible();
     await page.getByRole("button", { name: "Enviar envelope" }).click();
 
