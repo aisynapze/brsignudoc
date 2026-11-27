@@ -23,6 +23,7 @@ on:
       - verify/brsignudoc-build
       - verify/brsignudoc-database
       - verify/brsignudoc-browser
+      - verify/brsignudoc-redesign
       - verify/brsignudoc-brazil-v1
     paths-ignore:
       - "plans/**"
@@ -189,3 +190,22 @@ jobs:
           if-no-files-found: ignore
           path: test-results/
           retention-days: 7
+
+  redesign:
+    name: Focused redesign unit and type checks
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.event_name == 'push' &&
+      github.ref_name == 'verify/brsignudoc-redesign'
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-local-node
+      - name: Focused tests for editor and redesign
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/builder-history.test.ts src/lib/composer/composer.test.ts src/lib/services/email-legal-footer.test.ts
+      - name: Typecheck changed application contracts
+        if: always() && !cancelled()
+        run: npm run typecheck
