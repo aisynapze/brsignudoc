@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
+import { ContactInput } from "@/components/contacts/contact-input";
 
 import {
   ChevronLeftIcon,
@@ -631,6 +632,9 @@ function SignerCard({
               {emailError ?? " "}
             </span>
           </label>
+          <div className="md:col-span-2">
+            <ContactInput disabled={disabled} label={`Buscar contato para signatário ${order}`} onSelect={contact => { onChange("name", contact.name); onChange("email", contact.email); }} />
+          </div>
         </div>
 
         <fieldset className="grid gap-2 rounded-2xl bg-white p-4 text-sm text-(--fg)" disabled={disabled}>
@@ -890,6 +894,9 @@ function CopyRecipientCard({
               {emailError ?? " "}
             </span>
           </label>
+          <div className="md:col-span-2">
+            <ContactInput disabled={disabled} label={`Buscar contato para cópia ${position}`} onSelect={contact => { onChange("name", contact.name); onChange("email", contact.email); }} />
+          </div>
         </div>
       </div>
     </li>

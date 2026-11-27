@@ -32,7 +32,7 @@ type AppShellProps = {
 };
 
 type ShellSection =
-  "documents" | "new-envelope" | "settings" | "templates" | "workspace";
+  "documents" | "new-envelope" | "settings" | "templates" | "activity" | "contacts" | "workspace";
 
 export function AppShell({
   children,
@@ -73,7 +73,7 @@ export function AppShell({
             <Brand href="/" />
             <nav
               aria-label="Área de trabalho"
-              className="hidden items-center gap-1 md:flex"
+              className="hidden items-center gap-1 lg:flex"
             >
               {primaryNavItems.map((item) => (
                 <AppNavLink
@@ -129,7 +129,7 @@ export function AppShell({
 
           <nav
             aria-label="Área de trabalho"
-            className="-mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-1 md:hidden"
+            className="-mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-1 lg:hidden"
           >
             {primaryNavItems.map((item) => (
               <AppNavLink
@@ -195,6 +195,8 @@ function AppNavLink({
 }
 
 function resolveSection(pathname: string): ShellSection {
+  if (pathname === "/activity") return "activity";
+  if (pathname === "/contacts") return "contacts";
   if (pathname === "/settings" || pathname.startsWith("/settings/")) {
     return "settings";
   }
