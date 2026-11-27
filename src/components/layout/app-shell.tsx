@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { Activity, FileStack, LayoutTemplate, MoreHorizontal, Plus, Search, Users, Settings } from "lucide-react";
+import { CommandMenu } from "@/components/command/command-menu";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Button } from "@/components/ui/button";
 
 import { Brand } from "@/components/layout/brand";
 import {
@@ -42,6 +46,16 @@ export function AppShell({
   const pathname = usePathname() ?? "/dashboard";
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault(); setCommandOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const currentSection = resolveSection(pathname);
   const initials = getInitials(user.name, { max: 2 }) || "SU";
 
@@ -66,16 +80,17 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 bg-[rgba(243,244,248,0.86)] backdrop-blur-md">
+    <div className="workspace-shell flex min-h-screen flex-col">
+      <CommandMenu key={pathname} open={commandOpen} onOpenChange={setCommandOpen} />
+      <header className="sticky top-0 z-30 bg-[rgb(var(--page-rgb)/0.88)] backdrop-blur-md">
         <div className="page-width flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 sm:py-4">
-          <div className="flex min-w-0 items-center gap-7">
+          <div className="flex min-w-0 items-center gap-4 xl:gap-7">
             <Brand href="/" />
             <nav
               aria-label="Área de trabalho"
-              className="hidden items-center gap-1 lg:flex"
+              className="hidden items-center gap-1 xl:flex"
             >
-              {primaryNavItems.map((item) => (
+              {primaryNavItems.filter(item => item.href !== "/envelopes/new" && item.href !== "/settings").map((item) => (
                 <AppNavLink
                   currentSection={currentSection}
                   item={item}
@@ -85,6 +100,10 @@ export function AppShell({
             </nav>
           </div>
 
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <Button type="button" variant="outline" className="hidden rounded-full xl:inline-flex" onClick={() => setCommandOpen(true)} aria-keyshortcuts="Control+K Meta+K"><Search aria-hidden="true" /> Pesquisar <kbd className="ml-1 text-xs text-(--secondary)">Ctrl K</kbd></Button>
+          <div className="hidden xl:block"><NewMenu /></div>
+          <ThemeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -127,22 +146,11 @@ export function AppShell({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <nav
-            aria-label="Área de trabalho"
-            className="-mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-1 lg:hidden"
-          >
-            {primaryNavItems.map((item) => (
-              <AppNavLink
-                currentSection={currentSection}
-                item={item}
-                key={item.href}
-              />
-            ))}
-          </nav>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 pb-14 pt-2 sm:pt-4">
+      <main className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-2 sm:pt-4 xl:pb-14">
         <div className="page-width">
           {showEmailSetupNotice && currentSection !== "settings" ? (
             <div
@@ -165,6 +173,17 @@ export function AppShell({
           {children}
         </div>
       </main>
+      <nav aria-label="Área de trabalho" className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-lg grid-cols-5 items-center gap-1 rounded-full bg-(--paper) p-2 shadow-(--shadow-pop) xl:hidden">
+        <PhoneLink href="/dashboard" label="Documentos" icon={FileStack} active={currentSection === "documents"} />
+        <PhoneLink href="/templates" label="Modelos" icon={LayoutTemplate} active={currentSection === "templates"} />
+        <NewMenu phone />
+        <button type="button" onClick={() => setCommandOpen(true)} className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] text-(--secondary)"><Search size={20} aria-hidden="true" />Pesquisar</button>
+        <DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] text-(--secondary)" aria-label="Mais seções"><MoreHorizontal size={20} aria-hidden="true" />Mais</button></DropdownMenuTrigger><DropdownMenuContent align="end" side="top">
+          <DropdownMenuItem asChild><Link href="/activity"><Activity aria-hidden="true" />Atividade</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link href="/contacts"><Users aria-hidden="true" />Contatos</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link href="/settings"><Settings aria-hidden="true" />Configurações</Link></DropdownMenuItem>
+        </DropdownMenuContent></DropdownMenu>
+      </nav>
     </div>
   );
 }
@@ -182,10 +201,10 @@ function AppNavLink({
     <Link
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-9 shrink-0 items-center rounded-[0.625rem] px-3.5 text-sm transition",
+        "inline-flex min-h-10 shrink-0 items-center rounded-full px-3 text-sm transition",
         isActive
-          ? "bg-white font-bold text-(--fg) shadow-(--shadow-xs)"
-          : "font-semibold text-(--secondary) hover:bg-[rgba(255,255,255,0.6)] hover:text-(--fg)",
+          ? "bg-(--paper) font-semibold text-(--fg) shadow-(--shadow-thumb)"
+          : "font-semibold text-(--secondary) hover:bg-(--hover) hover:text-(--fg)",
       )}
       href={item.href}
     >
@@ -218,4 +237,18 @@ function resolveSection(pathname: string): ShellSection {
   }
 
   return "workspace";
+}
+
+function NewMenu({ phone = false }: { phone?: boolean }) {
+  return <DropdownMenu>
+    <DropdownMenuTrigger asChild><Button type="button" className="mx-auto rounded-full" size={phone ? "icon" : "default"} aria-label="Novo envelope"><Plus aria-hidden="true" />{phone ? null : "Novo"}</Button></DropdownMenuTrigger>
+    <DropdownMenuContent align="end" side={phone ? "top" : "bottom"}>
+      <DropdownMenuItem asChild><Link href="/envelopes/new">Novo envelope</Link></DropdownMenuItem>
+      <DropdownMenuItem asChild><Link href="/templates">Usar um modelo</Link></DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>;
+}
+
+function PhoneLink({ href, label, icon: Icon, active }: { href: string; label: string; icon: typeof FileStack; active: boolean }) {
+  return <Link href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-11 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem]", active ? "bg-(--surface) font-bold text-(--fg)" : "text-(--secondary)")}><Icon aria-hidden="true" size={20} />{label}</Link>;
 }
