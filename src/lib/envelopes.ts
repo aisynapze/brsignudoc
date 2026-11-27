@@ -509,6 +509,8 @@ export type EnvelopeDetailDeadline = {
 
 export type EnvelopeDetailData = {
   isTemplateDraft?: boolean;
+  pages?: readonly Pick<EnvelopePageRecord, "pageNumber" | "widthPt" | "heightPt">[];
+  fieldPlacements?: readonly (Pick<FieldRecord, "id" | "signerId" | "page" | "x" | "y" | "width" | "height" | "type"> & { filled: boolean })[];
   /** People who get a copy of the finished document without signing. */
   copyRecipients: readonly CopyRecipientRecord[];
   createdAt: number;
@@ -2249,12 +2251,13 @@ export async function getEnvelopeDetailDataForUser(
     return null;
   }
 
-  const [signersByEnvelope, fieldsByEnvelope, auditEvents, copyRecipients] =
+  const [signersByEnvelope, fieldsByEnvelope, auditEvents, copyRecipients, pages] =
     await Promise.all([
       listSignersForEnvelopeIds([envelopeId], database),
       listFieldsForEnvelopeIds([envelopeId], database),
       listAuditEventsForEnvelope(envelopeId, database),
       listCopyRecipientsForEnvelopeId(envelopeId, database),
+      listEnvelopePagesForEnvelopeId(envelopeId, database),
     ]);
   const signers = signersByEnvelope.get(envelopeId) ?? [];
   const fields = fieldsByEnvelope.get(envelopeId) ?? [];
@@ -2357,6 +2360,8 @@ export async function getEnvelopeDetailDataForUser(
 
   return {
     isTemplateDraft: envelope.isTemplateDraft,
+    pages: pages.map(({pageNumber,widthPt,heightPt})=>({pageNumber,widthPt,heightPt})),
+    fieldPlacements: fields.map(({id,signerId,page,x,y,width,height,type,submittedAt})=>({id,signerId,page,x,y,width,height,type,filled:submittedAt != null})),
     copyRecipients,
     createdAt: envelope.createdAt,
     deadline:

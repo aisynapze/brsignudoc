@@ -41,6 +41,7 @@ import {
   ENVELOPE_REMINDER_DAY_OPTIONS,
 } from "@/lib/types/domain";
 import { getSignerPalette } from "./signer-palette";
+import { EnvelopeFieldPreview } from "./envelope-field-preview";
 
 /** A finished envelope an administrator has scheduled to be deleted. */
 export type EnvelopeDeletionNotice = {
@@ -663,7 +664,7 @@ export function EnvelopeDetailShell({
                   Excluir rascunho
                 </ShellButton>
                 <ShellButton href={`/envelopes/${envelopeId}/prepare`}>
-                  Continuar edição
+                  {record?.isTemplateDraft ? "Continuar modelo" : "Continuar edição"}
                 </ShellButton>
               </>
             ) : null}
@@ -894,6 +895,8 @@ export function EnvelopeDetailShell({
         ) : null}
       </section>
 
+      {record && <EnvelopeFieldPreview record={record} />}
+
       <section
         className="grid gap-5 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]"
         data-animate="enter"
@@ -940,7 +943,7 @@ export function EnvelopeDetailShell({
                             {signer.name}
                           </p>
                           <p className="truncate text-sm text-(--secondary)">
-                            {signer.email}
+                            {record?.isTemplateDraft ? "Função do modelo" : signer.email}
                           </p>
                           {whatsapp ? (
                             <div className="mt-2 space-y-1 text-xs text-(--secondary)">

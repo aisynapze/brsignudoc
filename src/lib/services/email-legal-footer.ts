@@ -63,6 +63,10 @@ function buildLogoHeader(branding: Branding, env: EnvSource): string {
   ].join("");
 }
 
+function emailFrame(html: string): string {
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f5f8;font-family:Arial,Helvetica,sans-serif;color:#202124;font-size:16px;line-height:1.6"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e2e4ea;border-radius:12px"><tr><td style="padding:28px;word-break:break-word;text-align:left">${html}</td></tr></table></td></tr></table>`;
+}
+
 /**
  * Appends the footer every email to a person carries: the install's terms,
  * privacy and contact links, where it has them. On a neutral install the
@@ -103,7 +107,7 @@ export function withUserEmailLegalFooter(
 
   if (htmlLines.length === 0) {
     return logoHeader
-      ? { htmlBody: `${logoHeader}${input.htmlBody}`, textBody: input.textBody }
+      ? { htmlBody: `${logoHeader}${emailFrame(input.htmlBody)}`, textBody: input.textBody }
       : input;
   }
 
@@ -113,7 +117,7 @@ export function withUserEmailLegalFooter(
   ].join("");
 
   return {
-    htmlBody: `${logoHeader}${input.htmlBody}${htmlFooter}`,
+    htmlBody: `${logoHeader}${emailFrame(`${input.htmlBody}${htmlFooter}`)}`,
     // Each entry starts with an empty line; one more newline puts that
     // empty line between the message and the footer.
     textBody: `${input.textBody}\n${textLines.join("\n")}`,
