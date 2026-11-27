@@ -156,3 +156,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## M2-01–06 — draft legal configuration
 
 - Add administrator-only legal profile persistence and UI with exact acknowledgment version, stale-save rejection and atomic audit digest. Drafts are not published or activated; D02 remains open. No tests or CI executed in this slice.
+
+- Add factual Portuguese terms/privacy pages for self-hosted installs, retaining hosted legacy contract and configured URLs. Draft policy remains inactive; sender sees Portuguese legacy confirmation and versioned requests reject stale versions. Localize administrator disclosure warning with new version; legacy unversioned callers remain accepted for compatibility. Test changes authored, not executed.

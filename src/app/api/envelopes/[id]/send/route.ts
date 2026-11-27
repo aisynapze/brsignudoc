@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { requireVerifiedSenderSession } from "@/lib/auth/route-session";
 import { getDb } from "@/lib/db/connection";
+import { PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
 import { EnvelopeMutationError, sendDraftEnvelope } from "@/lib/envelopes";
 import { sendEnvelopeOptionsSchema } from "@/lib/schemas/envelope";
 import { logRouteError } from "@/lib/security/logging";
@@ -28,6 +29,7 @@ type SendEnvelopeRequest = {
   signaturePolicy?: unknown;
   signatureMethod?: unknown;
   permittedUseConfirmed?: boolean;
+  permittedUseVersion?: unknown;
 };
 
 export async function POST(
@@ -69,6 +71,12 @@ export async function POST(
       },
       { status: 400 },
     );
+  }
+
+  // Accept legacy callers that omit a version; a versioned client must
+  // never confirm a different policy than the one recorded by send.
+  if (body.permittedUseVersion !== undefined && body.permittedUseVersion !== PERMITTED_USE_VERSION) {
+    return NextResponse.json({ error: "Os usos permitidos foram atualizados. Recarregue a revisão antes de enviar." }, { status: 409 });
   }
 
   const options = sendEnvelopeOptionsSchema.safeParse({

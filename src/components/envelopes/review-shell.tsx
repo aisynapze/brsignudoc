@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import type { ReviewEnvelopeData } from "@/lib/envelopes";
 import { BR_ENVELOPE_STEPS, formatBrCount, formatBrReminderInterval } from "@/lib/locale";
-import { PERMITTED_USE_PATH } from "@/lib/permitted-uses";
+import { PERMITTED_USE_PATH, PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
 
 import {
   DEFAULT_ENVELOPE_DEADLINE_DAYS,
@@ -152,6 +152,7 @@ export function ReviewShell({
         body: JSON.stringify({
           expiresInDays: deadlineDays,
           permittedUseConfirmed: true,
+          permittedUseVersion: PERMITTED_USE_VERSION,
           reminderIntervalDays: reminderDays,
           ...(signatureLevel === "simple"
             ? { signatureLevel, signaturePolicy: "br_simple_v1" }
@@ -651,16 +652,16 @@ function SendConfirmationDialog({
                 }
               />
               <span className="text-sm leading-6 text-(--secondary)">
-                By sending, you confirm this document is an ordinary business
-                agreement and not a will, court order, legally required consumer
-                disclosure, or other{" "}
+                Ao enviar, você confirma que este documento é um acordo comercial
+                comum, não um testamento, ordem judicial, comunicação obrigatória
+                ao consumidor ou outro{" "}
                 <a
                   className="font-semibold text-(--accent-ink) underline decoration-[rgb(var(--accent-rgb)/0.35)] underline-offset-4"
                   href={PERMITTED_USE_PATH}
                   rel="noreferrer"
                   target="_blank"
                 >
-                  document that cannot be signed electronically
+                  documento fora dos usos permitidos
                 </a>
                 .
               </span>

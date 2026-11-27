@@ -444,3 +444,16 @@ test("a change to the disclosure is listed in the audit trail", () => {
     consentDisclosure: { from: null, to: "Custom words." },
   });
 });
+
+
+test("a stale versioned disclosure acknowledgment is rejected", async () => {
+  await assert.rejects(
+    updateOrganizationSettings({
+      ...form,
+      consentDisclosure: "Novo texto para revisão.",
+      consentDisclosureAcknowledged: true,
+      consentDisclosureNoticeVersion: "stale",
+    }, resolveSettings(stored), fakeDatabase().database),
+    OrganizationSettingsError,
+  );
+});

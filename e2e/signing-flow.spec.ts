@@ -198,19 +198,19 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       name: "Salvar configurações da organização",
     });
     const notice = adminPage.getByRole("dialog", {
-      name: "Before you change what signers agree to",
+      name: "Antes de alterar o texto de aceite dos signatários",
     });
 
     await expect(
       adminPage.getByText(
-        "We're not lawyers, and nothing here is legal advice",
+        "O texto padrão e as minutas não substituem orientação jurídica",
       ),
     ).toBeVisible();
     await disclosureBox.fill("## Signing online\nWe send this online.");
     await saveOrganization.click();
     await expect(notice).toBeVisible();
-    await expect(notice).toContainText("U.S. E-SIGN Act");
-    await expect(notice).toContainText("Nothing in SignuDoc");
+    await expect(notice).toContainText("E-SIGN");
+    await expect(notice).toContainText("O software não oferece aconselhamento jurídico");
     await notice.getByRole("button", { name: "Cancelar" }).click();
     await expect(notice).toBeHidden();
     await expect(
@@ -218,7 +218,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     ).toBeHidden();
 
     await saveOrganization.click();
-    await notice.getByRole("button", { name: "I agree" }).click();
+    await notice.getByRole("button", { name: "Concordo" }).click();
     await expect(
       adminPage.getByText("Configurações da organização salvas."),
     ).toBeVisible();

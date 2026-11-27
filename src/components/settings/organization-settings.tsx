@@ -32,6 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   CUSTOM_DISCLOSURE_LEGAL_NOTE,
   CUSTOM_DISCLOSURE_NOTICE,
+  CUSTOM_DISCLOSURE_NOTICE_VERSION,
   tidyDisclosureText,
 } from "@/lib/consent-disclosure-notice";
 import type { EmailDnsRecord, EmailStatus } from "@/lib/email-status";
@@ -192,6 +193,7 @@ export function OrganizationSettings({
           brandColor: values.brandColor,
           consentDisclosure: values.consentDisclosure,
           consentDisclosureAcknowledged: disclosureNoticeAgreed,
+          consentDisclosureNoticeVersion: CUSTOM_DISCLOSURE_NOTICE_VERSION,
           organizationName: values.organizationName,
           privacyUrl: values.privacyUrl,
           retentionDays: values.retentionDays,

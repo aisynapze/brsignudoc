@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CUSTOM_DISCLOSURE_NOTICE_VERSION } from "./consent-disclosure-notice.ts";
 
 import { normalizeBrandColor } from "./brand-color.ts";
 import { buildBrandLogoPath } from "./branding.ts";
@@ -155,6 +156,7 @@ const organizationSettingsSchema = z.object({
   // The administrator agreed to the notice about changing the disclosure.
   // Needed only when the saved words change to words of their own.
   consentDisclosureAcknowledged: z.boolean().optional(),
+  consentDisclosureNoticeVersion: z.string().optional(),
   organizationName: z.string().trim().min(1).max(120),
   privacyUrl: optionalWebUrl.default(null),
   retentionDays: z
@@ -297,7 +299,8 @@ export async function updateOrganizationSettings(
     fieldErrors.consentDisclosure = disclosureProblem;
   } else if (
     changesToOwnDisclosure(input.consentDisclosure, current) &&
-    input.consentDisclosureAcknowledged !== true
+    (input.consentDisclosureAcknowledged !== true ||
+      (input.consentDisclosureNoticeVersion !== undefined && input.consentDisclosureNoticeVersion !== CUSTOM_DISCLOSURE_NOTICE_VERSION))
   ) {
     fieldErrors.consentDisclosure = CONSENT_DISCLOSURE_NOTICE_REQUIRED;
   }

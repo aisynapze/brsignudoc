@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 
 import { LegalInlineText } from "@/components/layout/legal-inline-text";
 import { PublicDocumentShell } from "@/components/layout/public-document-shell";
-import { requireHostedMode } from "@/lib/hosted-pages";
+import { BrLegalPublic } from "@/components/layout/br-legal-public";
+import { connection } from "next/server";
+import { isHostedMode } from "@/lib/utils/env";
 import { buildLegalContactParts } from "@/lib/legal";
 import { findPublicSupportAddress } from "@/lib/public-contact";
 
@@ -13,7 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default async function PrivacyPage() {
-  await requireHostedMode();
+  await connection();
+  // Keep the upstream hosted-service contract unchanged until the legal owner
+  // approves its replacement. Self-hosted installations get factual guidance.
+  if (!isHostedMode()) return <BrLegalPublic kind="privacy" />;
 
   const privacyAddress = await findPublicSupportAddress();
 
@@ -23,6 +28,7 @@ export default async function PrivacyPage() {
       lastUpdated="March 25, 2026"
       title="Privacy Policy"
     >
+      <p className="notice">Texto legado do serviço hospedado. Não constitui uma política brasileira aprovada.</p>
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
           1. Scope and service design

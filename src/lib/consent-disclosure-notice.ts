@@ -9,26 +9,26 @@
  * words, and the site audit trail keeps the version with each agreement, so
  * change the version whenever the words change.
  */
-export const CUSTOM_DISCLOSURE_NOTICE_VERSION = "2026-11-20";
+export const CUSTOM_DISCLOSURE_NOTICE_VERSION = "2026-11-27-pt-BR";
 
 export const CUSTOM_DISCLOSURE_NOTICE = {
-  title: "Before you change what signers agree to",
+  title: "Antes de alterar o texto de aceite dos signatários",
   paragraphs: [
     {
       lead: null,
-      text: "The standard text tells signers what the U.S. E-SIGN Act requires before a consumer agrees to sign electronically: that they can choose paper instead, how to get a paper copy, how to withdraw and what that means, and what device and software they need. If you remove or change any of this, your signers' electronic signatures and records may not be valid under E-SIGN or other laws where you or your signers are.",
+      text: "O texto padrão legado trata de requisitos da lei norte-americana E-SIGN: alternativa em papel, cópias, retirada do aceite e requisitos de equipamento. Alterar essas informações pode comprometer a adequação do processo às normas aplicáveis. O texto legado não é uma política brasileira aprovada.",
     },
     {
-      lead: "One more thing, from us to you:",
-      text: "we're software folks, not lawyers. Nothing in SignuDoc, including the standard text we include for your signers, is legal advice, and we can't promise any wording will hold up between you and the people who sign. Before you rely on this as part of a legal agreement, please run it past your own legal counsel. They know your business and where your signers are.",
+      lead: "Atenção:",
+      text: "O software não oferece aconselhamento jurídico nem garante a validade de qualquer texto. Antes de utilizá-lo, solicite revisão jurídica considerando a organização, os documentos e os signatários.",
     },
   ],
-  agree: "I agree",
+  agree: "Concordo",
 } as const;
 
 /** Shown under the disclosure box in Settings, before anything is saved. */
 export const CUSTOM_DISCLOSURE_LEGAL_NOTE =
-  "We're not lawyers, and nothing here is legal advice, including the standard text we include for your signers. Please check any wording with your own legal counsel before you rely on it.";
+  "O texto padrão e as minutas não substituem orientação jurídica. Solicite revisão antes de utilizá-los.";
 
 /**
  * A disclosure tidied the way it is stored: the same line endings and the

@@ -5,6 +5,7 @@ import { PublicDocumentShell } from "@/components/layout/public-document-shell";
 import { buildBranding } from "@/lib/branding";
 import {
   EU_LIMITS,
+  BR_DRAFT_PERMITTED_USE,
   PERMITTED_USE_VERSION,
   US_EXCLUDED_DOCUMENTS,
   WHAT_IT_IS,
@@ -47,8 +48,14 @@ export default async function ElectronicSignaturesPage() {
     <PublicDocumentShell
       description={`${productName} uses Signudoc to collect electronic signatures. This page says which documents that is meant for, and which it is not.`}
       lastUpdated={PERMITTED_USE_VERSION}
-      title="What this is for"
+      title="Finalidade das assinaturas eletrônicas"
     >
+      <section className="space-y-3">
+        <h2 className="text-xl font-extrabold">{BR_DRAFT_PERMITTED_USE.heading}</h2>
+        <p>Esta proposta não altera os usos atualmente permitidos nem ativa uma nova política de assinatura.</p>
+        <List items={BR_DRAFT_PERMITTED_USE.items} />
+      </section>
+      <p className="notice">Os limites legados abaixo continuam aplicáveis até a revisão jurídica da política brasileira.</p>
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
           {WHAT_IT_IS.heading}

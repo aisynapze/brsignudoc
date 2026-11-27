@@ -49,3 +49,15 @@ export const WHAT_IT_IS_NOT: UseSection = {
     "Not legal advice. Whoever runs this install decides which documents it may be used for.",
   ],
 };
+
+/** Brazilian proposal, not the currently accepted legacy policy. */
+export const BR_DRAFT_PERMITTED_USE_VERSION = "br-use-review-v1";
+export const BR_DRAFT_PERMITTED_USE = {
+  heading: "Usos e limites — proposta brasileira em revisão",
+  items: [
+    "Documentos comerciais e outros atos somente quando a modalidade disponível atender aos requisitos aplicáveis e as partes puderem utilizá-la.",
+    "Não utilizar quando houver exigência de instrumento público, testemunhas, reconhecimento, assinatura qualificada ou procedimento indisponível nesta instalação.",
+    "O selo da plataforma, o código por e-mail e a permissão de WhatsApp não constituem assinatura qualificada ICP-Brasil.",
+    "A adequação do documento deve ser avaliada pela organização responsável; não há aprovação jurídica geral.",
+  ],
+} satisfies UseSection;

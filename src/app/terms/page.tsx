@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 
 import { LegalInlineText } from "@/components/layout/legal-inline-text";
 import { PublicDocumentShell } from "@/components/layout/public-document-shell";
-import { requireHostedMode } from "@/lib/hosted-pages";
+import { BrLegalPublic } from "@/components/layout/br-legal-public";
+import { connection } from "next/server";
+import { isHostedMode } from "@/lib/utils/env";
 import { buildLegalContactParts } from "@/lib/legal";
 import { findPublicSupportAddress } from "@/lib/public-contact";
 
@@ -13,7 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default async function TermsPage() {
-  await requireHostedMode();
+  await connection();
+  // Keep the upstream hosted-service contract unchanged until the legal owner
+  // approves its replacement. Self-hosted installations get factual guidance.
+  if (!isHostedMode()) return <BrLegalPublic kind="terms" />;
 
   const supportAddress = await findPublicSupportAddress();
 
@@ -23,6 +28,7 @@ export default async function TermsPage() {
       lastUpdated="March 21, 2026"
       title="Terms of Service"
     >
+      <p className="notice">Texto legado do serviço hospedado. Não constitui uma política brasileira aprovada.</p>
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
           1. Overview

@@ -55,7 +55,7 @@ export function PublicLegalFooter({
                 label: labelVariant === "long" ? "Termos de serviço" : "Termos",
               },
             ]
-          : []),
+          : [{ external: false, href: "/terms", label: labelVariant === "long" ? "Informações de uso" : "Termos" }]),
         // Without the organization's own policy, signers still get a
         // notice, built from the install's settings.
         branding.privacyUrl
