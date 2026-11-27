@@ -244,3 +244,10 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Add on-demand original-document field map on envelope detail, with server-authorized PDF access, geometry-only overlay (no signature values), pagination and participant legend. Preserve existing details/actions. Add shared email presentation frame at existing legal-footer seam; retain original text, URLs and logo/header behavior. Add DB negative tests for template studio no-send/owner scope and email rendering regression. Tests authored, not yet executed.
 
 - Add wizard-composer E2E covering composition → PDF → template roles → undo/redo → save, and a single targeted redesign verification job on verify/brsignudoc-redesign (editor, composer, email unit tests plus typecheck). Local builder history unit tests actually executed: 2/2 passed on exact blobs c926ad3510df7da97fa7cc72c675f3f25e6dec02 and a179a3e19d1c8ed2e2a2f2579c9ce94c459b9145. Update parity ledger; no full CI or browser certificate implied.
+
+
+## Stabilization — CI #5 source repair
+
+- Repair both strip-only-incompatible A1/ICP error constructors, retain strict DER parsing using the declared boolean overload (node-forge strict mode defaults to consuming all bytes), and add trailing-bundle/challenge rejection and one-use-key regression. Keep ICP activation fail-closed. Repair PDF certificate status exhaustiveness identifier and preserve narrowed signer ID across async transaction callback.
+- Reconcile SSO/password panel and invitation deadline assertions with actual pt-BR copy while preserving negative controls and legacy UTC formatter behavior. No authentication rules or policy changes.
+- Source reviewed against CI run 46074214559. Direct checkout blocked by DNS; no Node 24 dependency installation, full CI, DB or browser run performed. Exact-head focused typecheck and unit execution remain pending; no gate promoted. Formatting inventory remains outstanding.

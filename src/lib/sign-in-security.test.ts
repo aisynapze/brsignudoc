@@ -171,18 +171,18 @@ test("TwoFactorPanel view for SSO-only accounts hides password setup and org req
   assert.equal(optionalDefault.mode, "sso-only");
   assert.equal(optionalDefault.canManage, false);
   assert.equal(optionalDefault.canDisable, false);
-  assert.equal(optionalDefault.statusLabel, "Managed by identity provider");
+  assert.equal(optionalDefault.statusLabel, "Gerenciada pelo provedor de identidade");
   assert.equal(optionalDefault.statusTone, "neutral");
-  assert.match(optionalDefault.description, /signs in with single sign-on and/);
-  assert.match(optionalDefault.description, /no SignuDoc password/);
+  assert.match(optionalDefault.description, /usa acesso único \(SSO\) e/);
+  assert.match(optionalDefault.description, /não possui senha no SignuDoc/);
   assert.match(
     optionalDefault.description,
-    /managed by your identity provider/,
+    /gerenciada pelo seu provedor de identidade/,
   );
-  assert.doesNotMatch(optionalDefault.description, /After your password/);
+  assert.doesNotMatch(optionalDefault.description, /Após a senha, o/);
   assert.doesNotMatch(
     optionalDefault.description,
-    /Your organization requires/,
+    /Sua organização exige/,
   );
   assert.doesNotMatch(optionalDefault.description, /\(single sign-on\)/i);
 
@@ -196,15 +196,15 @@ test("TwoFactorPanel view for SSO-only accounts hides password setup and org req
 
   assert.equal(requiredNamed.mode, "sso-only");
   assert.equal(requiredNamed.canManage, false);
-  assert.equal(requiredNamed.statusLabel, "Managed by identity provider");
-  assert.match(requiredNamed.description, /single sign-on \(Okta\)/);
-  assert.match(requiredNamed.description, /no Acme Corp password/);
+  assert.equal(requiredNamed.statusLabel, "Gerenciada pelo provedor de identidade");
+  assert.match(requiredNamed.description, /acesso único \(SSO\) \(Okta\)/);
+  assert.match(requiredNamed.description, /não possui senha no Acme Corp/);
   assert.match(
     requiredNamed.description,
-    /applies only to accounts with a password, so it does not apply to this account/,
+    /vale apenas para contas com senha, portanto não se aplica a esta conta/,
   );
-  assert.doesNotMatch(requiredNamed.description, /After your password/);
-  assert.doesNotMatch(requiredNamed.description, /Your organization requires/);
+  assert.doesNotMatch(requiredNamed.description, /Após a senha, o/);
+  assert.doesNotMatch(requiredNamed.description, /Sua organização exige/);
 
   const noConfiguredProvider = describeTwoFactorPanel({
     enabled: false,
@@ -218,7 +218,7 @@ test("TwoFactorPanel view for SSO-only accounts hides password setup and org req
   assert.equal(noConfiguredProvider.canManage, false);
   assert.match(
     noConfiguredProvider.description,
-    /signs in with single sign-on and has no SignuDoc password/,
+    /usa acesso único \(SSO\) e não possui senha no SignuDoc/,
   );
 
   // Even in a degenerate state where twoFactorEnabled was true without a
@@ -248,12 +248,12 @@ test("TwoFactorPanel view for password and hybrid SSO+password accounts keeps no
   assert.equal(passwordOptional.mode, "password");
   assert.equal(passwordOptional.canManage, true);
   assert.equal(passwordOptional.canDisable, false);
-  assert.equal(passwordOptional.statusLabel, "Off");
+  assert.equal(passwordOptional.statusLabel, "Desativada");
   assert.equal(passwordOptional.statusTone, "neutral");
-  assert.match(passwordOptional.description, /^After your password, SignuDoc/);
+  assert.match(passwordOptional.description, /^Após a senha, o, SignuDoc/);
   assert.doesNotMatch(
     passwordOptional.description,
-    /Your organization requires it\./,
+    /Sua organização exige essa verificação\./,
   );
 
   const hybridRequired = describeTwoFactorPanel({
@@ -266,9 +266,9 @@ test("TwoFactorPanel view for password and hybrid SSO+password accounts keeps no
 
   assert.equal(hybridRequired.mode, "password");
   assert.equal(hybridRequired.canManage, true);
-  assert.equal(hybridRequired.statusLabel, "Off");
-  assert.match(hybridRequired.description, /^After your password, SignuDoc/);
-  assert.match(hybridRequired.description, /Your organization requires it\.$/);
+  assert.equal(hybridRequired.statusLabel, "Desativada");
+  assert.match(hybridRequired.description, /^Após a senha, o, SignuDoc/);
+  assert.match(hybridRequired.description, /Sua organização exige essa verificação\.$/);
 
   const enabledOptional = describeTwoFactorPanel({
     enabled: true,
@@ -280,7 +280,7 @@ test("TwoFactorPanel view for password and hybrid SSO+password accounts keeps no
   assert.equal(enabledOptional.mode, "password");
   assert.equal(enabledOptional.canManage, true);
   assert.equal(enabledOptional.canDisable, true);
-  assert.equal(enabledOptional.statusLabel, "On");
+  assert.equal(enabledOptional.statusLabel, "Ativada");
   assert.equal(enabledOptional.statusTone, "success");
 
   const enabledRequired = describeTwoFactorPanel({
@@ -293,9 +293,9 @@ test("TwoFactorPanel view for password and hybrid SSO+password accounts keeps no
   assert.equal(enabledRequired.mode, "password");
   assert.equal(enabledRequired.canManage, true);
   assert.equal(enabledRequired.canDisable, false);
-  assert.equal(enabledRequired.statusLabel, "On");
+  assert.equal(enabledRequired.statusLabel, "Ativada");
   assert.equal(enabledRequired.statusTone, "success");
-  assert.match(enabledRequired.description, /Your organization requires it\.$/);
+  assert.match(enabledRequired.description, /Sua organização exige essa verificação\.$/);
 });
 
 test("signInEvents refuses password-based two-factor routes for SSO-only accounts with a clear error", async () => {

@@ -219,11 +219,12 @@ export async function startLocalA1Staging(
   const prepared = await prepareSignerSubmission(token, parsed.submission, { database, verifiedMethods, submittedAt: now });
   assertMethod(prepared);
   const { envelope, signer } = prepared.context;
-  if (!signer.id) unavailable();
+  const signerId = signer.id;
+  if (!signerId) unavailable();
   const certificates = parsed.certificates.map(fromBase64);
   const revision = await prepareCertificateRevision(prepared, storageService, "Assinatura eletrônica com certificado A1");
   const attrs = prepareLocalPolicyAttributes(pin, certificates, revision.digest, now);
-  const identity: IdentityCheck = { envelopeId: envelope.id, signerId: signer.id, certificates,
+  const identity: IdentityCheck = { envelopeId: envelope.id, signerId, certificates,
     certificateSha256: attrs.certificateSha256, policy: pin, now };
   const report = await validator.preflight(identity);
   const checkedAt = timestamp();
@@ -247,26 +248,26 @@ export async function startLocalA1Staging(
   let earlier: { revisionKey: string }[];
   try {
     earlier = await withTransaction(async tx => {
-      const current = await lockContext(tx, envelope.id, signer.id);
+      const current = await lockContext(tx, envelope.id, signerId);
       const lockedAt = timestamp();
       assertContext(current, secret.tokenHash, envelope.revisionSha256 ?? null, lockedAt);
       if (current.sourcePdfHash !== envelope.sourcePdfHash || lockedAt >= expiresAt) unavailable();
       await assertSequential(tx, envelope.id);
       const active = await queryOne<{ id: string }>(tx, `
         select id from provider_signing_sessions where signer_id=$1 and state='signing' limit 1
-      `, [signer.id]);
+      `, [signerId]);
       if (active) unavailable();
       const superseded = await tx.query<{ revisionKey: string }>(`
         update provider_signing_sessions set state='failed', secret_data=''
         where signer_id=$1 and state='pending' and provider='local_a1'
         returning revision_key as "revisionKey"
-      `, [signer.id]);
+      `, [signerId]);
       await tx.query(`
         insert into provider_signing_sessions
           (id,envelope_id,signer_id,provider,level,signature_policy,state,base_sha256,
             revision_key,content_digest,secret_data,submitted_at,created_at,expires_at)
         values ($1,$2,$3,'local_a1','qualified','icp_brasil_pades_v1','pending',$4,$5,$6,$7,$8,$9,$10)
-      `, [sessionId,envelope.id,signer.id,envelope.revisionSha256 ?? null,revisionKey,
+      `, [sessionId,envelope.id,signerId,envelope.revisionSha256 ?? null,revisionKey,
         revision.digest.toString("hex"),secretData,prepared.submittedAt,lockedAt,expiresAt]);
       return superseded.rows;
     }, database);

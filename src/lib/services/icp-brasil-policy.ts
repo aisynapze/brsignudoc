@@ -53,8 +53,11 @@ export type IcpValidationReport = {
   validUntil: number;
 };
 export class IcpPolicyError extends Error {
-  constructor(readonly code: string) {
+  readonly code: string;
+
+  constructor(code: string) {
     super("Não foi possível validar a assinatura ICP-Brasil.");
+    this.code = code;
   }
 }
 const sha256 = (value: Uint8Array) => createHash("sha256").update(value).digest("hex");

@@ -2321,7 +2321,7 @@ function getSignerCertificateActionLabel(
     case "pending":
       return "Etapa não iniciada";
     default: {
-      const exhaustiveSituação: never = signer.status;
+      const exhaustiveStatus: never = signer.status;
       return exhaustiveStatus;
     }
   }

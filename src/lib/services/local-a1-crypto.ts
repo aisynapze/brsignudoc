@@ -16,8 +16,11 @@ function binary(bytes: Uint8Array): string {
 export type LocalA1FailureCode = "invalid_bundle" | "unsupported_key" |
   "ambiguous_identity" | "certificate_mismatch" | "invalid_challenge";
 export class LocalA1Error extends Error {
-  constructor(readonly code: LocalA1FailureCode) {
+  readonly code: LocalA1FailureCode;
+
+  constructor(code: LocalA1FailureCode) {
     super("Não foi possível utilizar o certificado A1.");
+    this.code = code;
   }
 }
 
@@ -35,7 +38,7 @@ export function openLocalA1(bundle: Uint8Array, password: string): OpenLocalA1 {
   let parsed: ReturnType<typeof forge.pkcs12.pkcs12FromAsn1>;
   try {
     parsed = forge.pkcs12.pkcs12FromAsn1(
-      forge.asn1.fromDer(binary(bundle), { strict: true, parseAllBytes: true }),
+      forge.asn1.fromDer(binary(bundle), true),
       true, password,
     );
   } catch {
@@ -85,7 +88,7 @@ export function openLocalA1(bundle: Uint8Array, password: string): OpenLocalA1 {
       try {
         const bytes = forge.util.decode64(attributes);
         if (forge.util.encode64(bytes) !== attributes) throw new Error();
-        const node = forge.asn1.fromDer(bytes, { strict: true, parseAllBytes: true });
+        const node = forge.asn1.fromDer(bytes, true);
         // Sign the exact DER SET bytes; never hash a hash supplied by the UI.
         if (node.tagClass !== forge.asn1.Class.UNIVERSAL ||
             node.type !== forge.asn1.Type.SET || !node.constructed ||

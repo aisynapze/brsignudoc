@@ -47,3 +47,20 @@ test("wrong password and corrupt input fail without returning any certificate or
   assert.ok(bytes.every(value=>value===0));
   assert.throws(()=>openLocalA1(Uint8Array.from([1,2,3]),password),/Não foi possível/);
 });
+
+
+test("local A1 rejects trailing DER data in both bundle and challenge", () => {
+  const fixture = bundleFixture();
+  const trailingBundle = Uint8Array.from(Buffer.concat([fixture.bundle, Buffer.from([0])]));
+  assert.throws(() => openLocalA1(trailingBundle, password), { code: "invalid_bundle" });
+  assert.ok(trailingBundle.every(value => value === 0));
+  const local = openLocalA1(Uint8Array.from(fixture.bundle), password);
+  const attrs = buildExplicitPolicyAttributes({
+    certificate: fixture.certificate,
+    contentDigest: createHash("sha256").update("fixture").digest(),
+    policy: { oid: "1.3.6.1.4.1.32473.1", sha256: "a".repeat(64) },
+  });
+  assert.throws(() => local.signAttributes(Buffer.concat([attrs, Buffer.from([0])]).toString("base64")), { code: "invalid_challenge" });
+  assert.throws(() => local.signAttributes(attrs.toString("base64")), { code: "invalid_challenge" });
+  local.close();
+});
