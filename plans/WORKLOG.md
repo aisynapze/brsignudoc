@@ -253,3 +253,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Source reviewed against CI run 46074214559. Direct checkout blocked by DNS; no Node 24 dependency installation, full CI, DB or browser run performed. Exact-head focused typecheck and unit execution remain pending; no gate promoted. Formatting inventory remains outstanding.
 
 - Correct Portuguese SSO/password test expression and add the L01 executable inventory checker. Refresh inventory with 70 previously unlisted non-test source paths, assert root locale binding, deterministic Portuguese number/date fixtures and negative inventory/layout controls. Pending source reviews cause nonzero exit rather than a misleading acceptance marker. Runtime execution pending.
+
+## #135 — actual PDF thumbnail navigator
+
+- Add bounded PDF.js previews in a single navigator document load, lazy visible-page rendering and cancellation/backing-pixel cleanup. Keep existing PDF source authorization, field geometry overlays and navigation; add desktop vertical rail and mobile horizontal strip with active-page indicator. Disable previous/next while interacting or leaving, localize residual field labels. Add focused two-page browser regression checking nonblank rendered pixels, page selection, field persistence and mobile overflow. No new dependency, storage or migration. No rendered/browser acceptance claimed.

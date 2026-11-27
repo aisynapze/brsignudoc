@@ -73,6 +73,7 @@ import {
 } from "@/lib/utils/pdf-coords";
 import { InteractivePlacedField } from "./interactive-placed-field";
 import { PdfPageCanvas } from "./pdf-page-canvas";
+import { PdfPageNavigator } from "./pdf-page-navigator";
 import { getSignerPalette } from "./signer-palette";
 
 type PrepareFieldType = FieldPlacement["type"];
@@ -587,7 +588,7 @@ function PrepareLiveShellContent({
     ? describeChoiceFieldProblem(
         choiceProblem,
         signers.find((signer) => signer.id === choiceProblem.signerId)?.name ??
-          "a signer",
+          "um signatário",
       )
     : null;
   const canContinue = missingSignatureSigner == null && choiceProblem == null;
@@ -1098,7 +1099,7 @@ function PrepareLiveShellContent({
                 <button
                   aria-label="Página anterior"
                   className="btn-quiet size-10 px-0"
-                  disabled={activePage === 1}
+                  disabled={activePage === 1 || isFieldInteracting || isContinuing || isLeaving}
                   onClick={() =>
                     changePage(
                       activePage - 1,
@@ -1121,7 +1122,7 @@ function PrepareLiveShellContent({
                 <button
                   aria-label="Próxima página"
                   className="btn-quiet size-10 px-0"
-                  disabled={activePage === pageCount}
+                  disabled={activePage === pageCount || isFieldInteracting || isContinuing || isLeaving}
                   onClick={() =>
                     changePage(
                       activePage + 1,
@@ -1182,15 +1183,6 @@ function PrepareLiveShellContent({
             </div>
           </div>
 
-          {pageCount > 1 ? <nav aria-label="Páginas do documento" className="flex max-w-full gap-2 overflow-x-auto pb-1">
-            {record.pages.map(page => <button type="button" key={page.pageNumber} aria-label={`Ir à página ${page.pageNumber}`} aria-current={activePage === page.pageNumber ? "page" : undefined} disabled={isFieldInteracting || isContinuing || isLeaving} onClick={() => changePage(page.pageNumber, pageCount, setActivePage, setSelectedFieldId, setArmedTool)} className={`flex min-w-16 shrink-0 flex-col items-center gap-1 rounded-xl border p-2 text-xs ${activePage === page.pageNumber ? "border-(--accent) bg-(--accent-soft)" : "border-(--border) bg-(--paper)"}`}>
-              <span aria-hidden="true" className="relative block h-14 w-10 overflow-hidden rounded-sm bg-white shadow-sm" style={{ aspectRatio: `${page.widthPt} / ${page.heightPt}` }}>
-                {fields.filter(field => field.page === page.pageNumber).map(field => <span key={field.id} className="absolute border border-(--accent) bg-(--accent-soft)" style={{ left: `${field.x*100}%`, top: `${field.y*100}%`, width: `${field.width*100}%`, height: `${field.height*100}%` }} />)}
-              </span>
-              {page.pageNumber}
-            </button>)}
-          </nav> : null}
-
           {/* Not a status region: the page has one, for "Saved". */}
           {choiceProblemMessage ? (
             <p aria-live="polite" className="notice notice-warning">
@@ -1198,7 +1190,20 @@ function PrepareLiveShellContent({
             </p>
           ) : null}
 
-          <div className="panel overflow-hidden rounded-[1.25rem]">
+          <div className={`grid min-w-0 gap-3 ${pageCount > 1 ? "xl:grid-cols-[104px_minmax(0,1fr)]" : ""}`}>
+            {pageCount > 1 ? (
+              <PdfPageNavigator
+                activePage={activePage}
+                disabled={isFieldInteracting || isContinuing || isLeaving}
+                documentUrl={preferredDocumentUrl}
+                fields={fields}
+                onSelect={(page) =>
+                  changePage(page, pageCount, setActivePage, setSelectedFieldId, setArmedTool)
+                }
+                pages={record.pages}
+              />
+            ) : null}
+          <div className="panel min-w-0 overflow-hidden rounded-[1.25rem]">
             <div
               className={`relative overflow-auto p-3 sm:p-6 ${
                 zoomLevel > DEFAULT_DOCUMENT_ZOOM_LEVEL && !armedTool
@@ -1262,7 +1267,7 @@ function PrepareLiveShellContent({
                       >
                         <span className="sr-only">
                           Inserir {getFieldTool(armedTool).label} no documento
-                          page
+                          PDF
                         </span>
                       </button>
                     ) : null}
@@ -1341,6 +1346,7 @@ function PrepareLiveShellContent({
                 </div>
               </div>
             </div>
+          </div>
           </div>
 
           {selectedField && fieldEditorActions ? (

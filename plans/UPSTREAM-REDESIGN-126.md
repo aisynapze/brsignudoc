@@ -49,3 +49,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - New template draft type is enforced in PostgreSQL and application send/recipient edit, preserving normal envelope flows.
 - New focused browser spec exercises composer, template creation, builder undo/redo and preview. Existing browser regression specs untouched.
 - Local isolated builder history tests: 2/2 passed against exact GitHub blobs. Composer, email, DB, browser and typecheck require execution; a dedicated redesign verification ref runs only targeted unit tests and typecheck. Do not report success without results.
+
+- #135: replace outline-only page map with real PDF.js thumbnails using a shared navigator document, visibility-bounded render work, preserved field overlays, desktop vertical rail and phone horizontal strip. Existing authorized PDF URL and save/navigation semantics retained. Focused desktop/mobile browser regression authored; visual/runtime acceptance pending.
