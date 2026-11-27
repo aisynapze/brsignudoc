@@ -153,7 +153,9 @@ export function ReviewShell({
           expiresInDays: deadlineDays,
           permittedUseConfirmed: true,
           reminderIntervalDays: reminderDays,
-          ...(record?.signingProvider ? { signatureLevel } : {}),
+          ...(signatureLevel === "simple"
+            ? { signatureLevel, signaturePolicy: "br_simple_v1" }
+            : { signatureLevel }),
         }),
         headers: {
           "content-type": "application/json",

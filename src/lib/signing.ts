@@ -160,6 +160,7 @@ type SigningEnvelopeRow = {
   sentAt: number | null;
   signatureLevel: "advanced" | "qualified" | "simple";
   signatureProvider: string | null;
+  signaturePolicy?: "br_simple_v1" | "icp_brasil_pades_v1" | null;
   signedPdfKey: string | null;
   sourcePdfFilename: string;
   sourcePdfHash: string;
@@ -597,6 +598,7 @@ async function getEnvelopeRow(
           part11,
           signature_level AS "signatureLevel",
           signature_provider AS "signatureProvider",
+          signature_policy AS "signaturePolicy",
           revision_key AS "revisionKey",
           revision_sha256 AS "revisionSha256",
           sent_at AS "sentAt",
@@ -2799,6 +2801,12 @@ async function submitSigningOnce(
       "This document cannot be approved here. Ask the sender to send it again.",
       409,
     );
+  }
+
+  // No legacy submit path may complete a requested ICP-Brasil signature.
+  // A future approved path must validate policy evidence before this guard changes.
+  if (context.envelope.signaturePolicy === "icp_brasil_pades_v1") {
+    throw new SigningMutationError("A modalidade ICP-Brasil ainda não está disponível.", 503);
   }
 
   // A document sent for advanced or qualified signatures is signed by each

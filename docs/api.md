@@ -547,3 +547,7 @@ status in the API, which are signed or authenticated.
 For a page on your own machine while developing, set
 `EMBED_ALLOW_HTTP_ORIGINS=1` to allow `http://` origins; it is ignored on
 Vercel.
+
+### Explicit signature policy (Brazilian implementation)
+
+Optional `signaturePolicy: "br_simple_v1"` selects the platform's simple electronic signature (`signatureLevel: "simple"` or omitted). It does not assert ICP-Brasil qualification. Omitting policy preserves the legacy signature-level behavior. The reserved `icp_brasil_pades_v1` policy requires `signatureLevel: "qualified"` and `signatureMethod: "remote_psc" | "local_a1"`; valid requests currently return 503 rather than downgrade or use the legacy provider. Inconsistent policy/level/method combinations return 400. No local A1 start/complete endpoint is mounted yet.

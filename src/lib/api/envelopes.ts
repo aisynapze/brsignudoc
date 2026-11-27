@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { signaturePolicySchema, signatureMethodSchema } from "../signature-policy.ts";
 
 import { getDb, type DbExecutor, type DbPool } from "../db/connection.ts";
 import {
@@ -76,6 +77,8 @@ export const apiSendOptionsSchema = z.object({
   }),
   reminderIntervalDays: reminderIntervalDaysSchema.optional(),
   signatureLevel: z.enum(["simple", "advanced", "qualified"]).optional(),
+  signaturePolicy: signaturePolicySchema.optional(),
+  signatureMethod: signatureMethodSchema.optional(),
 });
 
 const apiSignerSchema = z.object({
@@ -188,6 +191,8 @@ export async function sendEnvelopeForApi(
       senderEmail: actor.email,
       senderName: actor.name.trim() ? actor.name : actor.email,
       signatureLevel: options.signatureLevel,
+      signaturePolicy: options.signaturePolicy,
+      signatureMethod: options.signatureMethod,
       userAgent: actor.userAgent,
     },
     { database },

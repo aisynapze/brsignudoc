@@ -1,0 +1,30 @@
+# ICP-Brasil provider and policy contract — pending approval
+
+## Official source review (2026-11-27)
+
+- ITI developer guidance: https://validar.iti.gov.br/guia-desenvolvedor.html — ICP-Brasil PAdES uses RB or RT.
+- Official signature policy artifacts: https://www.gov.br/iti/pt-br/assuntos/repositorio/artefatos-de-assinatura-digital
+- Current policy list: https://www.gov.br/iti/pt-br/assuntos/repositorio/lista-de-politicas-de-assinatura
+- AD-RB artifacts: https://www.gov.br/iti/pt-br/assuntos/repositorio/assinatura-digital-com-referencia-basica-ad-rb
+- AD-RT artifacts: https://www.gov.br/iti/pt-br/assuntos/repositorio/assinatura-digital-com-referencia-de-tempo-ad-rt
+- Current documents: https://www.gov.br/iti/pt-br/assuntos/legislacao/documentos-principais
+- RFC 5126 generic CMS signed policy attribute: https://www.rfc-editor.org/rfc/rfc5126.html
+
+Official artifacts must be acquired and reviewed with signed LPA, applicable DOC-ICP-15.03 version and approved certificate/identity scope. No pinned production OID, digest, root, ACT or commercial provider is authorized by this file. Generic CMS attribute encoding is not sufficient for ICP-Brasil conformance.
+
+## Remaining concrete prerequisites
+
+| Input | Status |
+|---|---|
+| Selected accredited PSC and authorized test account | Missing |
+| Actual digest/CMS API, callback auth and maximum CMS size | Missing |
+| Approved AD-RB/AD-RT policy, artifact digest semantics and required attributes | Missing |
+| Pinned official root/intermediate trust and reviewed update procedure | Missing |
+| Vetted PKIX/path, certificate-policy and signed revocation validator | Missing |
+| Approved minimal signer identifier binding | Missing |
+| ACT trust and required timestamp validation | Missing for AD-RT |
+| A1 browser bundle/worker/CSP feasibility and authorized real certificate | Not executed |
+| Session and revision completion integration | Pending |
+| Independent final PDF VALIDAR evidence | Pending |
+
+The staging validation-report boundary must be called only with locally verified authoritative evidence from a reviewed server validator. Synthetic test reports never represent a real trust result. No production adapter may use client or unauthenticated callback claims as evidence. The worker must never collect A3 credentials, upload private keys or reuse installation seal secrets.

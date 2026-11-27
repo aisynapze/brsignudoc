@@ -71,6 +71,7 @@ type SessionRow = {
   id: string;
   level: SignatureLevel;
   provider: string;
+  signaturePolicy: string | null;
   revisionKey: string;
   secretData: string;
   /** The name the document was sent to this signer under. */
@@ -157,6 +158,9 @@ export async function startProviderSigning(
     verifiedMethods,
   });
   const { context, submittedAt } = prepared;
+  if (context.envelope.signaturePolicy === "icp_brasil_pades_v1") {
+    throw new SigningMutationError("A modalidade ICP-Brasil ainda não está disponível.", 503);
+  }
   const level = context.envelope.signatureLevel as SignatureLevel;
   const provider = signingProviderById(
     context.envelope.signatureProvider ?? "",
@@ -376,6 +380,7 @@ export async function resumeProviderSigning(
         sessions.envelope_id AS "envelopeId",
         sessions.provider,
         sessions.level,
+        sessions.signature_policy AS "signaturePolicy",
         sessions.state,
         sessions.base_sha256 AS "baseSha256",
         sessions.revision_key AS "revisionKey",
@@ -390,6 +395,9 @@ export async function resumeProviderSigning(
     `,
     [sessionId],
   );
+  if (session?.signaturePolicy !== null && session?.signaturePolicy !== undefined) {
+    throw new ProviderSigningError("A modalidade ICP-Brasil ainda não está disponível.", "failed", null);
+  }
   const secret = session ? openSecret(session.secretData, env) : null;
 
   if (!session || !secret) {

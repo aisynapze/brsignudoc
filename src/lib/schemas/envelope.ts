@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { signaturePolicySchema, signatureMethodSchema } from "../signature-policy.ts";
 
 import {
   auditActorTypes,
@@ -52,6 +53,8 @@ export const sendEnvelopeOptionsSchema = z.object({
   reminderIntervalDays: reminderIntervalDaysSchema.optional(),
   /** Simple unless the install has a signing provider. */
   signatureLevel: z.enum(["simple", "advanced", "qualified"]).optional(),
+  signaturePolicy: signaturePolicySchema.optional(),
+  signatureMethod: signatureMethodSchema.optional(),
 });
 
 export const changeRemindersSchema = z.object({

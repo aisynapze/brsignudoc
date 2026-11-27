@@ -79,6 +79,7 @@ import {
 } from "./part11.ts";
 import { getBranding, readStoredSettings, resolveSettings } from "./settings.ts";
 import { createDisclosureSnapshot } from "./disclosure-snapshot.ts";
+import { describeRequestedSignaturePolicy, resolveSendSignaturePolicy, SignaturePolicyError, type SignaturePolicy, type SignatureMethod } from "./signature-policy.ts";
 import { type RecipientRole, type SignatureMeaning } from "./types/domain.ts";
 import { importPdfDocument } from "./services/document-import.ts";
 import {
@@ -183,6 +184,8 @@ type SendDraftEnvelopeInput = {
    * own name through the install's signing provider. Simple by default.
    */
   signatureLevel?: "advanced" | "qualified" | "simple";
+  signaturePolicy?: SignaturePolicy;
+  signatureMethod?: SignatureMethod;
   ipAddress?: string | null;
   senderEmail: string;
   senderName: string;
@@ -249,6 +252,7 @@ type EnvelopeRow = {
   sentAt: number | null;
   signatureLevel: "advanced" | "qualified" | "simple";
   signatureProvider: string | null;
+  signaturePolicy?: SignaturePolicy | null;
   signedPdfKey: string | null;
   sourcePdfFilename: string;
   sourcePdfHash: string;
@@ -1211,6 +1215,7 @@ async function getEnvelopeByIdForUser(
         part11,
         signature_level AS "signatureLevel",
         signature_provider AS "signatureProvider",
+        signature_policy AS "signaturePolicy",
         created_at AS "createdAt",
         updated_at AS "updatedAt"
       FROM envelopes
@@ -1742,6 +1747,8 @@ function providerName(id: string | null | undefined): string | null {
 }
 
 function describeSignatureType(envelope: EnvelopeRecord): string | null {
+  const explicitPolicy = describeRequestedSignaturePolicy(envelope.signaturePolicy);
+  if (explicitPolicy) return explicitPolicy;
   const level = envelope.signatureLevel;
 
   if (!level || level === "simple") {
@@ -2103,6 +2110,7 @@ async function listEnvelopes(
         part11,
         signature_level AS "signatureLevel",
         signature_provider AS "signatureProvider",
+        signature_policy AS "signaturePolicy",
         created_at AS "createdAt",
         updated_at AS "updatedAt"
       FROM envelopes
@@ -2817,7 +2825,14 @@ export async function sendDraftEnvelope(
   // Signatures in the signers' own names need the install's signing
   // provider. Part 11 envelopes are signed with the signers' accounts, and
   // the two are not combined.
-  const signatureLevel = input.signatureLevel ?? "simple";
+  let requestedPolicy: ReturnType<typeof resolveSendSignaturePolicy>;
+  try {
+    requestedPolicy = resolveSendSignaturePolicy(input);
+  } catch (error) {
+    if (error instanceof SignaturePolicyError) throw new EnvelopeMutationError(error.message, error.statusCode);
+    throw error;
+  }
+  const signatureLevel = requestedPolicy.level;
   const hasApprovers = signers.some((signer) => signer.role === "approver");
 
   // Approvers are SignuDoc's own. In Part 11 mode an approval would be an
@@ -3118,6 +3133,10 @@ export async function sendDraftEnvelope(
         [sentAt, envelopeId],
       );
 
+      if (requestedPolicy.policy !== null) {
+        await tx.query("UPDATE envelopes SET signature_policy=$1 WHERE id=$2", [requestedPolicy.policy, envelopeId]);
+      }
+
       if (signingProvider) {
         await tx.query(
           `
@@ -3311,6 +3330,7 @@ export async function sendDraftEnvelope(
             part11 = false,
             signature_level = 'simple',
             signature_provider = NULL,
+            signature_policy = NULL,
             updated_at = $1
           WHERE id = $2
             AND user_id = $3
