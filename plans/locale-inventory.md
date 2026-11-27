@@ -16,11 +16,11 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/(app)/templates/[id]/send-many/page.tsx` | Pending source and line review |
 | `src/app/(app)/templates/[id]/use/page.tsx` | Pending source and line review |
 | `src/app/(app)/templates/page.tsx` | Pending source and line review |
-| `src/app/(auth)/error.tsx` | Pending source and line review |
+| `src/app/(auth)/error.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/app/(auth)/layout.tsx` | Pending source and line review |
-| `src/app/(auth)/loading.tsx` | Pending source and line review |
+| `src/app/(auth)/loading.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/app/(auth)/login/page.tsx` | Pending source and line review |
-| `src/app/(auth)/signup/page.tsx` | Pending source and line review |
+| `src/app/(auth)/signup/page.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/app/(auth)/two-step-setup/page.tsx` | Pending source and line review |
 | `src/app/(canvas)/envelopes/[id]/prepare/page.tsx` | Pending source and line review |
 | `src/app/(canvas)/error.tsx` | Pending source and line review |
@@ -127,10 +127,10 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/signer-privacy/page.tsx` | Pending source and line review |
 | `src/app/terms/page.tsx` | Pending source and line review |
 | `src/app/verify/page.tsx` | Pending source and line review |
-| `src/components/auth/login-shell.tsx` | Pending source and line review |
-| `src/components/auth/signup-shell.tsx` | Pending source and line review |
-| `src/components/auth/sso-button.tsx` | Pending source and line review |
-| `src/components/auth/two-step-setup-required.tsx` | Pending source and line review |
+| `src/components/auth/login-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/components/auth/signup-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/components/auth/sso-button.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/components/auth/two-step-setup-required.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/contact/contact-form.tsx` | Pending source and line review |
 | `src/components/dashboard/dashboard-documents-surface.tsx` | Pending source and line review |
 | `src/components/dashboard/dashboard-shell.tsx` | Pending source and line review |
@@ -146,16 +146,16 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/landing/dashboard-preview.tsx` | Pending source and line review |
 | `src/components/landing/landing-session-actions.tsx` | Pending source and line review |
 | `src/components/landing/landing-shell.tsx` | Pending source and line review |
-| `src/components/layout/app-shell.tsx` | Reviewed; translation pending |
-| `src/components/layout/auth-shell.tsx` | Reviewed; translation pending |
+| `src/components/layout/app-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/components/layout/auth-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/layout/brand.tsx` | Reviewed; dynamic configured brand, no layout change |
 | `src/components/layout/branding-provider.tsx` | Pending source and line review |
 | `src/components/layout/canvas-shell.tsx` | Pending source and line review |
 | `src/components/layout/legal-inline-text.tsx` | Pending source and line review |
 | `src/components/layout/nav-items.tsx` | Navigation labels updated; browser checks pending |
-| `src/components/layout/public-document-shell.tsx` | Reviewed; translation pending |
-| `src/components/layout/public-legal-links.tsx` | Reviewed; translation pending; legal substance M2 |
-| `src/components/layout/public-session-menu.tsx` | Reviewed; translation pending |
+| `src/components/layout/public-document-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
+| `src/components/layout/public-legal-links.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
+| `src/components/layout/public-session-menu.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/not-found/not-found-shell.tsx` | Pending source and line review |
 | `src/components/settings/api-keys-panel.tsx` | Pending source and line review |
 | `src/components/settings/branding-panel.tsx` | Pending source and line review |
@@ -168,7 +168,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/settings/settings-shell.tsx` | Pending source and line review |
 | `src/components/settings/signer-data-panel.tsx` | Pending source and line review |
 | `src/components/settings/teams-panel.tsx` | Pending source and line review |
-| `src/components/settings/two-factor-panel.tsx` | Pending source and line review |
+| `src/components/settings/two-factor-panel.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/settings/updates-panel.tsx` | Pending source and line review |
 | `src/components/settings/webhooks-panel.tsx` | Pending source and line review |
 | `src/components/setup/setup-shell.tsx` | Pending source and line review |
@@ -260,7 +260,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/name-match.ts` | Pending source and line review |
 | `src/lib/organization-settings.ts` | Pending source and line review |
 | `src/lib/part11.ts` | Pending source and line review |
-| `src/lib/password-messages.ts` | Reviewed; translation and compatibility tests pending |
+| `src/lib/password-messages.ts` | pt-BR presentation implemented; focused regression evidence pending; existing API messages retained |
 | `src/lib/pdf-preview-error.ts` | Pending source and line review |
 | `src/lib/pdf-thumbnail.ts` | Pending source and line review |
 | `src/lib/pdfjs-client.ts` | Pending source and line review |
@@ -338,13 +338,13 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/signing-route.ts` | Pending source and line review |
 | `src/lib/signing-steps.ts` | Pending source and line review |
 | `src/lib/signing.ts` | Pending source and line review |
-| `src/lib/signup-policy.ts` | Pending source and line review |
+| `src/lib/signup-policy.ts` | pt-BR presentation implemented; focused regression evidence pending; existing API messages retained |
 | `src/lib/software-update.ts` | Pending source and line review |
 | `src/lib/team-routes.ts` | Pending source and line review |
 | `src/lib/teams.ts` | Pending source and line review |
 | `src/lib/templates.ts` | Pending source and line review |
 | `src/lib/text-truncate.ts` | Pending source and line review |
-| `src/lib/two-factor-view.ts` | Pending source and line review |
+| `src/lib/two-factor-view.ts` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/lib/types/domain.ts` | Pending source and line review |
 | `src/lib/upload-validation.ts` | Pending source and line review |
 | `src/lib/utils/canonical-json.ts` | Pending source and line review |

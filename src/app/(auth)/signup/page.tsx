@@ -4,7 +4,7 @@ import { readPasswordSignInPolicy, readSsoConfig } from "@/lib/auth/sso";
 import { buildBranding } from "@/lib/branding";
 import { canSendEmail } from "@/lib/services/email";
 import { getSettings } from "@/lib/settings";
-import { describeSignupPolicy } from "@/lib/signup-policy";
+import { describeSignupPolicyBr } from "@/lib/signup-policy";
 
 export default async function SignupPage() {
   await redirectIfSignedIn();
@@ -21,7 +21,7 @@ export default async function SignupPage() {
       // Says who can sign up before anyone fills the form in. Nothing to
       // say when anyone can.
       signupRule={
-        settings.signupMode === "open" ? null : describeSignupPolicy(settings)
+        settings.signupMode === "open" ? null : describeSignupPolicyBr(settings)
       }
     />
   );

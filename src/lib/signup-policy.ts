@@ -167,3 +167,22 @@ export function evaluateSignup(
     message: "New accounts are not being accepted.",
   };
 }
+
+/** Portuguese UI description; evaluateSignup retains its existing API wording. */
+export function describeSignupPolicyBr(policy: SignupPolicy): string {
+  if (policy.signupMode === "open") {
+    return "Qualquer pessoa pode criar uma conta.";
+  }
+
+  if (
+    policy.signupMode === "domains" &&
+    policy.allowedEmailDomains.length > 0
+  ) {
+    const domains = new Intl.ListFormat("pt-BR", { type: "disjunction" }).format(
+      policy.allowedEmailDomains.map((domain) => `@${domain}`),
+    );
+    return `É possível criar uma conta com um e-mail de ${domains}.`;
+  }
+
+  return "Novos cadastros não estão disponíveis.";
+}

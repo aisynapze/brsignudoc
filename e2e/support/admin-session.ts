@@ -48,9 +48,9 @@ export async function signInAsAdministrator(page: Page): Promise<string> {
   expect(adminEmail).not.toBe("");
 
   await page.goto("/login");
-  await page.getByLabel("Email").fill(adminEmail);
-  await page.getByLabel("Password").fill(E2E_PASSWORD);
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByLabel("E-mail").fill(adminEmail);
+  await page.getByLabel("Senha").fill(E2E_PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
   return adminEmail;

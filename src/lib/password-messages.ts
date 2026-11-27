@@ -51,3 +51,17 @@ export function describePasswordRefusal(
 
   return null;
 }
+
+/** Localize known messages at the presentation boundary, not in API errors. */
+export function localizePasswordMessage(message: string): string {
+  switch (message) {
+    case PASSWORD_TOO_SHORT_MESSAGE:
+      return `A senha deve ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres`;
+    case PASSWORD_TOO_LONG_MESSAGE:
+      return `A senha deve ter no máximo ${PASSWORD_MAX_LENGTH} caracteres`;
+    case PASSWORD_BREACHED_MESSAGE:
+      return "Escolha uma senha que não tenha aparecido em um vazamento";
+    default:
+      return message;
+  }
+}

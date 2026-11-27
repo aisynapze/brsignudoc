@@ -15,6 +15,13 @@ type PublicLegalFooterProps = {
   linkClassName?: string;
 };
 
+const hostedLabels = {
+  "/terms": { long: "Termos de serviço", short: "Termos" },
+  "/privacy": { long: "Política de privacidade", short: "Privacidade" },
+  "/accessibility": { long: "Declaração de acessibilidade", short: "Acessibilidade" },
+  "/contact": { long: "Contato", short: "Contato" },
+} satisfies Record<(typeof publicFooterLinks)[number]["href"], { long: string; short: string }>;
+
 type FooterLink = {
   external: boolean;
   href: string;
@@ -37,7 +44,7 @@ export function PublicLegalFooter({
     ? publicFooterLinks.map((link) => ({
         external: false,
         href: link.href,
-        label: labelVariant === "long" ? link.longLabel : link.shortLabel,
+        label: hostedLabels[link.href][labelVariant],
       }))
     : [
         ...(branding.termsUrl
@@ -45,7 +52,7 @@ export function PublicLegalFooter({
               {
                 external: true,
                 href: branding.termsUrl,
-                label: labelVariant === "long" ? "Terms of Service" : "Terms",
+                label: labelVariant === "long" ? "Termos de serviço" : "Termos",
               },
             ]
           : []),
@@ -55,12 +62,12 @@ export function PublicLegalFooter({
           ? {
               external: true,
               href: branding.privacyUrl,
-              label: labelVariant === "long" ? "Privacy Policy" : "Privacy",
+              label: labelVariant === "long" ? "Política de privacidade" : "Privacidade",
             }
           : {
               external: false,
               href: "/signer-privacy",
-              label: labelVariant === "long" ? "Privacy notice" : "Privacy",
+              label: labelVariant === "long" ? "Aviso de privacidade" : "Privacidade",
             },
       ];
 
@@ -68,7 +75,7 @@ export function PublicLegalFooter({
   links.push({
     external: false,
     href: PERMITTED_USE_PATH,
-    label: labelVariant === "long" ? "What this is for" : "E-signatures",
+    label: labelVariant === "long" ? "Finalidade das assinaturas" : "Assinaturas eletrônicas",
   });
 
   return (
@@ -81,7 +88,7 @@ export function PublicLegalFooter({
 
           {links.length > 0 ? (
             <nav
-              aria-label="Footer"
+              aria-label="Rodapé"
               className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
             >
               {links.map((link) =>
@@ -115,7 +122,7 @@ export function PublicLegalFooter({
               rel="noreferrer"
               target="_blank"
             >
-              Powered by {SIGNUDOC_NAME}
+              Com tecnologia {SIGNUDOC_NAME}
             </a>
           )}
         </div>

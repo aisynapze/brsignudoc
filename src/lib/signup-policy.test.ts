@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   describeSignupPolicy,
+  describeSignupPolicyBr,
   evaluateSignup,
   getEmailDomain,
   normalizeEmailDomain,
@@ -119,5 +120,27 @@ test("the rule is described in one sentence", () => {
   assert.equal(
     describeSignupPolicy({ allowedEmailDomains: [], signupMode: "closed" }),
     "New accounts are not being accepted.",
+  );
+});
+
+test("Portuguese signup policy preserves the underlying API refusal", () => {
+  const policy = {
+    allowedEmailDomains: ["acme.com", "acme.co.uk"],
+    signupMode: "domains" as const,
+  };
+
+  assert.equal(
+    describeSignupPolicyBr(policy),
+    "É possível criar uma conta com um e-mail de @acme.com ou @acme.co.uk.",
+  );
+  assert.deepEqual(evaluateSignup("jane@outside.com", policy), {
+    allowed: false,
+    code: "signup_domain_not_allowed",
+    message:
+      "Accounts can be created with an email address at @acme.com or @acme.co.uk.",
+  });
+  assert.equal(
+    describeSignupPolicyBr({ allowedEmailDomains: [], signupMode: "closed" }),
+    "Novos cadastros não estão disponíveis.",
   );
 });

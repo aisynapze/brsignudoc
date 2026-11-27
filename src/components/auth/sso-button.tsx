@@ -16,18 +16,18 @@ export function describeSsoError(code: string): string {
   switch (code) {
     case "signup_closed":
     case "signup_domain_not_allowed":
-      return "That address does not have an account here, and this site's sign-up rule does not let it make one. Ask an administrator.";
+      return "Esse endereço não tem uma conta e a regra de cadastro não permite criá-la. Fale com um administrador.";
     case "access_denied":
-      return "Sign-in was cancelled.";
+      return "A entrada foi cancelada.";
     case "email_not_found":
-      return "Your identity provider did not share an email address, so you could not be signed in. Ask your IT team to include the email claim.";
+      return "Seu provedor de identidade não informou um e-mail. Peça à equipe de TI para incluir o atributo de e-mail.";
     case "unable_to_link_account":
     case "email_not_verified":
-      return "An account with this address already exists and its address is not confirmed yet. Sign in with your password once, or ask an administrator.";
+      return "Já existe uma conta com esse endereço, mas o e-mail ainda não foi confirmado. Entre com sua senha ou fale com um administrador.";
     case "account_already_linked_to_different_user":
-      return "This sign-in is already tied to a different account here. Ask an administrator.";
+      return "Este acesso já está vinculado a outra conta. Fale com um administrador.";
     default:
-      return "Single sign-on did not finish. Please try again.";
+      return "Não foi possível concluir o acesso único (SSO). Tente novamente.";
   }
 }
 
@@ -88,7 +88,7 @@ export function SsoButton({
       type="button"
       variant={variant}
     >
-      {label ?? `Continue with ${sso.name}`}
+      {label ?? `Continuar com ${sso.name}`}
     </ShellButton>
   );
 }

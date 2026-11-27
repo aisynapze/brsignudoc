@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   describePasswordRefusal,
+  localizePasswordMessage,
   newPasswordLengthError,
   PASSWORD_BREACHED_MESSAGE,
   PASSWORD_TOO_LONG_MESSAGE,
@@ -61,4 +62,24 @@ test("Better Auth's password refusals get their own messages", () => {
     null,
   );
   assert.equal(describePasswordRefusal(null), null);
+});
+
+test("Portuguese UI password messages preserve upstream classification and limits", () => {
+  assert.equal(
+    localizePasswordMessage(PASSWORD_TOO_SHORT_MESSAGE),
+    "A senha deve ter pelo menos 15 caracteres",
+  );
+  assert.equal(
+    localizePasswordMessage(PASSWORD_TOO_LONG_MESSAGE),
+    "A senha deve ter no máximo 128 caracteres",
+  );
+  assert.equal(
+    localizePasswordMessage(PASSWORD_BREACHED_MESSAGE),
+    "Escolha uma senha que não tenha aparecido em um vazamento",
+  );
+  assert.equal(localizePasswordMessage("Outro erro"), "Outro erro");
+  assert.equal(
+    describePasswordRefusal({ code: "PASSWORD_TOO_LONG" }),
+    "Password must be at most 128 characters",
+  );
 });

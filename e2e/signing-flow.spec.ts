@@ -285,10 +285,10 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       const footer = page.getByRole("contentinfo");
 
       await expect(
-        footer.getByRole("link", { exact: true, name: "Privacy" }),
+        footer.getByRole("link", { exact: true, name: "Privacidade" }),
       ).toHaveAttribute("href", "/signer-privacy");
 
-      for (const hostedOnly of ["Terms", "Accessibility", "Contact"]) {
+      for (const hostedOnly of ["Termos", "Acessibilidade", "Contato"]) {
         await expect(
           footer.getByRole("link", { exact: true, name: hostedOnly }),
         ).toHaveCount(0);
@@ -297,7 +297,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       // The product's own link goes to its repository. There is no site
       // run by the project to send anyone to.
       await expect(
-        footer.getByRole("link", { name: "Powered by SignuDoc" }),
+        footer.getByRole("link", { name: "Com tecnologia SignuDoc" }),
       ).toHaveAttribute("href", "https://github.com/NYLLON-SOFTWARE/SignuDoc");
     }
 
@@ -311,26 +311,26 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
   await test.step("an address outside the organization cannot sign up", async () => {
     await page.goto("/signup");
     await expect(page).toHaveTitle(ORGANIZATION_NAME);
-    await page.getByLabel("Full name").fill("Olive Outsider");
-    await page.getByLabel("Email").fill(outsiderEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Sign up" }).click();
+    await page.getByLabel("Nome completo").fill("Olive Outsider");
+    await page.getByLabel("E-mail").fill(outsiderEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Criar conta" }).click();
     await expect(
       page.getByRole("alert").filter({
         hasText:
-          "Accounts can be created with an email address at @example.com.",
+          "É possível criar uma conta com um e-mail de @example.com.",
       }),
     ).toBeVisible();
   });
 
   await test.step("sign up and verify the email address", async () => {
     await page.goto("/signup");
-    await page.getByLabel("Full name").fill("Sam Sender");
-    await page.getByLabel("Email").fill(senderEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Sign up" }).click();
+    await page.getByLabel("Nome completo").fill("Sam Sender");
+    await page.getByLabel("E-mail").fill(senderEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Criar conta" }).click();
     await expect(
-      page.getByText("Check your email to verify your sender account."),
+      page.getByText("Confira seu e-mail para confirmar sua conta."),
     ).toBeVisible();
 
     const verificationEmail = await waitForEmail({
@@ -350,9 +350,11 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
   });
 
   await test.step("log in", async () => {
-    await page.getByLabel("Email").fill(senderEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+    await expect(page.getByRole("heading", { name: "Boas-vindas" })).toBeVisible();
+    await page.getByLabel("E-mail").fill(senderEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(
       page.getByRole("heading", { name: "No documents yet" }),
@@ -400,7 +402,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
 
     await stalePage.goto("/login");
     await expect(
-      stalePage.getByRole("button", { name: "Log in" }),
+      stalePage.getByRole("button", { name: "Entrar" }),
     ).toBeVisible();
     await staleContext.close();
   });
@@ -838,9 +840,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     const wrongAccountPage = await wrongAccountContext.newPage();
 
     await wrongAccountPage.goto("/login");
-    await wrongAccountPage.getByLabel("Email").fill(senderEmail);
-    await wrongAccountPage.getByLabel("Password").fill(PASSWORD);
-    await wrongAccountPage.getByRole("button", { name: "Log in" }).click();
+    await wrongAccountPage.getByLabel("E-mail").fill(senderEmail);
+    await wrongAccountPage.getByLabel("Senha").fill(PASSWORD);
+    await wrongAccountPage.getByRole("button", { name: "Entrar" }).click();
     await expect(wrongAccountPage).toHaveURL(/\/dashboard$/);
     await wrongAccountPage.goto("/setup");
     // The settings went with the administrator, the support address among
@@ -851,7 +853,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       .click();
     await expect(wrongAccountPage).toHaveURL(/\/login$/);
     await expect(
-      wrongAccountPage.getByRole("button", { name: "Log in" }),
+      wrongAccountPage.getByRole("button", { name: "Entrar" }),
     ).toBeVisible();
     await wrongAccountContext.close();
 
@@ -917,9 +919,9 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
 
   await test.step("the administrator turns Part 11 mode on", async () => {
     await page.goto("/login");
-    await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByLabel("E-mail").fill(adminEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/settings");
     await page.getByRole("button", { name: "Turn on Part 11 mode" }).click();
@@ -942,10 +944,10 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
     const signerPage = await signerContext.newPage();
 
     await signerPage.goto("/signup");
-    await signerPage.getByLabel("Full name").fill(signerName);
-    await signerPage.getByLabel("Email").fill(signerEmail);
-    await signerPage.getByLabel("Password").fill(PASSWORD);
-    await signerPage.getByRole("button", { name: "Sign up" }).click();
+    await signerPage.getByLabel("Nome completo").fill(signerName);
+    await signerPage.getByLabel("E-mail").fill(signerEmail);
+    await signerPage.getByLabel("Senha").fill(PASSWORD);
+    await signerPage.getByRole("button", { name: "Criar conta" }).click();
 
     const verificationEmail = await waitForEmail({
       template: "email_verification",
@@ -1169,9 +1171,9 @@ test("a signer signs with a qualified signature in their own name, through the s
     const pdfPath = await writeSamplePdf(testInfo.outputPath("supply.pdf"));
 
     await page.goto("/login");
-    await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByLabel("E-mail").fill(adminEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await page.goto("/envelopes/new");
@@ -1316,9 +1318,9 @@ test("a signer who declines is told the decline was recorded, not that the link 
     const pdfPath = await writeSamplePdf(testInfo.outputPath("terms.pdf"));
 
     await page.goto("/login");
-    await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByLabel("E-mail").fill(adminEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await page.goto("/envelopes/new");
@@ -1593,9 +1595,9 @@ test("a long Text answer keeps the signing page within the window", async ({
     const pdfPath = await writeSamplePdf(testInfo.outputPath("form.pdf"));
 
     await page.goto("/login");
-    await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByLabel("E-mail").fill(adminEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await page.goto("/envelopes/new");
@@ -1717,9 +1719,9 @@ test("with local disk storage a PDF just under 20 MB uploads, and a larger reque
   expect(adminEmail).not.toBe("");
 
   await page.goto("/login");
-  await page.getByLabel("Email").fill(adminEmail);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByLabel("E-mail").fill(adminEmail);
+  await page.getByLabel("Senha").fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
   await test.step("a 19 MB PDF, over Next.js's 10 MB default, makes a draft", async () => {
@@ -1788,9 +1790,9 @@ test("an administrator makes an API key and a webhook, an app sends and download
 
   await test.step("the key is made in Settings and shown once", async () => {
     await page.goto("/login");
-    await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByLabel("E-mail").fill(adminEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/settings");
     await page.getByPlaceholder("For example: Billing app").fill("Billing app");
@@ -2124,9 +2126,9 @@ test("an app shows the signing page in its own site, only on a site an administr
 
   await test.step("an administrator makes a key and allows the app's site", async () => {
     await page.goto("/login");
-    await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByLabel("E-mail").fill(adminEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/settings");
     await page.getByPlaceholder("For example: Billing app").fill("Portal");
@@ -2394,9 +2396,9 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
 
   await test.step("requiring it is refused until the administrator uses it", async () => {
     await page.goto("/login");
-    await page.getByLabel("Email").fill(adminEmail);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await page.getByLabel("E-mail").fill(adminEmail);
+    await page.getByLabel("Senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/settings");
     await page
@@ -2408,17 +2410,17 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
   });
 
   await test.step("the administrator sets up an authenticator app", async () => {
-    await page.getByRole("button", { name: "Set up two-step sign-in" }).click();
-    await page.getByLabel("Your password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Configurar verificação em duas etapas" }).click();
+    await page.getByLabel("Sua senha").fill(PASSWORD);
+    await page.getByRole("button", { name: "Continuar" }).click();
     await expect(
-      page.getByRole("img", { name: "QR code for your authenticator app" }),
+      page.getByRole("img", { name: "Código QR para o aplicativo autenticador" }),
     ).toBeVisible();
 
     key = (await page.getByTestId("totp-secret").textContent()) ?? "";
     backupCode =
       (await page
-        .getByRole("list", { name: "Backup codes" })
+        .getByRole("list", { name: "Códigos de recuperação" })
         .getByRole("listitem")
         .first()
         .textContent()) ?? "";
@@ -2426,12 +2428,12 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
     expect(key.replace(/\s/g, "")).toMatch(/^[A-Z2-7]+$/);
     expect(backupCode).not.toBe("");
 
-    await page.getByLabel("6-digit code").fill(totpCode(key));
+    await page.getByLabel("Código de 6 dígitos").fill(totpCode(key));
     await page
-      .getByRole("button", { name: "Turn on two-step sign-in" })
+      .getByRole("button", { name: "Ativar verificação em duas etapas" })
       .click();
     await expect(
-      page.getByRole("button", { name: "Make new backup codes" }),
+      page.getByRole("button", { name: "Gerar novos códigos de recuperação" }),
     ).toBeVisible();
   });
 
@@ -2451,17 +2453,17 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
     const adminPage = await context.newPage();
 
     await adminPage.goto("/login");
-    await adminPage.getByLabel("Email").fill(adminEmail);
-    await adminPage.getByLabel("Password").fill(PASSWORD);
-    await adminPage.getByRole("button", { name: "Log in" }).click();
+    await adminPage.getByLabel("E-mail").fill(adminEmail);
+    await adminPage.getByLabel("Senha").fill(PASSWORD);
+    await adminPage.getByRole("button", { name: "Entrar" }).click();
     await expect(
-      adminPage.getByRole("heading", { name: "Enter your code" }),
+      adminPage.getByRole("heading", { name: "Informe seu código" }),
     ).toBeVisible();
     await adminPage
-      .getByRole("button", { name: "Lost your phone? Use a backup code" })
+      .getByRole("button", { name: "Perdeu o celular? Use um código de recuperação" })
       .click();
-    await adminPage.getByLabel("Backup code").fill(backupCode);
-    await adminPage.getByRole("button", { name: "Continue" }).click();
+    await adminPage.getByLabel("Código de recuperação").fill(backupCode);
+    await adminPage.getByRole("button", { name: "Continuar" }).click();
     await expect(adminPage).toHaveURL(/\/dashboard$/);
     await context.close();
   });
@@ -2475,12 +2477,14 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
     const memberPage = await context.newPage();
 
     await memberPage.goto("/login");
-    await memberPage.getByLabel("Email").fill(memberEmail);
-    await memberPage.getByLabel("Password").fill(PASSWORD);
-    await memberPage.getByRole("button", { name: "Log in" }).click();
+    await memberPage.getByLabel("E-mail").fill(memberEmail);
+    await memberPage.getByLabel("Senha").fill(PASSWORD);
+    await memberPage.getByRole("button", { name: "Entrar" }).click();
     await expect(memberPage).toHaveURL(/\/two-step-setup$/);
     await expect(
-      memberPage.getByRole("heading", { name: "Set up two-step sign-in" }),
+      memberPage.getByRole("heading", {
+        name: "Configure a verificação em duas etapas",
+      }),
     ).toBeVisible();
 
     // The API refuses too, not only the pages.

@@ -19,7 +19,7 @@ export type TwoFactorPanelView =
       canManage: false;
       description: string;
       mode: "sso-only";
-      statusLabel: "Managed by identity provider";
+      statusLabel: "Gerenciada pelo provedor de identidade";
       statusTone: "neutral";
     }
   | {
@@ -27,7 +27,7 @@ export type TwoFactorPanelView =
       canManage: true;
       description: string;
       mode: "password";
-      statusLabel: "Off" | "On";
+      statusLabel: "Desativada" | "Ativada";
       statusTone: "neutral" | "success";
     };
 
@@ -62,15 +62,15 @@ export function describeTwoFactorPanel({
   if (!hasPassword) {
     const providerQualifier = formatSsoProviderQualifier(ssoProviderName);
     const requirementNote = required
-      ? " The organization's two-step sign-in requirement applies only to accounts with a password, so it does not apply to this account."
+      ? " A exigência da organização vale apenas para contas com senha, portanto não se aplica a esta conta."
       : "";
 
     return {
       canDisable: false,
       canManage: false,
-      description: `This account signs in with single sign-on${providerQualifier} and has no ${productName} password. Two-step sign-in is managed by your identity provider instead of here.${requirementNote}`,
+      description: `Esta conta usa acesso único (SSO)${providerQualifier} e não possui senha no ${productName}. A verificação em duas etapas é gerenciada pelo seu provedor de identidade.${requirementNote}`,
       mode: "sso-only",
-      statusLabel: "Managed by identity provider",
+      statusLabel: "Gerenciada pelo provedor de identidade",
       statusTone: "neutral",
     };
   }
@@ -78,9 +78,9 @@ export function describeTwoFactorPanel({
   return {
     canDisable: enabled && !required,
     canManage: true,
-    description: `After your password, ${productName} asks for a 6-digit code from an authenticator app on your phone, such as 1Password, Google Authenticator or Microsoft Authenticator. Someone who learns your password still cannot sign in.${required ? " Your organization requires it." : ""}`,
+    description: `Após a senha, o ${productName} solicita um código de 6 dígitos de um aplicativo autenticador no celular, como 1Password, Google Authenticator ou Microsoft Authenticator. Conhecer apenas a senha não basta para entrar.${required ? " Sua organização exige essa verificação." : ""}`,
     mode: "password",
-    statusLabel: enabled ? "On" : "Off",
+    statusLabel: enabled ? "Ativada" : "Desativada",
     statusTone: enabled ? "success" : "neutral",
   };
 }
