@@ -274,7 +274,7 @@ type NoticeTarget = {
 };
 
 function greeting(target: NoticeTarget): string {
-  return `Hello ${target.ownerName?.trim() || target.ownerEmail},`;
+  return `Olá, ${target.ownerName?.trim() || target.ownerEmail},`;
 }
 
 /**
@@ -301,14 +301,14 @@ async function sendDeletionNotice(
 
   await emailService.send(
     {
-      subject: `"${target.title}" will be deleted on ${formatDay(deleteOn)}`,
+      subject: `"${target.title}" será excluído em ${formatDay(deleteOn)}`,
       template: "deletion_notice",
       textBody: [
         greeting(target),
         "",
-        `An administrator of your organization (${target.requestedByEmail}) has scheduled "${target.title}" and its audit trail to be deleted on or after ${formatDay(deleteOn)}.`,
+        `Um administrador da organização (${target.requestedByEmail}) agendou a exclusão de "${target.title}" e de sua trilha de auditoria a partir de ${formatDay(deleteOn)}.`,
         "",
-        "Download the signed PDF and the certificate before then if you need to keep them. If this is a mistake, ask an administrator: they can cancel it until that day.",
+        "Baixe o PDF assinado e o certificado antes dessa data, caso precise guardá-los. Se houver um engano, solicite o cancelamento a um administrador antes dessa data.",
         ...(link ? ["", link] : []),
       ].join("\n"),
       to: target.ownerEmail,
@@ -341,12 +341,12 @@ async function sendCancellationNotice(
 
   await emailService.send(
     {
-      subject: `"${target.title}" will not be deleted`,
+      subject: `"${target.title}" não será excluído`,
       template: "deletion_notice",
       textBody: [
         greeting(target),
         "",
-        `An administrator of your organization (${target.cancelledByEmail}) has cancelled the deletion of "${target.title}". It stays as it is.`,
+        `Um administrador da organização (${target.cancelledByEmail}) cancelou a exclusão de "${target.title}". O documento permanece inalterado.`,
         ...(link ? ["", link] : []),
       ].join("\n"),
       to: target.ownerEmail,

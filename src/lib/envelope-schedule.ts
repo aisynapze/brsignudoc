@@ -4,7 +4,7 @@ import {
   queryOne,
   withTransaction,
 } from "./db/connection.ts";
-import { formatDeadline } from "./envelope-deadline.ts";
+import { formatBrUtcTimestamp } from "./locale.ts";
 import { sendAutomaticEnvelopeReminder } from "./reminders.ts";
 import { recordAuditEvent } from "./services/audit.ts";
 import { createEmailService, type EmailService } from "./services/email.ts";
@@ -172,18 +172,18 @@ function buildExpiryNotice(envelope: ExpiredEnvelopeRow) {
   const appUrl = resolveAppUrl();
   const link = appUrl ? `${appUrl}/envelopes/${envelope.id}` : null;
   const waitingOn = envelope.waitingOn
-    ? ` It was still waiting on ${envelope.waitingOn}.`
+    ? ` Ainda aguardava ${envelope.waitingOn}.`
     : "";
 
   return {
-    subject: `"${envelope.title}" expired before everyone signed`,
+    subject: `"${envelope.title}" expirou antes de todos assinarem`,
     template: "expiry_notice" as const,
     textBody: [
-      `Hello ${envelope.ownerName?.trim() || envelope.ownerEmail},`,
+      `Olá, ${envelope.ownerName?.trim() || envelope.ownerEmail},`,
       "",
-      `The deadline for "${envelope.title}" passed on ${formatDeadline(envelope.expiresAt)}.${waitingOn} Nobody can sign it now.`,
+      `O prazo de "${envelope.title}" terminou em ${formatBrUtcTimestamp(envelope.expiresAt)}.${waitingOn} Não é mais possível assinar.`,
       "",
-      "To give signers more time, open the envelope and set a new deadline. The signing link that was already sent will work again. If the document is no longer needed, void it.",
+      "Para dar mais tempo aos signatários, abra o envelope e defina um novo prazo. O link já enviado voltará a funcionar. Se o documento não for mais necessário, cancele-o.",
       ...(link ? ["", link] : []),
     ].join("\n"),
     to: envelope.ownerEmail,

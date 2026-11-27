@@ -204,7 +204,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/ui/toggle.tsx` | Pending source and line review |
 | `src/components/ui/tooltip.tsx` | Pending source and line review |
 | `src/components/verify/verify-form.tsx` | pt-BR presentation implemented; regression evidence pending |
-| `src/lib/account.ts` | Pending source and line review |
+| `src/lib/account.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/api-keys.ts` | Pending source and line review |
 | `src/lib/api/body.ts` | Pending source and line review |
 | `src/lib/api/envelope-view.ts` | Pending source and line review |
@@ -220,7 +220,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/auth/better-auth.config.ts` | Pending source and line review |
 | `src/lib/auth/client.ts` | Pending source and line review |
 | `src/lib/auth/route-session.ts` | Pending source and line review |
-| `src/lib/auth/server.ts` | Pending source and line review |
+| `src/lib/auth/server.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/auth/setup-context.ts` | Pending source and line review |
 | `src/lib/auth/sign-in-events.ts` | Pending source and line review |
 | `src/lib/auth/sso.ts` | Pending source and line review |
@@ -233,23 +233,23 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/certificate-cleanup.ts` | Pending source and line review |
 | `src/lib/cn.ts` | Pending source and line review |
 | `src/lib/consent-disclosure-notice.ts` | Pending source and line review |
-| `src/lib/contact.ts` | Pending source and line review |
+| `src/lib/contact.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/db/connection.ts` | Pending source and line review |
 | `src/lib/db/test-database.ts` | Pending source and line review |
-| `src/lib/download-renewal.ts` | Pending source and line review |
+| `src/lib/download-renewal.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/download-response.ts` | Pending source and line review |
 | `src/lib/downloads.ts` | Pending source and line review |
 | `src/lib/draft-pdf-cache.ts` | Pending source and line review |
 | `src/lib/electronic-records-disclosure.ts` | Historical/versioned content: M2 only |
 | `src/lib/email-status.ts` | Pending source and line review |
-| `src/lib/email-test.ts` | Pending source and line review |
+| `src/lib/email-test.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/embed-origin.ts` | Pending source and line review |
 | `src/lib/embedding.ts` | Pending source and line review |
 | `src/lib/envelope-access.ts` | Pending source and line review |
 | `src/lib/envelope-deadline.ts` | Pending source and line review |
-| `src/lib/envelope-deletion.ts` | Pending source and line review |
-| `src/lib/envelope-schedule.ts` | Pending source and line review |
-| `src/lib/envelopes.ts` | Dashboard and detail view models localized; other review, email and API error output pending; stored audit metadata unchanged |
+| `src/lib/envelope-deletion.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
+| `src/lib/envelope-schedule.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
+| `src/lib/envelopes.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/field-choices.ts` | Pending source and line review |
 | `src/lib/hooks/use-mobile.ts` | Pending source and line review |
 | `src/lib/hosted-pages.ts` | Pending source and line review |
@@ -259,7 +259,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/locale.ts` | pt-BR presentation implemented; regression evidence pending |
 | `src/lib/name-match.ts` | Pending source and line review |
 | `src/lib/organization-settings.ts` | Pending source and line review |
-| `src/lib/part11.ts` | Pending source and line review |
+| `src/lib/part11.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/password-messages.ts` | pt-BR presentation implemented; focused regression evidence pending; existing API messages retained |
 | `src/lib/pdf-preview-error.ts` | Pending source and line review |
 | `src/lib/pdf-thumbnail.ts` | Pending source and line review |
@@ -269,9 +269,9 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/prepare-shortcuts.ts` | Pending source and line review |
 | `src/lib/provider-signing.ts` | Pending source and line review |
 | `src/lib/public-contact.ts` | Pending source and line review |
-| `src/lib/reminders.ts` | Pending source and line review |
+| `src/lib/reminders.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/retention-job.ts` | Pending source and line review |
-| `src/lib/retention.ts` | Pending source and line review |
+| `src/lib/retention.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/schemas/auth.ts` | Pending source and line review |
 | `src/lib/schemas/bulk-send.ts` | Pending source and line review |
 | `src/lib/schemas/common.ts` | Pending source and line review |
@@ -296,7 +296,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/services/document-import.ts` | Pending source and line review |
 | `src/lib/services/downloads.ts` | Pending source and line review |
 | `src/lib/services/email-addresses.ts` | Pending source and line review |
-| `src/lib/services/email-legal-footer.ts` | Pending source and line review |
+| `src/lib/services/email-legal-footer.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/services/email.ts` | Pending source and line review |
 | `src/lib/services/opaque-tokens.ts` | Pending source and line review |
 | `src/lib/services/pdf-finalize.ts` | Pending source and line review |
@@ -313,7 +313,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/services/seal-identity.ts` | Pending source and line review |
 | `src/lib/services/service-config.ts` | Pending source and line review |
 | `src/lib/services/signer-cms.ts` | Pending source and line review |
-| `src/lib/services/signing-invitation-email.ts` | Pending source and line review |
+| `src/lib/services/signing-invitation-email.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/services/signing-links.ts` | Pending source and line review |
 | `src/lib/services/signing-provider-test-support.ts` | Pending source and line review |
 | `src/lib/services/signing-providers.ts` | Pending source and line review |
@@ -337,7 +337,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/signer-limit.ts` | Pending source and line review |
 | `src/lib/signing-route.ts` | Pending source and line review |
 | `src/lib/signing-steps.ts` | Pending source and line review |
-| `src/lib/signing.ts` | Pending source and line review |
+| `src/lib/signing.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/signup-policy.ts` | pt-BR presentation implemented; focused regression evidence pending; existing API messages retained |
 | `src/lib/software-update.ts` | Pending source and line review |
 | `src/lib/team-routes.ts` | Pending source and line review |

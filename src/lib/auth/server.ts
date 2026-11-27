@@ -105,18 +105,18 @@ function buildEmailVerificationMessage(input: {
 }) {
   const { productName } = input.branding;
   const textBody = [
-    `Hi ${input.name},`,
+    `Olá, ${input.name},`,
     "",
-    `Verify your email address to finish setting up your ${productName} sender account:`,
+    `Confirme seu e-mail para concluir a configuração da conta no ${productName}:`,
     input.url,
     "",
-    "If you didn't request this, you can ignore this email.",
+    "Se não fez esta solicitação, ignore este e-mail.",
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.name)},</p>`,
-    `<p>Verify your email address to finish setting up your ${escapeHtml(productName)} sender account.</p>`,
-    `<p><a href="${escapeHtml(input.url)}">Verify your email</a></p>`,
-    "<p>If you didn't request this, you can ignore this email.</p>",
+    `<p>Olá, ${escapeHtml(input.name)},</p>`,
+    `<p>Confirme seu e-mail para concluir a configuração da conta no ${escapeHtml(productName)}.</p>`,
+    `<p><a href="${escapeHtml(input.url)}">Confirmar e-mail</a></p>`,
+    "<p>Se não fez esta solicitação, ignore este e-mail.</p>",
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
     {
@@ -128,7 +128,7 @@ function buildEmailVerificationMessage(input: {
 
   return {
     htmlBody: legalFooter.htmlBody,
-    subject: `Verify your ${productName} email`,
+    subject: `Confirme seu e-mail no ${productName}`,
     template: "email_verification" as const,
     textBody: legalFooter.textBody,
   };
@@ -142,18 +142,18 @@ function buildChangeEmailConfirmationMessage(input: {
 }) {
   const { productName } = input.branding;
   const textBody = [
-    `Hi ${input.name},`,
+    `Olá, ${input.name},`,
     "",
-    `Confirm that you want to change your ${productName} sender email to ${input.newEmail}:`,
+    `Confirme a alteração do e-mail da sua conta no ${productName} para ${input.newEmail}:`,
     input.url,
     "",
-    "If you didn't request this, you can ignore this email.",
+    "Se não fez esta solicitação, ignore este e-mail.",
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.name)},</p>`,
-    `<p>Confirm that you want to change your ${escapeHtml(productName)} sender email to ${escapeHtml(input.newEmail)}.</p>`,
-    `<p><a href="${escapeHtml(input.url)}">Confirm this email change</a></p>`,
-    "<p>If you didn't request this, you can ignore this email.</p>",
+    `<p>Olá, ${escapeHtml(input.name)},</p>`,
+    `<p>Confirme a alteração do e-mail da sua conta no ${escapeHtml(productName)} para ${escapeHtml(input.newEmail)}.</p>`,
+    `<p><a href="${escapeHtml(input.url)}">Confirmar alteração de e-mail</a></p>`,
+    "<p>Se não fez esta solicitação, ignore este e-mail.</p>",
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
     {
@@ -165,7 +165,7 @@ function buildChangeEmailConfirmationMessage(input: {
 
   return {
     htmlBody: legalFooter.htmlBody,
-    subject: `Confirm your ${productName} email change`,
+    subject: `Confirme a alteração de e-mail no ${productName}`,
     template: "change_email_confirmation" as const,
     textBody: legalFooter.textBody,
   };
@@ -178,18 +178,18 @@ function buildPasswordResetMessage(input: {
 }) {
   const { productName } = input.branding;
   const textBody = [
-    `Hi ${input.name},`,
+    `Olá, ${input.name},`,
     "",
-    `Use the link below to reset your ${productName} password:`,
+    `Use o link abaixo para redefinir sua senha no ${productName}:`,
     input.url,
     "",
-    "If you didn't request this reset, you can ignore this email.",
+    "Se não solicitou esta redefinição, ignore este e-mail.",
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.name)},</p>`,
-    `<p>Use the link below to reset your ${escapeHtml(productName)} password.</p>`,
-    `<p><a href="${escapeHtml(input.url)}">Reset your password</a></p>`,
-    "<p>If you didn't request this reset, you can ignore this email.</p>",
+    `<p>Olá, ${escapeHtml(input.name)},</p>`,
+    `<p>Use o link abaixo para redefinir sua senha no ${escapeHtml(productName)}.</p>`,
+    `<p><a href="${escapeHtml(input.url)}">Redefinir senha</a></p>`,
+    "<p>Se não solicitou esta redefinição, ignore este e-mail.</p>",
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
     {
@@ -201,7 +201,7 @@ function buildPasswordResetMessage(input: {
 
   return {
     htmlBody: legalFooter.htmlBody,
-    subject: `Reset your ${productName} password`,
+    subject: `Redefina sua senha no ${productName}`,
     template: "password_reset" as const,
     textBody: legalFooter.textBody,
   };

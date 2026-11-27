@@ -1696,19 +1696,19 @@ function buildVoidNotificationEmail(input: {
   /** The signer had already signed, so the document they signed won't be completed. */
   signerSigned?: boolean;
 }) {
-  const subject = `"${input.envelopeTitle}" was voided by ${input.senderName}`;
+  const subject = `"${input.envelopeTitle}" foi cancelado por ${input.senderName}`;
   const outcome = input.signerSigned
-    ? "The signing process has been canceled, so the document you signed will not be completed. No further action is needed."
-    : "The signing process has been canceled. No further action is needed.";
+    ? "O processo de assinatura foi cancelado. O documento que você assinou não será concluído. Nenhuma outra ação é necessária."
+    : "O processo de assinatura foi cancelado. Nenhuma outra ação é necessária.";
   const textBody = [
-    `Hi ${input.signerName},`,
+    `Olá, ${input.signerName},`,
     "",
-    `${input.senderName} voided "${input.envelopeTitle}" in ${input.branding.productName}.`,
+    `${input.senderName} cancelou "${input.envelopeTitle}" no ${input.branding.productName}.`,
     outcome,
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.signerName)},</p>`,
-    `<p>${escapeHtml(input.senderName)} voided &ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; in ${escapeHtml(input.branding.productName)}.</p>`,
+    `<p>Olá, ${escapeHtml(input.signerName)},</p>`,
+    `<p>${escapeHtml(input.senderName)} cancelou &ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; no ${escapeHtml(input.branding.productName)}.</p>`,
     `<p>${escapeHtml(outcome)}</p>`,
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
@@ -1729,6 +1729,47 @@ function buildVoidNotificationEmail(input: {
 }
 
 
+function providerName(id: string | null | undefined): string | null {
+  if (!id) {
+    return null;
+  }
+
+  return (
+    signingProviderById(id as SigningProviderId)?.name ??
+    (id === "eideasy" ? "eID Easy" : id)
+  );
+}
+
+function describeSignatureType(envelope: EnvelopeRecord): string | null {
+  const level = envelope.signatureLevel;
+
+  if (!level || level === "simple") {
+    return null;
+  }
+
+  const name = level === "advanced" ? "Assinaturas eletrônicas avançadas" : "Assinaturas eletrônicas qualificadas";
+  const through = providerName(envelope.signatureProvider);
+
+  return `${name}${through ? ` via ${through}` : ""} (provedor legado)`;
+}
+
+/** "with a qualified electronic signature through eID Easy", or null. */
+function describeProviderSignature(metadata: unknown): string | null {
+  if (typeof metadata !== "object" || metadata === null) {
+    return null;
+  }
+
+  const signature = (metadata as { providerSignature?: unknown })
+    .providerSignature;
+
+  if (typeof signature !== "object" || signature === null) {
+    return null;
+  }
+
+  const { level, provider } = signature as {
+    level?: unknown;
+    provider?: unknown;
+  };
 
   if (level !== "advanced" && level !== "qualified") {
     return null;

@@ -200,11 +200,11 @@ test("voiding emails the current signer and those who already signed, not those 
   assert.equal(noticesTo(notices, waitingSigner.email).length, 0);
   assert.match(
     noticesTo(notices, signedSigner.email)[0]?.text ?? "",
-    /the document you signed will not be completed/,
+    /O documento que você assinou não será concluído/,
   );
   assert.doesNotMatch(
     noticesTo(notices, currentSigner.email)[0]?.text ?? "",
-    /the document you signed/,
+    /O documento que você assinou/,
   );
 
   const auditEvents = await listAuditEventsForEnvelope(

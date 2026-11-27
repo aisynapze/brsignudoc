@@ -532,17 +532,17 @@ async function alertAdministrators(
       .catch(() => SIGNUDOC_NAME);
     const service = emailService ?? createEmailService();
     const textBody = [
-      `${person.name} <${person.email}> gave the wrong password ${MAX_SIGNING_PASSWORD_ATTEMPTS} times in a row while signing on ${productName}.`,
+      `${person.name} <${person.email}> informou a senha incorreta ${MAX_SIGNING_PASSWORD_ATTEMPTS} vezes consecutivas durante a assinatura no ${productName}.`,
       "",
-      "Their account can no longer sign until an administrator unlocks it under Settings, People.",
-      "If this was not them, someone may be trying to sign in their name. Check with them before unlocking.",
+      "A conta não poderá assinar até que um administrador a desbloqueie em Configurações, Pessoas.",
+      "Se não foi a própria pessoa, alguém pode estar tentando assinar em seu nome. Confirme com ela antes de desbloquear.",
     ].join("\n");
 
     // One failed delivery must not keep the alert from the others.
     for (const admin of admins) {
       try {
         await service.send({
-          subject: `Signing locked for ${person.name}`,
+          subject: `Assinatura bloqueada para ${person.name}`,
           template: "signing_lock_alert",
           textBody,
           to: admin.email,

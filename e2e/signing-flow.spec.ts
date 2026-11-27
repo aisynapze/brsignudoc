@@ -166,10 +166,10 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       to: adminEmail,
     });
 
-    expect(testEmail.subject).toBe(`Test email from ${ORGANIZATION_NAME}`);
+    expect(testEmail.subject).toBe(`E-mail de teste do ${ORGANIZATION_NAME}`);
     // Replies and questions go to the address given at setup.
     expect(testEmail.replyTo).toBe(supportEmail);
-    expect(testEmail.text).toContain(`Questions? Contact ${supportEmail}.`);
+    expect(testEmail.text).toContain(`Dúvidas? Entre em contato: ${supportEmail}.`);
 
     // The organization puts its own logo and color on the site. The logo
     // is saved the moment it is chosen, the color with the form.
@@ -340,7 +340,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
 
     // Emails carry the organization's name, not the product's.
     expect(verificationEmail.text).toContain(
-      `Sent by ${ORGANIZATION_NAME} using SignuDoc.`,
+      `Enviado por ${ORGANIZATION_NAME} com SignuDoc.`,
     );
 
     await page.goto(
@@ -572,7 +572,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
   });
   const signingLink = extractLink(invitation.text, "/sign/");
 
-  expect(invitation.text).toContain(`through ${ORGANIZATION_NAME}.`);
+  expect(invitation.text).toContain(`pelo ${ORGANIZATION_NAME}.`);
   expect(invitation.replyTo).toBe(supportEmail);
   // The logo opens the message, fetched from this site.
   expect(invitation.html).toMatch(
@@ -1510,7 +1510,7 @@ test("a signer who declines is told the decline was recorded, not that the link 
       to: memberEmail,
     });
 
-    expect(notice.subject).toMatch(/^"Terms to decline" will be deleted on /);
+    expect(notice.subject).toMatch(/^"Terms to decline" será excluído em /);
     expect(notice.text).toContain(`/envelopes/${envelopeId}`);
 
     // Any administrator can cancel until then; the sender is told.
@@ -1529,7 +1529,7 @@ test("a signer who declines is told the decline was recorded, not that the link 
 
         return latest.subject;
       })
-      .toBe('"Terms to decline" will not be deleted');
+      .toBe('"Terms to decline" não será excluído');
 
     await scheduleDeletion("Never agreed.");
 

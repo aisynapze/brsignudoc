@@ -258,31 +258,31 @@ function buildReminderEmail(input: {
   const automatic = input.kind === "automatic";
   const action = describeRequestedAction(input.signerRole);
   const subject = automatic
-    ? `Reminder: ${input.senderName} is waiting for your ${action.noun} on "${input.envelopeTitle}"`
-    : `${input.senderName} sent you a reminder to ${action.verb} "${input.envelopeTitle}"`;
+    ? `Lembrete: ${input.senderName} aguarda sua ${action.noun} em "${input.envelopeTitle}"`
+    : `${input.senderName} enviou um lembrete para você ${action.verb} "${input.envelopeTitle}"`;
   const introLine = automatic
-    ? `${input.senderName} is still waiting for your ${action.noun} on "${input.envelopeTitle}", sent through ${input.branding.productName}.`
-    : `${input.senderName} sent you a reminder to ${action.verb} "${input.envelopeTitle}" through ${input.branding.productName}.`;
+    ? `${input.senderName} ainda aguarda sua ${action.noun} em "${input.envelopeTitle}", enviado pelo ${input.branding.productName}.`
+    : `${input.senderName} enviou um lembrete para você ${action.verb} "${input.envelopeTitle}" pelo ${input.branding.productName}.`;
   const deadlineLine = buildDeadlineLine(input.expiresAt);
   const textBody = [
-    `Hi ${input.signerName},`,
+    `Olá, ${input.signerName},`,
     "",
     introLine,
     "",
-    `${action.linkText} here:`,
+    `${action.linkText}:`,
     input.signingUrl,
     ...(deadlineLine ? ["", deadlineLine] : []),
     "",
-    `You do not need a ${input.branding.productName} account to ${action.accountLine}.`,
-    "If you receive a newer invitation or reminder link, use the newest one.",
+    `Você não precisa de uma conta no ${input.branding.productName} para ${action.accountLine}.`,
+    "Se receber outro convite ou lembrete, utilize o link mais recente.",
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.signerName)},</p>`,
+    `<p>Olá, ${escapeHtml(input.signerName)},</p>`,
     `<p>${escapeHtml(introLine)}</p>`,
     `<p><a href="${escapeHtml(input.signingUrl)}">${escapeHtml(action.linkText)}</a></p>`,
     deadlineLine ? `<p>${escapeHtml(deadlineLine)}</p>` : "",
-    `<p>You do not need a ${escapeHtml(input.branding.productName)} account to ${action.accountLine}.</p>`,
-    "<p>If you receive a newer invitation or reminder link, use the newest one.</p>",
+    `<p>Você não precisa de uma conta no ${escapeHtml(input.branding.productName)} para ${action.accountLine}.</p>`,
+    "<p>Se receber outro convite ou lembrete, utilize o link mais recente.</p>",
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
     {
