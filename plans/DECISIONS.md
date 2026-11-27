@@ -24,3 +24,7 @@ Additional complexity decision record: concrete failure; evidence/likelihood; im
 ## CI cadence and persistent runner cache (owner revision)
 
 Full verification runs once per integrated implementation batch explicitly requested using the full-ci commit marker (or eligible manual dispatch); ordinary implementation pushes do not acquire the runner. Main retains push verification. Use the runner's local npm cache, not GitHub remote package-manager caching. Preserve lockfile-based installation and all verification suites; planning authority and gate syntax are maintained independently of source formatting. No legal/provider approval or acceptance gate is waived.
+
+## CI scheduling supersession
+
+Replace the full-ci commit marker with an explicit trusted verification ref, verify/brsignudoc-brazil-v1. Normal implementation pushes do not schedule CI. Once integrated, advance the verification ref to the exact approved implementation SHA using a non-force update (create if absent); the workflow tests that SHA once. Planning-only pushes remain ignored. Main retains push validation; manual dispatch is supported on trusted refs after GitHub recognizes the dispatch-enabled default workflow. Actual jobs are serialized across refs, timeout at 60 minutes, and Playwright full CI uses zero retries. The previous full-ci marker no longer triggers verification. Do not create the verification ref or initiate a full run before the implementation is ready. Existing external approvals and gate criteria remain unchanged.
