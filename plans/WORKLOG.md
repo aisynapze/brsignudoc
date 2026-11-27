@@ -216,3 +216,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## #135 — first sender redesign slice
 
 - Wire owner-only Documents overview cards to full-dataset server status filtering, preserving existing team and administrator views, search and paging. Distinguish expired from active sent envelopes; exclude approvers and copy recipients from signature totals. Show month (UTC) and rolling eight-week counts. Existing sending, builder and envelope actions are not replaced by upstream drafts.
+
+- Add exact stacked-PR integration ledger (UPSTREAM-REDESIGN-126.md), command PostgreSQL ownership/bounded-search fixture, localized activity display tests and browser acceptance for activity/contacts/command/overview/theme. Preserve selected status on dashboard search form. Current runtime certification pending; full CI not triggered.

@@ -1,0 +1,20 @@
+# Upstream redesign integration — #126 / #133–138
+
+Authority: upstream issue #126 and the six stacked PRs, evaluated at their exact feature commits. Do not apply cumulative patches repeatedly or replace BRSignuDoc with the upstream branch.
+
+| Part | Feature head | Adaptation |
+|---|---|---|
+| #133 | 4798ac91f7d627e88c12568f35994cdfe40ac251 | Palette/Geist, responsive shell, private command search, theme support, design guide implemented. Expanded motion/component/object kit and full visual parity remain open. |
+| #134 | c697e0ce1fab03cebd099443633d1f4505c1c94c | Activity, Contacts, APIs, recipient picker, contact shortcut, overview query implemented. Browser/PG certification open. |
+| #135 | 6322a03017427f06efe0b2370b86939549fcc0f5 | Owner overview and full-dataset status filter integrated; sender flow, grouped documents and bulk actions, field overlay/inspector/snapping/undo, envelope redesign open. |
+| #136 | 131b96159047361961eaea72f1d07d522f7161bd | Not ported. Preserve exact Brazilian disclosure digest, policy classification, PSC/A1/ICP-Brasil, identity checks, WhatsApp consent, signing/download token semantics, Part 11, audit evidence and Portuguese email/legal footer. |
+| #137 | 33c34ec7ec6dc5992737c6cf82d38d06a7888cdf | Not ported. Preserve Better Auth session limits, verification, signup policy, team permissions, admin-only setup and existing D02 legal editor, provider inventory, privacy/erasure and incident contact. Review invitation recipient restrictions, no PII query URLs, rate limits and actual settings anchor targets. |
+| #138 | f2556177cdc83c26a60b5269b8276cc4e366a226 | Not ported. Template drafts, private previews, rename/delete, composer/import. Review ownership, draft retention, storage backup references, placeholder exclusion, malicious DOCX ZIP/HTML, resource limits, CSP, embedded fonts/license and generated PDF validation. Never execute imported content. |
+
+## Review boundaries
+
+- #133 upstream reports browser-wide recent title leak, clipped canvas, invalid retry callbacks and missing settings anchors. The adaptation avoids persistent search titles, preserves scroll and reset, uses existing routes.
+- #134 upstream approval events, search beyond first page and counts need correction; account-only queries, literal search before cap, approver/CC exclusion, current correction identities, explicit selection and no automatic channel consent are required.
+- All UI routes preserve pt-BR and operator branding; shared UI contracts remain compatible. Prefer existing primitives; no blanket package-lock replacement. Do not claim pixel fidelity before browser comparisons.
+- Each later PR gets a separate bounded slice: compare immediate parent, map fork-specific contracts, implement and test, inspect screenshots desktop/mobile, update worklog and gates. Never activate D02 or claim legal approval from UI work.
+- Run focused unit/DB/browser tests only on changed subsystems during development. Full release certification is separate and not implied by upstream's own checks.

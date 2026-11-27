@@ -245,6 +245,7 @@ export function DashboardDocumentsPanel({
         {/* Typing narrows what is shown; Enter searches every envelope,
             not only this page. */}
         <SearchForm interactive={interactive}>
+          {selectedFilter !== "All" ? <input name="status" type="hidden" value={dashboardStatusFilterMap[selectedFilter]} /> : null}
           {view && view !== "mine" ? (
             <input name="view" type="hidden" value={view} />
           ) : null}

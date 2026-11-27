@@ -85,7 +85,7 @@ export function AppShell({
       <header className="sticky top-0 z-30 bg-[rgb(var(--page-rgb)/0.88)] backdrop-blur-md">
         <div className="page-width flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 sm:py-4">
           <div className="flex min-w-0 items-center gap-4 xl:gap-7">
-            <Brand href="/" />
+            <Brand href="/dashboard" labelClassName="max-w-[34vw] xl:max-w-44" />
             <nav
               aria-label="Área de trabalho"
               className="hidden items-center gap-1 xl:flex"
@@ -178,7 +178,7 @@ export function AppShell({
         <PhoneLink href="/templates" label="Modelos" icon={LayoutTemplate} active={currentSection === "templates"} />
         <NewMenu phone />
         <button type="button" onClick={() => setCommandOpen(true)} className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] text-(--secondary)"><Search size={20} aria-hidden="true" />Pesquisar</button>
-        <DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] text-(--secondary)" aria-label="Mais seções"><MoreHorizontal size={20} aria-hidden="true" />Mais</button></DropdownMenuTrigger><DropdownMenuContent align="end" side="top">
+        <DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] text-(--secondary)" aria-label="Mais seções"><MoreHorizontal size={20} aria-hidden="true" />Mais</button></DropdownMenuTrigger><DropdownMenuContent align="end" side="top" className="min-w-52">
           <DropdownMenuItem asChild><Link href="/activity"><Activity aria-hidden="true" />Atividade</Link></DropdownMenuItem>
           <DropdownMenuItem asChild><Link href="/contacts"><Users aria-hidden="true" />Contatos</Link></DropdownMenuItem>
           <DropdownMenuItem asChild><Link href="/settings"><Settings aria-hidden="true" />Configurações</Link></DropdownMenuItem>
@@ -242,7 +242,7 @@ function resolveSection(pathname: string): ShellSection {
 function NewMenu({ phone = false }: { phone?: boolean }) {
   return <DropdownMenu>
     <DropdownMenuTrigger asChild><Button type="button" className="mx-auto rounded-full" size={phone ? "icon" : "default"} aria-label="Novo envelope"><Plus aria-hidden="true" />{phone ? null : "Novo"}</Button></DropdownMenuTrigger>
-    <DropdownMenuContent align="end" side={phone ? "top" : "bottom"}>
+    <DropdownMenuContent align="end" side={phone ? "top" : "bottom"} className="min-w-52">
       <DropdownMenuItem asChild><Link href="/envelopes/new">Novo envelope</Link></DropdownMenuItem>
       <DropdownMenuItem asChild><Link href="/templates">Usar um modelo</Link></DropdownMenuItem>
     </DropdownMenuContent>

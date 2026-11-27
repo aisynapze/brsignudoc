@@ -834,6 +834,57 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     }
   });
 
+  await test.step("redesign activity, contacts and private command search", async () => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/activity");
+    await expect(page.getByRole("heading", { name: "Atividade", exact: true })).toBeVisible();
+    await page.getByLabel("Filtrar atividade").selectOption("signed");
+    await expect(page.getByRole("link", { name: new RegExp("assinou.*" + ENVELOPE_TITLE) })).toBeVisible();
+    const activity = await page.request.get("/api/activity?filter=signed");
+    expect(activity.status()).toBe(200);
+    expect(activity.headers()["cache-control"]).toBe("private, no-store");
+    expect((await activity.json()).items.some((item: { envelopeId: string }) => item.envelopeId === envelopeId)).toBe(true);
+    expect((await page.request.get("/api/activity?cursor=")).status()).toBe(400);
+
+    await page.goto("/contacts");
+    await page.getByLabel("Pesquisar contatos").fill(signerEmail);
+    await page.getByRole("button", { name: "Pesquisar", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(signerEmail.replace(/[.*+?^$(){}|[\]\\]/g, "\\  await test.step("the dashboard shows the first page as a thumbnail", async () => {")) }).click();
+    const contact = page.getByRole("dialog", { name: "Riley Recipient" });
+    await expect(contact.getByRole("link", { name: new RegExp(ENVELOPE_TITLE) })).toBeVisible();
+    await expect(contact.getByRole("link", { name: "Enviar um documento" })).toBeVisible();
+    await contact.getByRole("button", { name: "Fechar", exact: true }).click();
+
+    await page.keyboard.press("Control+k");
+    const command = page.getByRole("dialog", { name: "Pesquisar na área de trabalho" });
+    await command.getByLabel("Pesquisar documentos e modelos").fill(signerEmail);
+    await expect(command.getByRole("button", { name: new RegExp(ENVELOPE_TITLE) })).toBeVisible();
+    await command.getByRole("button", { name: new RegExp(ENVELOPE_TITLE) }).click();
+    await expect(page).toHaveURL(new RegExp("/envelopes/" + envelopeId + "$"));
+    expect(await page.evaluate(() => localStorage.getItem("signudoc:command-recent"))).toBeNull();
+
+    await page.goto("/dashboard");
+    await expect(page.getByRole("region", { name: "Visão geral dos meus documentos" })).toBeVisible();
+    await page.getByRole("region", { name: "Visão geral dos meus documentos" }).getByRole("link", { name: /Concluídos/ }).click();
+    await expect(page).toHaveURL(/status=completed/);
+    await page.getByRole("button", { name: "Tema da interface" }).click();
+    await page.getByRole("menuitem", { name: "Escuro" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.goto("/privacy");
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await page.goto("/dashboard");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.getByRole("button", { name: "Tema da interface" }).click();
+    await page.getByRole("menuitem", { name: "Claro" }).click();
+
+    const anonymous = await browser.newContext();
+    try {
+      for (const path of ["/api/activity", "/api/contacts", "/api/command"]) {
+        expect((await anonymous.request.get(path)).status()).toBe(401);
+      }
+    } finally { await anonymous.close(); }
+  });
+
   await test.step("the dashboard shows the first page as a thumbnail", async () => {
     const thumbnailPath = `/api/envelopes/${envelopeId}/thumbnail`;
 
