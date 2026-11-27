@@ -78,7 +78,8 @@ import {
   signatureMeaningLabel,
 } from "./part11.ts";
 import { getBranding, readStoredSettings, resolveSettings } from "./settings.ts";
-import { createDisclosureSnapshot } from "./disclosure-snapshot.ts";
+import { createDisclosureSnapshot, createBrazilianDraftDisclosureSnapshot } from "./disclosure-snapshot.ts";
+import { readActiveBrLegalPolicy, permittedUseVersionMatches } from "./br-legal-profile.ts";
 import { describeRequestedSignaturePolicy, resolveSendSignaturePolicy, SignaturePolicyError, type SignaturePolicy, type SignatureMethod } from "./signature-policy.ts";
 import { type RecipientRole, type SignatureMeaning } from "./types/domain.ts";
 import { importPdfDocument } from "./services/document-import.ts";
@@ -170,6 +171,7 @@ type CreateDraftEnvelopeInput = {
 };
 
 type SendDraftEnvelopeInput = {
+  permittedUseVersion?: string;
   /** The API key that sent it, recorded in the audit trail. */
   apiKeyId?: string | null;
   /**
@@ -402,6 +404,7 @@ export type ReviewSignerSummary = {
 };
 
 export type ReviewEnvelopeData = {
+  legalPolicy?: { version: string; text: string };
   whatsapp?: WhatsAppDraftView;
   canSend: boolean;
   /**
@@ -2622,12 +2625,14 @@ export async function getReviewEnvelopeDataForUser(
     hasApprovers && part11Mode ? PART11_APPROVER_MESSAGE : null;
   const whatsappRows = await readEnvelopeWhatsAppPermissions(envelopeId, database);
   const whatsappRuntime = configuredWhatsAppRuntime();
+  const activeLegal = await readActiveBrLegalPolicy(database);
   const disabledReason =
     signingOrderProblem ?? choiceProblem ?? approverProblem ??
     whatsappSendProblem(whatsappRows, whatsappRuntime, "email", part11Mode);
 
   return {
     canSend: !isEmpty && !disabledReason,
+    ...(activeLegal ? { legalPolicy: { version: activeLegal.permittedUseVersion, text: activeLegal.profile.permittedUse } } : {}),
     whatsapp: whatsappDraftView(whatsappRows, whatsappRuntime, false),
     // Approvers approve on SignuDoc's own page, so a signing provider is
     // not offered alongside them (see sendDraftEnvelope).
@@ -3073,13 +3078,20 @@ export async function sendDraftEnvelope(
         throw new EnvelopeMutationError("Sender account not found.", 404);
       }
       const disclosureSettings = resolveSettings(await readStoredSettings(tx));
-      const disclosureSnapshot = createDisclosureSnapshot(
-        {
-          senderName: sender.name?.trim() ? sender.name : sender.email,
-          contactAddress: disclosureSettings.supportAddress ?? sender.email,
-        },
-        disclosureSettings.consentDisclosure,
-      );
+      const activeLegal = await readActiveBrLegalPolicy(tx);
+      if (!permittedUseVersionMatches(input.permittedUseVersion, activeLegal)) {
+        throw new EnvelopeMutationError("Os usos permitidos mudaram. Confirme a política atual antes de enviar.", 409);
+      }
+      if (activeLegal && (signatureLevel !== "simple" || disclosureSettings.consentDisclosure !== null)) {
+        throw new EnvelopeMutationError("A política brasileira aprovada exige assinatura simples e o texto de aceite aprovado.", 409);
+      }
+      const party = {
+        senderName: sender.name?.trim() ? sender.name : sender.email,
+        contactAddress: disclosureSettings.supportAddress ?? sender.email,
+      };
+      const disclosureSnapshot = activeLegal
+        ? createBrazilianDraftDisclosureSnapshot(party)
+        : createDisclosureSnapshot(party, disclosureSettings.consentDisclosure);
       await tx.query(
         "UPDATE envelopes SET disclosure_snapshot = $1::jsonb WHERE id = $2",
         [JSON.stringify(disclosureSnapshot), envelopeId],
@@ -3249,7 +3261,8 @@ export async function sendDraftEnvelope(
             expiresAt,
             reminderIntervalDays: input.reminderIntervalDays ?? null,
             permittedUseConfirmed: true,
-            permittedUseVersion: PERMITTED_USE_VERSION,
+            permittedUseVersion: activeLegal?.permittedUseVersion ?? PERMITTED_USE_VERSION,
+            ...(activeLegal ? { legalPolicyDigest: activeLegal.digest } : {}),
             ...(part11 ? { part11: true } : {}),
             ...(signingProvider
               ? {

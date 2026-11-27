@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 
 import { requireVerifiedSenderSession } from "@/lib/auth/route-session";
 import { getDb } from "@/lib/db/connection";
-import { PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
 import { EnvelopeMutationError, sendDraftEnvelope } from "@/lib/envelopes";
 import { sendEnvelopeOptionsSchema } from "@/lib/schemas/envelope";
 import { logRouteError } from "@/lib/security/logging";
@@ -73,10 +72,9 @@ export async function POST(
     );
   }
 
-  // Accept legacy callers that omit a version; a versioned client must
-  // never confirm a different policy than the one recorded by send.
-  if (body.permittedUseVersion !== undefined && body.permittedUseVersion !== PERMITTED_USE_VERSION) {
-    return NextResponse.json({ error: "Os usos permitidos foram atualizados. Recarregue a revisão antes de enviar." }, { status: 409 });
+  if (body.permittedUseVersion !== undefined &&
+      (typeof body.permittedUseVersion !== "string" || body.permittedUseVersion.length > 128)) {
+    return NextResponse.json({ error: "Versão dos usos permitidos inválida." }, { status: 400 });
   }
 
   const options = sendEnvelopeOptionsSchema.safeParse({
@@ -103,6 +101,7 @@ export async function POST(
       id,
       {
         expiresInDays: options.data.expiresInDays,
+        permittedUseVersion: typeof body.permittedUseVersion === "string" ? body.permittedUseVersion : undefined,
         reminderIntervalDays: options.data.reminderIntervalDays,
         signatureLevel: options.data.signatureLevel,
         signaturePolicy: options.data.signaturePolicy,

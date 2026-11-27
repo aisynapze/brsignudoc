@@ -12,6 +12,7 @@ import {
   WHAT_IT_IS_NOT,
 } from "@/lib/permitted-uses";
 import { getBranding, resolveSettings } from "@/lib/settings";
+import { readActiveBrLegalPolicy } from "@/lib/br-legal-profile";
 
 export const metadata: Metadata = {
   description:
@@ -43,6 +44,12 @@ export default async function ElectronicSignaturesPage() {
   await connection();
 
   const productName = await loadProductName();
+  const active = await readActiveBrLegalPolicy();
+  if (active) return (
+    <PublicDocumentShell title="Usos permitidos" description="Política da instalação aprovada para esta versão." lastUpdated={active.permittedUseVersion}>
+      <div className="whitespace-pre-wrap">{active.profile.permittedUse}</div>
+    </PublicDocumentShell>
+  );
 
   return (
     <PublicDocumentShell

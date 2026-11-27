@@ -23,7 +23,7 @@ import {
   copyRecipientPairError,
   serializeBulkSendResultsCsv,
 } from "@/lib/bulk-send-csv";
-import { PERMITTED_USE_PATH } from "@/lib/permitted-uses";
+import { PERMITTED_USE_PATH, PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
 import { formatBrCount, formatBrReminderInterval } from "@/lib/locale";
 import { SIGNATURE_MEANING_DETAILS } from "@/lib/signature-meanings";
 import type { UseTemplateData } from "@/lib/templates";
@@ -46,6 +46,7 @@ type BulkSendRequest = {
 };
 
 type BulkSendShellProps = {
+  legalPolicy?: { version: string; text: string };
   errorMessage?: string;
   exampleCsv: string;
   maxRows: number;
@@ -117,6 +118,7 @@ export function BulkSendShell({
   errorMessage,
   exampleCsv,
   maxRows,
+  legalPolicy,
   part11Mode = false,
   template,
 }: BulkSendShellProps) {
@@ -214,6 +216,7 @@ export function BulkSendShell({
         batchKey: confirm ? batchKeyRef.current.key : undefined,
         confirm,
         permittedUseConfirmed,
+        ...(confirm ? { permittedUseVersion: legalPolicy?.version ?? PERMITTED_USE_VERSION } : {}),
       }),
       headers: { "content-type": "application/json" },
       method: "POST",
@@ -746,6 +749,12 @@ function SendManyDialog({
                 }
               />
               <span className="text-sm leading-6 text-(--secondary)">
+                {legalPolicy ? (
+                  <>
+                    <span className="block whitespace-pre-wrap">{legalPolicy.text}</span>
+                    Confirmo que estes documentos atendem aos usos permitidos acima.
+                  </>
+                ) : (<>
                 By sending, you confirm these documents are ordinary business
                 agreements and not a will, court order, legally required
                 consumer disclosure, or other{" "}
@@ -758,6 +767,7 @@ function SendManyDialog({
                   document that cannot be signed electronically
                 </a>
                 .
+              </>)}
               </span>
             </span>
           </label>

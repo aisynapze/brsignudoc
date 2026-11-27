@@ -5,6 +5,7 @@ import { getAuthSession } from "@/lib/auth/server";
 import { exampleCsvForRoles, MAX_BULK_SEND_ROWS } from "@/lib/bulk-send-csv";
 import { getDb } from "@/lib/db/connection";
 import { getSettings } from "@/lib/settings";
+import { readActiveBrLegalPolicy } from "@/lib/br-legal-profile";
 import {
   describeUnsendableTemplate,
   getTemplateForBulkSend,
@@ -23,9 +24,12 @@ export default async function BulkSendPage({ params }: BulkSendPageProps) {
   let errorMessage: string | undefined;
   let failed = false;
   let part11Mode = false;
+  let legalPolicy: { version: string; text: string } | undefined;
 
   try {
     const session = await getAuthSession();
+    const active = session ? await readActiveBrLegalPolicy(getDb()) : null;
+    legalPolicy = active ? { version: active.permittedUseVersion, text: active.profile.permittedUse } : undefined;
     const loaded = session
       ? await getTemplateForBulkSend(session.user.id, id, getDb())
       : null;
@@ -74,6 +78,7 @@ export default async function BulkSendPage({ params }: BulkSendPageProps) {
       }
       key={id}
       maxRows={MAX_BULK_SEND_ROWS}
+      legalPolicy={legalPolicy}
       part11Mode={part11Mode}
       template={shellTemplate}
     />

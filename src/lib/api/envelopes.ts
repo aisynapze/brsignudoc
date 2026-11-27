@@ -71,6 +71,7 @@ const metadataSchema = z
 export const apiSendOptionsSchema = z.object({
   delivery: z.enum(["email", "embedded"]).optional(),
   expiresInDays: deadlineDaysSchema.optional(),
+  permittedUseVersion: z.string().max(128).optional(),
   permittedUseConfirmed: z.literal(true, {
     message:
       "Set permittedUseConfirmed to true to confirm the envelope is an ordinary business agreement (see /electronic-signatures on your install).",
@@ -184,6 +185,7 @@ export async function sendEnvelopeForApi(
     envelopeId,
     {
       apiKeyId: actor.apiKeyId,
+      permittedUseVersion: options.permittedUseVersion,
       delivery: options.delivery,
       expiresInDays: options.expiresInDays,
       ipAddress: actor.ipAddress,

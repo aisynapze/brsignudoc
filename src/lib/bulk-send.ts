@@ -38,6 +38,7 @@ import {
   type StorageService,
 } from "./services/storage.ts";
 import { readStoredSettings } from "./settings.ts";
+import { readActiveBrLegalPolicy, permittedUseVersionMatches } from "./br-legal-profile.ts";
 import {
   createDraftFromTemplate,
   describeTemplateDropdownProblem,
@@ -121,6 +122,7 @@ type SendRowContext = {
   copyRecipients: NonNullable<BulkSendRequest["copyRecipients"]>;
   database: DbPool;
   expiresInDays: BulkSendRequest["expiresInDays"];
+  permittedUseVersion: BulkSendRequest["permittedUseVersion"];
   progress: { envelopeId: string | null };
   reminderIntervalDays: BulkSendRequest["reminderIntervalDays"];
   requireEmailCode: boolean;
@@ -231,6 +233,7 @@ function fingerprintBulkSendRequest(
         copyRecipients: input.copyRecipients ?? [],
         csv: input.csv,
         expiresInDays: input.expiresInDays ?? null,
+        ...(input.permittedUseVersion ? { permittedUseVersion: input.permittedUseVersion } : {}),
         reminderIntervalDays: input.reminderIntervalDays ?? null,
         requireEmailCode: input.requireEmailCode === true,
         signatureMeaning: input.signatureMeaning ?? null,
@@ -571,6 +574,7 @@ async function sendOneRow(
     copyRecipients,
     database,
     expiresInDays,
+    permittedUseVersion,
     progress,
     reminderIntervalDays,
     requireEmailCode,
@@ -710,6 +714,7 @@ async function sendOneRow(
       envelopeId,
       {
         expiresInDays,
+        permittedUseVersion,
         ipAddress: sender.ipAddress,
         reminderIntervalDays,
         senderEmail: sender.email,
@@ -784,6 +789,10 @@ export async function bulkSendFromTemplate(
       "Confirm that these envelopes are ordinary business agreements before sending.",
       400,
     );
+  }
+
+  if (parsedInput.confirm && !permittedUseVersionMatches(parsedInput.permittedUseVersion, await readActiveBrLegalPolicy(database))) {
+    throw new BulkSendError("Confirme a versão atual dos usos permitidos.", 409);
   }
 
   if (parsedInput.confirm && !parsedInput.batchKey) {
@@ -893,6 +902,7 @@ export async function bulkSendFromTemplate(
           copyRecipients,
           database,
           expiresInDays: parsedInput.expiresInDays,
+          permittedUseVersion: parsedInput.permittedUseVersion,
           progress,
           reminderIntervalDays: parsedInput.reminderIntervalDays,
           requireEmailCode,

@@ -45,6 +45,7 @@ export const bulkSendRequestSchema = z.object({
   csv: z.string().min(1).max(MAX_BULK_SEND_CSV_CHARS),
   expiresInDays: deadlineDaysSchema.optional(),
   permittedUseConfirmed: z.boolean().optional(),
+  permittedUseVersion: z.string().max(128).optional(),
   reminderIntervalDays: reminderIntervalDaysSchema.optional(),
   requireEmailCode: z.boolean().optional(),
   signatureMeaning: z.enum(signatureMeanings).nullable().optional(),

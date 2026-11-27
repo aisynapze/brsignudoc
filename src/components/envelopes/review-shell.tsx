@@ -152,7 +152,7 @@ export function ReviewShell({
         body: JSON.stringify({
           expiresInDays: deadlineDays,
           permittedUseConfirmed: true,
-          permittedUseVersion: PERMITTED_USE_VERSION,
+          permittedUseVersion: record?.legalPolicy?.version ?? PERMITTED_USE_VERSION,
           reminderIntervalDays: reminderDays,
           ...(signatureLevel === "simple"
             ? { signatureLevel, signaturePolicy: "br_simple_v1" }
@@ -652,6 +652,13 @@ function SendConfirmationDialog({
                 }
               />
               <span className="text-sm leading-6 text-(--secondary)">
+                {record?.legalPolicy ? (
+                  <>
+                    <span className="block whitespace-pre-wrap">{record.legalPolicy.text}</span>
+                    Confirmo que este documento atende aos usos permitidos acima.
+                  </>
+                ) : (
+                <>
                 Ao enviar, você confirma que este documento é um acordo comercial
                 comum, não um testamento, ordem judicial, comunicação obrigatória
                 ao consumidor ou outro{" "}
@@ -664,6 +671,8 @@ function SendConfirmationDialog({
                   documento fora dos usos permitidos
                 </a>
                 .
+                </>
+                )}
               </span>
             </span>
           </label>

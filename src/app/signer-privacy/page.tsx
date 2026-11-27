@@ -11,6 +11,7 @@ import {
 } from "@/lib/settings";
 import { STALE_DRAFT_RETENTION_DAYS } from "@/lib/retention";
 import { buildPublicSupportLink } from "@/lib/legal";
+import { readActiveBrLegalPolicy } from "@/lib/br-legal-profile";
 import { isHostedMode } from "@/lib/utils/env";
 
 export const metadata: Metadata = {
@@ -38,6 +39,8 @@ export default async function SignerPrivacyPage() {
   if (isHostedMode()) redirect("/privacy");
   const settings = await loadSignerPrivacySettings();
   if (settings.hosted) redirect("/privacy");
+  const active = await readActiveBrLegalPolicy();
+  if (active) redirect("/privacy");
   if (settings.privacyUrl) redirect(settings.privacyUrl);
 
   const organization =
