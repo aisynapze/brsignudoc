@@ -32,3 +32,7 @@ The staging validation-report boundary must be called only with locally verified
 ### Implemented session/revision staging
 
 The unmounted local A1 session functions now prepare a real incremental PDF revision, store a token-bound encrypted session, validate the exact response and candidate signed PDF, and discard it without changing the envelope. They need an approved server validator that performs actual identity, path, policy, revocation and final profile validation. Neither the injected test report nor the returned staging hash authorizes a final signature. Browser/network integration, final seal policy, actual committed submit and live routes are still pending.
+
+### Staging session integrity
+
+Encrypted challenge metadata now binds the immutable persisted session context. Policy, preflight and final report must still be current when the final envelope lock is obtained; no live commit is authorized. Existing generic eIDAS LTV/timestamp finalization must not be substituted for an approved ICP-Brasil final-artifact policy. Old temporary staging sessions lacking the binding are rejected and left for normal expiry cleanup.

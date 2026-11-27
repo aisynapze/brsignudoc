@@ -1229,3 +1229,28 @@ test("initial and next-step WhatsApp invitations use current links only after pr
   const attempts=await database.query("select purpose,outcome from whatsapp_invitation_attempts where signer_id=any($1::text[]) order by purpose",[[draft.riley.id,draft.casey.id]]);
   assert.deepEqual(attempts.rows,[{purpose:"initial",outcome:"accepted"},{purpose:"next_step",outcome:"accepted"}]);
 });
+
+test("local staging rejects changed session metadata and a validator-mutated PDF", async () => {
+  const f = await localFixture();
+  const first = await f.start();
+  const original = await localSession(first.sessionId);
+  await database.query("update provider_signing_sessions set submitted_at=submitted_at+1 where id=$1", [first.sessionId]);
+  await assert.rejects(completeLocalA1Staging(f.token, f.signatureFor(first), f.options));
+  assert.equal((await localSession(first.sessionId)).state, "pending");
+  await database.query("update provider_signing_sessions set submitted_at=submitted_at-1 where id=$1", [first.sessionId]);
+  await cancelLocalA1Staging(f.token, first.sessionId, f.options);
+  assert.equal(await stored(original.revision_key), false);
+  const next = await f.start();
+  await assert.rejects(completeLocalA1Staging(f.token, f.signatureFor(next), {
+    ...f.options, validator: {
+      ...f.options.validator,
+      async validateRevision(input) {
+        const report = await f.options.validator.validateRevision(input);
+        input.signedPdf[10] = input.signedPdf[10]! ^ 1;
+        return report;
+      },
+    },
+  }));
+  assert.equal((await localSession(next.sessionId)).secret_data, "");
+  await assertNotCommitted(f);
+});

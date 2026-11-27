@@ -15,6 +15,7 @@ import { parseIcpPolicyPin, prepareLocalPolicyAttributes, requireIcpValidation,
 } from "./services/icp-brasil-policy.ts";
 import { checkPreparedLocalRevision, fillValidatedLocalRevision } from "./services/local-a1-revision.ts";
 import type { EnvSource } from "./utils/env.ts";
+import { localA1EvidenceIsCurrent, matchesLocalA1Session } from "./local-a1-binding.ts";
 
 // Intentionally unmounted. This staging lifecycle exercises the real
 // revision/session code without permitting qualified signature completion.
@@ -26,6 +27,12 @@ const SESSION_SECONDS = 10 * 60;
 const SECRET_CONTEXT = "brsignudoc/local-a1-session/v1";
 const hex = z.string().regex(/^[a-f0-9]{64}$/);
 const secretSchema = z.object({
+  binding: z.object({
+    id: localA1ChallengeSchema.shape.sessionId,
+    envelopeId: z.string().min(1), signerId: z.string().min(1),
+    baseSha256: hex.nullable(), contentDigest: hex, revisionKey: z.string().min(1),
+    expiresAt: z.number().int().positive(), submittedAt: z.number().int().positive(),
+  }).strict(),
   tokenHash: hex,
   certificateSha256: hex,
   certificates: localA1PublicChainSchema,
@@ -236,6 +243,9 @@ export async function startLocalA1Staging(
   const revisionKey = buildSignerRevisionKey({ envelopeId: envelope.id, sessionId,
     sourcePdfKey: envelope.sourcePdfKey, userId: envelope.userId });
   const secret: Secret = {
+    binding: { id: sessionId, envelopeId: envelope.id, signerId,
+      baseSha256: envelope.revisionSha256 ?? null, contentDigest: revision.digest.toString("hex"),
+      revisionKey, expiresAt, submittedAt: prepared.submittedAt },
     tokenHash: hashOpaqueToken(token), certificateSha256: attrs.certificateSha256,
     certificates: parsed.certificates, signedAttributesDer: attrs.signedAttributesDer.toString("base64"),
     preparedSha256: sha256(revision.bytes), sourcePdfHash: envelope.sourcePdfHash,
@@ -251,7 +261,8 @@ export async function startLocalA1Staging(
       const current = await lockContext(tx, envelope.id, signerId);
       const lockedAt = timestamp();
       assertContext(current, secret.tokenHash, envelope.revisionSha256 ?? null, lockedAt);
-      if (current.sourcePdfHash !== envelope.sourcePdfHash || lockedAt >= expiresAt) unavailable();
+      if (current.sourcePdfHash !== envelope.sourcePdfHash || lockedAt >= expiresAt ||
+          !localA1EvidenceIsCurrent(lockedAt, pin, { validFrom: report.validatedAt, validUntil: report.validUntil })) unavailable();
       await assertSequential(tx, envelope.id);
       const active = await queryOne<{ id: string }>(tx, `
         select id from provider_signing_sessions where signer_id=$1 and state='signing' limit 1
@@ -301,6 +312,7 @@ export async function completeLocalA1Staging(
     await discard(session, "pending", database, storageService);
     unavailable();
   }
+  if (!matchesLocalA1Session(secret.binding, session)) unavailable();
   const pin = parseIcpPolicyPin(options.pin, timestamp());
   if (pin.profile !== "AD-RB" || policyFingerprint(pin) !== secret.policyFingerprint) unavailable();
   // Recheck consent, signer checks, assignment and field validity before claim.
@@ -348,10 +360,15 @@ export async function completeLocalA1Staging(
     // Re-check state after validator I/O (no lock was held during it).
     await withTransaction(async tx => {
       const row = await lockContext(tx, session.envelopeId, session.signerId);
-      assertContext(row, secret.tokenHash, session.baseSha256, timestamp());
-      if (row.sourcePdfHash !== secret.sourcePdfHash) unavailable();
       const current = await readSession(tx, session.id);
-      if (!current || current.state !== "signing" || current.expiresAt <= timestamp()) unavailable();
+      const lockedAt = timestamp();
+      assertContext(row, secret.tokenHash, session.baseSha256, lockedAt);
+      if (row.sourcePdfHash !== secret.sourcePdfHash || !current || current.state !== "signing" ||
+          !matchesLocalA1Session(secret.binding, current) || current.expiresAt <= lockedAt ||
+          !localA1EvidenceIsCurrent(lockedAt, pin,
+            { validFrom: preflight.validatedAt, validUntil: preflight.validUntil },
+            { validFrom: validation.validatedAt, validUntil: validation.validUntil })) unavailable();
+      await assertSequential(tx, session.envelopeId);
     }, database);
     return { stage: "validated_not_committed", pdfSha256: filled.sha256, signatureCount: filled.signatureCount };
   } finally {
@@ -364,6 +381,7 @@ export async function cancelLocalA1Staging(token: string, sessionId: string, opt
   const id = localA1ChallengeSchema.shape.sessionId.parse(sessionId);
   const session = await readSession(database, id);
   if (!session || session.state !== "pending") unavailable();
-  if (!sameHash(open(session.secretData, env).tokenHash, hashOpaqueToken(token))) unavailable();
+  const secret = open(session.secretData, env);
+  if (!sameHash(secret.tokenHash, hashOpaqueToken(token)) || !matchesLocalA1Session(secret.binding, session)) unavailable();
   if (!await discard(session, "pending", database, storageService)) unavailable();
 }
