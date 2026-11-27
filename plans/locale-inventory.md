@@ -453,3 +453,5 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/components/dashboard/dashboard-bulk-bar.tsx` | Portuguese presentation implemented; browser acceptance pending |
 
 | `src/lib/signing-receipt.ts` | Pending source and line review; status-only technical contract |
+
+| `src/lib/setup-wizard.ts` | Pending source and line review; technical stage mapping |

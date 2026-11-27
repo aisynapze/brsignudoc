@@ -112,21 +112,22 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     expect(await earlySignup.json()).toMatchObject({ code: "setup_required" });
 
     await adminPage.getByLabel("Nome da organização").fill(ORGANIZATION_NAME);
+    // Required support is checked before progressing; the server also enforces it.
+    await adminPage.getByRole("button", { name: "Continuar", exact: true }).click();
+    await expect(adminPage.getByText("Informe um e-mail de suporte")).toBeVisible();
+    await expect(adminPage).toHaveURL(/\/setup$/);
+    await adminPage.getByLabel("E-mail de suporte").fill(supportEmail);
+    await adminPage.getByRole("button", { name: "Continuar", exact: true }).click();
+    await expect(adminPage.getByRole("heading", { name: "Conta administradora" })).toBeFocused();
     await adminPage.getByLabel("Seu nome").fill("Ada Admin");
     await adminPage.getByLabel("Seu e-mail").fill(adminEmail);
     await adminPage.getByLabel("Senha").fill(PASSWORD);
-
-    // Setup does not finish without an address people can write to for
-    // help. Nothing stands in for it, the administrator's own included.
-    await adminPage.getByLabel("Token de configuração").fill(e2eSetupToken);
-    await adminPage.getByRole("button", { name: "Concluir configuração" }).click();
-    await expect(
-      adminPage.getByText(
-        "Informe um e-mail de suporte",
-      ),
-    ).toBeVisible();
-    await expect(adminPage).toHaveURL(/\/setup$/);
-    await adminPage.getByLabel("E-mail de suporte").fill(supportEmail);
+    await adminPage.getByRole("button", { name: "Voltar", exact: true }).click();
+    await expect(adminPage.getByLabel("Nome da organização")).toHaveValue(ORGANIZATION_NAME);
+    await adminPage.getByRole("button", { name: "Continuar", exact: true }).click();
+    await expect(adminPage.getByLabel("Seu e-mail")).toHaveValue(adminEmail);
+    await adminPage.getByRole("button", { name: "Continuar", exact: true }).click();
+    await expect(adminPage.getByRole("heading", { name: "Revisar e concluir" })).toBeVisible();
 
     // The deployment sets SETUP_TOKEN, so knowing the URL is not enough.
     await adminPage.getByLabel("Token de configuração").fill("not the token");

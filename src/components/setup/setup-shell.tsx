@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import {
   useState,
+  useRef,
+  useEffect,
   type ChangeEvent,
   type FormEvent,
   type ReactNode,
@@ -25,6 +27,8 @@ import {
   type SenderAddressParts,
 } from "@/lib/sending-domain";
 import type { SetupFieldName, SetupView } from "@/lib/setup";
+import { emailSchema, nameSchema } from "@/lib/schemas/common";
+import { setupErrorStep, setupSteps, type SetupStep } from "@/lib/setup-wizard";
 import { getEmailDomain, suggestSignupPolicy } from "@/lib/signup-policy";
 
 export type SetupShellView =
@@ -115,13 +119,13 @@ export function SetupShell({
       <header>
         <div className="page-width flex items-center justify-between gap-4 py-4">
           <Brand href="/setup" />
-          <span className="pill pill-accent">Setup</span>
+          <span className="pill pill-accent">Configuração inicial</span>
         </div>
       </header>
 
       <main className="page-width flex flex-1 items-start justify-center py-8 sm:py-14">
         <div className="flex w-full justify-center" data-animate="enter">
-          <section className="panel w-full max-w-[520px] p-8 sm:p-10">
+          <section className="panel w-full max-w-[560px] p-5 sm:p-10">
             <SetupContent
               hosted={hosted}
               knownSupportAddress={knownSupportAddress}
@@ -317,6 +321,17 @@ function SetupForm({
   const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
   const router = useRouter();
   const isCreate = view.view === "create";
+  const steps = setupSteps(isCreate);
+  const [step, setStep] = useState<SetupStep>("organization");
+  const stepIndex = steps.indexOf(step);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (previousStep.current !== step) {
+      stepHeadingRef.current?.focus();
+      previousStep.current = step;
+    }
+  }, [step]);
   const requiresToken = isCreate ? view.requiresToken : true;
   const asksForSender = isCreate && !view.senderAddressFromEnv;
   const asksForSupport = view.asksForSupportAddress;
@@ -371,6 +386,21 @@ function SetupForm({
     };
   }
 
+  function validateCurrentStep(): SetupErrors {
+    const next: SetupErrors = {};
+    if (step === "organization") {
+      if (!nameSchema.safeParse(values.organizationName).success) next.organizationName = "Informe o nome da organização (até 120 caracteres).";
+      if (asksForSupport && !emailSchema.safeParse(values.supportAddress).success) next.supportAddress = "Informe um e-mail de suporte";
+    }
+    if (step === "account" && isCreate) {
+      if (!nameSchema.safeParse(values.fullName).success) next.fullName = "Informe seu nome completo";
+      if (!emailSchema.safeParse(values.email).success) next.email = "Informe um e-mail válido";
+      if (values.password.length < 15) next.password = "A senha deve ter pelo menos 15 caracteres";
+      else if (values.password.length > 128) next.password = "A senha deve ter no máximo 128 caracteres";
+    }
+    return next;
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -379,6 +409,17 @@ function SetupForm({
     }
 
     setBannerMessage(null);
+    const validation = validateCurrentStep();
+    if (Object.keys(validation).length) {
+      setErrors(validation);
+      setBannerMessage("Confira os campos destacados.");
+      return;
+    }
+    if (stepIndex < steps.length - 1) {
+      setErrors({});
+      setStep(steps[stepIndex + 1]!);
+      return;
+    }
     setErrors({});
     setSenderErrors({});
 
@@ -419,12 +460,15 @@ function SetupForm({
         .catch(() => null)) as SetupResponse;
 
       if (!response.ok) {
-        setErrors(Object.fromEntries(
+        const fieldErrors = Object.fromEntries(
           Object.entries(payload?.fieldErrors ?? {}).map(([field, message]) => [
             field,
             typeof message === "string" ? describeSetupError(message) : message,
           ]),
-        ));
+        );
+        setErrors(fieldErrors);
+        const errorStep = setupErrorStep(steps, fieldErrors);
+        if (errorStep) setStep(errorStep);
         setBannerMessage(describeSetupError(payload?.error ?? GENERIC_ERROR_MESSAGE));
         setIsSubmitting(false);
         return;
@@ -462,7 +506,12 @@ function SetupForm({
         </p>
       ) : null}
 
+      <ol aria-label="Etapas da configuração" className="flex gap-2 text-xs font-medium">
+        {steps.map((item, index) => <li key={item} aria-current={item === step ? "step" : undefined} className={`min-w-0 flex-1 space-y-2 ${index <= stepIndex ? "text-(--fg)" : "text-(--secondary)"}`}><div aria-hidden="true" className={`h-1.5 rounded-full ${index <= stepIndex ? "bg-(--accent)" : "bg-(--surface)"}`} /><span>{index + 1}. {item === "organization" ? "Organização" : item === "account" ? "Conta" : "Conclusão"}</span></li>)}
+      </ol>
       <form className="space-y-5" noValidate onSubmit={handleSubmit}>
+        <h2 ref={stepHeadingRef} tabIndex={-1} className="text-lg font-semibold text-(--fg) outline-none">{step === "organization" ? "Sua organização" : step === "account" ? "Conta administradora" : "Revisar e concluir"}</h2>
+        <div hidden={step !== "organization"} className="space-y-5">
         <FieldShell
           autoComplete="organization"
           disabled={isSubmitting}
@@ -493,8 +542,9 @@ function SetupForm({
           />
         ) : null}
 
+        </div>
         {isCreate ? (
-          <>
+          <div hidden={step !== "account"} className="space-y-5">
             <FieldShell
               autoComplete="name"
               disabled={isSubmitting}
@@ -539,9 +589,16 @@ function SetupForm({
               type="password"
               value={values.password}
             />
-          </>
+          </div>
         ) : null}
-
+        <div hidden={step !== "delivery"} className="space-y-5">
+          <div className="rounded-2xl bg-(--surface) p-4 text-sm text-(--secondary) space-y-2">
+            <p className="font-semibold text-(--fg)">Resumo da configuração</p>
+            <p className="break-words">Organização: {values.organizationName}</p>
+            {isCreate ? <p className="break-words">Administrador: {values.email}</p> : null}
+            <p className="break-words">Suporte: {asksForSupport ? values.supportAddress : knownSupportAddress ?? "Configurado pela instalação"}</p>
+            <p>As regras de cadastro serão definidas conforme a política existente. Você poderá ajustar as opções em Configurações.</p>
+          </div>
         {asksForSender ? (
           <SenderFields
             disabled={isSubmitting}
@@ -578,6 +635,9 @@ function SetupForm({
           />
         ) : null}
 
+        </div>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+        {stepIndex > 0 ? <ShellButton disabled={isSubmitting} type="button" variant="secondary" onClick={() => { setBannerMessage(null); setStep(steps[stepIndex - 1]!); }}>Voltar</ShellButton> : null}
         <ShellButton
           className="w-full"
           disabled={isSubmitting}
@@ -587,10 +647,13 @@ function SetupForm({
         >
           {isSubmitting
             ? "Configurando..."
-            : isCreate
-              ? "Concluir configuração"
-              : "Tornar-se administrador"}
+            : stepIndex < steps.length - 1
+              ? "Continuar"
+              : isCreate
+                ? "Concluir configuração"
+                : "Tornar-se administrador"}
         </ShellButton>
+        </div>
       </form>
 
       {!isCreate ? (

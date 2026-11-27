@@ -55,3 +55,5 @@ Reuse existing session table and revision cleanup rather than inventing a second
 Wire existing sender flows against a hard-disabled runtime resolver and explicit synthetic test injection; no production feature flag bypass. Existing API v1 remains unchanged. The initial outcome event is recorded only while the envelope is sent and the attempt remains current-recipient scoped; late provider receipts and terminal-envelope attempts stay operational, not additions to sealed evidence. Pending D06 and retention decisions still prevent live activation.
 
 - Redesign receipt: preserve the retired-token boundary (status only). No title/identity/timestamp or download access on a spent token; no sessionStorage of receipt PII. A visual receipt is not cryptographic evidence. A richer authenticated receipt requires a separate approved access design. Do not treat URL parameters as proof of signature or approval.
+
+- Setup stages are client presentation only; no account creation, token validation, policy mutation or persistence until the existing final server transaction. Claim mode cannot enter new credentials. No local/session storage or URL fields for credentials.
