@@ -43,3 +43,8 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 | M2-12 | Incident contact, Portuguese RCIS procedure and restricted record template | Named owner, approved procedures and tabletop |
 | M2-13 | Admin real-route browser coverage, draft non-publication, denied requests and rights UI, stale sender version and synthetic Brazilian signer digest acceptance, existing legacy consent/verification browser paths | Execute browser acceptance; approved Brazilian release remains inactive |
 | M2-14 | Real PostgreSQL restore exclusion and protected rollback fixtures, recipient correction export/erasure fixture, existing consent/profile negative tests | Execute disposable PostgreSQL cases; J02 remains open |
+
+## Stabilization and M1 inventory checker
+
+- CI #5 source blockers repaired in stabilization batch; exact-head execution pending.
+- L01 checker authored, inventory refreshed with newly introduced source paths. Pending reviews intentionally block the success marker. No localization gate promoted.

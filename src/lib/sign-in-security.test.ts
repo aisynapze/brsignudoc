@@ -250,7 +250,7 @@ test("TwoFactorPanel view for password and hybrid SSO+password accounts keeps no
   assert.equal(passwordOptional.canDisable, false);
   assert.equal(passwordOptional.statusLabel, "Desativada");
   assert.equal(passwordOptional.statusTone, "neutral");
-  assert.match(passwordOptional.description, /^Após a senha, o, SignuDoc/);
+  assert.match(passwordOptional.description, /^Após a senha, o SignuDoc/);
   assert.doesNotMatch(
     passwordOptional.description,
     /Sua organização exige essa verificação\./,
@@ -267,7 +267,7 @@ test("TwoFactorPanel view for password and hybrid SSO+password accounts keeps no
   assert.equal(hybridRequired.mode, "password");
   assert.equal(hybridRequired.canManage, true);
   assert.equal(hybridRequired.statusLabel, "Desativada");
-  assert.match(hybridRequired.description, /^Após a senha, o, SignuDoc/);
+  assert.match(hybridRequired.description, /^Após a senha, o SignuDoc/);
   assert.match(hybridRequired.description, /Sua organização exige essa verificação\.$/);
 
   const enabledOptional = describeTwoFactorPanel({

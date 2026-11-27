@@ -367,3 +367,80 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/disclosure-snapshot.ts` | Legacy version frozen at send; proposed Portuguese draft inactive pending D02; exact snapshot evidence | 
 | `src/lib/whatsapp-phone.ts` | Brazilian mobile validation and permission core; not wired | 
 | `src/lib/services/whatsapp-receipts.ts` | Technical provider wire fields preserved; no live route | 
+
+## Additional source paths from redesign and Brazilian implementation
+
+| Source file | Review status |
+|---|---|
+| `src/app/(app)/activity/loading.tsx` | Pending source and line review |
+| `src/app/(app)/activity/page.tsx` | Pending source and line review |
+| `src/app/(app)/contacts/loading.tsx` | Pending source and line review |
+| `src/app/(app)/contacts/page.tsx` | Pending source and line review |
+| `src/app/(app)/templates/[id]/page.tsx` | Pending source and line review |
+| `src/app/(app)/templates/new/page.tsx` | Pending source and line review |
+| `src/app/api/activity/route.ts` | Pending source and line review |
+| `src/app/api/admin/br-legal/route.ts` | Pending source and line review |
+| `src/app/api/command/route.ts` | Pending source and line review |
+| `src/app/api/contacts/route.ts` | Pending source and line review |
+| `src/app/api/templates/[id]/document/route.ts` | Pending source and line review |
+| `src/components/activity/activity-shell.tsx` | Pending source and line review |
+| `src/components/command/command-menu.tsx` | Pending source and line review |
+| `src/components/composer/document-composer.tsx` | Pending source and line review |
+| `src/components/contacts/contact-input.tsx` | Pending source and line review |
+| `src/components/contacts/contact-search.ts` | Pending source and line review |
+| `src/components/contacts/contacts-shell.tsx` | Pending source and line review |
+| `src/components/envelopes/envelope-field-preview.tsx` | Pending source and line review |
+| `src/components/layout/br-legal-public.tsx` | Pending source and line review |
+| `src/components/layout/theme-sync.tsx` | Pending source and line review |
+| `src/components/layout/theme-toggle.tsx` | Pending source and line review |
+| `src/components/settings/br-legal-panel.tsx` | Pending source and line review |
+| `src/components/settings/settings-navigation.tsx` | Pending source and line review |
+| `src/components/shared/local-time.tsx` | Pending source and line review |
+| `src/components/signing/local-a1.worker.ts` | Pending source and line review |
+| `src/components/templates/template-detail.tsx` | Pending source and line review |
+| `src/components/templates/template-studio-finish.tsx` | Pending source and line review |
+| `src/lib/activity-display.ts` | Pending source and line review |
+| `src/lib/activity.ts` | Pending source and line review |
+| `src/lib/br-legal-draft-text.ts` | Pending source and line review |
+| `src/lib/br-legal-profile-contract.ts` | Pending source and line review |
+| `src/lib/br-legal-profile.ts` | Pending source and line review |
+| `src/lib/builder-history.ts` | Pending source and line review |
+| `src/lib/certificate-revision.ts` | Pending source and line review |
+| `src/lib/command.ts` | Pending source and line review |
+| `src/lib/composer/doc-styles.ts` | Pending source and line review |
+| `src/lib/composer/docx.ts` | Pending source and line review |
+| `src/lib/composer/editor.ts` | Pending source and line review |
+| `src/lib/composer/fonts.ts` | Pending source and line review |
+| `src/lib/composer/import.ts` | Pending source and line review |
+| `src/lib/composer/layout.ts` | Pending source and line review |
+| `src/lib/composer/markdown.ts` | Pending source and line review |
+| `src/lib/composer/page.ts` | Pending source and line review |
+| `src/lib/composer/pdf.ts` | Pending source and line review |
+| `src/lib/composer/sanitize.ts` | Pending source and line review |
+| `src/lib/composer/zip.ts` | Pending source and line review |
+| `src/lib/contact-words.ts` | Pending source and line review |
+| `src/lib/contacts.ts` | Pending source and line review |
+| `src/lib/dashboard-groups.ts` | Pending source and line review |
+| `src/lib/local-a1-contract.ts` | Pending source and line review |
+| `src/lib/local-a1-session-contract.ts` | Pending source and line review |
+| `src/lib/local-a1-signing.ts` | Pending source and line review |
+| `src/lib/local-time.ts` | Pending source and line review |
+| `src/lib/restore-privacy.ts` | Pending source and line review |
+| `src/lib/services/icp-brasil-policy.ts` | Pending source and line review |
+| `src/lib/services/local-a1-client.ts` | Pending source and line review |
+| `src/lib/services/local-a1-crypto.ts` | Pending source and line review |
+| `src/lib/services/local-a1-revision.ts` | Pending source and line review |
+| `src/lib/services/whatsapp.ts` | Pending source and line review |
+| `src/lib/signature-policy.ts` | Pending source and line review |
+| `src/lib/signer-data-scope.ts` | Pending source and line review |
+| `src/lib/signing-next-field.ts` | Pending source and line review |
+| `src/lib/theme.ts` | Pending source and line review |
+| `src/lib/whatsapp-delivery.ts` | Pending source and line review |
+| `src/lib/whatsapp-draft-contract.ts` | Pending source and line review |
+| `src/lib/whatsapp-invites.ts` | Pending source and line review |
+| `src/lib/whatsapp-permissions.ts` | Pending source and line review |
+| `src/lib/whatsapp-runtime.ts` | Pending source and line review |
+| `src/lib/whatsapp-status-view.ts` | Pending source and line review |
+| `src/lib/whatsapp-webhook.ts` | Pending source and line review |
+
+The automated inventory gate checks every non-test TypeScript source in app, components and lib, including new paths. A status beginning `Reviewed —` requires file:line evidence and documented exceptions; `Intentional technical exception:` and `Intentional historical exception:` are reserved for reviewed non-localizable contracts. Pending rows deliberately fail L01. The checker does not replace rendered UI, email or PDF acceptance.
