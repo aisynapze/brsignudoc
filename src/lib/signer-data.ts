@@ -42,6 +42,12 @@ type SignerEnvelopeRow = {
   signerStatus: string;
   /** "signer", "approver", or "cc" for someone who only received a copy. */
   role: string;
+  whatsapp?: {
+    phone: string | null;
+    optedInAt: number | null;
+    source: string | null;
+    attempts: Record<string, unknown>[];
+  } | null;
 };
 
 export type SignerWebhookPayload = {
@@ -204,6 +210,7 @@ function parseEmail(email: unknown): string {
 async function listSignerEnvelopes(
   email: string,
   database: DbExecutor,
+  includeWhatsApp = false,
 ): Promise<SignerEnvelopeRow[]> {
   return queryMany<SignerEnvelopeRow>(
     database,
@@ -222,6 +229,32 @@ async function listSignerEnvelopes(
         e.status AS "envelopeStatus",
         e.part11,
         e.created_at AS "envelopeCreatedAt"
+        ${includeWhatsApp ? `,
+        CASE WHEN s.whatsapp_phone IS NOT NULL OR EXISTS (
+          SELECT 1 FROM whatsapp_invitation_attempts a
+          WHERE a.signer_id = s.id AND a.recipient_revision = s.whatsapp_recipient_revision
+        ) THEN jsonb_build_object(
+          'phone', s.whatsapp_phone,
+          'optedInAt', s.whatsapp_opt_in_at,
+          'source', s.whatsapp_opt_in_source,
+          'attempts', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object(
+              'purpose', a.purpose,
+              'attemptedAt', a.attempted_at,
+              'outcome', a.outcome,
+              'reasonCode', a.reason_code,
+              'sentAt', c.sent_at,
+              'deliveredAt', c.delivered_at,
+              'readAt', c.read_at,
+              'failedAt', c.failed_at,
+              'failureCode', c.failure_code
+            ) ORDER BY a.attempted_at, a.id)
+            FROM whatsapp_invitation_attempts a
+            LEFT JOIN whatsapp_receipt_correlations c ON c.attempt_id = a.id
+            WHERE a.signer_id = s.id AND a.recipient_revision = s.whatsapp_recipient_revision
+          ), '[]'::jsonb)
+        ) ELSE NULL END AS whatsapp
+        ` : ""}
       FROM signers s
       JOIN envelopes e ON e.id = s.envelope_id
       WHERE lower(s.email) = $1
@@ -426,7 +459,9 @@ export async function exportSignerData(
   database: DbExecutor = getDb(),
 ): Promise<SignerDataExport> {
   const email = parseEmail(rawEmail);
-  const envelopes = await listSignerEnvelopes(email, database);
+  const envelopes = (await listSignerEnvelopes(email, database, true)).map(
+    ({ whatsapp, ...envelope }) => whatsapp ? { ...envelope, whatsapp } : envelope,
+  );
   const signerIds = envelopes.map((row) => row.signerId);
   const envelopeIds = envelopes.map((row) => row.envelopeId);
   const [fields, auditEvents, webhookDeliveries] = await Promise.all([

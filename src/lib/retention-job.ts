@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { deleteExpiredIdempotencyKeys } from "./api/idempotency.ts";
 import { getDb, type DbPool } from "./db/connection.ts";
 import { deleteOldWebhookDeliveries } from "./webhooks/log.ts";
+import { deleteExpiredWhatsAppReceipts } from "./whatsapp-invites.ts";
 import {
   runScheduledEnvelopeDeletions,
   type ScheduledDeletionSummary,
@@ -190,6 +191,13 @@ export async function runRetentionJob({
     await deleteOldWebhookDeliveries(database).catch((error: unknown) => {
       if (!isMissingSchemaError(error)) {
         console.error("Clearing old webhook deliveries failed:", error);
+      }
+    });
+
+    await deleteExpiredWhatsAppReceipts(database).catch((error: unknown) => {
+      if (!isMissingSchemaError(error)) {
+        // No raw provider metadata in logs.
+        console.error("Clearing expired WhatsApp receipt correlations failed.");
       }
     });
 

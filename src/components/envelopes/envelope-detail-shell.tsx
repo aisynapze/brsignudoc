@@ -29,7 +29,8 @@ import type {
   EnvelopeDetailData,
   EnvelopeDetailTimelineItem,
 } from "@/lib/envelopes";
-import { BR_ENVELOPE_STATUS_LABELS, formatBrCount, formatBrReminderInterval } from "@/lib/locale";
+import { BR_ENVELOPE_STATUS_LABELS, formatBrCount, formatBrReminderInterval, formatBrUtcTimestamp } from "@/lib/locale";
+import { WHATSAPP_STATUS_LABELS, type WhatsAppStatusView } from "@/lib/whatsapp-status-view";
 import {
   DEFAULT_ENVELOPE_DEADLINE_DAYS,
   ENVELOPE_DEADLINE_DAY_OPTIONS,
@@ -61,6 +62,7 @@ type EnvelopeDetailShellProps = {
   ownerListView?: "all" | "team";
   record?: EnvelopeDetailData;
   scheduledDeletion?: EnvelopeDeletionNotice;
+  whatsappStatuses?: readonly WhatsAppStatusView[];
 };
 
 type EnvelopeStatus = "draft" | "sent" | "completed" | "declined" | "voided";
@@ -152,6 +154,7 @@ export function EnvelopeDetailShell({
   ownerListView = "all",
   record,
   scheduledDeletion,
+  whatsappStatuses = [],
 }: EnvelopeDetailShellProps) {
   const isOwnEnvelope = ownerLabel === undefined;
   const [activeModal, setActiveModal] = useState<ModalState>(null);
@@ -896,6 +899,10 @@ export function EnvelopeDetailShell({
                   ? { color: signer.color, tint: signer.tint }
                   : getSignerPalette(index);
               const StatusIcon = signerStatusIcons[signer.status];
+              // A corrected identity must not inherit the previous recipient’s delivery badge.
+              const original = record?.signers.find(item => item.id === signer.id);
+              const whatsapp = isOwnEnvelope && original?.email === signer.email && original?.name === signer.name
+                ? whatsappStatuses.find(item => item.signerId === signer.id) : undefined;
 
               return (
                 <li className="well p-4" key={signer.id}>
@@ -920,6 +927,17 @@ export function EnvelopeDetailShell({
                           <p className="truncate text-sm text-(--secondary)">
                             {signer.email}
                           </p>
+                          {whatsapp ? (
+                            <div className="mt-2 space-y-1 text-xs text-(--secondary)">
+                              <p className="font-semibold">WhatsApp: {WHATSAPP_STATUS_LABELS[whatsapp.status]}</p>
+                              <p>Tentativa em {formatBrUtcTimestamp(whatsapp.attemptedAt)}</p>
+                              {whatsapp.sentAt !== null ? <p>Enviado em {formatBrUtcTimestamp(whatsapp.sentAt)}</p> : null}
+                              {whatsapp.deliveredAt !== null ? <p>Entregue em {formatBrUtcTimestamp(whatsapp.deliveredAt)}</p> : null}
+                              {whatsapp.readAt !== null ? <p>Lido em {formatBrUtcTimestamp(whatsapp.readAt)}</p> : null}
+                              {whatsapp.failedAt !== null ? <p>Falha registrada em {formatBrUtcTimestamp(whatsapp.failedAt)}</p> : null}
+                              <p>O status de entrega não comprova identidade ou assinatura. Recarregue para conferir novas atualizações.</p>
+                            </div>
+                          ) : null}
                         </div>
 
                         <div className="flex items-center gap-2 sm:flex-col sm:items-end sm:gap-1.5">

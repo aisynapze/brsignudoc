@@ -12,6 +12,8 @@ import {
 import { getScheduledEnvelopeDeletion } from "@/lib/envelope-deletion";
 import { getEnvelopeDetailDataForUser } from "@/lib/envelopes";
 import { formatBrUtcDate } from "@/lib/locale";
+import { listLatestWhatsAppAttemptsForOwner } from "@/lib/whatsapp-invites";
+import type { WhatsAppStatusView } from "@/lib/whatsapp-status-view";
 
 type EnvelopeDetailPageProps = {
   params: Promise<{
@@ -31,6 +33,7 @@ export default async function EnvelopeDetailPage({
   let ownerLabel: string | undefined;
   let ownerListView: "all" | "team" = "all";
   let scheduledDeletion: EnvelopeDeletionNotice | undefined;
+  let whatsappStatuses: WhatsAppStatusView[] = [];
 
   try {
     const session = await getAuthSession();
@@ -43,6 +46,12 @@ export default async function EnvelopeDetailPage({
       ? await getEnvelopeDetailDataForUser(access.ownerUserId, id, getDb())
       : null;
     initialState = detailRecord ? undefined : "not-found";
+    if (session && access?.viewerIsOwner && detailRecord) {
+      whatsappStatuses = (await listLatestWhatsAppAttemptsForOwner(session.user.id, id, getDb())).map(
+        ({ signerId, status, attemptedAt, sentAt, deliveredAt, readAt, failedAt }) =>
+          ({ signerId, status, attemptedAt, sentAt, deliveredAt, readAt, failedAt }),
+      );
+    }
     ownerLabel =
       access && !access.viewerIsOwner ? formatEnvelopeOwner(access) : undefined;
     // Only an administrator may delete a finished envelope.
@@ -80,6 +89,7 @@ export default async function EnvelopeDetailPage({
       ownerListView={ownerListView}
       record={detailRecord ?? undefined}
       scheduledDeletion={scheduledDeletion}
+      whatsappStatuses={whatsappStatuses}
     />
   );
 }

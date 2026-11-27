@@ -790,6 +790,11 @@ export async function revokeRestoredCredentials(
 
   await client.query(`DELETE FROM rate_limits`);
 
+  // Unmatched receipts are operational staging, not signature evidence.
+  // A restore never makes a new send or resumes an interrupted send.
+  await client.query(`DELETE FROM whatsapp_receipt_correlations WHERE attempt_id IS NULL`);
+  await client.query(`UPDATE whatsapp_invitation_attempts SET finalized=true, reason_code='restored_unknown' WHERE NOT finalized`);
+
   const signingLinks = await client.query(
     `
       UPDATE signers

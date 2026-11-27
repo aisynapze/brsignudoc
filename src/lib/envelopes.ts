@@ -3055,6 +3055,14 @@ export async function sendDraftEnvelope(
         [JSON.stringify(disclosureSnapshot), envelopeId],
       );
 
+      const selectedWhatsApp = await queryOne<{ selected: boolean }>(tx,
+        "SELECT EXISTS (SELECT 1 FROM signers WHERE envelope_id = $1 AND whatsapp_opt_in_at IS NOT NULL) AS selected",
+        [envelopeId],
+      );
+      if (selectedWhatsApp?.selected) {
+        throw new EnvelopeMutationError("O envio por WhatsApp ainda não está habilitado nesta instalação.", 503);
+      }
+
       // The signers and fields were read and checked before this
       // transaction began. The update above holds the envelope's row,
       // which everything that changes a draft's signers or fields takes
@@ -3776,6 +3784,10 @@ export async function correctSentEnvelopeSigner(
         SET
           name = $1,
           email = $2,
+          whatsapp_recipient_revision = whatsapp_recipient_revision + 1,
+          whatsapp_phone = NULL,
+          whatsapp_opt_in_at = NULL,
+          whatsapp_opt_in_source = NULL,
           signing_token_hash = $3,
           signing_token_expires_at = $4,
           last_notified_at = $5,
@@ -4637,6 +4649,7 @@ export async function replaceDraftEnvelopeSigners(
     const lockedSignerRoles = new Map(
       lockedSigners.map((signer) => [signer.id, signer.role ?? "signer"]),
     );
+    const lockedSignerIdentity = new Map(lockedSigners.map(signer => [signer.id, signer]));
 
     // Reject a stale save whose signer ID existed in the pre-lock snapshot
     // but was removed concurrently before this transaction acquired the lock;
@@ -4688,7 +4701,11 @@ export async function replaceDraftEnvelopeSigners(
               require_email_code = COALESCE($9, require_email_code),
               signature_meaning = CASE WHEN $10::boolean THEN $11 ELSE signature_meaning END,
               signing_step = $12,
-              role = $13
+              role = $13,
+              whatsapp_recipient_revision = whatsapp_recipient_revision + CASE WHEN $14::boolean THEN 1 ELSE 0 END,
+              whatsapp_phone = CASE WHEN $14::boolean THEN NULL ELSE whatsapp_phone END,
+              whatsapp_opt_in_at = CASE WHEN $14::boolean THEN NULL ELSE whatsapp_opt_in_at END,
+              whatsapp_opt_in_source = CASE WHEN $14::boolean THEN NULL ELSE whatsapp_opt_in_source END
             WHERE id = $5 AND envelope_id = $6
           `,
           [
@@ -4705,6 +4722,8 @@ export async function replaceDraftEnvelopeSigners(
             signer.signatureMeaning ?? null,
             signer.signingStep,
             signer.role,
+            lockedSignerIdentity.get(signer.id)?.email.toLowerCase() !== signer.email.toLowerCase() ||
+              lockedSignerIdentity.get(signer.id)?.name !== signer.name || previousRole !== signer.role,
           ],
         );
 
