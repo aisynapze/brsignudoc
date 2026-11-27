@@ -18,6 +18,10 @@ import { sanitizeFileNameSegment } from "./downloads.ts";
 // 11.10(b): accurate and complete copies in a form people can read and a
 // program can process). Each file starts with the result of checking the
 // hash chain, so a copy shows whether the trail was intact when exported.
+// Compatibility: these CSV headings, preambles, event values, ISO UTC dates,
+// correction descriptions and filenames are part of the existing export
+// contract. Keep them stable. Localized human-readable descriptions live in
+// the certificate and the audit UI; never translate stored event metadata.
 
 /**
  * One CSV line. A cell that a spreadsheet would run as a formula is

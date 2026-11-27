@@ -214,7 +214,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/api/openapi.ts` | Pending source and line review |
 | `src/lib/api/route.ts` | Pending source and line review |
 | `src/lib/api/uploads.ts` | Pending source and line review |
-| `src/lib/audit-export.ts` | Pending source and line review |
+| `src/lib/audit-export.ts` | Intentional compatibility exception: existing machine CSV headers, preambles, values, ISO timestamps and filenames unchanged; localized human-readable audit interface and PDF certificate |
 | `src/lib/auth/admin.ts` | Pending source and line review |
 | `src/lib/auth/api-key.ts` | Pending source and line review |
 | `src/lib/auth/better-auth.config.ts` | Pending source and line review |
@@ -299,7 +299,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/services/email-legal-footer.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/services/email.ts` | Pending source and line review |
 | `src/lib/services/opaque-tokens.ts` | Pending source and line review |
-| `src/lib/services/pdf-finalize.ts` | Pending source and line review |
+| `src/lib/services/pdf-finalize.ts` | Portuguese newly generated certificate presentation implemented; original audit event codes, precise UTC timestamps, historical Part 11 manifestations, correction wording and hashes retained; rendering and runtime evidence pending |
 | `src/lib/services/pdf-fonts.ts` | Pending source and line review |
 | `src/lib/services/pdf-incremental.ts` | Pending source and line review |
 | `src/lib/services/pdf-ltv.ts` | Pending source and line review |
@@ -323,7 +323,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/services/storage/driver.ts` | Pending source and line review |
 | `src/lib/services/storage/local.ts` | Pending source and line review |
 | `src/lib/services/storage/types.ts` | Pending source and line review |
-| `src/lib/services/system-audit.ts` | Pending source and line review |
+| `src/lib/services/system-audit.ts` | Intentional technical exception: stored raw audit data, hash-chain and machine identifiers preserved; localized presentation in settings |
 | `src/lib/services/thumbnails.ts` | Pending source and line review |
 | `src/lib/session-choices.ts` | Pending source and line review |
 | `src/lib/session-controls.ts` | Pending source and line review |

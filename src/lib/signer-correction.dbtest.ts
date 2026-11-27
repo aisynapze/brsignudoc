@@ -876,7 +876,7 @@ test("the certificate credits consent recorded after a signer correction", async
   await consent(match[1]!);
 
   const { full } = await renderCorrectionCertificates(envelopeId);
-  const signersSection = (full.split("Audit events")[0] ?? "").replace(
+  const signersSection = (full.split("Eventos de auditoria")[0] ?? "").replace(
     /\s+/g,
     " ",
   );
@@ -884,11 +884,11 @@ test("the certificate credits consent recorded after a signer correction", async
 
   assert.ok(
     compactSigners.includes(
-      `disclosure${ELECTRONIC_RECORDS_DISCLOSURE_VERSION}`,
+      `consentimento${ELECTRONIC_RECORDS_DISCLOSURE_VERSION}`,
     ),
     signersSection,
   );
-  assert.ok(!compactSigners.includes("disclosureold-version"));
+  assert.ok(!compactSigners.includes("consentimentoold-version"));
 });
 
 test("an in-flight submit on the old link cannot finish after a correction", async () => {
@@ -1270,7 +1270,7 @@ test("overlapping successful corrections record audit events in save order", asy
   await consent(match[1]!);
 
   const { full } = await renderCorrectionCertificates(envelopeId);
-  const signersSection = (full.split("Audit events")[0] ?? "").replace(
+  const signersSection = (full.split("Eventos de auditoria")[0] ?? "").replace(
     /\s+/g,
     " ",
   );
@@ -1278,7 +1278,7 @@ test("overlapping successful corrections record audit events in save order", asy
 
   assert.ok(
     compactSigners.includes(
-      `disclosure${ELECTRONIC_RECORDS_DISCLOSURE_VERSION}`,
+      `consentimento${ELECTRONIC_RECORDS_DISCLOSURE_VERSION}`,
     ),
     signersSection,
   );
@@ -1390,13 +1390,13 @@ test("a failed invitation restores consent and keeps it on the certificate", asy
   assert.deepEqual(await auditEvents(envelopeId), ["consented", "viewed"]);
 
   const { full } = await renderCorrectionCertificates(envelopeId);
-  const signersSection = (full.split("Audit events")[0] ?? "").replace(
+  const signersSection = (full.split("Eventos de auditoria")[0] ?? "").replace(
     /\s+/g,
     " ",
   );
   const compactSigners = signersSection.replaceAll(" ", "");
 
-  assert.ok(compactSigners.includes("disclosurekept-version"), signersSection);
+  assert.ok(compactSigners.includes("consentimentokept-version"), signersSection);
 });
 
 test("a missing email configuration rolls the correction back", async () => {

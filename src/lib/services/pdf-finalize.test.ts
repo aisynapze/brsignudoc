@@ -227,6 +227,14 @@ test("the certificate prints names, titles and browser strings as they are", asy
   const reloaded = await PDFDocument.load(pdfBytes);
 
   assert.ok(reloaded.getTitle()?.includes("業務委託契約書"));
+  assert.ok(reloaded.getTitle()?.startsWith("Certificado de auditoria:"));
+  assert.ok(text.includes("Certificado de conclusão"));
+  assert.ok(text.includes("Título do documento:"));
+  assert.ok(text.includes("Signatários"));
+  assert.ok(text.includes("Eventos de auditoria"));
+  assert.ok(text.includes("Resumo da trilha de auditoria (SHA-256):"));
+  assert.ok(text.includes("Ela não valida, por si só"));
+  assert.ok(text.includes("ICP-Brasil."));
 });
 
 test("the certificate names the people who were sent a copy", async () => {
@@ -247,8 +255,8 @@ test("the certificate names the people who were sent a copy", async () => {
     ).then(async (bytes) => (await extractText(bytes)).replace(/\s+/g, " "));
   const full = await render(false);
 
-  assert.ok(full.includes("Copy recipients"));
-  assert.ok(full.includes("They did not sign it."));
+  assert.ok(full.includes("Destinatários de cópia"));
+  assert.ok(full.includes("Não o assinaram."));
   assert.ok(full.includes("Zofia Wiśniewska <zofia@example.com>"));
 
   // The signers' own copy leaves addresses out, as it does for signers.
@@ -267,7 +275,7 @@ test("the certificate names the people who were sent a copy", async () => {
     { seal: saveUnsealed },
   );
 
-  assert.ok(!(await extractText(without)).includes("Copy recipients"));
+  assert.ok(!(await extractText(without)).includes("Destinatários de cópia"));
 });
 
 test("recipient certificates omit a correction's previous email", async () => {
@@ -368,10 +376,10 @@ test("the certificate credits consent recorded after a signer correction", async
       ),
     )
   ).replace(/\s+/g, " ");
-  const signersSection = text.split("Audit events")[0] ?? "";
+  const signersSection = text.split("Eventos de auditoria")[0] ?? "";
 
-  assert.ok(signersSection.includes("disclosure new-version"));
-  assert.ok(!signersSection.includes("disclosure old-version"));
+  assert.ok(signersSection.includes("consentimento new-version"));
+  assert.ok(!signersSection.includes("consentimento old-version"));
 });
 
 test("the certificate keeps restored consent after a reversed correction", async () => {
@@ -435,9 +443,9 @@ test("the certificate keeps restored consent after a reversed correction", async
       ),
     )
   ).replace(/\s+/g, " ");
-  const signersSection = text.split("Audit events")[0] ?? "";
+  const signersSection = text.split("Eventos de auditoria")[0] ?? "";
 
-  assert.ok(signersSection.includes("disclosure kept-version"));
+  assert.ok(signersSection.includes("consentimento kept-version"));
 });
 
 test("numbers and dropdown choices are stamped as text, radio buttons as rings", async () => {
@@ -916,6 +924,8 @@ test("the last signature is listed before completed in the same second (issue #9
   );
 
   assert.deepEqual(certificateEventOrder(text), ["signed", "completed"], text);
+  assert.ok(text.includes("Assinatura registrada"), text);
+  assert.ok(text.includes("Envelope concluído"), text);
 });
 
 test("a recorded completed row keeps its place in the recorded order (issue #97)", async () => {
@@ -1044,19 +1054,19 @@ test("a captured email is not described as accepted by a mail provider (issue #1
 
   assert.ok(
     text.includes(
-      "captured locally as capture-1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed, not sent",
+      "capturado localmente como capture-1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed, não enviado",
     ),
     text,
   );
   assert.ok(
     !text.includes(
-      "accepted by the mail provider as capture-1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+      "aceito pelo provedor de e-mail como capture-1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
     ),
     text,
   );
   assert.ok(
     text.includes(
-      "accepted by the mail provider as 4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
+      "aceito pelo provedor de e-mail como 4ef9a417-02e9-4d39-ad75-9611e0fcc33c",
     ),
     text,
   );
