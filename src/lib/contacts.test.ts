@@ -55,6 +55,7 @@ test("a limit stays between one and the most listed", () => {
 test("contacts are read from the caller's own envelopes only", async () => {
   const { calls, database } = fakeDatabase([
     {
+      recipientId: "r-1",
       completed: 2,
       declined: 0,
       documentCount: 3,

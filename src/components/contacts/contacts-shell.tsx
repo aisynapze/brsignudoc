@@ -44,6 +44,7 @@ function ContactDetails({ contact }: { contact: ContactWithDocuments }) {
           </Link>)}
         </div>
         {contact.documentCount > contact.documents.length ? <p className="text-xs text-(--secondary)">Exibindo até 8 documentos recentes. Consulte Documentos para ver o restante.</p> : null}
+        <Button asChild><Link href={`/envelopes/new?recipient=${encodeURIComponent(contact.recipientId)}`}>Enviar um documento</Link></Button>
         <DialogClose asChild><Button variant="outline">Fechar</Button></DialogClose>
       </DialogContent>
     </Dialog>

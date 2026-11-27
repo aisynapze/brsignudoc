@@ -4,7 +4,7 @@ import { after, before, test } from "node:test";
 
 import type pg from "pg";
 
-import { listContactBookForUser, listContactsForUser } from "./contacts.ts";
+import { listContactBookForUser, listContactsForUser, resolveContactSelection } from "./contacts.ts";
 import { openTestDatabase } from "./db/test-database.ts";
 
 // The address book against a real Postgres: one contact per address, the
@@ -149,6 +149,8 @@ test("one contact per address, with the latest name and the mix", async () => {
   assert.equal(riley.name, "Riley Recipient");
   assert.equal(riley.documentCount, 2);
   assert.equal(riley.waitingOnContact, 1);
+  assert.deepEqual(await resolveContactSelection(sender, riley.recipientId, database), { email: riley.email, name: riley.name });
+  assert.equal(await resolveContactSelection(someoneElse, riley.recipientId, database), null);
   assert.equal(riley.lastSentAt, NOW - 200);
   assert.deepEqual(riley.statusMix, {
     completed: 1,

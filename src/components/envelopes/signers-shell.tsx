@@ -47,6 +47,7 @@ type SignersShellProps = {
   envelopeId: string;
   initialState?: "error";
   record?: DraftSignerStepData;
+  selectedContact?: { name: string; email: string };
 };
 
 type SignerField = "email" | "name";
@@ -194,7 +195,7 @@ function signerCheckChoice(
       : "none";
 }
 
-function buildInitialModel(record?: DraftSignerStepData): InitialModel {
+function buildInitialModel(record?: DraftSignerStepData, selectedContact?: { name: string; email: string }): InitialModel {
   const sorted =
     record?.signers.slice().sort((left, right) => left.order - right.order) ??
     [];
@@ -224,7 +225,7 @@ function buildInitialModel(record?: DraftSignerStepData): InitialModel {
       touched: { email: true, name: true },
     })),
     showAllErrors: false,
-    signers: signers.length > 0 ? signers : [createSigner("signer-1")],
+    signers: signers.length > 0 ? signers : [createSigner("signer-1", selectedContact)],
   };
 }
 
@@ -907,8 +908,9 @@ export function SignersShell({
   envelopeId,
   initialState,
   record,
+  selectedContact,
 }: SignersShellProps) {
-  const initialModel = buildInitialModel(record);
+  const initialModel = buildInitialModel(record, selectedContact);
   const [signers, setSigners] = useState(initialModel.signers);
   const [copyRecipients, setCopyRecipients] = useState(
     initialModel.copyRecipients,

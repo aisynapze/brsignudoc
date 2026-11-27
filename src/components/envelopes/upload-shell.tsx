@@ -319,9 +319,10 @@ type UploadShellProps = {
    * null when uploads go through the app.
    */
   directUploadPrefix?: string | null;
+  contactRecipientId?: string;
 };
 
-export function UploadShell({ directUploadPrefix = null }: UploadShellProps) {
+export function UploadShell({ directUploadPrefix = null, contactRecipientId }: UploadShellProps) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState<UploadSummary | null>(null);
@@ -566,7 +567,9 @@ export function UploadShell({ directUploadPrefix = null }: UploadShellProps) {
       const redirectPath = payload.data.redirectPath;
 
       startTransition(() => {
-        router.push(redirectPath);
+        router.push(contactRecipientId && /^\/envelopes\/[^/]+\/signers$/.test(redirectPath)
+          ? `${redirectPath}?recipient=${encodeURIComponent(contactRecipientId)}`
+          : redirectPath);
       });
     } catch {
       setErrorMessage("Algo deu errado. Tente novamente.");

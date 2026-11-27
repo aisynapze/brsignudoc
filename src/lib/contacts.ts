@@ -46,6 +46,7 @@ export type ContactDocument = {
 };
 
 export type Contact = {
+  recipientId: string;
   documentCount: number;
   email: string;
   /** The last envelope that named them, sent or not (unix seconds). */
@@ -85,6 +86,7 @@ export function normalizeContactLimit(value: unknown): number {
 }
 
 type ContactRow = {
+  recipientId: string;
   completed: number;
   declined: number;
   documentCount: number;
@@ -112,6 +114,7 @@ type ContactDocumentRow = {
 
 function mapContact(row: ContactRow): Contact {
   return {
+    recipientId: row.recipientId,
     documentCount: row.documentCount,
     email: row.email,
     lastActivityAt: row.lastActivityAt,
@@ -167,6 +170,7 @@ export async function listContactsForUser(
       WITH named AS (
         SELECT
           lower(s.email) AS email_key,
+          s.id AS recipient_id,
           s.email,
           s.name,
           s.role,
@@ -189,9 +193,10 @@ export async function listContactsForUser(
           OR position($2::text in email_key) > 0
       )
       SELECT
-        (array_agg(n.email ORDER BY n.touched_at DESC, n.envelope_id))[1]
+        (array_agg(n.recipient_id ORDER BY n.touched_at DESC, n.envelope_id, n.recipient_id))[1] AS "recipientId",
+        (array_agg(n.email ORDER BY n.touched_at DESC, n.envelope_id, n.recipient_id))[1]
           AS email,
-        (array_agg(n.name ORDER BY n.touched_at DESC, n.envelope_id))[1]
+        (array_agg(n.name ORDER BY n.touched_at DESC, n.envelope_id, n.recipient_id))[1]
           AS name,
         count(*)::int AS "documentCount",
         max(n.sent_at) AS "lastSentAt",
@@ -322,4 +327,16 @@ export async function listContactBookForUser(
     ...contact,
     documents: documents.get(contact.email.toLowerCase()) ?? [],
   }));
+}
+
+/** Resolve the explicit selection against current owned recipients. No copied
+ * authentication, signature policy or channel permissions. */
+export async function resolveContactSelection(userId: string, recipientId: unknown, database: DbExecutor = getDb()): Promise<{ name: string; email: string } | null> {
+  if (typeof recipientId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(recipientId)) return null;
+  const rows = await queryMany<{ name: string; email: string }>(database, `
+    SELECT s.name, s.email FROM signers s JOIN envelopes e ON e.id = s.envelope_id
+    WHERE e.user_id = $1 AND s.id = $2 AND lower(s.email) NOT LIKE '%@template-role.invalid'
+    LIMIT 1
+  `, [userId, recipientId]);
+  return rows[0] ?? null;
 }
