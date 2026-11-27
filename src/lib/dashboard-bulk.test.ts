@@ -24,9 +24,19 @@ test("sequential mutations distinguish success, refusal, failure and unknown com
     calls.push(String(input));
     assert.equal(init?.method, "POST");
     if (calls.length === 4) throw Error("network");
-    return new Response("{}", { status: [200, 429, 400][calls.length - 1]!, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify({ envelopeId: rows[calls.length - 1]!.id }), { status: [200, 429, 400][calls.length - 1]!, headers: { "content-type": "application/json" } });
   };
   const outcomes = await runBulkMutation(rows.slice(0, 4), "remind", request);
   assert.deepEqual(outcomes.map(outcome => outcome.state), ["ok", "refused", "failed", "unknown"]);
   assert.deepEqual(calls, rows.slice(0, 4).map(row => "/api/envelopes/" + row.id + "/nudge"));
+});
+
+test("a success response must identify the same envelope and expected operation", async () => {
+  const target = rows[0]!;
+  const request = (body: unknown): typeof fetch => async () =>
+    new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+  assert.deepEqual(await runBulkMutation([target], "delete", request({ deletedEnvelopeId: target.id })), [{ id: target.id, state: "ok" }]);
+  for (const body of [null, {}, { deletedEnvelopeId: "another" }, { envelopeId: target.id }]) {
+    assert.deepEqual(await runBulkMutation([target], "delete", request(body)), [{ id: target.id, state: "unknown" }]);
+  }
 });

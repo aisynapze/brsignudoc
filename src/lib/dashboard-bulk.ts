@@ -25,10 +25,19 @@ export async function runBulkMutation(
       const path = "/api/envelopes/" + encodeURIComponent(row.id) + (action === "remind" ? "/nudge" : "");
       const response = await request(path, { method: action === "remind" ? "POST" : "DELETE", credentials: "same-origin", redirect: "error" });
       const contentType = response.headers.get("content-type") ?? "";
-      const state = response.ok
-        ? contentType.includes("application/json") ? "ok" : "unknown"
-        : [401, 403, 404, 409, 429].includes(response.status) ? "refused"
-        : response.status >= 500 ? "unknown" : "failed";
+      let state: BulkOutcome["state"];
+      if (response.ok) {
+        const body: unknown = contentType.includes("application/json")
+          ? await response.json().catch(() => null)
+          : null;
+        const key = action === "delete" ? "deletedEnvelopeId" : "envelopeId";
+        state = body !== null && typeof body === "object" &&
+          key in body && (body as Record<string, unknown>)[key] === row.id
+          ? "ok" : "unknown";
+      } else {
+        state = [401, 403, 404, 409, 429].includes(response.status) ? "refused"
+          : response.status >= 500 ? "unknown" : "failed";
+      }
       outcomes.push({ id: row.id, state });
     } catch {
       // A connection error cannot establish whether a server mutation committed.

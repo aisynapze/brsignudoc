@@ -767,6 +767,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       .getByRole("button", { name: "Finalizar assinatura" })
       .click();
     await expect(recipientPage).toHaveURL(/\/sign\/[^/]+\/done/);
+    await expect(recipientPage.getByText("Sua assinatura foi registrada.", { exact: true })).toBeVisible();
+    await expect(recipientPage.getByText("Documento concluído", { exact: true })).toBeVisible();
+    expect(new URL(recipientPage.url()).search).toBe("");
 
     const completionEmail = await waitForEmail({
       template: "completion_notification",

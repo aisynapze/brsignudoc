@@ -273,3 +273,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## #136 — verified completion receipt
 
 - Server-backed status-only receipt, normal and embedded; no success from query parameters. Restrict to actually signed spent tokens, require correct channel and matching allowed embed origin, fail closed on unknown tokens or query failures. Do not expose document title, timestamps, identity or PDF through a spent token. Remove PII title from new done URLs. Preserve existing evidence, submission response schema, postMessage and email/download flow. Add database assertions to existing spent-link fixtures; no database/browser execution claimed. Include page in dashboard shell key to clear selection on pagination.
+
+- Tighten bulk mutation acknowledgment: a successful JSON response must identify the requested envelope and operation; otherwise classify as uncertain. Add three unit cases and real draft-delete confirmation/cancellation/isolation browser scenario, forged done URL negative browser case and completed real-signature receipt assertion in existing signing flow. Runtime evidence pending.
