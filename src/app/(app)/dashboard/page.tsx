@@ -1,7 +1,10 @@
+import { getDocumentsOverview, type DocumentsOverview } from "@/lib/activity";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import {
   parseDashboardView,
+  dashboardStatusFilterMap,
   type DashboardView,
+  type DashboardFilter,
 } from "@/components/dashboard/dashboard-documents-surface";
 import { isAdminUser } from "@/lib/auth/admin";
 import { getAuthSession } from "@/lib/auth/server";
@@ -29,10 +32,12 @@ function buildDashboardHref({
   page,
   search,
   view,
+  status,
 }: {
   page: number;
   search: string;
   view: DashboardView;
+  status?: string;
 }): string {
   const params = new URLSearchParams();
 
@@ -43,6 +48,8 @@ function buildDashboardHref({
   if (search) {
     params.set("q", search);
   }
+
+  if (status) params.set("status", status);
 
   if (page > 1) {
     params.set("page", String(page));
@@ -61,6 +68,10 @@ export default async function DashboardPage({
   const params = await searchParams;
   const requestedView = parseDashboardView(firstValue(params.view));
   const search = firstValue(params.q).trim().slice(0, 160);
+  const rawStatus = firstValue(params.status);
+  const status = Object.values(dashboardStatusFilterMap).find(value => value === rawStatus);
+  const initialFilter = (Object.entries(dashboardStatusFilterMap).find(([, value]) => value === status)?.[0] ?? "All") as DashboardFilter;
+  let overview: DocumentsOverview | undefined;
   const requestedPage = Number.parseInt(firstValue(params.page), 10);
   const page =
     Number.isSafeInteger(requestedPage) && requestedPage > 1
@@ -92,6 +103,7 @@ export default async function DashboardPage({
       limit: DASHBOARD_PAGE_SIZE,
       page,
       ...(search ? { search } : {}),
+      ...(status ? { status } : {}),
     };
 
     result = !session
@@ -104,27 +116,36 @@ export default async function DashboardPage({
     // Nothing at all yet, as opposed to nothing that matches or nothing
     // on this page.
     initialState =
-      result.envelopes.length === 0 && !search && page === 1
+      result.envelopes.length === 0 && !search && !status && page === 1
         ? "empty"
         : "default";
   } catch {
     initialState = "error";
   }
 
+  // Aggregate only the account-owned view. Never label organization/team
+  // data with personal counts. A failed aggregate must not hide documents.
+  if (session?.user.emailVerified && view === "mine") {
+    try { overview = await getDocumentsOverview(session.user.id, undefined, database); }
+    catch { /* Keep the existing document list usable. */ }
+  }
+
   return (
     <DashboardShell
       // A new search or view starts the shell afresh, with its own search box.
-      key={`${view}:${search}`}
+      key={`${view}:${search}:${status ?? ""}`}
+      overview={overview}
+      initialFilter={initialFilter}
       envelopes={result?.envelopes}
       initialSearch={search}
       initialState={initialState}
       pagination={{
         newerHref:
           page > 1
-            ? buildDashboardHref({ page: page - 1, search, view })
+            ? buildDashboardHref({ page: page - 1, search, view, status })
             : undefined,
         olderHref: result?.hasMore
-          ? buildDashboardHref({ page: page + 1, search, view })
+          ? buildDashboardHref({ page: page + 1, search, view, status })
           : undefined,
       }}
       view={views.length > 1 ? view : undefined}

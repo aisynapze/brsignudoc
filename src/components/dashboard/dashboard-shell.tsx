@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import type { DocumentsOverview } from "@/lib/activity";
 import { PlusIcon } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
 
@@ -19,6 +21,8 @@ import { ShellButton } from "@/components/shared/form-shell";
 
 type DashboardShellProps = {
   envelopes?: readonly DashboardEnvelopeListItem[];
+  overview?: DocumentsOverview;
+  initialFilter?: DashboardFilter;
   /** The search the page was loaded with, run on the server. */
   initialSearch?: string;
   initialState?: DashboardShellState;
@@ -31,6 +35,8 @@ type DashboardShellProps = {
 
 export function DashboardShell({
   envelopes: providedEnvelopes,
+  overview,
+  initialFilter = "All",
   initialSearch = "",
   initialState = "default",
   pagination,
@@ -38,7 +44,7 @@ export function DashboardShell({
   views,
 }: DashboardShellProps) {
   const [searchValue, setSearchValue] = useState(initialSearch);
-  const [selectedFilter, setSelectedFilter] = useState<DashboardFilter>("All");
+  const [selectedFilter, setSelectedFilter] = useState<DashboardFilter>(initialFilter);
 
   const envelopes =
     initialState === "empty"
@@ -68,11 +74,19 @@ export function DashboardShell({
   }
 
   function handleFilterChange(filter: DashboardFilter) {
+    if (initialFilter !== "All" || overview) {
+      const params = new URLSearchParams();
+      if (view && view !== "mine") params.set("view", view);
+      if (searchValue.trim()) params.set("q", searchValue.trim());
+      if (filter !== "All") params.set("status", dashboardStatusFilterMap[filter]);
+      window.location.assign(params.size ? `/dashboard?${params}` : "/dashboard");
+      return;
+    }
     setSelectedFilter(filter);
   }
 
   function handleResetFilters() {
-    if (initialSearch || pagination?.newerHref) {
+    if (initialSearch || initialFilter !== "All" || pagination?.newerHref) {
       // The list itself was searched, or is a later page: load the start.
       window.location.assign(dashboardViewHref(view ?? "mine"));
       return;
@@ -89,6 +103,7 @@ export function DashboardShell({
   return (
     <div className="space-y-5">
       <DashboardDocumentsHeader view={view} views={views} />
+      {overview && !isError ? <OverviewCards overview={overview} /> : null}
 
       {initialState === "empty" ? (
         view === "all" ? (
@@ -162,4 +177,21 @@ function EmptyDashboardState() {
       </div>
     </section>
   );
+}
+
+function OverviewCards({ overview }: { overview: DocumentsOverview }) {
+  const cards = [
+    { label: "Rascunhos", count: overview.drafts + overview.templateDrafts, status: "draft", detail: overview.templateDrafts ? `${overview.templateDrafts} de modelo` : "Aguardando preparação" },
+    { label: "Enviados", count: overview.waiting + overview.expired, status: "sent", detail: `${overview.waiting} em andamento · ${overview.expired} expirados` },
+    { label: "Concluídos", count: overview.completedTotal, status: "completed", detail: `${overview.completedThisMonth} neste mês (UTC)` },
+  ];
+  return <section aria-label="Visão geral dos meus documentos" className="grid gap-3 sm:grid-cols-3">
+    {cards.map(card => <Link key={card.status} href={`/dashboard?status=${card.status}`} className="panel block p-5 hover:ring-1 hover:ring-(--border-strong)">
+      <p className="text-sm font-semibold text-(--secondary)">{card.label}</p>
+      <p className="my-2 text-3xl font-extrabold tabular-nums">{card.count.toLocaleString("pt-BR")}</p>
+      <p className="text-xs text-(--secondary)">{card.detail}</p>
+      {card.status === "sent" ? <p className="mt-2 text-xs text-(--secondary)">{overview.signaturesIn} de {overview.signaturesNeeded} assinaturas nos envelopes em andamento</p> : null}
+      {card.status === "completed" ? <div aria-label="Conclusões nas últimas oito semanas" className="mt-3 flex h-8 items-end gap-1" role="img">{overview.completedByWeek.map((count, i) => <span key={i} title={`Semana ${i+1}: ${count}`} className="flex-1 rounded-sm bg-(--accent)" style={{height: `${count === 0 ? 4 : Math.max(12, count / Math.max(1, ...overview.completedByWeek) * 100)}%`}} />)}</div> : null}
+    </Link>)}
+  </section>;
 }
