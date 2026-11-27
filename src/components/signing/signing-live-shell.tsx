@@ -53,6 +53,7 @@ import {
   isNumberEntry,
 } from "@/lib/field-choices";
 import { getInitials } from "@/lib/initials";
+import { findNextSigningField } from "@/lib/signing-next-field";
 import { truncateToWholeCharacters } from "@/lib/text-truncate";
 import { postToEmbedParent } from "./embed-parent-message";
 
@@ -566,6 +567,9 @@ export function SigningLiveShell({
     }).format(new Date()),
   );
   const paperGridRef = useRef<HTMLDivElement | null>(null);
+  const finishRegionRef = useRef<HTMLDivElement | null>(null);
+  const pendingFieldFocusRef = useRef<{ id: string; page: number } | null>(null);
+  const [focusRequest, setFocusRequest] = useState(0);
   const documentPanGestureRef = useRef<DocumentPanGesture | null>(null);
 
   const activePageRecord =
@@ -675,6 +679,44 @@ export function SigningLiveShell({
           ((requiredFieldCount - remainingFields) / requiredFieldCount) * 100,
         );
   const isDocumentReady = pdfRenderState === "ready";
+  const nextField = findNextSigningField(
+    actionSummaryFields,
+    field => isFieldComplete(field, record.currentSignerFields, enteredValues),
+    isInvalidEntry,
+  );
+
+  // A cross-page request waits for PDF rendering. Never focus a prior
+  // signer's stamp, submit an answer, or open a signature dialog implicitly.
+  useEffect(() => {
+    const pending = pendingFieldFocusRef.current;
+    if (!pending || pending.page !== activePage || !isDocumentReady || consentedAt === null) return;
+    const frame = Array.from(paperGridRef.current?.querySelectorAll<HTMLElement>("[data-current-signing-field]") ?? [])
+      .find(element => element.dataset.currentSigningField === pending.id);
+    if (!frame) return;
+    const target = frame.matches("button, input, select") ? frame : frame.querySelector<HTMLElement>("button, input, select");
+    if (!target) return;
+    pendingFieldFocusRef.current = null;
+    target.focus({ preventScroll: true });
+    frame.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+  }, [activePage, consentedAt, focusRequest, isDocumentReady]);
+
+  function goToNextField() {
+    if (consentedAt === null || isSubmitting || isDeclining) return;
+    if (!nextField) {
+      const button = finishRegionRef.current?.querySelector<HTMLButtonElement>("button");
+      if (button && !button.disabled) {
+        button.focus({ preventScroll: true });
+        button.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+      return;
+    }
+    pendingFieldFocusRef.current = { id: nextField.id, page: nextField.page };
+    if (nextField.page !== activePage) {
+      setPdfRenderState("loading");
+      setActivePage(nextField.page);
+    }
+    setFocusRequest(current => current + 1);
+  }
 
   useEffect(() => {
     latestTextValuesRef.current = textValues;
@@ -1062,7 +1104,7 @@ export function SigningLiveShell({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-5 px-4 pb-8 pt-1 sm:px-6">
+      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-5 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-1 sm:px-6 xl:pb-8">
         {isApprover ? (
           <div className="notice notice-accent" role="status">
             {record.senderName} asks you to review &ldquo;{record.envelopeTitle}
@@ -1319,7 +1361,7 @@ export function SigningLiveShell({
                 </p>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-4" ref={finishRegionRef}>
                 <ShellButton
                   className="w-full"
                   disabled={!canFinish || isDeclining || isSubmitting}
@@ -1372,6 +1414,20 @@ export function SigningLiveShell({
       </main>
 
       <PublicLegalFooter />
+
+      {!isApprover && consentedAt !== null && !isFinishDialogOpen && !isDeclineDialogOpen && !signatureModal ? (
+        <nav aria-label="Navegação dos campos" className="fixed inset-x-0 bottom-0 z-30 border-t border-(--border) bg-(--paper) px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg xl:hidden">
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold">{completionPercent}% dos campos obrigatórios</p>
+              <p className="break-words text-xs text-(--secondary)">{nextField ? `${getSummaryLabel(nextField)} · Página ${nextField.page}` : canFinish ? "Revise antes de finalizar" : "Confira as respostas destacadas"}</p>
+            </div>
+            <ShellButton className="shrink-0" disabled={isSubmitting || isDeclining || (!nextField && !canFinish)} onClick={goToNextField}>
+              {nextField ? "Próximo campo" : "Ir para finalizar"}
+            </ShellButton>
+          </div>
+        </nav>
+      ) : null}
 
       {signatureModal ? (
         <SignatureModal
@@ -1771,6 +1827,7 @@ function CurrentSignerField({
             : "bg-[rgb(var(--accent-rgb)/0.07)] hover:bg-[rgb(var(--accent-rgb)/0.16)]"
         }`}
         data-signing-field="true"
+        data-current-signing-field={field.id}
         onClick={onSignatureClick}
         style={frame}
         type="button"
@@ -1819,6 +1876,7 @@ function CurrentSignerField({
       <div
         className="absolute z-2 overflow-hidden rounded-[0.375rem] border border-(--border-strong) bg-white/92 text-sm text-(--fg)"
         data-signing-field="true"
+        data-current-signing-field={field.id}
         style={frame}
       >
         {showInlineValue ? (
@@ -1839,6 +1897,7 @@ function CurrentSignerField({
             : "border-(--accent) bg-[rgb(var(--accent-rgb)/0.07)]"
         }`}
         data-signing-field="true"
+        data-current-signing-field={field.id}
         style={frame}
         title={tooLongMessage ?? undefined}
       >
@@ -1865,6 +1924,7 @@ function CurrentSignerField({
             : "border-(--accent) bg-[rgb(var(--accent-rgb)/0.07)]"
         }`}
         data-signing-field="true"
+        data-current-signing-field={field.id}
         style={frame}
         title={isInvalid ? BR_NUMBER_ENTRY_MESSAGE : undefined}
       >
@@ -1889,6 +1949,7 @@ function CurrentSignerField({
       <div
         className="absolute z-2 overflow-hidden rounded-[0.375rem] border-2 border-(--accent) bg-[rgb(var(--accent-rgb)/0.07)] focus-within:bg-white"
         data-signing-field="true"
+        data-current-signing-field={field.id}
         style={frame}
       >
         <select
@@ -1925,6 +1986,7 @@ function CurrentSignerField({
             : "bg-white hover:bg-[rgb(var(--accent-rgb)/0.10)]"
         }`}
         data-signing-field="true"
+        data-current-signing-field={field.id}
         // An answer that is needed can be changed but not taken back; one
         // that is optional can be cleared by choosing it again.
         onClick={() => onCheckboxChange(field.required ? true : !checkboxValue)}
@@ -1952,6 +2014,7 @@ function CurrentSignerField({
           : "bg-white hover:bg-[rgb(var(--accent-rgb)/0.10)]"
       }`}
       data-signing-field="true"
+        data-current-signing-field={field.id}
       onClick={() => onCheckboxChange(!checkboxValue)}
       style={frame}
       type="button"
