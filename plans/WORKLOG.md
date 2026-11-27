@@ -204,3 +204,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Activity UI: existing design system, pt-BR filters, browser-local date groups, cursor paging, 30-second refresh replacing first page and cursor (paused when browsing older pages), abortable requests and actual retry. Authenticated verified-session and 2FA checks preserved.
 
 - Contacts UI: authenticated pt-BR page, server-side body search across all owned envelopes, detailed accessible dialog with recent documents, recipient roles and actual waiting counts. Both signer and copy-recipient cards reuse explicit contact picker; existing identity change handlers reset WhatsApp permission. Responsive navigation for Activity and Contacts. No browser-wide saved contact history or unwired send-to shortcut.
+
+## Upstream #126/#133 — redesign foundation adaptation
+
+- Port upstream calm light/dark tokens and Geist typography, retain legacy CSS class contracts, install brand override and pt-BR metadata. Add route-aware theme preference, system synchronization and tests; dark workspace only pending public/canvas redesign, preserving PDF and consent appearance. Keep old CanvasShell scrolling and Next reset callbacks. No dependencies or package-lock changes. Design guide documents deliberate adaptations. Runtime visual acceptance remains pending.

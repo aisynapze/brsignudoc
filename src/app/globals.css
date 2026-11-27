@@ -19,7 +19,7 @@
   --color-muted-foreground: var(--secondary);
   --color-accent: var(--surface-strong);
   --color-accent-foreground: var(--fg);
-  --color-destructive: var(--danger);
+  --color-destructive: var(--danger-solid);
   --color-destructive-foreground: #ffffff;
   --color-border: var(--border);
   --color-input: var(--border);
@@ -50,44 +50,432 @@
  * cannot be undone.
  */
 :root {
-  --page: #f3f4f8;
-  --bg: #f3f4f8;
+  /*
+   * SignuDoc, calm. A Bond-light page, white
+   * surfaces with no border lines and soft elevation, Carbon text, Ink
+   * violet for the primary action and selection only, Tab yellow only for
+   * "sign here".
+   */
+  --brand-ink-violet: #3f22ec;
+  --brand-carbon: #0d0b14;
+  --brand-tab-yellow: #ffe83a;
+  --brand-bond: #f3f2ee;
+  --brand-copy-lilac: #c9c2ff;
+  --brand-deep-ink: #1b0f6b;
+
+  --page: #f3f2ee;
+  --page-rgb: 243 242 238;
+  --bg: #f3f2ee;
   --paper: #ffffff;
+  --paper-rgb: 255 255 255;
   --paper-raised: #ffffff;
-  --fg: #1c1d2b;
-  --secondary: #575a6e;
-  --tertiary: #6e7183;
-  --placeholder: #8b8ea0;
+  --paper-hover: #fafaf8;
+  --fg: #0d0b14;
+  --fg-rgb: 13 11 20;
+  /* Secondary text: 4.8:1 on the page, 5.4:1 on white. */
+  --secondary: #6b6976;
+  /* For small text on tinted tracks (segmented, tabs): 5.2:1 there. */
+  --secondary-strong: #5f5d6a;
+  --tertiary: #6b6976;
+  --placeholder: #84828e;
   /*
    * The accent and its shades. An install with its own color replaces all
    * of these together, from a rule the layout adds (see brand-color.ts).
    */
-  --accent: #5340d6;
-  --accent-rgb: 83 64 214;
-  --accent-hover: #4433b8;
-  --accent-soft: #ece9fd;
-  --accent-soft-hover: #e0dbfb;
-  --accent-softer: #f4f2ff;
-  --accent-ink: #4433b8;
+  --accent: #3f22ec;
+  --accent-rgb: 63 34 236;
+  --accent-hover: #351dc6;
+  --accent-soft: #eae7fd;
+  --accent-soft-hover: #dcd7fc;
+  --accent-softer: #f3f1fe;
+  --accent-ink: #351dc6;
+  /* Text and icons drawn on a filled accent, danger or success control. */
+  --on-accent: #ffffff;
+  --sign-here: #ffe83a;
+  --sign-here-rgb: 255 232 58;
+  --sign-here-ink: #0d0b14;
+  /* Status tints: a soft background, a readable word, a stronger dot. */
   --danger: #b42318;
+  --danger-rgb: 180 35 24;
   --danger-hover: #912018;
-  --danger-soft: #fdebea;
-  --success: #16704a;
-  --success-soft: #e3f6ec;
+  /* Solid red fills that carry white text (destructive buttons). */
+  --danger-solid: #b42318;
+  --danger-solid-hover: #912018;
+  --danger-solid-rgb: 180 35 24;
+  --danger-soft: #fdecea;
+  --success: #12683f;
+  --success-rgb: 18 104 63;
+  --success-soft: #e5f3ea;
+  --success-dot: #1f9d5c;
   --warning: #8a5300;
-  --warning-soft: #fdf1d8;
-  --surface: #f6f6fa;
-  --surface-strong: #e6e7ee;
-  --shell-surface: #ffffff;
-  --border: #e6e7ee;
-  --border-strong: #cfd0dc;
-  --border-hover: #b4b6c6;
-  --hover: rgba(28, 29, 43, 0.05);
-  --shell-wash: #f3f4f8;
-  --canvas-wash: #e9eaf1;
-  --shadow-soft: 0 18px 40px rgba(28, 29, 43, 0.12);
-  --shadow-card: 0 2px 6px rgba(28, 29, 43, 0.04);
-  --shadow-lift: 0 10px 30px rgba(28, 29, 43, 0.08);
+  --warning-rgb: 138 83 0;
+  --warning-soft: #fcf1dc;
+  --warning-dot: #e0961a;
+  --dot-neutral: #a3a1ab;
+  /* Wells inside white surfaces, and a stronger step for neutral pills. */
+  --surface: #f6f5f2;
+  --surface-strong: #edece8;
+  --shell-surface: var(--page);
+  /* Lines: dividers inside surfaces, never around them. */
+  --divider: rgb(var(--fg-rgb) / 0.06);
+  --border: rgb(var(--fg-rgb) / 0.08);
+  --border-strong: rgb(var(--fg-rgb) / 0.12);
+  --border-hover: rgb(var(--fg-rgb) / 0.2);
+  /* The pill track behind segmented controls and tabs. */
+  --track: rgb(var(--fg-rgb) / 0.05);
+  --hover: rgb(var(--fg-rgb) / 0.04);
+  --press: rgb(var(--fg-rgb) / 0.07);
+  --overlay: rgb(var(--fg-rgb) / 0.28);
+  --shell-wash: var(--page);
+  --canvas-wash: #ebeae5;
+
+  /* Radii. */
+  --radius-card: 1.25rem;
+  --radius-tray: 1.75rem;
+  --radius-well: 0.875rem;
+
+  /*
+   * Material. Every raised
+   * thing is built from the same few layers, top to bottom: an inner top
+   * highlight (light catching the upper edge), a 1px hairline edge, a
+   * contact shadow (where it touches the surface) and, for things that
+   * float, an ambient shadow. Wells (inputs, tracks) get an inner shadow
+   * instead. Dark mode redefines the layers, so composites follow.
+   */
+  --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.75);
+  --surface-highlight-dim: inset 0 1px 0 rgb(255 255 255 / 0.3);
+  /* On a filled (violet, red, carbon) surface. */
+  --surface-highlight-fill: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  --surface-highlight-fill-dim: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --surface-sheen: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.09),
+    rgb(255 255 255 / 0) 70%
+  );
+  --surface-edge: rgb(var(--fg-rgb) / 0.08);
+  --surface-edge-strong: rgb(var(--fg-rgb) / 0.11);
+  --shadow-contact:
+    0 1px 2px rgb(var(--fg-rgb) / 0.06), 0 1px 1px rgb(var(--fg-rgb) / 0.03);
+  --shadow-contact-press: 0 0 1px rgb(var(--fg-rgb) / 0.08);
+  --shadow-ambient:
+    0 4px 12px -4px rgb(var(--fg-rgb) / 0.07),
+    0 16px 40px -12px rgb(var(--fg-rgb) / 0.14);
+  --shadow-well: inset 0 1px 2px rgb(var(--fg-rgb) / 0.05);
+  --shadow-well-strong: inset 0 1px 2px rgb(var(--fg-rgb) / 0.08);
+
+  /* Composites. Raised paper: a white control (secondary button, search). */
+  --material-raised:
+    var(--surface-highlight), 0 0 0 1px var(--surface-edge-strong),
+    var(--shadow-contact);
+  --material-raised-press:
+    var(--surface-highlight-dim), 0 0 0 1px var(--surface-edge-strong),
+    var(--shadow-contact-press);
+  /* Paper that floats: menus, popovers, tooltips, toasts. */
+  --material-paper:
+    var(--surface-highlight), 0 0 0 1px var(--surface-edge),
+    var(--shadow-contact), var(--shadow-ambient);
+
+  /* Elevation. Soft, neutral, never hard-edged. */
+  --ring-faint: 0 0 0 1px rgb(var(--fg-rgb) / 0.05);
+  --ring-soft:
+    var(--surface-highlight), 0 0 0 1px rgb(var(--fg-rgb) / 0.1),
+    0 1px 2px rgb(var(--fg-rgb) / 0.05);
+  /*
+   * The double card (Bastle OS, Figma 75:246 / 75:373). A card is an inner
+   * sheet with a hairline and a small contact shadow, set inside a slightly
+   * different outer shell with its own hairline. The shell is drawn as
+   * spread rings, so every surface that uses --shadow-card gets it without
+   * an extra wrapper; it sits --card-gutter outside the card's box.
+   */
+  --card-gutter: 5px;
+  --card-shell: #f8f7f4;
+  --card-shell-edge: rgb(var(--fg-rgb) / 0.08);
+  --card-inner-edge: rgb(var(--fg-rgb) / 0.07);
+  --card-inner-highlight: var(--surface-highlight);
+  --card-contact: 0 1px 2px rgb(var(--fg-rgb) / 0.06);
+  --card-ambient: 0 8px 24px -10px rgb(var(--fg-rgb) / 0.1);
+  --card-shell-rings:
+    0 0 0 var(--card-gutter) var(--card-shell),
+    0 0 0 calc(var(--card-gutter) + 1px) var(--card-shell-edge);
+  --shadow-card:
+    var(--card-inner-highlight), 0 0 0 1px var(--card-inner-edge),
+    var(--card-contact), var(--card-shell-rings), var(--card-ambient);
+  --shadow-card-hover:
+    var(--card-inner-highlight), 0 0 0 1px var(--card-inner-edge),
+    var(--card-contact), 0 0 0 var(--card-gutter) var(--card-shell),
+    0 0 0 calc(var(--card-gutter) + 1px) var(--border-strong),
+    0 12px 28px -10px rgb(var(--fg-rgb) / 0.14);
+  /*
+   * Selected and focused cards change the shell, not the inner card: the
+   * shell takes a faint accent tint and an accent edge.
+   */
+  --card-shell-selected: color-mix(
+    in srgb,
+    var(--accent) 9%,
+    var(--card-shell)
+  );
+  --shadow-card-selected:
+    var(--card-inner-highlight), 0 0 0 1px var(--card-inner-edge),
+    var(--card-contact), 0 0 0 var(--card-gutter) var(--card-shell-selected),
+    0 0 0 calc(var(--card-gutter) + 1px) rgb(var(--accent-rgb) / 0.4),
+    var(--card-ambient);
+  --shadow-card-focus:
+    var(--card-inner-highlight), 0 0 0 1px var(--card-inner-edge),
+    var(--card-contact), 0 0 0 var(--card-gutter) var(--card-shell),
+    0 0 0 calc(var(--card-gutter) + 1px) rgb(var(--accent-rgb) / 0.6),
+    0 0 0 calc(var(--card-gutter) + 4px) rgb(var(--accent-rgb) / 0.2);
+  /* The single sheet, for things that are not cards: a PDF page, a pill. */
+  --shadow-card-flat:
+    var(--surface-highlight), 0 0 0 1px rgb(var(--fg-rgb) / 0.04),
+    0 1px 2px rgb(var(--fg-rgb) / 0.04),
+    0 6px 20px -8px rgb(var(--fg-rgb) / 0.08);
+  /* Menus, popovers, tooltips, toasts, the floating tab bar. */
+  --shadow-pop: var(--material-paper);
+  /*
+   * The raised thumb in a segmented control, tabs and the active nav pill:
+   * a highlight, a hairline and a contact shadow, a little lift.
+   */
+  --shadow-thumb:
+    var(--surface-highlight), 0 0 0 1px rgb(var(--fg-rgb) / 0.06),
+    0 1px 2px rgb(var(--fg-rgb) / 0.08), 0 3px 8px -3px rgb(var(--fg-rgb) / 0.1);
+  /* Trays and dialogs: the highest thing on the page. */
+  --shadow-tray:
+    var(--surface-highlight), 0 0 0 1px rgb(var(--fg-rgb) / 0.05),
+    0 1px 2px rgb(var(--fg-rgb) / 0.04),
+    0 8px 20px -8px rgb(var(--fg-rgb) / 0.08),
+    0 24px 64px -16px rgb(var(--fg-rgb) / 0.24);
+  --shadow-soft: var(--shadow-pop);
+  --shadow-lift: var(--shadow-card-hover);
+  --focus-ring: 0 0 0 2px var(--page), 0 0 0 4px rgb(var(--accent-rgb) / 0.45);
+  /*
+   * Text fields: a 1px ring at 10% over an inner well, darker on hover, an
+   * accent halo at 30% on focus. All four share one shape (ring, well,
+   * halo) so the halo can grow on a spring between them.
+   */
+  --ring-input:
+    inset 0 0 0 1px rgb(var(--fg-rgb) / 0.1), var(--shadow-well),
+    0 0 0 0 rgb(var(--accent-rgb) / 0);
+  --ring-input-hover:
+    inset 0 0 0 1px rgb(var(--fg-rgb) / 0.18), var(--shadow-well),
+    0 0 0 0 rgb(var(--accent-rgb) / 0);
+  --focus-ring-input:
+    inset 0 0 0 1px rgb(var(--accent-rgb) / 0.6), var(--shadow-well),
+    0 0 0 4px rgb(var(--accent-rgb) / 0.3);
+  --focus-ring-danger:
+    inset 0 0 0 1px var(--danger), var(--shadow-well),
+    0 0 0 4px rgb(var(--danger-rgb) / 0.18);
+
+  /* Control heights: 40px buttons, 44px fields; 44px on touch. */
+  --control-h: 2.5rem;
+  --control-h-sm: 2.25rem;
+  --field-h: 2.75rem;
+
+  /* Motion. Names, never raw curves. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.24, 1.34, 0.38, 1);
+  --ease-soft-spring: cubic-bezier(0.3, 1.12, 0.4, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-hover: 160ms;
+  --dur-move: 220ms;
+  --dur-open: 260ms;
+  --dur-panel: 320ms;
+  --dur-morph: 420ms;
+
+  /*
+   * Springs, sampled
+   * from real spring physics into CSS linear() curves, so CSS transitions
+   * stay interruptible and still move like springs. Pair each with its
+   * -dur. motion/react uses the same parameters (motion-tokens.ts).
+   */
+  /* stiffness 500, damping 32, mass 0.5: the press, critically damped. */
+  --spring-press: linear(
+    0,
+    0.209,
+    0.5,
+    0.71,
+    0.841,
+    0.916,
+    0.956,
+    0.977,
+    0.988,
+    0.994,
+    0.997,
+    0.998,
+    1
+  );
+  --spring-press-dur: 320ms;
+  /* stiffness 300, damping 16, mass 0.6: the release, one tiny overshoot. */
+  --spring-settle: linear(
+    0,
+    0.054,
+    0.182,
+    0.341,
+    0.514,
+    0.675,
+    0.814,
+    0.92,
+    1.001,
+    1.054,
+    1.084,
+    1.095,
+    1.094,
+    1.083,
+    1.069,
+    1.052,
+    1.036,
+    1.022,
+    1.011,
+    1.002,
+    0.996,
+    0.993,
+    0.991,
+    0.991,
+    0.992,
+    0.993,
+    0.994,
+    0.996,
+    0.997,
+    0.999,
+    1,
+    1,
+    1
+  );
+  --spring-settle-dur: 490ms;
+  /* stiffness 260, damping 24: thumbs and switches, about 3% overshoot. */
+  --spring-thumb: linear(
+    0,
+    0.032,
+    0.113,
+    0.218,
+    0.334,
+    0.454,
+    0.564,
+    0.664,
+    0.75,
+    0.825,
+    0.884,
+    0.93,
+    0.966,
+    0.991,
+    1.009,
+    1.02,
+    1.027,
+    1.029,
+    1.029,
+    1.028,
+    1.025,
+    1.021,
+    1.018,
+    1.015,
+    1.011,
+    1.009,
+    1.006,
+    1.004,
+    1.003,
+    1.002,
+    1.001,
+    1,
+    1
+  );
+  --spring-thumb-dur: 530ms;
+  /* stiffness 300, damping 24: menus, tooltips and focus halos opening. */
+  --spring-pop: linear(
+    0,
+    0.039,
+    0.13,
+    0.253,
+    0.384,
+    0.517,
+    0.636,
+    0.744,
+    0.831,
+    0.903,
+    0.956,
+    0.995,
+    1.021,
+    1.038,
+    1.046,
+    1.048,
+    1.046,
+    1.042,
+    1.036,
+    1.03,
+    1.023,
+    1.017,
+    1.012,
+    1.008,
+    1.005,
+    1.002,
+    1,
+    0.999,
+    0.998,
+    0.998,
+    0.998,
+    0.998,
+    1
+  );
+  --spring-pop-dur: 540ms;
+  /* stiffness 200, damping 26: panels and trays, no visible bounce. */
+  --spring-soft: linear(
+    0,
+    0.038,
+    0.125,
+    0.232,
+    0.347,
+    0.458,
+    0.558,
+    0.644,
+    0.72,
+    0.782,
+    0.833,
+    0.873,
+    0.905,
+    0.93,
+    0.949,
+    0.963,
+    0.974,
+    0.982,
+    0.988,
+    0.992,
+    0.995,
+    0.997,
+    0.999,
+    0.999,
+    1
+  );
+  --spring-soft-dur: 500ms;
+
+  /*
+   * Older names, kept so older screens compile, now pointing at the calm
+   * values: no carbon edges, no letterpress, no print shadows.
+   */
+  --ink-edge: rgb(var(--fg-rgb) / 0.08);
+  --ink-edge-soft: rgb(var(--fg-rgb) / 0.1);
+  --ink-edge-hover: rgb(var(--fg-rgb) / 0.18);
+  --rule-color: var(--divider);
+  --rule: 1px solid var(--divider);
+  --rule-strong: 1px solid var(--divider);
+  --rule-faint-color: var(--divider);
+  --rule-faint: 1px solid var(--divider);
+  --ink-press: 0 0 0 transparent;
+  --shadow-print-sm: var(--shadow-card);
+  --shadow-print: var(--shadow-card);
+  --shadow-print-lg: var(--shadow-tray);
+  --on-carbon: var(--brand-bond);
+  --on-carbon-muted: rgb(var(--page-rgb) / 0.64);
+  --on-carbon-faint: rgb(var(--page-rgb) / 0.08);
+  --focus-ring-on-dark: 0 0 0 2px var(--fg), 0 0 0 4px var(--brand-copy-lilac);
+  /* The document desk (builder and signing view): the one dot grid. */
+  --desk: #e9e8e3;
+  --desk-dot: #d3d1ca;
+  --sticker-edge: #ffffff;
+  --sign-line-on-dark: #8e8aa0;
+  --plate-skew: 0deg;
+
   --signer-1: #2563eb;
   --signer-1-tint: rgba(37, 99, 235, 0.12);
   --signer-2: #9333ea;
@@ -96,7 +484,114 @@
   --signer-3-tint: rgba(217, 119, 6, 0.14);
   --signer-4: #047857;
   --signer-4-tint: rgba(5, 150, 105, 0.12);
-  --radius: 0.75rem;
+  --radius: 0.875rem;
+
+  /*
+   * Page rhythm. The space between a page's sections (header, Needs you,
+   * the list) and between rows of cards in a grid. One place to tune.
+   */
+  --section-gap: 1.5rem;
+  --section-gap-lg: 1.75rem;
+  --card-row-gap: 1rem;
+}
+
+:root.dark {
+  color-scheme: dark;
+  /* Neutral greys from Bastle OS (Figma): page, inner card #1a1a1a, shell #202020. */
+  --page: #111111;
+  --page-rgb: 17 17 17;
+  --bg: #111111;
+  --paper: #1a1a1a;
+  --paper-rgb: 26 26 26;
+  --paper-raised: #202020;
+  --paper-hover: #1f1f1f;
+  --fg: #ededed;
+  --fg-rgb: 237 237 237;
+  --secondary: #a1a1a1;
+  --secondary-strong: #b5b5b5;
+  --tertiary: #8f8f8f;
+  --placeholder: #8a8a8a;
+  --accent-soft: color-mix(in srgb, var(--accent) 24%, #1a1a1a);
+  --accent-soft-hover: color-mix(in srgb, var(--accent) 32%, #1a1a1a);
+  --accent-softer: color-mix(in srgb, var(--accent) 14%, #1a1a1a);
+  --accent-ink: color-mix(in srgb, var(--accent) 45%, #ffffff);
+  --danger: #ff6b7b;
+  --danger-rgb: 255 107 123;
+  --danger-hover: #ff8592;
+  /* White text needs a deeper red than the text-tone --danger: 5.0:1. */
+  --danger-solid: #d0303f;
+  --danger-solid-hover: #b82a38;
+  --danger-solid-rgb: 208 48 63;
+  --danger-soft: #35191d;
+  --success: #5fc992;
+  --success-rgb: 95 201 146;
+  --success-soft: #172a20;
+  --warning: #f7b955;
+  --warning-rgb: 247 185 85;
+  --warning-soft: #33280f;
+  --dot-neutral: #6b6b6b;
+  --surface: #202020;
+  --surface-strong: #282828;
+  --divider: #282828;
+  --overlay: rgb(0 0 0 / 0.6);
+  --canvas-wash: #0c0c0c;
+  --desk: #0c0c0c;
+  --desk-dot: #262626;
+  --sticker-edge: #282828;
+  /* Double card, dark: shell #202020 / #2c2c2c, inner #1a1a1a / #2a2a2a. */
+  --card-shell: #202020;
+  --card-shell-edge: #2c2c2c;
+  --card-inner-edge: #2a2a2a;
+  --card-inner-highlight: inset 0 0 0 0 transparent;
+  --card-contact: 0 1px 2px rgb(0 0 0 / 0.35);
+  --card-ambient: 0 10px 28px -12px rgb(0 0 0 / 0.6);
+  --card-shell-selected: color-mix(
+    in srgb,
+    var(--accent) 12%,
+    var(--card-shell)
+  );
+  --shadow-card-flat:
+    var(--surface-highlight), 0 0 0 1px rgb(var(--fg-rgb) / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px -8px rgb(0 0 0 / 0.5);
+  --on-carbon: var(--fg);
+  /*
+   * Dark material: light catches the top edge faintly, the hairline is a
+   * light line rather than a dark one, and shadows are black and deeper.
+   */
+  --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --surface-highlight-dim: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  --surface-highlight-fill: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  --surface-highlight-fill-dim: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --surface-sheen: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.07),
+    rgb(255 255 255 / 0) 70%
+  );
+  --surface-edge: rgb(255 255 255 / 0.08);
+  --surface-edge-strong: rgb(255 255 255 / 0.11);
+  --shadow-contact: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.2);
+  --shadow-contact-press: 0 0 1px rgb(0 0 0 / 0.5);
+  --shadow-ambient:
+    0 4px 12px -4px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  --shadow-well: inset 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-well-strong: inset 0 1px 3px rgb(0 0 0 / 0.4);
+  --ring-soft:
+    var(--surface-highlight), 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-thumb:
+    var(--surface-highlight), 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.4), 0 3px 8px -3px rgb(0 0 0 / 0.5);
+  --shadow-tray:
+    var(--surface-highlight), 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 8px 20px -8px rgb(0 0 0 / 0.4), 0 24px 64px -16px rgb(0 0 0 / 0.7);
+  --signer-1: #6b9bff;
+  --signer-1-tint: rgba(107, 155, 255, 0.18);
+  --signer-2: #c084fc;
+  --signer-2-tint: rgba(192, 132, 252, 0.18);
+  --signer-3: #f0a54a;
+  --signer-3-tint: rgba(240, 165, 74, 0.18);
+  --signer-4: #34d399;
+  --signer-4-tint: rgba(52, 211, 153, 0.16);
 }
 
 /*
@@ -120,7 +615,7 @@
     background: var(--page);
     color: var(--fg);
     font-family:
-      var(--font-ui), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      var(--font-ui), "Geist", ui-sans-serif, system-ui, sans-serif;
     letter-spacing: -0.005em;
     text-rendering: optimizeLegibility;
   }
@@ -221,13 +716,14 @@
   /* A white card on the page. The main container on every screen. */
   .panel {
     position: relative;
-    border-radius: 1.5rem;
+    border-radius: var(--radius-card);
     background: var(--paper);
+    box-shadow: var(--shadow-card);
   }
 
   /* A tinted well inside a card: a signer row, a summary, an empty state. */
   .well {
-    border-radius: 1rem;
+    border-radius: var(--radius-well);
     background: var(--surface);
   }
 
@@ -286,7 +782,7 @@
   }
 
   .pill-neutral {
-    background: #eeeff4;
+    background: var(--surface-strong);
     color: var(--secondary);
   }
 
@@ -457,4 +953,19 @@
     background-position: center center;
     background-size: 22px 22px;
   }
+}
+
+/* Compatibility layer for existing workspace components. The canvas and
+   public signing routes keep their light, document-oriented appearance. */
+:root.dark .workspace-shell .bg-white { background-color: var(--paper); }
+:root.dark .workspace-shell .text-black { color: var(--fg); }
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell *, .workspace-shell *::before, .workspace-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (pointer: coarse) {
+  .field-input { font-size: 16px; }
 }
