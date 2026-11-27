@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { DocumentsOverview } from "@/lib/activity";
 import { PlusIcon } from "lucide-react";
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useState } from "react";
 import { DashboardBulkBar } from "./dashboard-bulk-bar";
 import { Button } from "@/components/ui/button";
 
@@ -82,10 +82,10 @@ export function DashboardShell({
   const isError = initialState === "error";
   const visibleIds = selectedIds.filter(id => filteredEnvelopes.some(row => row.id === id));
 
-  function handleSearchChange(event: ChangeEvent<HTMLInputElement>) {
+  function handleSearchChange(value: string) {
     if (bulkBusy) return;
     setSelectedIds([]);
-    setSearchValue(event.target.value);
+    setSearchValue(value);
   }
 
   function handleFilterChange(filter: DashboardFilter) {

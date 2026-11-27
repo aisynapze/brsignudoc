@@ -1,6 +1,7 @@
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
+import { SearchInput } from "@/components/ui/search-input";
 import Link from "next/link";
-import type { ChangeEventHandler, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { groupDashboardDocuments } from "@/lib/dashboard-groups";
 import { cn } from "@/lib/cn";
@@ -111,7 +112,7 @@ type DashboardDocumentsPanelProps = {
   onFilterChange?: (filter: DashboardFilter) => void;
   onReset?: () => void;
   onRetry?: () => void;
-  onSearchChange?: ChangeEventHandler<HTMLInputElement>;
+  onSearchChange?: (value: string) => void;
   pagination?: DashboardPagination;
   searchValue: string;
   selectedFilter: DashboardFilter;
@@ -255,20 +256,15 @@ export function DashboardDocumentsPanel({
           {view && view !== "mine" ? (
             <input name="view" type="hidden" value={view} />
           ) : null}
-          <label className="flex min-h-[2.625rem] w-full items-center gap-2.5 rounded-xl bg-white px-3.5 text-(--tertiary) transition focus-within:ring-3 focus-within:ring-ring/50">
-            <SearchIcon aria-hidden="true" className="size-4 shrink-0" />
-            <input
-              aria-label="Buscar por título ou e-mail..."
-              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-(--fg) outline-none placeholder:text-(--placeholder)"
-              name="q"
-              onChange={interactive ? onSearchChange : undefined}
-              placeholder="Buscar por título ou e-mail..."
-              readOnly={!interactive}
-              tabIndex={interactive ? undefined : -1}
-              type="search"
-              value={searchValue}
-            />
-          </label>
+          <SearchInput
+            aria-label="Buscar por título ou e-mail..."
+            name="q"
+            onValueChange={interactive ? onSearchChange : undefined}
+            placeholder="Buscar por título ou e-mail..."
+            readOnly={!interactive}
+            tabIndex={interactive ? undefined : -1}
+            value={searchValue}
+          />
         </SearchForm>
       </div>
 

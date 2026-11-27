@@ -41,6 +41,28 @@ test("arrange selected fields as one undoable edit and keep it on reload", async
   await page.getByRole("button", { name: "Refazer", exact: true }).click();
   await expect.poll(positions).toEqual([before[0], before[0]]);
 
+  // Duplication uses a single history edit, and the inspector accepts PDF points.
+  await fields.first().focus();
+  await fields.first().press("Enter");
+  await page.getByRole("group", { name: "Ações dos campos" }).getByRole("button", { name: "Duplicar", exact: true }).click();
+  await expect(fields).toHaveCount(3);
+  const inspector = page.getByRole("region", { name: "Configurações do campo" }).filter({ visible: true });
+  await inspector.getByLabel("X (pt)", { exact: true }).fill("-1");
+  await inspector.getByRole("button", { name: "Aplicar posição e tamanho" }).click();
+  await expect(inspector.getByRole("alert")).toBeVisible();
+  await inspector.getByLabel("X (pt)", { exact: true }).fill("72");
+  await inspector.getByRole("button", { name: "Aplicar posição e tamanho" }).click();
+  await expect(inspector.getByRole("alert")).toHaveCount(0);
+  const precise = await fields.last().evaluate(node => Number.parseFloat((node as HTMLElement).style.left));
+  await fields.last().focus();
+  await fields.last().press("Shift+ArrowRight");
+  await expect.poll(() => fields.last().evaluate(node => Number.parseFloat((node as HTMLElement).style.left))).toBeGreaterThan(precise);
+  await page.getByRole("button", { name: "Desfazer", exact: true }).click();
+  await page.getByRole("button", { name: "Desfazer", exact: true }).click();
+  await page.getByRole("button", { name: "Desfazer", exact: true }).click();
+  await expect(fields).toHaveCount(2);
+  await expect.poll(positions).toEqual([before[0], before[0]]);
+
   // Back must flush the edit through the existing revision-aware save.
   await page.getByRole("link", { name: "Voltar", exact: true }).click();
   await expect(page).toHaveURL(/\/signers$/);

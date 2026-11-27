@@ -572,6 +572,8 @@ function PrepareLiveShellContent({
     if (next === current) return;
     publishHistory(next);
     setSelectedFieldId(null);
+    setLayoutSelection({ page: activePage, ids: [] });
+    setLayoutMessage("");
     setArmedTool(null);
   }
 
@@ -809,6 +811,7 @@ function PrepareLiveShellContent({
     const fieldId = selectedFieldId;
 
     function handleDeleteFieldKeydown(event: KeyboardEvent) {
+      if (isContinuing || isLeaving) return;
       if (
         !shouldDeleteSelectedFieldOnKeydown({
           activeElement: document.activeElement,
@@ -835,7 +838,7 @@ function PrepareLiveShellContent({
     return () => {
       window.removeEventListener("keydown", handleDeleteFieldKeydown);
     };
-  }, [isFieldInteracting, isMobileToolsOpen, selectedFieldId]);
+  }, [isFieldInteracting, isMobileToolsOpen, selectedFieldId, isContinuing, isLeaving]);
 
   useEffect(() => {
     if (zoomLevel > DEFAULT_DOCUMENT_ZOOM_LEVEL) {
@@ -1488,8 +1491,8 @@ function PrepareLiveShellContent({
                     {...fieldEditorActions}
                     field={selectedField}
                     groupSize={selectedGroupSize}
-                page={activePageRecord}
-                disabled={layoutDisabled}
+                    page={activePageRecord}
+                    disabled={layoutDisabled}
                     key={selectedField.id}
                     signers={signers}
                   />
@@ -2176,7 +2179,7 @@ function reassignField(
 
 function updateField(
   fieldId: string,
-  patch: Pick<Partial<PrepareField>, "label" | "options">,
+  patch: Pick<Partial<PrepareField>, "label" | "options" | "x" | "y" | "width" | "height">,
   setFields: Dispatch<SetStateAction<PrepareField[]>>,
 ) {
   setFields((currentFields) =>

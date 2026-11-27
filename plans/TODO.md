@@ -64,3 +64,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - #137 registration invitation source implemented; run focused policy, admin/negative route, capture-email and browser acceptance.
 
 - #135 precision inspector and contextual duplicate controls implemented; run focused browser acceptance for geometry, history, keyboard and radio group duplication.
+
+- #133 shared search input adapted to three real consumers; focused browser/accessibility acceptance pending.

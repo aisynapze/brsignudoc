@@ -6,6 +6,7 @@ import { ChevronRight, Search, Users } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { LocalTime } from "@/components/shared/local-time";
 import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/ui/search-input";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import type { ContactDocumentStatus, ContactWithDocuments } from "@/lib/contacts";
 import { describeStatusMix } from "@/lib/contact-words";
@@ -80,9 +81,9 @@ export function ContactsShell({ initialContacts, initialError }: { initialContac
       <PageHeader title="Contatos" description="Pessoas dos seus próprios envelopes. Os contatos são derivados dos destinatários atuais, sem uma agenda separada." />
       <section className="panel space-y-4 p-4 sm:p-6">
         <form className="flex flex-wrap items-end gap-3" onSubmit={event => { event.preventDefault(); void load(); }}>
-          <label className="min-w-0 flex-1 text-sm font-semibold">Pesquisar contatos
-            <input className="field-input mt-1 block w-full" type="search" value={search} maxLength={100} onChange={event => setSearch(event.target.value)} placeholder="Nome ou e-mail" />
-          </label>
+          <div className="min-w-0 flex-1 space-y-1 text-sm font-semibold"><label htmlFor="contacts-search">Pesquisar contatos</label>
+            <SearchInput id="contacts-search" value={search} maxLength={100} onValueChange={setSearch} placeholder="Nome ou e-mail" />
+          </div>
           <Button type="submit" disabled={busy}><Search aria-hidden="true" /> {busy ? "Pesquisando…" : "Pesquisar"}</Button>
         </form>
         {error ? <p className="notice notice-danger" role="alert">Não foi possível carregar os contatos. Pesquise novamente.</p> : null}

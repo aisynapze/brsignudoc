@@ -462,3 +462,5 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 
 | `src/lib/builder-precision.ts` | Pending source and line review; pure geometry |
 | `src/components/envelopes/field-precision-editor.tsx` | Portuguese geometry inspector; browser acceptance pending |
+
+| `src/components/ui/search-input.tsx` | Portuguese clear action; shared controlled search; browser acceptance pending |

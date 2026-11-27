@@ -65,3 +65,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - #137 account invitations: non-hosted administrator-only Settings/People panel and bounded registration email route. Saved signup policy applies to all recipients before sending; no account/team grant, no recipient PII in signup URL or security log, existing email legal footer. Runtime and visual acceptance pending.
 
 - #135: sticky contextual duplication/deselect controls, precise position/size in PDF points, focused-field arrow-key nudge (Shift=10pt), capture-loss cleanup, and theme-aware canvas header. Duplicate complete same-page radio groups with independent group IDs; partial and cross-page groups refused. Preserve existing history and persistence. Visual acceptance pending.
+
+- #133 shared controlled search input adapted to Documents, Contacts and People with explicit clear, keyboard Escape, preserved server search semantics, theme tokens and no duplicate shortcut binding. Browser acceptance pending.

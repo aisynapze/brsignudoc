@@ -213,7 +213,8 @@ export function InteractivePlacedField({
   function handleKeyboardSelect(event: KeyboardEvent<HTMLDivElement>) {
     if (disabled || event.target !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey) return;
     const step = event.shiftKey ? 10 : 1;
-    const direction = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+    const directions: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const direction = directions[event.key];
     if (direction && isSelected && onNudge) {
       event.preventDefault();
       onNudge(direction[0]!, direction[1]!);
@@ -268,6 +269,7 @@ export function InteractivePlacedField({
               aria-label={`Redimensionar campo ${label} (${handle.corner})`}
               className={`absolute ${handle.positionClassName} ${handle.cursorClassName} z-1 size-4 rounded-full bg-white shadow-[0_4px_10px_rgba(28,29,43,0.18)]`}
               key={handle.corner}
+              onLostPointerCapture={endGesture}
               onPointerCancel={endGesture}
               onPointerDown={(event) =>
                 beginGesture(event, "resize", handle.corner)

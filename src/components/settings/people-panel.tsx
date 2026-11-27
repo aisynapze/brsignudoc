@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { PeopleList, Person, PersonRole } from "@/lib/people";
+import { SearchInput } from "@/components/ui/search-input";
 
 // Who has an account on this install, and which of them are administrators.
 // Administrators only.
@@ -275,18 +276,12 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
       ) : null}
 
       {canSearch ? (
-        <label className="grid max-w-sm gap-1.5">
-          <span className="text-[0.8125rem] font-semibold text-(--secondary)">
+        <div className="grid max-w-sm gap-1.5">
+          <label htmlFor="people-search" className="text-[0.8125rem] font-semibold text-(--secondary)">
             Buscar pessoa
-          </span>
-          <input
-            className="field-input"
-            onChange={(event) => setFilter(event.target.value)}
-            placeholder="Nome ou e-mail"
-            type="search"
-            value={filter}
-          />
-        </label>
+          </label>
+          <SearchInput id="people-search" onValueChange={setFilter} placeholder="Nome ou e-mail" value={filter} />
+        </div>
       ) : null}
 
       {people ? (
