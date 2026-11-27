@@ -18,7 +18,7 @@ import { LOGO_CONTENT_TYPES, MAX_LOGO_BYTES } from "@/lib/branding";
 // The logo is saved as soon as it is chosen. The color is part of the form
 // around this panel and is saved with it.
 
-const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
 
 type BrandingPanelProps = {
   brandColor: string;
@@ -90,12 +90,12 @@ export function BrandingPanel({
     }
 
     if (!(LOGO_CONTENT_TYPES as readonly string[]).includes(file.type)) {
-      setLogoError("The logo must be a PNG, JPEG or WebP image.");
+      setLogoError("O logotipo deve ser uma imagem PNG, JPEG ou WebP.");
       return;
     }
 
     if (file.size > MAX_LOGO_BYTES) {
-      setLogoError("The logo must be 512 KB or smaller.");
+      setLogoError("O logotipo deve ter no máximo 512 KB.");
       return;
     }
 
@@ -108,7 +108,7 @@ export function BrandingPanel({
     <div className="space-y-5 border-t border-(--border) pt-8">
       <div className="space-y-2">
         <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-          Logo and color
+          Logotipo e cor
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
           Optional. Your logo goes in the header of this site, on the pages
@@ -127,14 +127,14 @@ export function BrandingPanel({
               <BrandLogo src={logoUrl} />
             ) : (
               <span className="text-sm leading-6 text-(--tertiary)">
-                No logo yet. The header shows your organization&rsquo;s name.
+                Nenhum logotipo. O cabeçalho exibe o nome da organização.
               </span>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
             <input
               accept={LOGO_CONTENT_TYPES.join(",")}
-              aria-label="Logo image"
+              aria-label="Imagem do logotipo"
               className="hidden"
               disabled={busy}
               onChange={handleFileChosen}
@@ -149,10 +149,10 @@ export function BrandingPanel({
               type="button"
             >
               {logoBusy === "uploading"
-                ? "Uploading..."
+                ? "Enviando..."
                 : logoUrl
-                  ? "Replace logo"
-                  : "Upload a logo"}
+                  ? "Substituir logotipo"
+                  : "Enviar logotipo"}
             </button>
             {logoUrl ? (
               <button
@@ -161,7 +161,7 @@ export function BrandingPanel({
                 onClick={() => void sendLogo(null)}
                 type="button"
               >
-                {logoBusy === "removing" ? "Removing..." : "Remove logo"}
+                {logoBusy === "removing" ? "Removendo..." : "Remover logotipo"}
               </button>
             ) : null}
           </div>
@@ -182,11 +182,11 @@ export function BrandingPanel({
             className="block text-[0.8125rem] font-semibold text-(--secondary)"
             htmlFor="brand-color"
           >
-            Brand color
+            Cor da marca
           </label>
           <div className="flex flex-wrap items-center gap-2">
             <input
-              aria-label="Color picker"
+              aria-label="Seletor de cor"
               className="size-12 shrink-0 cursor-pointer rounded-xl border-[1.5px] border-(--border-strong) bg-(--paper) p-1 disabled:cursor-not-allowed"
               disabled={disabled}
               onChange={(event) => onBrandColorChange(event.target.value)}
@@ -215,7 +215,7 @@ export function BrandingPanel({
                 onClick={() => onBrandColorChange("")}
                 type="button"
               >
-                Use the default
+                Usar padrão
               </button>
             ) : null}
           </div>
@@ -247,8 +247,8 @@ export function BrandingPanel({
               id="brand-color-description"
             >
               {darkened
-                ? "This color is too light for white text to be read on it, so a darker shade of it is used."
-                : "Six letters and digits, such as #1a73e8. Leave empty for the default. Saved with the button below."}
+                ? "Esta cor é clara demais para texto branco legível. Será utilizado um tom mais escuro."
+                : "Seis letras e dígitos, como #1a73e8. Deixe em branco para usar o padrão. Salve com o botão abaixo."}
             </p>
           )}
         </div>

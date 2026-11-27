@@ -10,7 +10,7 @@ import {
 
 // Sign-in security and the install's own audit trail. Administrators only.
 
-const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
 
 type AuditResponse = {
   chain?:
@@ -21,55 +21,55 @@ type AuditResponse = {
 } | null;
 
 const EVENT_LABELS: Record<SystemAuditEvent["event"], string> = {
-  account_closure_requested: "Account closure requested",
-  account_deleted: "Account deleted",
-  api_key_created: "API key created",
-  api_key_revoked: "API key revoked",
-  email_domain_changed: "Email domain changed",
-  embed_origin_added: "Site allowed to embed signing",
-  embed_origin_removed: "Site no longer allowed to embed signing",
-  envelope_deleted: "Finished envelope deleted",
-  envelope_deletion_cancelled: "Envelope deletion cancelled",
-  envelope_deletion_scheduled: "Envelope deletion scheduled",
-  envelope_file_downloaded: "Another member's file downloaded",
-  identity_verification_revoked: "Identity confirmation taken back",
-  identity_verified: "Identity confirmed",
-  logo_changed: "Logo changed",
-  part11_mode_changed: "Part 11 mode changed",
-  password_changed: "Password changed",
-  password_reset: "Password reset by email link",
-  reauthentication_failed: "Wrong password while signing",
-  role_changed: "Role changed",
-  settings_changed: "Settings changed",
-  sign_in_failed: "Sign-in failed",
-  sign_in_locked: "Sign-in stopped after wrong passwords",
-  sign_in_succeeded: "Signed in",
-  sessions_revoked: "Signed out everywhere",
-  signed_out: "Signed out",
-  signing_locked: "Signing locked",
-  signing_unlocked: "Signing unlocked",
-  team_created: "Team made",
-  team_deleted: "Team deleted",
-  team_member_added: "Added to a team",
-  team_member_removed: "Removed from a team",
-  team_updated: "Team changed",
-  two_factor_backup_codes_regenerated: "New backup codes made",
-  two_factor_disabled: "Two-step sign-in turned off",
-  two_factor_enabled: "Two-step sign-in turned on",
-  two_factor_requirement_changed: "Two-step sign-in requirement changed",
-  two_factor_reset: "Two-step sign-in reset by an administrator",
-  webhook_endpoint_changed: "Webhook endpoint changed",
-  webhook_endpoint_created: "Webhook endpoint added",
-  webhook_endpoint_deleted: "Webhook endpoint removed",
+  account_closure_requested: "Encerramento de conta solicitado",
+  account_deleted: "Conta excluída",
+  api_key_created: "Chave de API criada",
+  api_key_revoked: "Chave de API revogada",
+  email_domain_changed: "Domínio de e-mail alterado",
+  embed_origin_added: "Site autorizado para assinatura incorporada",
+  embed_origin_removed: "Autorização de assinatura incorporada revogada",
+  envelope_deleted: "Envelope concluído excluído",
+  envelope_deletion_cancelled: "Exclusão de envelope cancelada",
+  envelope_deletion_scheduled: "Exclusão de envelope agendada",
+  envelope_file_downloaded: "Arquivo de outro membro baixado",
+  identity_verification_revoked: "Confirmação de identidade revogada",
+  identity_verified: "Identidade confirmada",
+  logo_changed: "Logotipo alterado",
+  part11_mode_changed: "Modo Part 11 alterado",
+  password_changed: "Senha alterada",
+  password_reset: "Senha redefinida por link de e-mail",
+  reauthentication_failed: "Senha incorreta durante assinatura",
+  role_changed: "Função alterada",
+  settings_changed: "Configurações alteradas",
+  sign_in_failed: "Falha de autenticação",
+  sign_in_locked: "Autenticação bloqueada após senhas incorretas",
+  sign_in_succeeded: "Sessão iniciada",
+  sessions_revoked: "Todas as sessões encerradas",
+  signed_out: "Sessão encerrada",
+  signing_locked: "Assinatura bloqueada",
+  signing_unlocked: "Assinatura desbloqueada",
+  team_created: "Equipe criada",
+  team_deleted: "Equipe excluída",
+  team_member_added: "Adicionado a uma equipe",
+  team_member_removed: "Removido de uma equipe",
+  team_updated: "Equipe alterada",
+  two_factor_backup_codes_regenerated: "Novos códigos de recuperação gerados",
+  two_factor_disabled: "Verificação em duas etapas desativada",
+  two_factor_enabled: "Verificação em duas etapas ativada",
+  two_factor_requirement_changed: "Exigência de verificação em duas etapas alterada",
+  two_factor_reset: "Verificação em duas etapas redefinida por administrador",
+  webhook_endpoint_changed: "Endpoint de webhook alterado",
+  webhook_endpoint_created: "Endpoint de webhook adicionado",
+  webhook_endpoint_deleted: "Endpoint de webhook removido",
 };
 
 const SIGN_IN_FAILURE_REASONS: Record<string, string> = {
-  ACCOUNT_TEMPORARILY_LOCKED: "second step locked after wrong codes",
-  EMAIL_NOT_VERIFIED: "email address not confirmed yet",
-  INVALID_BACKUP_CODE: "wrong backup code",
-  INVALID_CODE: "wrong authenticator code",
-  INVALID_EMAIL_OR_PASSWORD: "wrong email or password",
-  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "too many wrong codes, signed out",
+  ACCOUNT_TEMPORARILY_LOCKED: "segunda etapa bloqueada após códigos incorretos",
+  EMAIL_NOT_VERIFIED: "e-mail ainda não confirmado",
+  INVALID_BACKUP_CODE: "código de recuperação incorreto",
+  INVALID_CODE: "código do autenticador incorreto",
+  INVALID_EMAIL_OR_PASSWORD: "e-mail ou senha incorretos",
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "muitos códigos incorretos, sessão encerrada",
 };
 
 function describeEvent(event: SystemAuditEvent): string {
@@ -82,9 +82,9 @@ function describeEvent(event: SystemAuditEvent): string {
   switch (event.event) {
     case "part11_mode_changed":
     case "two_factor_requirement_changed":
-      return metadata.to === true ? "Turned on" : "Turned off";
+      return metadata.to === true ? "Ativado" : "Desativado";
     case "role_changed":
-      return `${target ?? "Account"}: ${String(metadata.from)} to ${String(metadata.to)}`;
+      return `${target ?? "Conta"}: ${String(metadata.from)} para ${String(metadata.to)}`;
     case "settings_changed":
       return typeof metadata.changes === "object" && metadata.changes
         ? Object.keys(metadata.changes).join(", ")
@@ -94,7 +94,7 @@ function describeEvent(event: SystemAuditEvent): string {
     case "reauthentication_failed":
     case "signing_locked":
       return typeof metadata.failedAttempts === "number"
-        ? `${String(metadata.failedAttempts)} wrong in a row`
+        ? `${String(metadata.failedAttempts)} erros consecutivos`
         : "";
     case "sign_in_failed":
       return typeof metadata.reason === "string"
@@ -102,12 +102,12 @@ function describeEvent(event: SystemAuditEvent): string {
         : "";
     case "sign_in_succeeded":
       return metadata.secondStep === "backup_code"
-        ? "with a backup code"
+        ? "com código de recuperação"
         : metadata.secondStep === "authenticator"
-          ? "with an authenticator code"
+          ? "com código do autenticador"
           : "";
     case "logo_changed":
-      return metadata.action === "removed" ? "Removed" : "Replaced";
+      return metadata.action === "removed" ? "Removido" : "Substituído";
     case "email_domain_changed":
       return typeof metadata.domain === "string" ? metadata.domain : "";
     case "api_key_created":
@@ -116,7 +116,7 @@ function describeEvent(event: SystemAuditEvent): string {
         typeof metadata.name === "string" ? metadata.name : null,
         typeof metadata.prefix === "string" ? `${metadata.prefix}…` : null,
         metadata.reason === "role_removed"
-          ? "owner is no longer an administrator"
+          ? "titular não é mais administrador"
           : null,
       ]
         .filter(Boolean)
@@ -132,11 +132,11 @@ function describeEvent(event: SystemAuditEvent): string {
         Array.isArray(metadata.events)
           ? `events: ${metadata.events.filter((type) => typeof type === "string").join(", ")}`
           : null,
-        metadata.secretRotated === true ? "new signing secret" : null,
+        metadata.secretRotated === true ? "novo segredo de assinatura" : null,
         metadata.enabled === false
-          ? "turned off"
+          ? "desativado"
           : metadata.enabled === true
-            ? "turned on"
+            ? "ativado"
             : null,
       ]
         .filter(Boolean)
@@ -159,7 +159,7 @@ function describeEvent(event: SystemAuditEvent): string {
         typeof metadata.status === "string" ? metadata.status : null,
         typeof metadata.reason === "string" ? metadata.reason : null,
         typeof metadata.ownerEmail === "string"
-          ? `sent by ${metadata.ownerEmail}`
+          ? `enviado por ${metadata.ownerEmail}`
           : null,
       ]
         .filter(Boolean)
@@ -169,11 +169,11 @@ function describeEvent(event: SystemAuditEvent): string {
       return [
         typeof metadata.title === "string" ? `"${metadata.title}"` : null,
         typeof metadata.deleteAfter === "number"
-          ? `${event.event === "envelope_deletion_scheduled" ? "to be deleted" : "was due"} on ${new Date(metadata.deleteAfter * 1000).toISOString().slice(0, 10)}`
+          ? `${event.event === "envelope_deletion_scheduled" ? "exclusão agendada" : "prazo anterior"} on ${new Date(metadata.deleteAfter * 1000).toISOString().slice(0, 10)}`
           : null,
         typeof metadata.reason === "string" ? metadata.reason : null,
         typeof metadata.ownerEmail === "string"
-          ? `sent by ${metadata.ownerEmail}`
+          ? `enviado por ${metadata.ownerEmail}`
           : null,
       ]
         .filter(Boolean)
@@ -184,7 +184,7 @@ function describeEvent(event: SystemAuditEvent): string {
           ? (downloadedFileLabels[metadata.file] ?? metadata.file)
           : null,
         typeof metadata.ownerEmail === "string"
-          ? `sent by ${metadata.ownerEmail}`
+          ? `enviado por ${metadata.ownerEmail}`
           : null,
       ]
         .filter(Boolean)
@@ -195,26 +195,26 @@ function describeEvent(event: SystemAuditEvent): string {
 }
 
 const downloadedFileLabels: Record<string, string> = {
-  audit_trail: "audit trail",
-  evidence: "certificate",
-  original: "document as sent",
-  signed: "signed PDF",
+  audit_trail: "trilha de auditoria",
+  evidence: "certificado",
+  original: "documento conforme enviado",
+  signed: "PDF assinado",
 };
 
 function describeMinutes(minutes: number): string {
   return minutes < 60
-    ? `${String(minutes)} minutes`
+    ? `${String(minutes)} minutos`
     : minutes === 60
-      ? "1 hour"
-      : `${String(minutes / 60)} hours`;
+      ? "1 hora"
+      : `${String(minutes / 60)} horas`;
 }
 
 function describeHours(hours: number): string {
   return hours % 24 === 0
     ? hours === 24
-      ? "1 day"
-      : `${String(hours / 24)} days`
-    : `${String(hours)} hours`;
+      ? "1 dia"
+      : `${String(hours / 24)} dias`
+    : `${String(hours)} horas`;
 }
 
 export function SecurityPanel({
@@ -324,7 +324,7 @@ export function SecurityPanel({
 
       setSavedLimits(saved);
       setLimits(saved);
-      setLimitsMessage("Session limits saved.");
+      setLimitsMessage("Limites de sessão salvos.");
       setAuditRevision((value) => value + 1);
     } catch {
       setError(GENERIC_ERROR_MESSAGE);
@@ -341,16 +341,14 @@ export function SecurityPanel({
     <div className="space-y-5 border-t border-(--border) pt-8" id="security">
       <div className="space-y-2">
         <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-          Sign-in security
+          Segurança de acesso
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Two-step sign-in asks for a code from an authenticator app (such as
-          1Password, Google Authenticator or Microsoft Authenticator) after the
-          password. When you require it, anyone with a password who has not set
-          it up is asked to do so the next time they open the app, and can do
-          nothing else until they have. Accounts that only use single sign-on
-          are managed by their identity provider instead. Ten wrong passwords
-          for one email address stop sign-in for it for 15 minutes either way.
+          A verificação em duas etapas solicita um código de aplicativo autenticador
+          (como 1Password, Google Authenticator ou Microsoft Authenticator) após a
+          senha. Quando exigida, quem usa senha deve configurá-la antes de continuar.
+          Contas exclusivamente SSO são gerenciadas pelo provedor de identidade.
+          Dez senhas incorretas para um e-mail bloqueiam o acesso por 15 minutos.
         </p>
       </div>
 
@@ -364,7 +362,7 @@ export function SecurityPanel({
         <span
           className={`pill ${requireTwoFactor ? "pill-success" : "pill-neutral"}`}
         >
-          {requireTwoFactor ? "Required for everyone" : "Optional"}
+          {requireTwoFactor ? "Obrigatória para todos" : "Opcional"}
         </span>
         <button
           className={
@@ -375,24 +373,24 @@ export function SecurityPanel({
           type="button"
         >
           {isSaving
-            ? "Saving..."
+            ? "Salvando..."
             : requireTwoFactor
-              ? "Stop requiring two-step sign-in"
-              : "Require two-step sign-in"}
+              ? "Deixar de exigir verificação em duas etapas"
+              : "Exigir verificação em duas etapas"}
         </button>
       </div>
 
       <div className="space-y-3">
-        <h4 className="text-[0.9375rem] font-bold text-(--fg)">Sessions</h4>
+        <h4 className="text-[0.9375rem] font-bold text-(--fg)">Sessões</h4>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          How long someone stays signed in. A change applies to everyone who is
-          signed in now, from their next click. Anyone can also sign out
-          everywhere from their own Settings.
+          Defina a duração das sessões. Alterações valem para todas as sessões
+          atuais a partir da próxima interação. Cada pessoa também pode
+          encerrar todas as sessões nas próprias configurações.
         </p>
         <div className="grid max-w-xl gap-4 sm:grid-cols-2">
           <label className="grid gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Sign out after no use for
+              Encerrar sessão após inatividade de
             </span>
             <select
               className="field-input"
@@ -409,7 +407,7 @@ export function SecurityPanel({
               }}
               value={limits.sessionIdleMinutes ?? ""}
             >
-              <option value="">Never</option>
+              <option value="">Nunca</option>
               {SESSION_IDLE_CHOICES.map((minutes) => (
                 <option key={minutes} value={minutes}>
                   {describeMinutes(minutes)}
@@ -419,7 +417,7 @@ export function SecurityPanel({
           </label>
           <label className="grid gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Sign out at the latest after
+              Duração máxima da sessão
             </span>
             <select
               className="field-input"
@@ -436,7 +434,7 @@ export function SecurityPanel({
               }}
               value={limits.sessionMaxHours ?? ""}
             >
-              <option value="">7 days (the default)</option>
+              <option value="">7 dias (padrão)</option>
               {SESSION_MAX_HOURS_CHOICES.filter((hours) => hours !== 168).map(
                 (hours) => (
                   <option key={hours} value={hours}>
@@ -454,7 +452,7 @@ export function SecurityPanel({
             onClick={() => void saveLimits()}
             type="button"
           >
-            {isSaving ? "Saving..." : "Save session limits"}
+            {isSaving ? "Salvando..." : "Salvar limites de sessão"}
           </button>
           {limitsMessage ? (
             <span className="text-sm text-(--secondary)" role="status">
@@ -467,7 +465,7 @@ export function SecurityPanel({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h4 className="text-[0.9375rem] font-bold text-(--fg)">
-            Site audit trail
+            Trilha de auditoria da instalação
           </h4>
           <div className="flex flex-wrap gap-2">
             <button
@@ -475,18 +473,17 @@ export function SecurityPanel({
               onClick={() => setAuditRevision((value) => value + 1)}
               type="button"
             >
-              Refresh
+              Atualizar
             </button>
             <a className="btn-quiet" href="/api/admin/audit?format=csv">
-              Download as CSV
+              Baixar CSV
             </a>
           </div>
         </div>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Sign-ins and failed sign-ins, changes to how people sign in, and
-          changes to settings, roles, the logo, identity confirmations and
-          signing locks. Each envelope has its own trail too, which its sender
-          can export from the envelope&apos;s page.
+          Acessos e falhas de autenticação, mudanças na autenticação, configurações,
+          funções, logotipo, confirmações de identidade e bloqueios de assinatura.
+          Cada envelope possui sua própria trilha, exportável pelo remetente.
         </p>
 
         {audit?.error ? (
@@ -501,16 +498,16 @@ export function SecurityPanel({
             role="status"
           >
             {audit.chain.ok
-              ? `Hash chain intact across ${String(audit.chain.events)} events.`
-              : `The hash chain is broken at event ${String(audit.chain.brokenAtSequence)}: a row was changed or removed.`}
+              ? `Cadeia de hashes íntegra em ${String(audit.chain.events)} eventos.`
+              : `Cadeia de hashes interrompida no evento ${String(audit.chain.brokenAtSequence)}: um registro foi alterado ou removido.`}
           </p>
         ) : null}
 
         {audit?.events ? (
           audit.events.length === 0 ? (
-            <p className="text-sm text-(--secondary)">Nothing recorded yet.</p>
+            <p className="text-sm text-(--secondary)">Nenhum evento registrado.</p>
           ) : (
-            <ul aria-label="Site audit trail" className="space-y-2">
+            <ul aria-label="Trilha de auditoria da instalação" className="space-y-2">
               {audit.events.map((event) => (
                 <li className="well p-3 text-sm" key={event.id}>
                   <p className="font-semibold text-(--fg)">

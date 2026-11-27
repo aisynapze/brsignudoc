@@ -43,7 +43,7 @@ import type { SignupMode } from "@/lib/signup-policy";
 // The administrator's part of Settings: what the install is called, who can
 // sign up, where email comes from, and whether email works yet.
 
-const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
 const RESEND_DOMAINS_URL = "https://resend.com/domains";
 const RESEND_MARKETPLACE_URL = "https://vercel.com/marketplace/resend";
 
@@ -79,18 +79,18 @@ const signupModeOptions: Array<{
 }> = [
   {
     description:
-      "Only people whose email address is at one of your domains can create an account.",
-    label: "People at my organization",
+      "Somente pessoas com e-mail em um dos seus domínios podem criar uma conta.",
+    label: "Pessoas da minha organização",
     value: "domains",
   },
   {
-    description: "Nobody new can create an account.",
-    label: "Nobody",
+    description: "Não é possível criar novas contas.",
+    label: "Ninguém",
     value: "closed",
   },
   {
-    description: "Anyone who finds this site can create an account.",
-    label: "Anyone",
+    description: "Qualquer pessoa que acesse este site pode criar uma conta.",
+    label: "Qualquer pessoa",
     value: "open",
   },
 ];
@@ -218,7 +218,7 @@ export function OrganizationSettings({
       setValues(payload.settings);
       setSavedConsentDisclosure(payload.settings.consentDisclosure);
       setEmailRevision((revision) => revision + 1);
-      setFeedback({ message: "Organization settings saved.", tone: "success" });
+      setFeedback({ message: "Configurações da organização salvas.", tone: "success" });
       // The header and the accent color come from the layout around this
       // page, which only looks them up again when asked to.
       router.refresh();
@@ -238,13 +238,13 @@ export function OrganizationSettings({
     >
       <div className="space-y-8">
         <div className="space-y-2">
-          <p className="section-eyebrow">Administrator</p>
+          <p className="section-eyebrow">Administrador</p>
           <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-(--fg)">
-            Organization
+            Organização
           </h2>
           <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-            These settings apply to everyone who uses this site. Only you, the
-            administrator, can see and change them.
+            Estas configurações valem para todas as pessoas que utilizam o site.
+            Somente administradores podem visualizá-las e alterá-las.
           </p>
         </div>
 
@@ -264,8 +264,8 @@ export function OrganizationSettings({
             <FieldShell
               disabled={isSaving}
               error={errors.organizationName}
-              helper="Shown in the header and in every email this site sends."
-              label="Organization name"
+              helper="Exibido no cabeçalho e em todos os e-mails enviados pelo site."
+              label="Nome da organização"
               name="organization-name"
               onChange={handleChange("organizationName")}
               readOnly={false}
@@ -289,12 +289,12 @@ export function OrganizationSettings({
 
           <fieldset className="space-y-4 border-t border-(--border) pt-8">
             <legend className="float-left mb-4 w-full text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-              Who can create an account
+              Quem pode criar uma conta
             </legend>
             <p className="clear-both max-w-2xl text-sm leading-6 text-(--secondary)">
               {values.part11Mode
-                ? "Part 11 mode is on, so this covers signers too. A Part 11 envelope goes only to someone with an account here whose identity an administrator has confirmed under People, so choose a rule that lets the people you send to create one."
-                : "This is about people who send documents. People who are sent a document to sign don't need an account."}
+                ? "O modo Part 11 está ativo, portanto esta regra também vale para signatários. Envelopes Part 11 são enviados apenas a contas com identidade confirmada por administrador em Pessoas. Escolha uma regra que permita aos destinatários criar uma conta."
+                : "Esta regra se aplica a quem envia documentos. Quem recebe um documento para assinar não precisa de conta."}
             </p>
             <div className="space-y-3">
               {signupModeOptions.map((option) => (
@@ -327,8 +327,8 @@ export function OrganizationSettings({
                 <FieldShell
                   disabled={isSaving}
                   error={errors.allowedEmailDomains}
-                  helper="Separate several domains with commas."
-                  label="Email domains"
+                  helper="Separe os domínios por vírgulas."
+                  label="Domínios de e-mail"
                   name="allowed-email-domains"
                   onChange={handleChange("allowedEmailDomains")}
                   placeholder="yourcompany.com"
@@ -341,7 +341,7 @@ export function OrganizationSettings({
 
           <div className="space-y-5 border-t border-(--border) pt-8">
             <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-              Email addresses
+              Endereços de e-mail
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <FieldShell
@@ -349,10 +349,10 @@ export function OrganizationSettings({
                 error={errors.senderAddress}
                 helper={
                   values.senderAddressFromEnv
-                    ? "Set by the RESEND_FROM_EMAIL environment variable."
-                    : "The address emails come from, at a domain you own. A subdomain such as notifications@sign.yourcompany.com keeps this site's mail apart from your everyday email."
+                    ? "Definido pela variável de ambiente RESEND_FROM_EMAIL."
+                    : "Endereço de envio em um domínio próprio. Um subdomínio, como notifications@sign.suaempresa.com.br, separa os e-mails do site dos e-mails cotidianos."
                 }
-                label="Send email from"
+                label="E-mail do remetente"
                 name="sender-address"
                 onChange={handleChange("senderAddress")}
                 placeholder="sign@yourcompany.com"
@@ -365,10 +365,10 @@ export function OrganizationSettings({
                 error={errors.supportAddress}
                 helper={
                   values.supportAddressFromEnv
-                    ? "Set by the SUPPORT_EMAIL environment variable."
-                    : "Where replies and questions from signers go."
+                    ? "Definido pela variável de ambiente SUPPORT_EMAIL."
+                    : "Endereço para respostas e dúvidas dos signatários."
                 }
-                label="Support address"
+                label="E-mail de suporte"
                 name="support-address"
                 onChange={handleChange("supportAddress")}
                 placeholder="help@yourcompany.com"
@@ -383,18 +383,18 @@ export function OrganizationSettings({
             <div className="space-y-5 border-t border-(--border) pt-8">
               <div className="space-y-2">
                 <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-                  Your terms and privacy policy
+                  Termos e política de privacidade
                 </h3>
                 <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-                  Optional. Links to pages on your own website, shown in the
-                  footer of this site and of its emails.
+                  Opcional. Links para páginas do seu site, exibidos no rodapé
+                  desta instalação e nos e-mails.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <FieldShell
                   disabled={isSaving}
                   error={errors.termsUrl}
-                  label="Terms link"
+                  label="Link dos termos"
                   name="terms-url"
                   onChange={handleChange("termsUrl")}
                   placeholder="https://yourcompany.com/terms"
@@ -404,7 +404,7 @@ export function OrganizationSettings({
                 <FieldShell
                   disabled={isSaving}
                   error={errors.privacyUrl}
-                  label="Privacy policy link"
+                  label="Link da política de privacidade"
                   name="privacy-url"
                   onChange={handleChange("privacyUrl")}
                   placeholder="https://yourcompany.com/privacy"
@@ -413,15 +413,15 @@ export function OrganizationSettings({
                 />
               </div>
               <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-                Without a privacy policy link, signers see{" "}
+                Sem link para a política de privacidade, os signatários veem{" "}
                 <a
                   className="font-semibold text-(--accent-ink) underline decoration-[rgb(var(--accent-rgb)/0.35)] underline-offset-4"
                   href="/signer-privacy"
                   target="_blank"
                 >
-                  a notice built from these settings
+                  um aviso gerado a partir destas configurações
                 </a>
-                . Check that it is right for your organization.
+                . Confira se está adequado à sua organização.
               </p>
             </div>
           ) : null}
@@ -430,14 +430,13 @@ export function OrganizationSettings({
             <div className="space-y-5 border-t border-(--border) pt-8">
               <div className="space-y-2">
                 <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-                  What signers agree to before signing
+                  Consentimento antes da assinatura
                 </h3>
                 <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-                  Optional. Signers read this and tick a box to agree to use
-                  electronic records and signatures before they sign. Leave it
-                  empty to use the standard text, or press &ldquo;Start from the
-                  standard text&rdquo; to edit it. The words each signer saw are
-                  kept with their record.
+                  Opcional. Os signatários leem e confirmam o uso de registros e
+                  assinaturas eletrônicas antes de assinar. Deixe em branco
+                  para usar o texto padrão ou escolha editá-lo a partir do padrão.
+                  O texto apresentado a cada signatário é preservado no registro.
                 </p>
               </div>
               <Field className="gap-2 text-sm">
@@ -445,7 +444,7 @@ export function OrganizationSettings({
                   className="text-[0.8125rem] font-semibold text-(--secondary)"
                   htmlFor="consent-disclosure"
                 >
-                  Disclosure text
+                  Texto de consentimento
                 </FieldLabel>
                 <Textarea
                   aria-describedby="consent-disclosure-description"
@@ -460,7 +459,7 @@ export function OrganizationSettings({
                   maxLength={6000}
                   name="consent-disclosure"
                   onChange={(event) => setConsentDisclosure(event.target.value)}
-                  placeholder="Standard text"
+                  placeholder="Texto padrão"
                   value={values.consentDisclosure}
                 />
                 {errors.consentDisclosure ? (
@@ -475,10 +474,9 @@ export function OrganizationSettings({
                     className="text-xs leading-5 text-(--tertiary)"
                     id="consent-disclosure-description"
                   >
-                    Separate paragraphs with a blank line. Start a line with ##
-                    and a space to make a heading. Write {"{sender}"} where the
-                    sender&apos;s name goes and {"{contact}"} where the address
-                    to write to goes.
+                    Separe parágrafos com uma linha em branco. Use ## e um espaço
+                    para criar um título. Use {"{sender}"} no lugar do nome
+                    do remetente e {"{contact}"} no lugar do endereço de contato.
                   </FieldDescription>
                 )}
                 <p className="text-xs leading-5 text-(--secondary)">
@@ -493,7 +491,7 @@ export function OrganizationSettings({
                   }
                   variant="secondary"
                 >
-                  Start from the standard text
+                  Editar a partir do texto padrão
                 </ShellButton>
                 {values.consentDisclosure.length > 0 ? (
                   <ShellButton
@@ -501,7 +499,7 @@ export function OrganizationSettings({
                     onClick={() => setConsentDisclosure("")}
                     variant="ghost"
                   >
-                    Use the standard text
+                    Usar texto padrão
                   </ShellButton>
                 ) : null}
               </div>
@@ -511,14 +509,14 @@ export function OrganizationSettings({
           <div className="space-y-5 border-t border-(--border) pt-8">
             <div className="space-y-2">
               <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-                How long to keep finished documents
+                Retenção de documentos concluídos
               </h3>
               <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-                Optional. After this many days a completed, declined or voided
-                envelope is deleted with its audit trail. Its sender is emailed
-                30 days before. Leave empty to keep them until someone deletes
-                them. Many records must be kept for years, so check what applies
-                to you before setting this.
+                Opcional. Após esse prazo, envelopes concluídos, recusados ou
+                cancelados são excluídos com suas trilhas de auditoria. O remetente
+                recebe um e-mail 30 dias antes. Deixe em branco para manter até
+                exclusão manual. Muitos registros exigem guarda por anos;
+                confira as obrigações aplicáveis antes de definir o prazo.
               </p>
             </div>
             <div className="max-w-xs">
@@ -527,13 +525,13 @@ export function OrganizationSettings({
                 error={errors.retentionDays}
                 helper={
                   values.part11Mode
-                    ? "Off while Part 11 mode is on: those records are deleted by hand only."
+                    ? "Desativada no modo Part 11: esses registros só podem ser excluídos manualmente."
                     : undefined
                 }
-                label="Days to keep"
+                label="Dias de retenção"
                 name="retention-days"
                 onChange={handleChange("retentionDays")}
-                placeholder="Keep until deleted"
+                placeholder="Manter até exclusão"
                 readOnly={false}
                 value={values.retentionDays}
               />
@@ -541,7 +539,7 @@ export function OrganizationSettings({
           </div>
 
           <ShellButton className="w-fit" loading={isSaving} type="submit">
-            {isSaving ? "Saving..." : "Save organization settings"}
+            {isSaving ? "Salvando..." : "Salvar configurações da organização"}
           </ShellButton>
         </form>
 
@@ -580,7 +578,7 @@ export function OrganizationSettings({
                   onClick={() => setIsDisclosureNoticeOpen(false)}
                   variant="secondary"
                 >
-                  Cancel
+                  Cancelar
                 </ShellButton>
                 <ShellButton onClick={() => void saveSettings(true)}>
                   {CUSTOM_DISCLOSURE_NOTICE.agree}
@@ -690,7 +688,7 @@ function EmailSetupPanel() {
         setTestResult(
           payload.test.sent
             ? {
-                message: `Test email sent to ${payload.test.to}. Check that inbox.`,
+                message: `E-mail de teste enviado para ${payload.test.to}. Confira a caixa de entrada.`,
                 tone: "success",
               }
             : { message: payload.test.message, tone: "error" },
@@ -715,7 +713,7 @@ function EmailSetupPanel() {
   return (
     <div className="space-y-5 border-t border-(--border) pt-8" id="email-setup">
       <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-        Email setup
+        Configuração de e-mail
       </h3>
 
       {loadError ? (
@@ -726,7 +724,7 @@ function EmailSetupPanel() {
 
       {!summary ? (
         loadError ? null : (
-          <p className="text-sm text-(--secondary)">Checking email…</p>
+          <p className="text-sm text-(--secondary)">Conferindo e-mail…</p>
         )
       ) : (
         <div
@@ -778,8 +776,8 @@ function EmailSetupPanel() {
             onClick={() => void runAction("add_domain")}
           >
             {pendingAction === "add_domain"
-              ? "Adding..."
-              : `Set up ${status.domain}`}
+              ? "Adicionando..."
+              : `Configurar ${status.domain}`}
           </ShellButton>
         ) : null}
         {status?.state === "domain_pending" ? (
@@ -788,7 +786,7 @@ function EmailSetupPanel() {
             loading={pendingAction === "recheck"}
             onClick={() => void runAction("recheck")}
           >
-            {pendingAction === "recheck" ? "Checking..." : "Check DNS records"}
+            {pendingAction === "recheck" ? "Conferindo..." : "Conferir registros DNS"}
           </ShellButton>
         ) : null}
         {canSendTest ? (
@@ -799,15 +797,15 @@ function EmailSetupPanel() {
             variant="secondary"
           >
             {pendingAction === "send_test"
-              ? "Sending..."
-              : "Send me a test email"}
+              ? "Enviando..."
+              : "Enviar e-mail de teste"}
           </ShellButton>
         ) : null}
         {status?.state === "restricted_key" ||
         status?.state === "error" ||
         status?.state === "test_sender" ? (
           <ShellButton href={RESEND_DOMAINS_URL} variant="ghost">
-            Open Resend
+            Abrir Resend
           </ShellButton>
         ) : null}
       </div>
@@ -841,156 +839,156 @@ function describeEmailStatus(status: EmailStatus): {
     case "capture":
       return {
         lines: [
-          "This is a development setup. Emails are saved to a folder on this machine instead of being sent.",
+          "Ambiente de desenvolvimento. Os e-mails são gravados em uma pasta desta máquina em vez de serem enviados.",
         ],
         ready: true,
-        title: "Emails are being captured, not sent",
+        title: "E-mails capturados, não enviados",
       };
     case "capture_refused":
       return status.onVercel
         ? {
             lines: [
-              "EMAIL_DRIVER=capture drops every email and cannot be used in production, so this site refuses to send anything: no sign-up confirmations and no signing invitations.",
+              "EMAIL_DRIVER=capture descarta os envios e não pode ser usado em produção. O site recusa os envios, inclusive confirmações de cadastro e convites de assinatura.",
             ],
             ready: false,
             steps: [
               {
-                text: "In this project on Vercel, open Settings, then Environment Variables, and remove EMAIL_DRIVER (or set it to resend).",
+                text: "No projeto Vercel, abra Settings e Environment Variables. Remova EMAIL_DRIVER ou defina seu valor como resend.",
               },
               {
                 link: {
                   href: RESEND_MARKETPLACE_URL,
-                  label: "Resend on the Vercel Marketplace",
+                  label: "Resend no Vercel Marketplace",
                 },
-                text: "Connect Resend and check that RESEND_API_KEY is listed for Production.",
+                text: "Conecte o Resend e confira se RESEND_API_KEY está definida para Production.",
               },
               {
-                text: "Open Deployments, open the ••• menu on the latest Production deployment and choose Redeploy, then reload this page.",
+                text: "Abra Deployments, o menu ••• da última implantação de produção e escolha Redeploy. Depois, recarregue esta página.",
               },
             ],
-            title: "Email cannot be sent with EMAIL_DRIVER=capture",
+            title: "Não é possível enviar e-mails com EMAIL_DRIVER=capture",
           }
         : {
             lines: [
-              "EMAIL_DRIVER=capture drops every email and cannot be used in production, so this site refuses to send anything: no sign-up confirmations and no signing invitations.",
+              "EMAIL_DRIVER=capture descarta os envios e não pode ser usado em produção. O site recusa os envios, inclusive confirmações de cadastro e convites de assinatura.",
             ],
             ready: false,
             steps: [
               {
-                text: "Remove EMAIL_DRIVER=capture from the environment variables where this site runs (or set EMAIL_DRIVER=resend).",
+                text: "Remova EMAIL_DRIVER=capture das variáveis de ambiente da instalação ou defina EMAIL_DRIVER=resend.",
               },
               {
                 link: {
                   href: "https://resend.com/api-keys",
-                  label: "Resend API keys",
+                  label: "Chaves de API do Resend",
                 },
-                text: "Configure a delivery provider by setting RESEND_API_KEY if it is not set already.",
+                text: "Configure o provedor de entrega definindo RESEND_API_KEY, caso ainda não esteja definida.",
               },
-              { text: "Restart the app, then reload this page." },
+              { text: "Reinicie o aplicativo e recarregue esta página." },
             ],
-            title: "Email cannot be sent with EMAIL_DRIVER=capture",
+            title: "Não é possível enviar e-mails com EMAIL_DRIVER=capture",
           };
     case "missing_key":
       return status.onVercel
         ? {
             lines: [
-              "This site has no Resend API key, so it cannot send anything: no sign-up confirmations and no signing invitations.",
+              "Esta instalação não possui chave de API do Resend e não consegue enviar confirmações de cadastro nem convites de assinatura.",
             ],
             ready: false,
             steps: [
               {
                 link: {
                   href: RESEND_MARKETPLACE_URL,
-                  label: "Resend on the Vercel Marketplace",
+                  label: "Resend no Vercel Marketplace",
                 },
-                text: "Open Resend on the Vercel Marketplace. Choose Install (or Connect Project if your team already has Resend) and connect it to this project.",
+                text: "Abrir Resend no Vercel Marketplace. Choose Install (or Connect Project if your team already has Resend) and connect it to this project.",
               },
               {
-                text: "In this project on Vercel, open Settings, then Environment Variables, and check that RESEND_API_KEY is listed for Production.",
+                text: "No projeto Vercel, abra Settings e Environment Variables e confira se RESEND_API_KEY está definida para Production.",
               },
               {
-                text: "Open Deployments, open the ••• menu on the latest Production deployment and choose Redeploy. Environment variables only reach deployments made after they were added, so a site deployed before Resend was connected still has no key until it is redeployed.",
+                text: "Em Deployments, abra o menu ••• da última implantação de produção e escolha Redeploy. Variáveis de ambiente só chegam às implantações realizadas após sua definição; é preciso reimplantar o site.",
               },
               {
-                text: "When the new deployment is ready, reload this page.",
+                text: "Quando a nova implantação estiver pronta, recarregue esta página.",
               },
             ],
-            title: "Email is not connected",
+            title: "E-mail não conectado",
           }
         : {
             lines: [
-              "This site has no Resend API key, so it cannot send anything: no sign-up confirmations and no signing invitations.",
+              "Esta instalação não possui chave de API do Resend e não consegue enviar confirmações de cadastro nem convites de assinatura.",
             ],
             ready: false,
             steps: [
               {
                 link: {
                   href: "https://resend.com/api-keys",
-                  label: "Resend API keys",
+                  label: "Chaves de API do Resend",
                 },
-                text: "Create an API key in Resend with full access, so this page can add your domain and check its DNS records.",
+                text: "Crie uma chave de API do Resend com acesso completo para que esta página possa adicionar seu domínio e conferir os registros DNS.",
               },
               {
-                text: "Set it as the RESEND_API_KEY environment variable where this site runs.",
+                text: "Defina a chave na variável de ambiente RESEND_API_KEY da instalação.",
               },
-              { text: "Restart the app, then reload this page." },
+              { text: "Reinicie o aplicativo e recarregue esta página." },
             ],
-            title: "Email is not connected",
+            title: "E-mail não conectado",
           };
     case "test_sender":
       return {
         lines: [
-          `Emails are going out from Resend's shared test address (${status.senderAddress}). Resend only delivers those to the owner of the Resend account, so signers and new users will not receive anything yet.`,
-          'Enter an address at your own domain in "Send email from" above and save. The DNS records to add will appear here.',
+          `O envio usa o endereço compartilhado de teste do Resend (${status.senderAddress}). O Resend entrega apenas ao titular da conta; signatários e novos usuários ainda não receberão mensagens.`,
+          'Informe um endereço de domínio próprio em "E-mail do remetente" e salve. Os registros DNS aparecerão aqui.',
         ],
         ready: false,
-        title: "Email only reaches you so far",
+        title: "E-mails entregues apenas a você",
       };
     case "domain_missing":
       return {
         lines: [
-          `${status.domain} has not been added to your Resend account yet. Set it up here to get the DNS records that prove you own it.`,
+          `${status.domain} ainda não foi adicionado à sua conta Resend. Configure-o aqui para obter os registros DNS de comprovação de domínio.`,
         ],
         ready: false,
-        title: `${status.domain} needs to be set up`,
+        title: `É necessário configurar ${status.domain}`,
       };
     case "domain_pending":
       return {
         lines: [
-          `Add these records where ${status.domain}'s DNS is managed, then check them. DNS changes can take a few minutes to be seen, and sometimes longer.`,
+          `Adicione estes registros no gerenciador DNS de ${status.domain} e confira-os. A propagação pode demorar alguns minutos ou mais.`,
           ...(status.mayAlreadySend
             ? [
-                "Resend has verified part of this domain, so sending may already work. Send yourself a test email to find out. If it arrives, email is working.",
+                "O Resend verificou parte do domínio. O envio pode já funcionar; envie um e-mail de teste para conferir.",
               ]
             : []),
         ],
         ready: false,
-        title: `Waiting for ${status.domain}'s DNS records`,
+        title: `Aguardando registros DNS de ${status.domain}`,
       };
     case "restricted_key":
       return {
         lines: [
-          `This site's Resend key is only allowed to send email, so it cannot check ${status.domain} from here. Open Resend to add the domain and see its DNS records.`,
-          "When that is done, send yourself a test email. If it arrives, email is working.",
+          `A chave do Resend permite apenas envio de e-mails e não pode conferir ${status.domain} aqui. Abra o Resend para adicionar o domínio e consultar os registros DNS.`,
+          "Depois, envie um e-mail de teste. O recebimento confirma o funcionamento do envio.",
         ],
         ready: false,
-        title: "Finish the domain in Resend",
+        title: "Concluir configuração do domínio no Resend",
       };
     case "ready":
       return {
         lines: [
-          `Emails are sent from ${status.senderAddress}, and ${status.domain} is verified.`,
+          `Os e-mails são enviados por ${status.senderAddress} e o domínio ${status.domain} está verificado.`,
         ],
         ready: true,
-        title: "Email is working",
+        title: "Envio de e-mail funcionando",
       };
     case "error":
       return {
         lines: [
-          `Resend could not be asked about this site's email: ${status.message}`,
+          `Não foi possível consultar o Resend sobre o envio desta instalação: ${status.message}`,
         ],
         ready: false,
-        title: "Email could not be checked",
+        title: "Não foi possível conferir o e-mail",
       };
   }
 }
@@ -1005,7 +1003,7 @@ function DnsRecordsTable({
   if (records.length === 0) {
     return (
       <p className="text-sm leading-6 text-(--secondary)">
-        Resend did not list any records for {domain}. Open Resend to see them.
+        O Resend não retornou registros de {domain}. Abra o Resend para consultá-los.
       </p>
     );
   }
@@ -1013,20 +1011,20 @@ function DnsRecordsTable({
   return (
     <div className="overflow-x-auto rounded-2xl border border-(--border)">
       <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-        <caption className="sr-only">DNS records to add for {domain}</caption>
+        <caption className="sr-only">Registros DNS para adicionar a {domain}</caption>
         <thead>
           <tr className="border-b border-(--border) bg-(--surface) text-xs text-(--tertiary)">
             <th className="px-4 py-3 font-semibold" scope="col">
-              Type
+              Tipo
             </th>
             <th className="px-4 py-3 font-semibold" scope="col">
-              Name
+              Nome
             </th>
             <th className="px-4 py-3 font-semibold" scope="col">
-              Value
+              Valor
             </th>
             <th className="px-4 py-3 font-semibold" scope="col">
-              Status
+              Situação
             </th>
           </tr>
         </thead>
@@ -1040,7 +1038,7 @@ function DnsRecordsTable({
                 {record.type}
                 {record.priority !== null ? (
                   <span className="block text-xs font-normal text-(--tertiary)">
-                    Priority {record.priority}
+                    Prioridade {record.priority}
                   </span>
                 ) : null}
               </td>
@@ -1051,7 +1049,7 @@ function DnsRecordsTable({
                 {record.value}
               </td>
               <td className="px-4 py-3 text-(--secondary)">
-                {record.status === "verified" ? "Found" : "Not found yet"}
+                {record.status === "verified" ? "Encontrado" : "Ainda não encontrado"}
               </td>
             </tr>
           ))}

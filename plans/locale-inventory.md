@@ -157,20 +157,20 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/layout/public-legal-links.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
 | `src/components/layout/public-session-menu.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/not-found/not-found-shell.tsx` | Pending source and line review |
-| `src/components/settings/api-keys-panel.tsx` | Pending source and line review |
-| `src/components/settings/branding-panel.tsx` | Pending source and line review |
-| `src/components/settings/embedding-panel.tsx` | Pending source and line review |
-| `src/components/settings/organization-settings.tsx` | Pending source and line review |
-| `src/components/settings/part11-panel.tsx` | Pending source and line review |
-| `src/components/settings/people-panel.tsx` | Pending source and line review |
-| `src/components/settings/security-panel.tsx` | Pending source and line review |
-| `src/components/settings/sessions-panel.tsx` | Pending source and line review |
-| `src/components/settings/settings-shell.tsx` | Pending source and line review |
-| `src/components/settings/signer-data-panel.tsx` | Pending source and line review |
-| `src/components/settings/teams-panel.tsx` | Pending source and line review |
+| `src/components/settings/api-keys-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/branding-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/embedding-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/organization-settings.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending; original legal disclosure and notice preserved |
+| `src/components/settings/part11-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/people-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/security-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/sessions-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/settings-shell.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/signer-data-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/teams-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/two-factor-panel.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/settings/updates-panel.tsx` | Pending source and line review |
-| `src/components/settings/webhooks-panel.tsx` | Pending source and line review |
+| `src/components/settings/webhooks-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/setup/setup-shell.tsx` | Pending source and line review |
 | `src/components/shared/document-thumbnail.tsx` | Pending source and line review |
 | `src/components/shared/document-viewport.tsx` | Pending source and line review |

@@ -5,7 +5,7 @@ import { useState } from "react";
 // Part 11 mode. Administrators only. The install's audit trail is in the
 // security panel.
 
-const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
 
 export function Part11Panel({ initialEnabled }: { initialEnabled: boolean }) {
   const enabled = initialEnabled;
@@ -45,23 +45,22 @@ export function Part11Panel({ initialEnabled }: { initialEnabled: boolean }) {
     <div className="space-y-5 border-t border-(--border) pt-8" id="part11">
       <div className="space-y-2">
         <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-          FDA 21 CFR Part 11 mode
+          Modo FDA 21 CFR Part 11
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          For regulated records. While it is on, envelopes are sent only to
-          people with an account here whose identity an administrator has
-          confirmed under People. Each signer gives their email address and
-          password to open the document and again to sign, and confirms what the
-          signature means, which is printed beside it with their name and the
-          time. Five wrong passwords lock the account for signing and email the
-          administrators. Finished envelopes are never deleted by the retention
-          period or a data request, and a void needs a reason.
+          Para registros regulamentados. Quando ativo, os envelopes são enviados
+          somente a pessoas com conta e identidade confirmada por administrador
+          em Pessoas. Cada signatário informa e-mail e senha ao abrir o documento
+          e novamente ao assinar, e confirma o significado da assinatura,
+          impresso ao lado dela com nome e horário. Cinco senhas incorretas
+          bloqueiam a assinatura e notificam administradores por e-mail.
+          Envelopes concluídos não são excluídos por retenção ou solicitação
+          de dados; o cancelamento exige motivo.
         </p>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Turning it on does not by itself make this site compliant. Your
-          organization still validates the system, writes and follows its own
-          procedures, trains its people and certifies its electronic signatures
-          to the FDA.
+          Ativar o modo não torna a instalação automaticamente conforme. A organização
+          ainda deve validar o sistema, elaborar e seguir procedimentos,
+          capacitar as pessoas e certificar suas assinaturas eletrônicas à FDA.
         </p>
       </div>
 
@@ -73,7 +72,7 @@ export function Part11Panel({ initialEnabled }: { initialEnabled: boolean }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <span className={`pill ${enabled ? "pill-success" : "pill-neutral"}`}>
-          {enabled ? "On" : "Off"}
+          {enabled ? "Ativo" : "Inativo"}
         </span>
         <button
           className={enabled ? "btn-quiet btn-quiet-danger" : "btn-quiet"}
@@ -82,10 +81,10 @@ export function Part11Panel({ initialEnabled }: { initialEnabled: boolean }) {
           type="button"
         >
           {isSaving
-            ? "Saving..."
+            ? "Salvando..."
             : enabled
-              ? "Turn off Part 11 mode"
-              : "Turn on Part 11 mode"}
+              ? "Desativar modo Part 11"
+              : "Ativar modo Part 11"}
         </button>
       </div>
     </div>

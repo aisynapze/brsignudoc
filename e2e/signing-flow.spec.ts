@@ -140,18 +140,18 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await expect(
       adminPage.getByRole("link", { exact: true, name: ORGANIZATION_NAME }),
     ).toBeVisible();
-    await expect(adminPage.getByLabel("Organization name")).toHaveValue(
+    await expect(adminPage.getByLabel("Nome da organização")).toHaveValue(
       ORGANIZATION_NAME,
     );
-    await expect(adminPage.getByLabel("Support address")).toHaveValue(
+    await expect(adminPage.getByLabel("E-mail de suporte")).toHaveValue(
       supportEmail,
     );
     // The starting sign-up rule is the administrator's own email domain.
-    await expect(adminPage.getByLabel("Email domains")).toHaveValue(
+    await expect(adminPage.getByLabel("Domínios de e-mail")).toHaveValue(
       "example.com",
     );
     await expect(
-      adminPage.getByText("Emails are being captured, not sent"),
+      adminPage.getByText("E-mails capturados, não enviados"),
     ).toBeVisible();
 
     const testEmailResponse = await adminContext.request.post(
@@ -173,29 +173,29 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
 
     // The organization puts its own logo and color on the site. The logo
     // is saved the moment it is chosen, the color with the form.
-    await adminPage.getByLabel("Logo image").setInputFiles({
+    await adminPage.getByLabel("Imagem do logotipo").setInputFiles({
       buffer: LOGO_PNG,
       mimeType: "image/png",
       name: "logo.png",
     });
     await expect(
-      adminPage.getByRole("button", { name: "Replace logo" }),
+      adminPage.getByRole("button", { name: "Substituir logotipo" }),
     ).toBeVisible();
-    await adminPage.getByLabel("Brand color").fill(BRAND_COLOR);
+    await adminPage.getByLabel("Cor da marca").fill(BRAND_COLOR);
     await adminPage
-      .getByRole("button", { name: "Save organization settings" })
+      .getByRole("button", { name: "Salvar configurações da organização" })
       .click();
     await expect(
-      adminPage.getByText("Organization settings saved."),
+      adminPage.getByText("Configurações da organização salvas."),
     ).toBeVisible();
     await expect.poll(() => readAccentColor(adminPage)).toBe(BRAND_COLOR);
 
     // Words of the administrator's own in place of the standard disclosure
     // are saved only after they agree to the notice about E-SIGN. Cancel
     // saves nothing, and going back to the standard text needs no notice.
-    const disclosureBox = adminPage.getByLabel("Disclosure text");
+    const disclosureBox = adminPage.getByLabel("Texto de consentimento");
     const saveOrganization = adminPage.getByRole("button", {
-      name: "Save organization settings",
+      name: "Salvar configurações da organização",
     });
     const notice = adminPage.getByRole("dialog", {
       name: "Before you change what signers agree to",
@@ -211,16 +211,16 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await expect(notice).toBeVisible();
     await expect(notice).toContainText("U.S. E-SIGN Act");
     await expect(notice).toContainText("Nothing in SignuDoc");
-    await notice.getByRole("button", { name: "Cancel" }).click();
+    await notice.getByRole("button", { name: "Cancelar" }).click();
     await expect(notice).toBeHidden();
     await expect(
-      adminPage.getByText("Organization settings saved."),
+      adminPage.getByText("Configurações da organização salvas."),
     ).toBeHidden();
 
     await saveOrganization.click();
     await notice.getByRole("button", { name: "I agree" }).click();
     await expect(
-      adminPage.getByText("Organization settings saved."),
+      adminPage.getByText("Configurações da organização salvas."),
     ).toBeVisible();
 
     await adminPage.reload();
@@ -229,12 +229,12 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     );
 
     await adminPage
-      .getByRole("button", { name: "Use the standard text" })
+      .getByRole("button", { name: "Usar texto padrão" })
       .click();
     await saveOrganization.click();
     await expect(notice).toBeHidden();
     await expect(
-      adminPage.getByText("Organization settings saved."),
+      adminPage.getByText("Configurações da organização salvas."),
     ).toBeVisible();
     await adminPage.reload();
     await expect(disclosureBox).toHaveValue("");
@@ -363,7 +363,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     // An ordinary account gets none of the administrator's controls.
     await page.goto("/settings");
     await expect(
-      page.getByRole("heading", { name: "Organization" }),
+      page.getByRole("heading", { name: "Organização" }),
     ).toHaveCount(0);
     expect((await page.request.get("/api/admin/email")).status()).toBe(403);
     expect(
@@ -876,16 +876,16 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
 
     await page.goto("/settings");
     await expect(
-      page.getByRole("heading", { name: "Organization" }),
+      page.getByRole("heading", { name: "Organização" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Organization name")).toHaveValue(
+    await expect(page.getByLabel("Nome da organização")).toHaveValue(
       claim.organizationName,
     );
-    await expect(page.getByLabel("Support address")).toHaveValue(
+    await expect(page.getByLabel("E-mail de suporte")).toHaveValue(
       claim.supportAddress,
     );
     // Sign-up stays as it was before anyone was in charge: open.
-    await expect(page.getByRole("radio", { name: /^Anyone/ })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /^Qualquer pessoa/ })).toBeChecked();
   });
 
   expect(cspViolations).toEqual([]);
@@ -924,18 +924,18 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/settings");
-    await page.getByRole("button", { name: "Turn on Part 11 mode" }).click();
+    await page.getByRole("button", { name: "Ativar modo Part 11" }).click();
     await expect(
-      page.getByRole("button", { name: "Turn off Part 11 mode" }),
+      page.getByRole("button", { name: "Desativar modo Part 11" }),
     ).toBeVisible();
     // A retention period would delete regulated records on a timer.
-    await expect(page.getByLabel("Days to keep")).toBeDisabled();
+    await expect(page.getByLabel("Dias de retenção")).toBeDisabled();
     // Part 11 signers need an account, so the sign-up rule covers them too.
     await expect(
-      page.getByText("Part 11 mode is on, so this covers signers too."),
+      page.getByText("O modo Part 11 está ativo, portanto esta regra também vale para signatários."),
     ).toBeVisible();
     await expect(
-      page.getByText("People who are sent a document to sign don't need"),
+      page.getByText("Quem recebe um documento para assinar não precisa de conta"),
     ).toHaveCount(0);
   });
 
@@ -1018,15 +1018,15 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
 
     await page.goto("/settings");
     await page
-      .getByRole("button", { name: `Confirm ${signerName}'s identity` })
+      .getByRole("button", { name: `Confirmar identidade de ${signerName}` })
       .click();
     await page
-      .getByLabel("How did you check who this is?")
+      .getByLabel("Como você verificou a identidade?")
       .fill("Badge checked in person");
-    await page.getByRole("button", { exact: true, name: "Save" }).click();
+    await page.getByRole("button", { exact: true, name: "Salvar" }).click();
     await expect(
       page.getByRole("button", {
-        name: `Take back ${signerName}'s identity confirmation`,
+        name: `Revogar confirmação de identidade de ${signerName}`,
       }),
     ).toBeVisible();
 
@@ -1135,7 +1135,7 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
     // With the mode off, ordinary signers again need no account.
     await page.goto("/settings");
     await expect(
-      page.getByText("People who are sent a document to sign don't need"),
+      page.getByText("Quem recebe um documento para assinar não precisa de conta"),
     ).toBeVisible();
   });
 });
@@ -1797,17 +1797,17 @@ test("an administrator makes an API key and a webhook, an app sends and download
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/settings");
-    await page.getByPlaceholder("For example: Billing app").fill("Billing app");
-    await page.getByRole("button", { name: "Create key" }).click();
+    await page.getByPlaceholder("Ex.: Aplicativo de cobrança").fill("Billing app");
+    await page.getByRole("button", { name: "Criar chave" }).click();
 
     key =
       (await page.getByTestId("new-api-key").locator("code").textContent()) ??
       "";
     expect(key).toMatch(/^sdk_[A-Za-z0-9_-]{43}$/);
-    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Concluir" }).click();
     await expect(page.getByTestId("new-api-key")).toHaveCount(0);
     await expect(
-      page.getByRole("list", { name: "API keys" }).getByText(key.slice(0, 12)),
+      page.getByRole("list", { name: "Chaves de API" }).getByText(key.slice(0, 12)),
     ).toBeVisible();
   });
 
@@ -1841,7 +1841,7 @@ test("an administrator makes an API key and a webhook, an app sends and download
     await page
       .getByPlaceholder("What this endpoint is for")
       .fill("Billing app");
-    await page.getByRole("button", { name: "Add endpoint" }).click();
+    await page.getByRole("button", { name: "Adicionar endpoint" }).click();
 
     webhookSecret =
       (await page
@@ -1851,14 +1851,14 @@ test("an administrator makes an API key and a webhook, an app sends and download
     expect(webhookSecret).toMatch(/^whsec_/);
     await page
       .getByTestId("new-webhook-secret")
-      .getByRole("button", { name: "Done" })
+      .getByRole("button", { name: "Concluir" })
       .click();
 
-    const endpoints = page.getByRole("list", { name: "Webhook endpoints" });
+    const endpoints = page.getByRole("list", { name: "Endpoints de webhook" });
 
     await expect(endpoints.getByText(receiver.url)).toBeVisible();
-    await endpoints.getByRole("button", { name: "Send test" }).click();
-    await expect(page.getByText("The test event was delivered")).toBeVisible();
+    await endpoints.getByRole("button", { name: "Enviar teste" }).click();
+    await expect(page.getByText("O evento de teste foi entregue")).toBeVisible();
     expect(receiver.received.map((webhook) => webhook.json.type)).toEqual([
       "webhook.test",
     ]);
@@ -2077,10 +2077,10 @@ test("an administrator makes an API key and a webhook, an app sends and download
   });
 
   await test.step("a revoked key is refused at once", async () => {
-    await page.getByRole("button", { name: "Revoke Billing app" }).click();
-    await page.getByRole("button", { name: "Revoke", exact: true }).click();
+    await page.getByRole("button", { name: "Revogar Billing app" }).click();
+    await page.getByRole("button", { name: "Revogar", exact: true }).click();
     await expect(
-      page.getByRole("list", { name: "API keys" }).getByText("Revoked"),
+      page.getByRole("list", { name: "Chaves de API" }).getByText("Revogada"),
     ).toBeVisible();
 
     const refused = await api.get("/api/v1/me", {
@@ -2133,18 +2133,18 @@ test("an app shows the signing page in its own site, only on a site an administr
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/settings");
-    await page.getByPlaceholder("For example: Billing app").fill("Portal");
-    await page.getByRole("button", { name: "Create key" }).click();
+    await page.getByPlaceholder("Ex.: Aplicativo de cobrança").fill("Portal");
+    await page.getByRole("button", { name: "Criar chave" }).click();
     key =
       (await page.getByTestId("new-api-key").locator("code").textContent()) ??
       "";
     expect(key).toMatch(/^sdk_/);
-    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Concluir" }).click();
 
     await page
       .getByPlaceholder("https://app.example.com", { exact: true })
       .fill(portal.origin);
-    await page.getByRole("button", { name: "Allow site" }).click();
+    await page.getByRole("button", { name: "Autorizar site" }).click();
     await expect(
       page
         .getByRole("list", { name: "Sites allowed to embed signing" })
@@ -2404,7 +2404,7 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/settings");
     await page
-      .getByRole("button", { name: "Require two-step sign-in" })
+      .getByRole("button", { name: "Exigir verificação em duas etapas" })
       .click();
     await expect(
       page.getByText(/Set up two-step sign-in for your own account first/),
@@ -2441,9 +2441,9 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
 
   await test.step("and requires it of everyone", async () => {
     await page
-      .getByRole("button", { name: "Require two-step sign-in" })
+      .getByRole("button", { name: "Exigir verificação em duas etapas" })
       .click();
-    await expect(page.getByText("Required for everyone")).toBeVisible();
+    await expect(page.getByText("Obrigatória para todos")).toBeVisible();
   });
 
   await test.step("signing in now asks for the second step; a backup code works", async () => {
@@ -2525,21 +2525,21 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
 
   await test.step("session limits are saved and recorded", async () => {
     await page
-      .getByLabel("Sign out after no use for")
-      .selectOption({ label: "8 hours" });
-    await page.getByRole("button", { name: "Save session limits" }).click();
-    await expect(page.getByText("Session limits saved.")).toBeVisible();
+      .getByLabel("Encerrar sessão após inatividade de")
+      .selectOption({ label: "8 horas" });
+    await page.getByRole("button", { name: "Salvar limites de sessão" }).click();
+    await expect(page.getByText("Limites de sessão salvos.")).toBeVisible();
     // Still signed in: the page's own session is well within the limit.
     await page.reload();
-    await expect(page.getByLabel("Sign out after no use for")).toHaveValue(
+    await expect(page.getByLabel("Encerrar sessão após inatividade de")).toHaveValue(
       "480",
     );
   });
 
   await test.step("the requirement can be lifted again", async () => {
     await page
-      .getByRole("button", { name: "Stop requiring two-step sign-in" })
+      .getByRole("button", { name: "Deixar de exigir verificação em duas etapas" })
       .click();
-    await expect(page.getByText("Optional", { exact: true })).toBeVisible();
+    await expect(page.getByText("Opcional", { exact: true })).toBeVisible();
   });
 });
