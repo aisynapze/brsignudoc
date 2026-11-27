@@ -459,3 +459,6 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/lib/registration-invitations.ts` | Pending source and line review; policy helper |
 | `src/app/api/admin/invitations/route.ts` | Portuguese responses; route acceptance pending |
 | `src/components/settings/registration-invitations-panel.tsx` | Portuguese UI; browser acceptance pending |
+
+| `src/lib/builder-precision.ts` | Pending source and line review; pure geometry |
+| `src/components/envelopes/field-precision-editor.tsx` | Portuguese geometry inspector; browser acceptance pending |

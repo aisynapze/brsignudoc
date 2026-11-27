@@ -63,3 +63,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - #137 auth UI: accessible opt-in password visibility, numeric TOTP input, password clearing, network recovery, signup confirmation and compact responsive presentation. Existing Better Auth, SSO and verification endpoints retained; full visual acceptance remains open.
 
 - #137 account invitations: non-hosted administrator-only Settings/People panel and bounded registration email route. Saved signup policy applies to all recipients before sending; no account/team grant, no recipient PII in signup URL or security log, existing email legal footer. Runtime and visual acceptance pending.
+
+- #135: sticky contextual duplication/deselect controls, precise position/size in PDF points, focused-field arrow-key nudge (Shift=10pt), capture-loss cleanup, and theme-aware canvas header. Duplicate complete same-page radio groups with independent group IDs; partial and cross-page groups refused. Preserve existing history and persistence. Visual acceptance pending.

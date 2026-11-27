@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Undo2, Redo2,
+  Undo2, Redo2, Copy, X,
   CalendarIcon,
   CaseSensitiveIcon,
   CircleDotIcon,
@@ -28,6 +28,8 @@ import {
 
 import { startHistory, editHistory, undoHistory, redoHistory } from "@/lib/builder-history";
 import { arrangeFields, snapField, type LayoutAction } from "@/lib/builder-layout";
+import { duplicatePageFields } from "@/lib/builder-precision";
+import { FieldPrecisionEditor } from "./field-precision-editor";
 import { type PrepareEnvelopeData } from "@/lib/envelopes";
 import {
   describeChoiceFieldProblem,
@@ -141,6 +143,9 @@ type FieldEditorProps = {
   field: PrepareField;
   /** How many radio buttons share this field's group, itself included. */
   groupSize: number;
+  page: { widthPt: number; heightPt: number };
+  disabled: boolean;
+  onGeometry: (rect: Pick<PrepareField, "x" | "y" | "width" | "height">) => void;
   onAddRadioButton: () => void;
   onDelete: () => void;
   onSetLabel: (label: string | undefined) => void;
@@ -635,11 +640,28 @@ function PrepareLiveShellContent({
       )
     : null;
   const canContinue = missingSignatureSigner == null && choiceProblem == null;
+  const duplicateIds = layoutIds.length ? layoutIds : selectedField ? [selectedField.id] : [];
+  function duplicateSelection() {
+    if (layoutDisabled || !duplicateIds.length) return;
+    const current = historyRef.current.present;
+    const copies = duplicatePageFields(current, duplicateIds, activePage, activePageRecord, newLocalId);
+    if (!copies) {
+      setLayoutMessage("Selecione o grupo de opções inteiro nesta página e confira se há espaço para duplicar.");
+      return;
+    }
+    setFields([...current, ...copies]);
+    setSelectedFieldId(copies.at(-1)!.id);
+    setLayoutSelection({ page: activePage, ids: copies.length > 1 ? copies.map(field => field.id) : [] });
+    setLayoutMessage(`${copies.length} campo(s) duplicado(s).`);
+  }
   const selectedGroupSize = selectedField
     ? fields.filter((field) => isSameChoice(selectedField, field)).length
     : 0;
   const fieldEditorActions = selectedField
     ? {
+        onGeometry: (rect: Pick<PrepareField, "x" | "y" | "width" | "height">) => {
+          if (!layoutDisabled) updateField(selectedField.id, rect, setFields);
+        },
         onAddRadioButton: () =>
           addRadioButton(selectedField.id, setFields, setSelectedFieldId),
         onDelete: () =>
@@ -1193,6 +1215,12 @@ function PrepareLiveShellContent({
                 />
               </div>
             </div>
+            {duplicateIds.length ? <div role="group" aria-label="Ações dos campos" className="mt-3 flex flex-wrap items-center gap-2 border-t border-(--border) pt-3">
+              <span className="mr-auto text-xs font-semibold text-(--secondary)">{duplicateIds.length} campo(s) selecionado(s)</span>
+              <Button type="button" variant="outline" size="sm" disabled={layoutDisabled} onClick={duplicateSelection}><Copy aria-hidden="true" /> Duplicar</Button>
+              <Button type="button" variant="ghost" size="icon" aria-label="Desmarcar campos" disabled={layoutDisabled} onClick={() => { setSelectedFieldId(null); setLayoutSelection({ page: activePage, ids: [] }); setLayoutMessage(""); }}><X aria-hidden="true" /></Button>
+            </div> : null}
+            {layoutMessage ? <p role="status" className="mt-2 text-xs text-(--secondary)">{layoutMessage}</p> : null}
           </div>
 
           <div className="panel rounded-[1.25rem] p-4 lg:hidden">
@@ -1246,7 +1274,6 @@ function PrepareLiveShellContent({
                   </label>
                 ))}
               </div>
-              <p aria-live="polite" className="text-xs text-(--secondary)">{layoutMessage}</p>
               <div role="group" aria-label="Posicionar campos selecionados" className="flex flex-wrap gap-2">
                 {([
                   ["left", "Esquerda"], ["center", "Centro horizontal"], ["right", "Direita"],
@@ -1379,6 +1406,8 @@ function PrepareLiveShellContent({
                           }
                           onInteractionChange={handleFieldInteraction}
                           onMove={(deltaX, deltaY) => moveWithSnap(field.id, deltaX, deltaY)}
+                          onNudge={(x, y) => { if (!layoutDisabled) moveField(field.id, x / activePageRecord.widthPt, y / activePageRecord.heightPt, setFields); }}
+                          disabled={isContinuing || isLeaving}
                           layoutSelected={layoutIds.includes(field.id)}
                           onResize={(corner, deltaX, deltaY) =>
                             resizeField(
@@ -1433,6 +1462,8 @@ function PrepareLiveShellContent({
                 {...fieldEditorActions}
                 field={selectedField}
                 groupSize={selectedGroupSize}
+                page={activePageRecord}
+                disabled={layoutDisabled}
                 key={selectedField.id}
                 signers={signers}
               />
@@ -1457,6 +1488,8 @@ function PrepareLiveShellContent({
                     {...fieldEditorActions}
                     field={selectedField}
                     groupSize={selectedGroupSize}
+                page={activePageRecord}
+                disabled={layoutDisabled}
                     key={selectedField.id}
                     signers={signers}
                   />
@@ -1864,6 +1897,9 @@ function SaveStatusIndicator({
 function FieldEditor({
   field,
   groupSize,
+  page,
+  disabled,
+  onGeometry,
   onAddRadioButton,
   onDelete,
   onSetLabel,
@@ -2047,8 +2083,10 @@ function FieldEditor({
           </div>
         ) : null}
 
+        <FieldPrecisionEditor key={`${field.id}:${field.x}:${field.y}:${field.width}:${field.height}`} field={field} page={page} minimum={{ width: tool.minWidth, height: tool.minHeight }} disabled={disabled} onApply={onGeometry} />
         <Button
-          className="w-full bg-(--danger-soft) text-(--danger) hover:bg-[#fbd9d6]"
+          disabled={disabled}
+          className="w-full bg-(--danger-soft) text-(--danger) hover:bg-(--surface-strong)"
           onClick={onDelete}
           type="button"
           variant="ghost"

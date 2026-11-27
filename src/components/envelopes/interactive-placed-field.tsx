@@ -42,6 +42,8 @@ const resizeHandles: ReadonlyArray<{
 
 type InteractivePlacedFieldProps = {
   coordinateScale: number;
+  disabled?: boolean;
+  onNudge?: (x: number, y: number) => void;
   field: {
     height: number;
     required: boolean;
@@ -78,6 +80,8 @@ type PointerGesture = {
 
 export function InteractivePlacedField({
   coordinateScale,
+  disabled = false,
+  onNudge,
   field,
   isSelected,
   layoutSelected = false,
@@ -102,7 +106,7 @@ export function InteractivePlacedField({
     type: PointerGesture["type"],
     corner?: FieldResizeHandle,
   ) {
-    if (event.button !== 0) {
+    if (disabled || event.button !== 0 || gestureRef.current) {
       return;
     }
 
@@ -195,7 +199,8 @@ export function InteractivePlacedField({
 
     event.preventDefault();
 
-    if (typeof gesture.target.releasePointerCapture === "function") {
+    gestureRef.current = null;
+    if (gesture.target.hasPointerCapture?.(event.pointerId)) {
       gesture.target.releasePointerCapture(event.pointerId);
     }
 
@@ -203,10 +208,17 @@ export function InteractivePlacedField({
       onInteractionChange?.(false);
     }
 
-    gestureRef.current = null;
   }
 
   function handleKeyboardSelect(event: KeyboardEvent<HTMLDivElement>) {
+    if (disabled || event.target !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey) return;
+    const step = event.shiftKey ? 10 : 1;
+    const direction = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+    if (direction && isSelected && onNudge) {
+      event.preventDefault();
+      onNudge(direction[0]!, direction[1]!);
+      return;
+    }
     if (event.key !== "Enter" && event.key !== " ") {
       return;
     }
@@ -219,12 +231,14 @@ export function InteractivePlacedField({
     <div
       aria-label={`${signer.name} · ${label}`}
       aria-pressed={isSelected}
+      aria-disabled={disabled || undefined}
       className={`absolute z-2 flex touch-none select-none items-center justify-center overflow-visible border-2 text-center text-[11px] font-semibold shadow-(--shadow-card) transition ${
         isSelected
           ? "ring-4 ring-[rgba(28,29,43,0.10)]"
           : "hover:ring-2 hover:ring-[rgba(28,29,43,0.08)]"
       } ${layoutSelected ? "outline-2 outline-offset-2 outline-(--accent)" : ""} cursor-grab ${isRadio ? "rounded-full p-0" : isCheckbox ? "rounded-[0.25rem] p-0" : "rounded-[0.375rem] px-2 py-1"}`}
       onKeyDown={handleKeyboardSelect}
+      onLostPointerCapture={endGesture}
       onPointerCancel={endGesture}
       onPointerDown={(event) => beginGesture(event, "move")}
       onPointerMove={handlePointerMove}
@@ -240,7 +254,7 @@ export function InteractivePlacedField({
         top: `${field.y * percentMultiplier}%`,
         width: `${field.width * percentMultiplier}%`,
       }}
-      tabIndex={0}
+      tabIndex={disabled ? -1 : 0}
     >
       {showInlineLabel ? (
         <span className="pointer-events-none max-w-full overflow-hidden text-ellipsis whitespace-nowrap px-1">
