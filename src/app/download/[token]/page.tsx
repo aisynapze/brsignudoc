@@ -5,7 +5,7 @@ import { RenewDownloadButton } from "@/components/downloads/renew-download-butto
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false },
-  title: "Download link expired",
+  title: "Link de download expirado",
 };
 
 type ExpiredDownloadPageProps = {
@@ -19,8 +19,8 @@ export default async function ExpiredDownloadPage({
 
   return (
     <PublicDocumentShell
-      description="Download links work for a limited time. You can have new ones sent to the email address this document was sent to."
-      title="This download link has expired"
+      description="Links de download têm validade limitada. Solicite novos links para o e-mail destinatário do documento."
+      title="Este link de download expirou"
     >
       <div className="mx-auto w-full max-w-[52rem]">
         <RenewDownloadButton token={token} />

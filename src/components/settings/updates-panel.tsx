@@ -35,14 +35,14 @@ export function UpdatesPanel({
       if (!response.ok || !payload || "error" in payload) {
         setError(
           (payload && "error" in payload && payload.error) ||
-            "Updates could not be checked. Please try again.",
+            "Não foi possível consultar atualizações. Tente novamente.",
         );
         return;
       }
 
       setStatus(payload);
     } catch {
-      setError("Updates could not be checked. Please try again.");
+      setError("Não foi possível consultar atualizações. Tente novamente.");
     } finally {
       setIsChecking(false);
     }
@@ -57,12 +57,12 @@ export function UpdatesPanel({
     >
       <div className="space-y-6">
         <div className="space-y-2">
-          <p className="section-eyebrow">Administrator</p>
+          <p className="section-eyebrow">Administrador</p>
           <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-(--fg)">
             SignuDoc
           </h2>
           <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-            This site runs SignuDoc version{" "}
+            Esta instalação usa a versão{" "}
             <span
               className="font-bold text-(--fg)"
               data-testid="running-version"
@@ -75,7 +75,7 @@ export function UpdatesPanel({
                 (commit <code className="text-(--fg)">{status.commit}</code>)
               </>
             ) : null}
-            . New versions are published on{" "}
+            . Novas versões são publicadas no{" "}
             <a
               className={linkClassName}
               href={status.releasesUrl}
@@ -94,7 +94,7 @@ export function UpdatesPanel({
           onClick={checkNow}
           variant="secondary"
         >
-          {isChecking ? "Checking..." : "Check for updates"}
+          {isChecking ? "Consultando..." : "Consultar atualizações"}
         </ShellButton>
 
         {error ? (
@@ -108,13 +108,13 @@ export function UpdatesPanel({
             check.updateAvailable ? (
               <div className="space-y-4" role="status">
                 <p className="notice notice-accent">
-                  <strong>{check.latest.name}</strong> is out. This site runs{" "}
+                  <strong>{check.latest.name}</strong> está disponível. Esta instalação usa{" "}
                   {check.current}.
                 </p>
                 {check.latest.notes ? (
                   <div className="space-y-2">
                     <h3 className="text-base font-extrabold text-(--fg)">
-                      What&apos;s new
+                      Novidades
                     </h3>
                     <div className="max-h-80 space-y-1 overflow-y-auto rounded-2xl bg-(--surface) px-5 py-4 text-sm leading-6 text-(--secondary)">
                       <ReleaseNotes notes={check.latest.notes} />
@@ -127,13 +127,12 @@ export function UpdatesPanel({
                   rel="noreferrer"
                   target="_blank"
                 >
-                  Read the release on GitHub
+                  Ler a versão no GitHub
                 </a>
               </div>
             ) : (
               <p className="notice notice-success" role="status">
-                You are up to date. {check.latest.version} is the latest
-                release.
+                Você está atualizado. {check.latest.version} é a versão mais recente.
               </p>
             )
           ) : (
@@ -145,7 +144,7 @@ export function UpdatesPanel({
                 rel="noreferrer"
                 target="_blank"
               >
-                See the releases
+                Ver versões
               </a>
             </p>
           )
@@ -199,13 +198,13 @@ function HowToUpdate({ status }: { status: UpdateStatus }) {
   return (
     <div className="space-y-3 border-t border-(--border) pt-6">
       <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-        How to update
+        Como atualizar
       </h3>
       {repository && !repository.isUpstream ? (
         <>
           <ol className="max-w-2xl list-decimal space-y-2 pl-5 text-sm leading-6 text-(--secondary)">
             <li>
-              In your repository{" "}
+              No seu repositório{" "}
               <a
                 className={linkClassName}
                 href={repository.url}
@@ -214,18 +213,17 @@ function HowToUpdate({ status }: { status: UpdateStatus }) {
               >
                 {repository.owner}/{repository.slug}
               </a>
-              , open the Update SignuDoc workflow and press{" "}
-              <strong className="text-(--fg)">Run workflow</strong>. It also
-              runs by itself once a week.
+              , abra o workflow Update SignuDoc e selecione{" "}
+              <strong className="text-(--fg)">Run workflow</strong>. Ele também é executado automaticamente uma vez por semana.
             </li>
             <li>
-              It opens a pull request with the new version, and Vercel builds a
-              preview of it. Your own changes to the code are kept; if they
-              clash with the update, the workflow says which files.
+              O workflow abre um pull request com a nova versão e a Vercel gera
+              uma prévia. Suas alterações são mantidas; conflitos são indicados
+              com os respectivos arquivos.
             </li>
             <li>
-              Merge the pull request. Vercel deploys it, and the build applies
-              any database changes the new version needs.
+              Revise e faça o merge do pull request. A Vercel implanta a versão e
+              o build aplica as alterações de banco necessárias.
             </li>
           </ol>
           <a
@@ -234,52 +232,52 @@ function HowToUpdate({ status }: { status: UpdateStatus }) {
             rel="noreferrer"
             target="_blank"
           >
-            Open the update workflow
+            Abrir workflow de atualização
           </a>
           <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-            No such workflow? Copies made before version 0.2.0 do not have it.{" "}
+            Workflow ausente? Cópias anteriores à versão 0.2.0 não o possuem.{" "}
             <a
               className={linkClassName}
               href={repository.addWorkflowUrl}
               rel="noreferrer"
               target="_blank"
             >
-              Create the file
+              Crie o arquivo
             </a>{" "}
-            in your repository once and paste in{" "}
+            no seu repositório e cole{" "}
             <a
               className={linkClassName}
               href={status.workflowSourceUrl}
               rel="noreferrer"
               target="_blank"
             >
-              its contents
+              seu conteúdo
             </a>
-            . The{" "}
+            . O {" "}
             <a
               className={linkClassName}
               href={status.docsUrl}
               rel="noreferrer"
               target="_blank"
             >
-              update guide
+              guia de atualização
             </a>{" "}
-            has the details.
+            contém os detalhes.
           </p>
         </>
       ) : (
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Bring the new release into the repository this site is built from,
-          then deploy it. The{" "}
+          Integre a nova versão ao repositório desta instalação e implante-a.
+          O {" "}
           <a
             className={linkClassName}
             href={status.docsUrl}
             rel="noreferrer"
             target="_blank"
           >
-            update guide
+            guia de atualização
           </a>{" "}
-          shows how, including a GitHub workflow that does it for you.
+          explica o processo, incluindo um workflow do GitHub.
         </p>
       )}
     </div>

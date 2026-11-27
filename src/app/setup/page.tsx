@@ -29,8 +29,8 @@ function readSiteHost(): string | null {
 }
 
 export const metadata: Metadata = {
-  description: "Create the administrator account for this site.",
-  title: "Set up",
+  description: "Crie a conta administradora desta instalação.",
+  title: "Configuração inicial",
 };
 
 async function loadView(): Promise<{

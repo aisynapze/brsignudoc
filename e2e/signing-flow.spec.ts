@@ -108,32 +108,32 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     expect(earlySignup.status()).toBe(403);
     expect(await earlySignup.json()).toMatchObject({ code: "setup_required" });
 
-    await adminPage.getByLabel("Organization name").fill(ORGANIZATION_NAME);
-    await adminPage.getByLabel("Your name").fill("Ada Admin");
-    await adminPage.getByLabel("Your email").fill(adminEmail);
-    await adminPage.getByLabel("Password").fill(PASSWORD);
+    await adminPage.getByLabel("Nome da organização").fill(ORGANIZATION_NAME);
+    await adminPage.getByLabel("Seu nome").fill("Ada Admin");
+    await adminPage.getByLabel("Seu e-mail").fill(adminEmail);
+    await adminPage.getByLabel("Senha").fill(PASSWORD);
 
     // Setup does not finish without an address people can write to for
     // help. Nothing stands in for it, the administrator's own included.
-    await adminPage.getByLabel("Setup token").fill(e2eSetupToken);
-    await adminPage.getByRole("button", { name: "Finish setup" }).click();
+    await adminPage.getByLabel("Token de configuração").fill(e2eSetupToken);
+    await adminPage.getByRole("button", { name: "Concluir configuração" }).click();
     await expect(
       adminPage.getByText(
-        "Enter an email address people can write to for help",
+        "Informe um e-mail de suporte",
       ),
     ).toBeVisible();
     await expect(adminPage).toHaveURL(/\/setup$/);
-    await adminPage.getByLabel("Support email").fill(supportEmail);
+    await adminPage.getByLabel("E-mail de suporte").fill(supportEmail);
 
     // The deployment sets SETUP_TOKEN, so knowing the URL is not enough.
-    await adminPage.getByLabel("Setup token").fill("not the token");
-    await adminPage.getByRole("button", { name: "Finish setup" }).click();
+    await adminPage.getByLabel("Token de configuração").fill("not the token");
+    await adminPage.getByRole("button", { name: "Concluir configuração" }).click();
     await expect(
-      adminPage.getByText("This is not the setup token for this site"),
+      adminPage.getByText("Este não é o token de configuração desta instalação"),
     ).toBeVisible();
 
-    await adminPage.getByLabel("Setup token").fill(e2eSetupToken);
-    await adminPage.getByRole("button", { name: "Finish setup" }).click();
+    await adminPage.getByLabel("Token de configuração").fill(e2eSetupToken);
+    await adminPage.getByRole("button", { name: "Concluir configuração" }).click();
 
     // Setup ends signed in, on the administrator's settings.
     await expect(adminPage).toHaveURL(/\/settings#organization$/);
@@ -847,9 +847,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await wrongAccountPage.goto("/setup");
     // The settings went with the administrator, the support address among
     // them, so whoever takes charge is asked for one.
-    await expect(wrongAccountPage.getByLabel("Support email")).toBeVisible();
+    await expect(wrongAccountPage.getByLabel("E-mail de suporte")).toBeVisible();
     await wrongAccountPage
-      .getByRole("button", { name: "Log in as someone else" })
+      .getByRole("button", { name: "Entrar com outra conta" })
       .click();
     await expect(wrongAccountPage).toHaveURL(/\/login$/);
     await expect(

@@ -32,20 +32,20 @@ type FaqItem = {
 
 const workflowSteps: readonly WorkflowStep[] = [
   {
-    title: "Upload your PDF",
-    body: "Bring the contract you already wrote. No template rebuilding.",
+    title: "Enviar PDF",
+    body: "Use o contrato que você já preparou, sem recriar modelos.",
   },
   {
-    title: "Add signers",
-    body: "Pick who signs first, second, third. Each person gets invited after the last one finishes.",
+    title: "Adicionar signatários",
+    body: "Defina a ordem de assinatura. Cada etapa recebe o convite após a conclusão da anterior.",
   },
   {
-    title: "Place fields",
-    body: "Drop signature, initials, date, text, and checkbox fields onto the page.",
+    title: "Inserir campos",
+    body: "Insira campos de assinatura, rubrica, data, texto e caixa de seleção.",
   },
   {
-    title: "Send and track",
-    body: "Fire off a signing link. Nudge the slow ones. Download the final PDF.",
+    title: "Enviar e acompanhar",
+    body: "Envie o link, lembre os participantes e baixe o PDF final.",
   },
 ] as const;
 
@@ -57,43 +57,43 @@ type ComparisonRow = {
 
 const comparisonRows: readonly ComparisonRow[] = [
   {
-    feature: "Price",
-    signudoc: "Free forever",
-    perSeat: "Per user, every month",
+    feature: "Preço",
+    signudoc: "Software gratuito",
+    perSeat: "Por usuário, por mês",
   },
   {
-    feature: "Envelopes per month",
-    signudoc: "Unlimited",
-    perSeat: "Capped by plan",
+    feature: "Envelopes por mês",
+    signudoc: "Sem limite de plano",
+    perSeat: "Limitado pelo plano",
   },
   {
-    feature: "Signers per document",
-    signudoc: "Up to 25",
-    perSeat: "Varies by plan",
+    feature: "Signatários por documento",
+    signudoc: "Até 25",
+    perSeat: "Depende do plano",
   },
-  { feature: "Reminders", signudoc: true, perSeat: "Higher plans only" },
+  { feature: "Lembretes", signudoc: true, perSeat: "Apenas planos superiores" },
 ] as const;
 
 const faqItems: readonly FaqItem[] = [
   {
-    question: "Do signers need a SignuDoc account?",
+    question: "Signatários precisam de conta?",
     answer:
-      "Nope. You sign in to send documents, but your signers just click a link and sign. No account, no friction.",
+      "Para enviar documentos, entre na sua conta. Na modalidade padrão, signatários podem assinar pelo link sem criar uma conta. O modo Part 11 exige conta verificada.",
   },
   {
-    question: "What field types can I place on a document?",
+    question: "Quais campos posso inserir?",
     answer:
-      "Signature, initials, date, text, and checkbox. Everything most documents need.",
+      "Assinatura, rubrica, data, texto e caixa de seleção, entre outros tipos.",
   },
   {
-    question: "Can I remind a signer if they are taking too long?",
+    question: "Posso lembrar um signatário?",
     answer:
-      "Yes. Hit the remind button and they get a nudge. No need to resend the whole document.",
+      "Sim. Envie um lembrete sem precisar reenviar todo o documento.",
   },
   {
-    question: "What do I get when everyone finishes signing?",
+    question: "O que recebo ao final das assinaturas?",
     answer:
-      "You get the final signed PDF plus a tamper-proof certificate. Download both in one click.",
+      "Você recebe o PDF assinado e um certificado de auditoria com evidências para conferência de integridade.",
   },
 ] as const;
 
@@ -105,23 +105,23 @@ type SecurityPillar = {
 
 const securityPillars: readonly SecurityPillar[] = [
   {
-    title: "Encrypted at rest and in transit",
-    body: "Documents are kept in private, encrypted storage. All connections use HTTPS with HSTS enforcement.",
+    title: "Proteção de dados",
+    body: "Os documentos usam armazenamento privado. Configure criptografia no armazenamento e HTTPS na implantação.",
     icon: ShieldCheck,
   },
   {
-    title: "Complete audit trail",
-    body: "Every view, signature, and decline is logged with timestamps and IP addresses. Download the certificate PDF as proof.",
+    title: "Trilha de auditoria",
+    body: "Visualizações, assinaturas e recusas são registradas com horários e dados de auditoria disponíveis. Baixe o certificado em PDF.",
     icon: ClipboardCheck,
   },
   {
-    title: "Secure signing links",
-    body: "Each signer gets a unique cryptographic token. Links expire at the deadline the sender sets and can't be guessed or reused.",
+    title: "Links de assinatura protegidos",
+    body: "Cada signatário recebe um token criptográfico exclusivo, com validade limitada.",
     icon: Link2,
   },
   {
-    title: "Open source",
-    body: "The entire codebase is public. Inspect the security model, audit the logic, or self-host on your own infrastructure.",
+    title: "Código aberto",
+    body: "Consulte o código, examine o modelo de segurança ou instale o software em sua própria infraestrutura.",
     icon: Globe,
   },
 ];
@@ -140,7 +140,7 @@ export function LandingShell() {
 
           <PublicSessionMenu>
             <nav
-              aria-label="Public navigation"
+              aria-label="Navegação pública"
               className="flex items-center gap-1 sm:gap-2"
             >
               <Link
@@ -151,14 +151,14 @@ export function LandingShell() {
                 href="/login"
                 prefetch
               >
-                Log in
+                Entrar
               </Link>
               <Link
                 className={buttonVariants({ size: "sm" })}
                 href="/signup"
                 prefetch
               >
-                Start free
+                Começar
               </Link>
             </nav>
           </PublicSessionMenu>
@@ -171,15 +171,15 @@ export function LandingShell() {
             className="mx-auto max-w-[52rem] text-center"
             data-animate="enter"
           >
-            <SectionMarker>Free e-signature software</SectionMarker>
+            <SectionMarker>Software de assinatura eletrônica</SectionMarker>
 
             <h1 className="mx-auto max-w-[18ch] text-[clamp(2.375rem,6vw,4.25rem)] font-extrabold leading-[1.04] tracking-[-0.045em] text-(--fg)">
-              Sign PDFs Online for Free.{" "}
-              <span className="text-(--accent)">No catch.</span>
+              Assine PDFs online.{" "}
+              <span className="text-(--accent)">Com praticidade.</span>
             </h1>
 
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-(--secondary) sm:text-[1.1875rem]">
-              Upload a PDF, drop in signature fields, and send. That&apos;s it.
+              Envie um PDF, insira os campos de assinatura e compartilhe o documento.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -188,7 +188,7 @@ export function LandingShell() {
                 className={buttonVariants({ size: "lg", variant: "outline" })}
                 href="#workflow"
               >
-                See how it works
+                Como funciona
               </Link>
             </div>
           </div>
@@ -205,13 +205,13 @@ export function LandingShell() {
         <section className="scroll-mt-20 py-14 lg:py-20" id="workflow">
           <div className="page-width">
             <div className="mx-auto max-w-[40rem] text-center">
-              <SectionMarker>How it works</SectionMarker>
+              <SectionMarker>Como funciona</SectionMarker>
               <h2 className={sectionHeadingClassName}>
-                Four steps. One signed document.
+                Quatro etapas. Um documento assinado.
               </h2>
               <p className={sectionLeadClassName}>
-                Upload a PDF, set the signing order, place fields, and hit send.
-                Your signers don&apos;t even need an account.
+                Envie um PDF, defina a ordem de assinatura, insira campos e envie.
+                Na modalidade padrão, signatários não precisam de conta.
               </p>
             </div>
 
@@ -239,14 +239,13 @@ export function LandingShell() {
         <section className="py-14 lg:py-20">
           <div className="page-width">
             <div className="mx-auto max-w-[40rem] text-center">
-              <SectionMarker>Security</SectionMarker>
+              <SectionMarker>Segurança</SectionMarker>
               <h2 className={sectionHeadingClassName}>
-                Your documents stay safe.
+                Proteção dos seus documentos.
               </h2>
               <p className={sectionLeadClassName}>
-                Every PDF is encrypted, every action is logged, and every
-                signing link is cryptographically secured. The code is open
-                source so you can verify it yourself.
+                Acompanhe registros de auditoria e utilize links protegidos por tokens.
+                O código aberto permite examinar os controles da plataforma.
               </p>
             </div>
 
@@ -266,13 +265,13 @@ export function LandingShell() {
         <section className="py-14 lg:py-20">
           <div className="page-width">
             <div className="mx-auto max-w-[40rem] text-center">
-              <SectionMarker>Pricing</SectionMarker>
+              <SectionMarker>Recursos</SectionMarker>
               <h2 className={sectionHeadingClassName}>
-                Free beats $120 a year.
+                Software de código aberto.
               </h2>
               <p className={sectionLeadClassName}>
-                Everything below is included. Forever. For $0. See how that
-                stacks up against a typical per-seat e-signature plan.
+                Confira os recursos do software e compare com planos por usuário.
+                Custos de hospedagem e serviços externos podem se aplicar.
               </p>
             </div>
 
@@ -283,7 +282,7 @@ export function LandingShell() {
             <div className="mt-8 flex flex-col items-center gap-3 text-center">
               <LandingSessionPrimaryAction />
               <p className="text-sm text-(--tertiary)">
-                Your signers never need to create an account.
+                Na modalidade padrão, signatários não precisam criar conta.
               </p>
             </div>
           </div>
@@ -293,8 +292,8 @@ export function LandingShell() {
           <div className="page-width">
             <div className="mx-auto max-w-[48rem]">
               <div className="text-center">
-                <SectionMarker>FAQ</SectionMarker>
-                <h2 className={sectionHeadingClassName}>Quick answers.</h2>
+                <SectionMarker>Perguntas frequentes</SectionMarker>
+                <h2 className={sectionHeadingClassName}>Respostas rápidas.</h2>
               </div>
               <div className="mt-8 space-y-3">
                 {faqItems.map((item) => (
@@ -318,12 +317,12 @@ export function LandingShell() {
         <section className="page-width pb-10 pt-6 lg:pb-14">
           <div className="rounded-[2rem] bg-(--accent) px-6 py-14 text-center sm:px-10 lg:py-20">
             <div className="mx-auto max-w-[44rem]">
-              <p className="text-sm font-semibold text-white/80">Start free</p>
+              <p className="text-sm font-semibold text-white/80">Começar</p>
               <h2 className="mt-3 text-[clamp(2rem,4.5vw,3.25rem)] font-extrabold leading-[1.06] tracking-[-0.04em] text-white">
-                Send your next agreement. On us.
+                Envie seu próximo documento.
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-white/85">
-                No credit card. No per-envelope fees. Just upload and send.
+                Envie, acompanhe e consulte os documentos em um só lugar.
               </p>
 
               <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -332,8 +331,7 @@ export function LandingShell() {
               </div>
 
               <p className="mt-7 text-sm text-white/75">
-                Free • no signer account required • up to 25 signers per
-                document
+                Código aberto • até 25 signatários por documento
               </p>
             </div>
           </div>
@@ -385,17 +383,17 @@ function ComparisonTable() {
           <thead>
             <tr>
               <th className="w-[36%] px-5 py-4 text-[0.8125rem] font-semibold text-(--tertiary)">
-                Feature
+                Recurso
               </th>
               <th className="w-[32%] rounded-t-2xl bg-(--accent-softer) px-5 py-4 text-center">
                 <span className="inline-flex items-center gap-2 text-[1.0625rem] font-extrabold tracking-[-0.02em] text-(--fg)">
                   <BrandMark className="size-6 rounded-[0.5rem]" />
-                  SignuDoc
+                  BRSignuDoc
                 </span>
               </th>
               <th className="w-[32%] px-5 py-4 text-center">
                 <span className="text-[1.0625rem] font-bold tracking-[-0.02em] text-(--tertiary)">
-                  Per-seat plans
+                  Planos por usuário
                 </span>
               </th>
             </tr>
@@ -432,10 +430,10 @@ function ComparisonTable() {
             </p>
             <ComparisonMobileRow
               advantage
-              label="SignuDoc"
+              label="BRSignuDoc"
               value={row.signudoc}
             />
-            <ComparisonMobileRow label="Per-seat plans" value={row.perSeat} />
+            <ComparisonMobileRow label="Planos por usuário" value={row.perSeat} />
           </div>
         ))}
       </div>
@@ -485,12 +483,12 @@ function ComparisonValue({
     return value ? (
       <span className="inline-flex size-7 items-center justify-center rounded-full bg-(--success-soft) text-(--success)">
         <CheckIcon aria-hidden="true" className="size-4" strokeWidth={3} />
-        <span className="sr-only">Included</span>
+        <span className="sr-only">Incluído</span>
       </span>
     ) : (
       <span className="inline-flex size-7 items-center justify-center rounded-full bg-(--danger-soft) text-(--danger)">
         <XIcon aria-hidden="true" className="size-4" strokeWidth={3} />
-        <span className="sr-only">Not included</span>
+        <span className="sr-only">Não incluído</span>
       </span>
     );
   }

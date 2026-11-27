@@ -6,8 +6,8 @@ import { requireHostedMode } from "@/lib/hosted-pages";
 
 export const metadata: Metadata = {
   description:
-    "Get in touch with SignuDoc for support, privacy questions, accessibility requests, or legal inquiries.",
-  title: "Contact | SignuDoc",
+    "Entre em contato para suporte, dúvidas de privacidade, solicitações de acessibilidade ou assuntos jurídicos.",
+  title: "Contato | BRSignuDoc",
 };
 
 export default async function ContactPage() {
@@ -15,9 +15,9 @@ export default async function ContactPage() {
 
   return (
     <PublicDocumentShell
-      description="Use the form below for product support, privacy requests, accessibility accommodations, legal notices, or questions about a document sent through SignuDoc."
+      description="Use o formulário abaixo para suporte, solicitações de privacidade e acessibilidade, comunicações jurídicas ou dúvidas sobre documentos enviados pela plataforma."
       lastUpdated="March 23, 2026"
-      title="Contact"
+      title="Contato"
     >
       <div className="mx-auto w-full max-w-[52rem]">
         <ContactForm />

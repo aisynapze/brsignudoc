@@ -9,9 +9,9 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/(app)/envelopes/[id]/review/page.tsx` | Pending source and line review |
 | `src/app/(app)/envelopes/[id]/signers/page.tsx` | Pending source and line review |
 | `src/app/(app)/envelopes/new/page.tsx` | Pending source and line review |
-| `src/app/(app)/error.tsx` | Pending source and line review |
+| `src/app/(app)/error.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/(app)/layout.tsx` | Pending source and line review |
-| `src/app/(app)/loading.tsx` | Pending source and line review |
+| `src/app/(app)/loading.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/(app)/settings/page.tsx` | Pending source and line review |
 | `src/app/(app)/templates/[id]/send-many/page.tsx` | Pending source and line review |
 | `src/app/(app)/templates/[id]/use/page.tsx` | Pending source and line review |
@@ -110,8 +110,8 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/api/v1/uploads/route.ts` | Pending source and line review |
 | `src/app/api/v1/webhook-deliveries/route.ts` | Pending source and line review |
 | `src/app/api/verify/route.ts` | Pending source and line review |
-| `src/app/contact/page.tsx` | Pending source and line review |
-| `src/app/download/[token]/page.tsx` | Pending source and line review |
+| `src/app/contact/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
+| `src/app/download/[token]/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/electronic-signatures/page.tsx` | Pending source and line review |
 | `src/app/embed/sign/[token]/done/page.tsx` | Pending source and line review |
 | `src/app/embed/sign/[token]/layout.tsx` | Pending source and line review |
@@ -120,7 +120,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/not-found.tsx` | Pending source and line review |
 | `src/app/page.tsx` | Pending source and line review |
 | `src/app/privacy/page.tsx` | Pending source and line review |
-| `src/app/setup/page.tsx` | Pending source and line review |
+| `src/app/setup/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/sign/[token]/done/page.tsx` | Pending source and line review |
 | `src/app/sign/[token]/layout.tsx` | Pending source and line review |
 | `src/app/sign/[token]/page.tsx` | Pending source and line review |
@@ -131,10 +131,10 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/auth/signup-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/sso-button.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/two-step-setup-required.tsx` | pt-BR presentation implemented; focused regression evidence pending |
-| `src/components/contact/contact-form.tsx` | Pending source and line review |
+| `src/components/contact/contact-form.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/dashboard/dashboard-documents-surface.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/dashboard/dashboard-shell.tsx` | pt-BR presentation implemented; regression evidence pending |
-| `src/components/downloads/renew-download-button.tsx` | Pending source and line review |
+| `src/components/downloads/renew-download-button.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/envelopes/envelope-detail-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/components/envelopes/interactive-placed-field.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/envelopes/pdf-page-canvas.tsx` | Portuguese presentation implemented; runtime acceptance pending |
@@ -144,8 +144,8 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/envelopes/signers-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; legacy legal/Part 11 text preserved, remaining server error mapping pending |
 | `src/components/envelopes/upload-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/landing/dashboard-preview.tsx` | pt-BR presentation implemented; regression evidence pending |
-| `src/components/landing/landing-session-actions.tsx` | Pending source and line review |
-| `src/components/landing/landing-shell.tsx` | Pending source and line review |
+| `src/components/landing/landing-session-actions.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
+| `src/components/landing/landing-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/layout/app-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/layout/auth-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/layout/brand.tsx` | Reviewed; dynamic configured brand, no layout change |
@@ -156,7 +156,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/layout/public-document-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
 | `src/components/layout/public-legal-links.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
 | `src/components/layout/public-session-menu.tsx` | pt-BR presentation implemented; focused regression evidence pending |
-| `src/components/not-found/not-found-shell.tsx` | Pending source and line review |
+| `src/components/not-found/not-found-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/settings/api-keys-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/branding-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/embedding-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
@@ -169,9 +169,9 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/settings/signer-data-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/teams-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/two-factor-panel.tsx` | pt-BR presentation implemented; focused regression evidence pending |
-| `src/components/settings/updates-panel.tsx` | Pending source and line review |
+| `src/components/settings/updates-panel.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending; upstream release notes and workflow names preserved |
 | `src/components/settings/webhooks-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
-| `src/components/setup/setup-shell.tsx` | Pending source and line review |
+| `src/components/setup/setup-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/shared/document-thumbnail.tsx` | Pending source and line review |
 | `src/components/shared/document-viewport.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/shared/form-shell.tsx` | Pending source and line review |

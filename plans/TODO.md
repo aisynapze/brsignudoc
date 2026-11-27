@@ -12,7 +12,7 @@ Canonical authority: [specification](001-brazilian-signing-platform.md) and [gat
 | M0-06 | Build and dependency traces | B03 | M0-05 | Passed on baseline run; formal evidence pending |
 | M0-07 | Disposable PostgreSQL 17 | B04 | M0-04 | Self-hosted pass (baseline run 46054019329) |
 | M0-08 | Chromium E2E and exact-head evidence | B01, B05 | M0-04 | Self-hosted pass (baseline run 46054019329) |
-| M1 | Complete localization | L01–L03 | M0 | In progress: auth/shared chrome/dashboard/hash verification/sender wizard/detail/templates/bulk-send UI implemented; admin settings and recipient signing UI implemented in part; email templates implemented; PDF certificate presentation implemented, audit CSV compatibility retained; setup/update UI and residual localization pending |
+| M1 | Complete localization | L01–L03 | M0 | In progress: auth/shared chrome/dashboard/hash verification/sender wizard/detail/templates/bulk-send UI implemented; admin settings and recipient signing UI implemented in part; email templates implemented; PDF certificate presentation implemented, audit CSV compatibility retained; setup/update/landing/contact/download/error UI implemented; residual localization inventory, legal pages and acceptance pending |
 | M2 | Legal adaptation | J01–J03 | M1 | Pending; counsel approval external |
 | M3 | Remote PSC and local A1 | I01–I10 | M2, policy/provider | Pending |
 | M4 | WhatsApp invitations and receipts | W01–W09 | M1, M2 privacy decisions | Pending |
