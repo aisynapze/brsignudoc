@@ -378,7 +378,7 @@ async function deleteSignerWebhookDeliveries(
           AND strpos(lower(wd.payload), $1) > 0
           AND NOT EXISTS (
             SELECT 1 FROM envelopes e
-            WHERE e.id = wd.envelope_id AND e.part11
+            WHERE e.id = wd.envelope_id AND (e.part11 OR e.status = 'sent')
           )
           AND NOT EXISTS (
             SELECT 1 FROM envelopes e
@@ -414,7 +414,7 @@ async function deleteSignerWebhookDeliveries(
           webhook_deliveries.id = ANY($2::text[])
           AND NOT EXISTS (
             SELECT 1 FROM envelopes e
-            WHERE e.id = webhook_deliveries.envelope_id AND e.part11
+            WHERE e.id = webhook_deliveries.envelope_id AND (e.part11 OR e.status = 'sent')
           )
           AND NOT EXISTS (
             SELECT 1 FROM envelopes e

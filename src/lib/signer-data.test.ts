@@ -303,7 +303,7 @@ function createFakePool(state: FakeDbState): pg.Pool {
               (item) => item.id === delivery.envelopeId,
             );
 
-            if (envelope?.part11) {
+            if (envelope?.part11 || envelope?.status === "sent") {
               return false;
             }
 
@@ -347,7 +347,7 @@ function createFakePool(state: FakeDbState): pg.Pool {
           !envelope;
         const matchesPayload =
           matchingPayloadIds.has(delivery.id) &&
-          !envelope?.part11 &&
+          !envelope?.part11 && envelope?.status !== "sent" &&
           !(
             envelope &&
             state.signers.some(
@@ -1086,7 +1086,7 @@ test("exportSignerData and eraseSignerData clean up finished, retrying, pending 
   );
 });
 
-test("signer correction: historical webhook payload for the previous email is exported and erasable without deleting the live envelope", async () => {
+test("signer correction: historical webhook payload is scoped but retained while the envelope is active", async () => {
   const previousEmail = "old@example.test";
   const currentEmail = "new@example.test";
   const state: FakeDbState = {
@@ -1243,13 +1243,11 @@ test("signer correction: historical webhook payload for the previous email is ex
     ["msg_old_sent", "msg_old_p11"],
   );
 
-  // Erasing the old email removes the non-Part-11 historical delivery only,
-  // leaving the live envelope, the new signer's delivery, and the Part 11 delivery intact.
+  // An active envelope's historical delivery is preserved, as is Part 11 evidence.
   const erased = await eraseSignerData(previousEmail, previousEmail, db);
 
   assert.deepEqual(erased, {
     deletedEnvelopes: 0,
-    deletedWebhookDeliveries: 1,
     keptPart11: [],
     removedFromDrafts: 0,
     skippedInProgress: [],
@@ -1257,7 +1255,7 @@ test("signer correction: historical webhook payload for the previous email is ex
   assert.equal(state.envelopes.length, 2);
   assert.deepEqual(
     state.webhookDeliveries.map((delivery) => delivery.id),
-    ["msg_new_viewed", "msg_old_p11"],
+    ["msg_old_sent", "msg_new_viewed", "msg_old_p11"],
   );
 });
 
