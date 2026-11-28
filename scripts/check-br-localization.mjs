@@ -5,6 +5,7 @@ import { join, relative, sep } from "node:path";
 import { DEFAULT_LOCALE, formatBrCount, formatBrUtcTimestamp } from "../src/lib/locale.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const inventoryOnly = process.argv.includes("--inventory-only");
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -62,7 +63,7 @@ console.log(`BR_LOCALIZATION_INVENTORY_OK (${files.length} files; ${open.length}
 if (open.length) {
   console.error("Localization acceptance remains open; complete the line-level inventory and documented exceptions.");
   for (const [path] of open) console.error(path);
-  process.exitCode = 1;
-} else {
+  if (!inventoryOnly) process.exitCode = 1;
+} else if (!inventoryOnly) {
   console.log("BR_LOCALIZATION_OK");
 }

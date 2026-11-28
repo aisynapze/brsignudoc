@@ -1,9 +1,13 @@
 # M1 localization inventory
 
-Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level inventory, not proof of complete string review. Every pending row must be inspected for human-facing text, dynamic builders, accessible names, validation, locale formatting and historical or API exceptions; record line-level evidence as reviewed. Legal disclosures and signed artifacts are immutable. Technical keys and API contracts stay unchanged.
+Source path coverage reconciled against implementation commit `9d7e8980536876104b0feec849eb6b8dfc0506ce`. 462 non-test TypeScript source files; 447 remain open for source/line review. This is not a complete localization certification. Every pending row requires inspection of human-facing text, dynamic builders, accessibility, validation and intentional technical/historical exceptions. Legal disclosures and signed artifacts remain immutable. Runtime acceptance is separate.
 
 | Source file | Review status |
 |---|---|
+| `src/app/(app)/activity/loading.tsx` | Pending source and line review |
+| `src/app/(app)/activity/page.tsx` | Pending source and line review |
+| `src/app/(app)/contacts/loading.tsx` | Pending source and line review |
+| `src/app/(app)/contacts/page.tsx` | Pending source and line review |
 | `src/app/(app)/dashboard/page.tsx` | Pending source and line review |
 | `src/app/(app)/envelopes/[id]/page.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/app/(app)/envelopes/[id]/review/page.tsx` | Pending source and line review |
@@ -13,8 +17,10 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/(app)/layout.tsx` | Pending source and line review |
 | `src/app/(app)/loading.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/(app)/settings/page.tsx` | Pending source and line review |
+| `src/app/(app)/templates/[id]/page.tsx` | Pending source and line review |
 | `src/app/(app)/templates/[id]/send-many/page.tsx` | Pending source and line review |
 | `src/app/(app)/templates/[id]/use/page.tsx` | Pending source and line review |
+| `src/app/(app)/templates/new/page.tsx` | Pending source and line review |
 | `src/app/(app)/templates/page.tsx` | Pending source and line review |
 | `src/app/(auth)/error.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/app/(auth)/layout.tsx` | Pending source and line review |
@@ -29,11 +35,14 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/accessibility/page.tsx` | Pending source and line review |
 | `src/app/api/account/closure-request/route.ts` | Pending source and line review |
 | `src/app/api/account/profile/route.ts` | Pending source and line review |
+| `src/app/api/activity/route.ts` | Pending source and line review |
 | `src/app/api/admin/api-keys/[id]/route.ts` | Pending source and line review |
 | `src/app/api/admin/api-keys/route.ts` | Pending source and line review |
 | `src/app/api/admin/audit/route.ts` | Pending source and line review |
+| `src/app/api/admin/br-legal/route.ts` | Pending source and line review |
 | `src/app/api/admin/email/route.ts` | Pending source and line review |
 | `src/app/api/admin/embed-origins/route.ts` | Pending source and line review |
+| `src/app/api/admin/invitations/route.ts` | Portuguese responses; route acceptance pending |
 | `src/app/api/admin/logo/route.ts` | Pending source and line review |
 | `src/app/api/admin/part11/route.ts` | Pending source and line review |
 | `src/app/api/admin/people/[id]/part11/route.ts` | Pending source and line review |
@@ -56,7 +65,9 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/api/admin/webhooks/route.ts` | Pending source and line review |
 | `src/app/api/auth/[...all]/route.ts` | Pending source and line review |
 | `src/app/api/brand/logo/route.ts` | Pending source and line review |
+| `src/app/api/command/route.ts` | Pending source and line review |
 | `src/app/api/contact/route.ts` | Pending source and line review |
+| `src/app/api/contacts/route.ts` | Pending source and line review |
 | `src/app/api/download/[token]/renew/route.ts` | Pending source and line review |
 | `src/app/api/download/[token]/route.ts` | Pending source and line review |
 | `src/app/api/envelopes/[id]/audit/route.ts` | Pending source and line review |
@@ -92,6 +103,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/api/signing/[token]/verify/route.ts` | Pending source and line review |
 | `src/app/api/signing/provider/return/route.ts` | Pending source and line review |
 | `src/app/api/templates/[id]/bulk-send/route.ts` | Pending source and line review |
+| `src/app/api/templates/[id]/document/route.ts` | Pending source and line review |
 | `src/app/api/templates/[id]/route.ts` | Pending source and line review |
 | `src/app/api/templates/[id]/use/route.ts` | Pending source and line review |
 | `src/app/api/uploads/route.ts` | Pending source and line review |
@@ -127,27 +139,39 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/app/signer-privacy/page.tsx` | Pending source and line review |
 | `src/app/terms/page.tsx` | Pending source and line review |
 | `src/app/verify/page.tsx` | pt-BR presentation implemented; regression evidence pending |
+| `src/components/activity/activity-shell.tsx` | Pending source and line review |
 | `src/components/auth/login-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/signup-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/sso-button.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/two-step-setup-required.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/components/command/command-menu.tsx` | Pending source and line review |
+| `src/components/composer/document-composer.tsx` | Pending source and line review |
 | `src/components/contact/contact-form.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
+| `src/components/contacts/contact-input.tsx` | Pending source and line review |
+| `src/components/contacts/contact-search.ts` | Pending source and line review |
+| `src/components/contacts/contacts-shell.tsx` | Pending source and line review |
+| `src/components/dashboard/dashboard-bulk-bar.tsx` | Portuguese presentation implemented; browser acceptance pending |
 | `src/components/dashboard/dashboard-documents-surface.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/dashboard/dashboard-shell.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/downloads/renew-download-button.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/envelopes/envelope-detail-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
+| `src/components/envelopes/envelope-field-preview.tsx` | Pending source and line review |
+| `src/components/envelopes/field-precision-editor.tsx` | Portuguese geometry inspector; browser acceptance pending |
 | `src/components/envelopes/interactive-placed-field.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/envelopes/pdf-page-canvas.tsx` | Portuguese presentation implemented; runtime acceptance pending |
+| `src/components/envelopes/pdf-page-navigator.tsx` | pt-BR page navigation and accessible names implemented; runtime evidence pending |
 | `src/components/envelopes/prepare-live-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; shared PDF preview and choice validation messages pending |
 | `src/components/envelopes/review-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; legacy legal/Part 11 text preserved, remaining server error mapping pending |
 | `src/components/envelopes/signer-palette.ts` | Pending source and line review |
 | `src/components/envelopes/signers-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; legacy legal/Part 11 text preserved, remaining server error mapping pending |
 | `src/components/envelopes/upload-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending |
+| `src/components/envelopes/whatsapp-delivery-history.tsx` | Localized owner delivery history and refresh; browser visual review pending |
 | `src/components/landing/dashboard-preview.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/landing/landing-session-actions.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/landing/landing-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
-| `src/components/layout/app-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/components/layout/app-shell.tsx` | Reviewed — navigation, email status notice, skip link, account actions and labels Portuguese; routes and keyboard names technical. |
 | `src/components/layout/auth-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/components/layout/br-legal-public.tsx` | Pending source and line review |
 | `src/components/layout/brand.tsx` | Reviewed; dynamic configured brand, no layout change |
 | `src/components/layout/branding-provider.tsx` | Pending source and line review |
 | `src/components/layout/canvas-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending |
@@ -155,19 +179,26 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/layout/nav-items.tsx` | Navigation labels updated; browser checks pending |
 | `src/components/layout/public-document-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
 | `src/components/layout/public-legal-links.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
-| `src/components/layout/public-session-menu.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/components/layout/public-session-menu.tsx` | Reviewed — account menu names, action, failure message Portuguese; user-provided name/email unchanged. |
+| `src/components/layout/theme-sync.tsx` | Pending source and line review |
+| `src/components/layout/theme-toggle.tsx` | Pending source and line review |
 | `src/components/not-found/not-found-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/settings/api-keys-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/br-legal-panel.tsx` | Pending source and line review |
 | `src/components/settings/branding-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
-| `src/components/settings/embedding-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/embedding-panel.tsx` | Reviewed — authorization form, list error, confirmation and result text Portuguese; origins and docs URL technical. |
+| `src/components/settings/installation-readiness-panel.tsx` | Reviewed — descriptions/status labels/refresh and warning text Portuguese; environment variable names technical. |
 | `src/components/settings/organization-settings.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending; original legal disclosure and notice preserved |
 | `src/components/settings/part11-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/people-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/registration-invitations-panel.tsx` | Portuguese UI; browser acceptance pending |
 | `src/components/settings/security-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
-| `src/components/settings/sessions-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/sessions-panel.tsx` | Reviewed — sign-out and confirmation text Portuguese; auth path technical. |
+| `src/components/settings/settings-action-dialog.tsx` | Reviewed — full component: Portuguese pending/cancel/error defaults; caller-provided labels reviewed at each consumer, no provider text. Runtime acceptance separate. |
+| `src/components/settings/settings-navigation.tsx` | Pending source and line review |
 | `src/components/settings/settings-shell.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/signer-data-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
-| `src/components/settings/teams-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
+| `src/components/settings/teams-panel.tsx` | Reviewed — team editor, member controls, dialogs, search and error presentation Portuguese; stored names/emails remain original. |
 | `src/components/settings/two-factor-panel.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/settings/updates-panel.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending; upstream release notes and workflow names preserved |
 | `src/components/settings/webhooks-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
@@ -175,11 +206,15 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/shared/document-thumbnail.tsx` | Pending source and line review |
 | `src/components/shared/document-viewport.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/shared/form-shell.tsx` | Pending source and line review |
+| `src/components/shared/interactive-field-shell.tsx` | Reviewed — full component: Portuguese password visibility names; caller text remains caller responsibility; input names and HTML attrs technical. |
+| `src/components/shared/local-time.tsx` | Pending source and line review |
 | `src/components/shared/page-header.tsx` | Pending source and line review |
 | `src/components/shared/shell-state.ts` | Pending source and line review |
 | `src/components/shared/status-panel.tsx` | Pending source and line review |
 | `src/components/shared/step-indicator.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/signing/embed-parent-message.tsx` | Pending source and line review |
+| `src/components/signing/local-a1-panel.tsx` | Portuguese recipient A1 states; browser review pending |
+| `src/components/signing/local-a1.worker.ts` | Pending source and line review |
 | `src/components/signing/signer-verification-screen.tsx` | Portuguese presentation implemented; runtime acceptance pending; raw verification errors remain pending |
 | `src/components/signing/signing-done-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/signing/signing-live-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending; historical consent/Part 11 statements, drawn signature payload markers and remaining API errors preserved |
@@ -187,16 +222,19 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/signing/signing-state-screen.tsx` | Pending source and line review |
 | `src/components/templates/bulk-send-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending; CSV contract and legacy permitted-use text preserved |
 | `src/components/templates/save-template-dialog.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
+| `src/components/templates/template-detail.tsx` | Pending source and line review |
+| `src/components/templates/template-studio-finish.tsx` | Pending source and line review |
 | `src/components/templates/templates-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/components/templates/use-template-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
-| `src/components/ui/button.tsx` | Pending source and line review |
+| `src/components/ui/button.tsx` | Intentional technical exception: design variants and native props, no built-in text. |
 | `src/components/ui/card.tsx` | Pending source and line review |
 | `src/components/ui/checkbox.tsx` | Pending source and line review |
-| `src/components/ui/dialog.tsx` | Pending source and line review |
+| `src/components/ui/dialog.tsx` | Reviewed — dialog.tsx close labels in content/footer; Portuguese; data-slot and Radix props remain technical. Browser acceptance separate. |
 | `src/components/ui/dropdown-menu.tsx` | Pending source and line review |
 | `src/components/ui/field.tsx` | Pending source and line review |
 | `src/components/ui/input.tsx` | Pending source and line review |
 | `src/components/ui/label.tsx` | Pending source and line review |
+| `src/components/ui/search-input.tsx` | Portuguese clear action; shared controlled search; browser acceptance pending |
 | `src/components/ui/separator.tsx` | Pending source and line review |
 | `src/components/ui/skeleton.tsx` | Pending source and line review |
 | `src/components/ui/tabs.tsx` | Pending source and line review |
@@ -205,6 +243,8 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/components/ui/tooltip.tsx` | Pending source and line review |
 | `src/components/verify/verify-form.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/lib/account.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
+| `src/lib/activity-display.ts` | Pending source and line review |
+| `src/lib/activity.ts` | Pending source and line review |
 | `src/lib/api-keys.ts` | Pending source and line review |
 | `src/lib/api/body.ts` | Pending source and line review |
 | `src/lib/api/envelope-view.ts` | Pending source and line review |
@@ -225,17 +265,42 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/auth/sign-in-events.ts` | Pending source and line review |
 | `src/lib/auth/sso.ts` | Pending source and line review |
 | `src/lib/backup.ts` | Pending source and line review |
+| `src/lib/br-legal-draft-text.ts` | Pending source and line review |
+| `src/lib/br-legal-profile-contract.ts` | Pending source and line review |
+| `src/lib/br-legal-profile.ts` | Pending source and line review |
 | `src/lib/brand-color.ts` | Pending source and line review |
 | `src/lib/brand-logo.ts` | Pending source and line review |
 | `src/lib/branding.ts` | Default product name updated; upstream attribution retained |
+| `src/lib/builder-history.ts` | Pending source and line review |
+| `src/lib/builder-layout.ts` | Pending source and line review; pure geometry, no UI strings |
+| `src/lib/builder-precision.ts` | Pending source and line review; pure geometry |
 | `src/lib/bulk-send-csv.ts` | Pending source and line review |
 | `src/lib/bulk-send.ts` | Pending source and line review |
 | `src/lib/certificate-cleanup.ts` | Pending source and line review |
+| `src/lib/certificate-revision.ts` | Pending source and line review |
 | `src/lib/cn.ts` | Pending source and line review |
+| `src/lib/command.ts` | Pending source and line review |
+| `src/lib/composer/doc-styles.ts` | Pending source and line review |
+| `src/lib/composer/docx.ts` | Pending source and line review |
+| `src/lib/composer/editor.ts` | Pending source and line review |
+| `src/lib/composer/fonts.ts` | Pending source and line review |
+| `src/lib/composer/import.ts` | Pending source and line review |
+| `src/lib/composer/layout.ts` | Pending source and line review |
+| `src/lib/composer/link.ts` | Pending source and line review; URL validation only |
+| `src/lib/composer/markdown.ts` | Pending source and line review |
+| `src/lib/composer/page.ts` | Pending source and line review |
+| `src/lib/composer/pdf.ts` | Pending source and line review |
+| `src/lib/composer/sanitize.ts` | Pending source and line review |
+| `src/lib/composer/zip.ts` | Pending source and line review |
 | `src/lib/consent-disclosure-notice.ts` | Pending source and line review |
+| `src/lib/contact-words.ts` | Pending source and line review |
 | `src/lib/contact.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
+| `src/lib/contacts.ts` | Pending source and line review |
+| `src/lib/dashboard-bulk.ts` | Pending source and line review; technical mutation result keys |
+| `src/lib/dashboard-groups.ts` | Pending source and line review |
 | `src/lib/db/connection.ts` | Pending source and line review |
 | `src/lib/db/test-database.ts` | Pending source and line review |
+| `src/lib/disclosure-snapshot.ts` | Legacy version frozen at send; proposed Portuguese draft inactive pending D02; exact snapshot evidence |
 | `src/lib/download-renewal.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/download-response.ts` | Pending source and line review |
 | `src/lib/downloads.ts` | Pending source and line review |
@@ -255,7 +320,16 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/hosted-pages.ts` | Pending source and line review |
 | `src/lib/initials.ts` | Pending source and line review |
 | `src/lib/install.ts` | Pending source and line review |
+| `src/lib/installation-readiness-server.ts` | Intentional technical exception: read-only DB projection of booleans/counts; no exposed errors or human-facing strings. |
+| `src/lib/installation-readiness.ts` | Intentional technical exception: machine status/ID enums and count projection; localized in installation-readiness-panel.tsx. |
 | `src/lib/legal.ts` | Pending source and line review |
+| `src/lib/local-a1-binding.ts` | Pending source and line review; technical session binding |
+| `src/lib/local-a1-contract.ts` | Pending source and line review |
+| `src/lib/local-a1-http.ts` | Generic Portuguese request rejection |
+| `src/lib/local-a1-session-contract.ts` | Pending source and line review |
+| `src/lib/local-a1-signing.ts` | Pending source and line review |
+| `src/lib/local-a1-test-boundary.ts` | Internal synthetic test boundary only |
+| `src/lib/local-time.ts` | Pending source and line review |
 | `src/lib/locale.ts` | pt-BR presentation implemented; regression evidence pending |
 | `src/lib/name-match.ts` | Pending source and line review |
 | `src/lib/organization-settings.ts` | Pending source and line review |
@@ -269,7 +343,10 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/prepare-shortcuts.ts` | Pending source and line review |
 | `src/lib/provider-signing.ts` | Pending source and line review |
 | `src/lib/public-contact.ts` | Pending source and line review |
+| `src/lib/registration-invitations.ts` | Pending source and line review; policy helper |
+| `src/lib/release-migrations.ts` | Intentional historical exception: database migration version identifiers must remain unchanged. |
 | `src/lib/reminders.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
+| `src/lib/restore-privacy.ts` | Pending source and line review |
 | `src/lib/retention-job.ts` | Pending source and line review |
 | `src/lib/retention.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/schemas/auth.ts` | Pending source and line review |
@@ -298,6 +375,15 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/services/email-addresses.ts` | Pending source and line review |
 | `src/lib/services/email-legal-footer.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/services/email.ts` | Pending source and line review |
+| `src/lib/services/icp-brasil-policy.ts` | Pending source and line review |
+| `src/lib/services/icp-certificate-constraints.ts` | Portuguese generic certificate constraint rejection; technical preflight |
+| `src/lib/services/icp-chain-preflight.ts` | Portuguese generic trust-chain failure; structural validation only |
+| `src/lib/services/icp-revocation-evidence.ts` | Technical offline revocation evidence; no UI strings |
+| `src/lib/services/local-a1-client.ts` | Pending source and line review |
+| `src/lib/services/local-a1-crypto.ts` | Pending source and line review |
+| `src/lib/services/local-a1-flow.ts` | Technical flow states |
+| `src/lib/services/local-a1-revision.ts` | Pending source and line review |
+| `src/lib/services/local-a1-transport.ts` | Portuguese transport failures |
 | `src/lib/services/opaque-tokens.ts` | Pending source and line review |
 | `src/lib/services/pdf-finalize.ts` | Portuguese newly generated certificate presentation implemented; original audit event codes, precise UTC timestamps, historical Part 11 manifestations, correction wording and hashes retained; rendering and runtime evidence pending |
 | `src/lib/services/pdf-fonts.ts` | Pending source and line review |
@@ -325,16 +411,24 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/services/storage/types.ts` | Pending source and line review |
 | `src/lib/services/system-audit.ts` | Intentional technical exception: stored raw audit data, hash-chain and machine identifiers preserved; localized presentation in settings |
 | `src/lib/services/thumbnails.ts` | Pending source and line review |
+| `src/lib/services/whatsapp-receipts.ts` | Technical provider wire fields preserved; no live route |
+| `src/lib/services/whatsapp.ts` | Pending source and line review |
 | `src/lib/session-choices.ts` | Pending source and line review |
 | `src/lib/session-controls.ts` | Pending source and line review |
+| `src/lib/settings-error-message.ts` | Reviewed — complete fixed translation map and bounded numeric API limit; English map keys preserve existing API contracts; unknown content fixed pt-BR fallback. |
 | `src/lib/settings.ts` | Pending source and line review |
+| `src/lib/setup-wizard.ts` | Pending source and line review; technical stage mapping |
 | `src/lib/setup.ts` | Pending source and line review |
 | `src/lib/shared-serial-queue.ts` | Pending source and line review |
 | `src/lib/sign-in-security.ts` | Pending source and line review |
 | `src/lib/signature-meanings.ts` | Pending source and line review |
+| `src/lib/signature-policy.ts` | Pending source and line review |
 | `src/lib/signer-checks.ts` | Pending source and line review |
+| `src/lib/signer-data-scope.ts` | Pending source and line review |
 | `src/lib/signer-data.ts` | Pending source and line review |
 | `src/lib/signer-limit.ts` | Pending source and line review |
+| `src/lib/signing-next-field.ts` | Pending source and line review |
+| `src/lib/signing-receipt.ts` | Pending source and line review; status-only technical contract |
 | `src/lib/signing-route.ts` | Pending source and line review |
 | `src/lib/signing-steps.ts` | Pending source and line review |
 | `src/lib/signing.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
@@ -344,6 +438,7 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/teams.ts` | Pending source and line review |
 | `src/lib/templates.ts` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/lib/text-truncate.ts` | Pending source and line review |
+| `src/lib/theme.ts` | Pending source and line review |
 | `src/lib/two-factor-view.ts` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/lib/types/domain.ts` | Pending source and line review |
 | `src/lib/upload-validation.ts` | Portuguese sender UI implemented; runtime evidence pending; original classifier/API strings retained |
@@ -362,127 +457,14 @@ Source snapshot: `9a41741a28a4ac9521a82ee61bc1e7aa8b2fc80f`. Initial path-level 
 | `src/lib/webhooks/outbox.ts` | Pending source and line review |
 | `src/lib/webhooks/safe-post.ts` | Pending source and line review |
 | `src/lib/webhooks/signing.ts` | Pending source and line review |
-| `src/lib/whole-characters.ts` | Pending source and line review |
-
-| `src/lib/disclosure-snapshot.ts` | Legacy version frozen at send; proposed Portuguese draft inactive pending D02; exact snapshot evidence | 
-| `src/lib/whatsapp-phone.ts` | Brazilian mobile validation and permission core; not wired | 
-| `src/lib/services/whatsapp-receipts.ts` | Technical provider wire fields preserved; no live route | 
-
-## Additional source paths from redesign and Brazilian implementation
-
-| Source file | Review status |
-|---|---|
-| `src/app/(app)/activity/loading.tsx` | Pending source and line review |
-| `src/app/(app)/activity/page.tsx` | Pending source and line review |
-| `src/app/(app)/contacts/loading.tsx` | Pending source and line review |
-| `src/app/(app)/contacts/page.tsx` | Pending source and line review |
-| `src/app/(app)/templates/[id]/page.tsx` | Pending source and line review |
-| `src/app/(app)/templates/new/page.tsx` | Pending source and line review |
-| `src/app/api/activity/route.ts` | Pending source and line review |
-| `src/app/api/admin/br-legal/route.ts` | Pending source and line review |
-| `src/app/api/command/route.ts` | Pending source and line review |
-| `src/app/api/contacts/route.ts` | Pending source and line review |
-| `src/app/api/templates/[id]/document/route.ts` | Pending source and line review |
-| `src/components/activity/activity-shell.tsx` | Pending source and line review |
-| `src/components/command/command-menu.tsx` | Pending source and line review |
-| `src/components/composer/document-composer.tsx` | Pending source and line review |
-| `src/components/contacts/contact-input.tsx` | Pending source and line review |
-| `src/components/contacts/contact-search.ts` | Pending source and line review |
-| `src/components/contacts/contacts-shell.tsx` | Pending source and line review |
-| `src/components/envelopes/envelope-field-preview.tsx` | Pending source and line review |
-| `src/components/layout/br-legal-public.tsx` | Pending source and line review |
-| `src/components/layout/theme-sync.tsx` | Pending source and line review |
-| `src/components/layout/theme-toggle.tsx` | Pending source and line review |
-| `src/components/settings/br-legal-panel.tsx` | Pending source and line review |
-| `src/components/settings/settings-navigation.tsx` | Pending source and line review |
-| `src/components/shared/local-time.tsx` | Pending source and line review |
-| `src/components/signing/local-a1.worker.ts` | Pending source and line review |
-| `src/components/templates/template-detail.tsx` | Pending source and line review |
-| `src/components/templates/template-studio-finish.tsx` | Pending source and line review |
-| `src/lib/activity-display.ts` | Pending source and line review |
-| `src/lib/activity.ts` | Pending source and line review |
-| `src/lib/br-legal-draft-text.ts` | Pending source and line review |
-| `src/lib/br-legal-profile-contract.ts` | Pending source and line review |
-| `src/lib/br-legal-profile.ts` | Pending source and line review |
-| `src/lib/builder-history.ts` | Pending source and line review |
-| `src/lib/certificate-revision.ts` | Pending source and line review |
-| `src/lib/command.ts` | Pending source and line review |
-| `src/lib/composer/doc-styles.ts` | Pending source and line review |
-| `src/lib/composer/docx.ts` | Pending source and line review |
-| `src/lib/composer/editor.ts` | Pending source and line review |
-| `src/lib/composer/fonts.ts` | Pending source and line review |
-| `src/lib/composer/import.ts` | Pending source and line review |
-| `src/lib/composer/layout.ts` | Pending source and line review |
-| `src/lib/composer/markdown.ts` | Pending source and line review |
-| `src/lib/composer/page.ts` | Pending source and line review |
-| `src/lib/composer/pdf.ts` | Pending source and line review |
-| `src/lib/composer/sanitize.ts` | Pending source and line review |
-| `src/lib/composer/zip.ts` | Pending source and line review |
-| `src/lib/contact-words.ts` | Pending source and line review |
-| `src/lib/contacts.ts` | Pending source and line review |
-| `src/lib/dashboard-groups.ts` | Pending source and line review |
-| `src/lib/local-a1-contract.ts` | Pending source and line review |
-| `src/lib/local-a1-session-contract.ts` | Pending source and line review |
-| `src/lib/local-a1-signing.ts` | Pending source and line review |
-| `src/lib/local-time.ts` | Pending source and line review |
-| `src/lib/restore-privacy.ts` | Pending source and line review |
-| `src/lib/services/icp-brasil-policy.ts` | Pending source and line review |
-| `src/lib/services/local-a1-client.ts` | Pending source and line review |
-| `src/lib/services/local-a1-crypto.ts` | Pending source and line review |
-| `src/lib/services/local-a1-revision.ts` | Pending source and line review |
-| `src/lib/services/whatsapp.ts` | Pending source and line review |
-| `src/lib/signature-policy.ts` | Pending source and line review |
-| `src/lib/signer-data-scope.ts` | Pending source and line review |
-| `src/lib/signing-next-field.ts` | Pending source and line review |
-| `src/lib/theme.ts` | Pending source and line review |
 | `src/lib/whatsapp-delivery.ts` | Pending source and line review |
 | `src/lib/whatsapp-draft-contract.ts` | Pending source and line review |
 | `src/lib/whatsapp-invites.ts` | Pending source and line review |
 | `src/lib/whatsapp-permissions.ts` | Pending source and line review |
+| `src/lib/whatsapp-phone.ts` | Brazilian mobile validation and permission core; not wired |
 | `src/lib/whatsapp-runtime.ts` | Pending source and line review |
 | `src/lib/whatsapp-status-view.ts` | Pending source and line review |
 | `src/lib/whatsapp-webhook.ts` | Pending source and line review |
+| `src/lib/whole-characters.ts` | Pending source and line review |
 
-The automated inventory gate checks every non-test TypeScript source in app, components and lib, including new paths. A status beginning `Reviewed —` requires file:line evidence and documented exceptions; `Intentional technical exception:` and `Intentional historical exception:` are reserved for reviewed non-localizable contracts. Pending rows deliberately fail L01. The checker does not replace rendered UI, email or PDF acceptance.
-
-| `src/components/envelopes/pdf-page-navigator.tsx` | pt-BR page navigation and accessible names implemented; runtime evidence pending |
-
-| `src/lib/builder-layout.ts` | Pending source and line review; pure geometry, no UI strings |
-
-| `src/lib/dashboard-bulk.ts` | Pending source and line review; technical mutation result keys |
-| `src/components/dashboard/dashboard-bulk-bar.tsx` | Portuguese presentation implemented; browser acceptance pending |
-
-| `src/lib/signing-receipt.ts` | Pending source and line review; status-only technical contract |
-
-| `src/lib/setup-wizard.ts` | Pending source and line review; technical stage mapping |
-
-| `src/lib/registration-invitations.ts` | Pending source and line review; policy helper |
-| `src/app/api/admin/invitations/route.ts` | Portuguese responses; route acceptance pending |
-| `src/components/settings/registration-invitations-panel.tsx` | Portuguese UI; browser acceptance pending |
-
-| `src/lib/builder-precision.ts` | Pending source and line review; pure geometry |
-| `src/components/envelopes/field-precision-editor.tsx` | Portuguese geometry inspector; browser acceptance pending |
-
-| `src/components/ui/search-input.tsx` | Portuguese clear action; shared controlled search; browser acceptance pending |
-
-| `src/lib/composer/link.ts` | Pending source and line review; URL validation only |
-
-| `src/lib/local-a1-binding.ts` | Pending source and line review; technical session binding |
-
-| `src/lib/services/icp-chain-preflight.ts` | Portuguese generic trust-chain failure; structural validation only |
-
-| `src/lib/services/icp-revocation-evidence.ts` | Technical offline revocation evidence; no UI strings |
-
-| `src/lib/services/icp-certificate-constraints.ts` | Portuguese generic certificate constraint rejection; technical preflight |
-
-| `src/lib/local-a1-test-boundary.ts` | Internal synthetic test boundary only |
-
-| `src/components/signing/local-a1-panel.tsx` | Portuguese recipient A1 states; browser review pending |
-| `src/lib/local-a1-http.ts` | Generic Portuguese request rejection |
-| `src/lib/services/local-a1-flow.ts` | Technical flow states |
-| `src/lib/services/local-a1-transport.ts` | Portuguese transport failures |
-
-| `src/components/envelopes/whatsapp-delivery-history.tsx` | Localized owner delivery history and refresh; browser visual review pending |
-
-| `src/components/settings/installation-readiness-panel.tsx` | Portuguese read-only diagnostic status, refresh and remediation |
-| `scripts/installation-readiness.ts` | Portuguese generic diagnostic failure |
+The automated gate checks exact path coverage, pt-BR layout and formatting fixtures. Pending reviews block the full L01 marker. A separate inventory-only mode reports coverage without claiming full localization.

@@ -8,7 +8,8 @@ export const fixtureAdminEmail="whatsapp-owner@example.test";
 
 /** Actual setup/auth; idempotent for the independent settings and owner specs. */
 export async function signInAsFixtureAdmin(page:Page,baseURL:string) {
-  const db=new pg.Pool({connectionString:e2eDatabaseUrl});
+  const db=new pg.Client({connectionString:e2eDatabaseUrl});
+  await db.connect();
   try{
     const existing=await db.query<{email:string}>('select email from public."user" where role=\'admin\' order by "createdAt" limit 1');
     if(!existing.rows.length){
