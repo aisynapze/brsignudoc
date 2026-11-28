@@ -36,3 +36,7 @@ The unmounted local A1 session functions now prepare a real incremental PDF revi
 ### Staging session integrity
 
 Encrypted challenge metadata now binds the immutable persisted session context. Policy, preflight and final report must still be current when the final envelope lock is obtained; no live commit is authorized. Existing generic eIDAS LTV/timestamp finalization must not be substituted for an approved ICP-Brasil final-artifact policy. Old temporary staging sessions lacking the binding are rejected and left for normal expiry cleanup.
+
+### Structural trust-chain preflight
+
+`linkPinnedIcpChain` accepts server-supplied DER trust anchors plus matching pinned fingerprints, never implicit system roots. It checks linkage, signatures, certificate roles and validity intersection. Its result is structural linkage only, not `path=valid`; a reviewed PKIX and policy validator must check the selected chain and identity. No live root bundle chosen. OpenSSL is used only to generate synthetic test fixtures, not in application runtime.

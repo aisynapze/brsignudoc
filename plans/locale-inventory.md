@@ -468,3 +468,5 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/lib/composer/link.ts` | Pending source and line review; URL validation only |
 
 | `src/lib/local-a1-binding.ts` | Pending source and line review; technical session binding |
+
+| `src/lib/services/icp-chain-preflight.ts` | Portuguese generic trust-chain failure; structural validation only |
