@@ -16,6 +16,7 @@ on:
           - browser
           - release
           - local-a1
+          - whatsapp
   push:
     branches:
       - main
@@ -26,6 +27,7 @@ on:
       - verify/brsignudoc-browser
       - verify/brsignudoc-redesign
       - verify/brsignudoc-a1
+      - verify/brsignudoc-whatsapp
       - verify/brsignudoc-brazil-v1
     paths-ignore:
       - "plans/**"
@@ -271,3 +273,53 @@ jobs:
         run: npx playwright install chromium
       - name: Actual A1 recipient worker browser tests (isolated Next fixture)
         run: npx playwright test --config=playwright.a1.config.ts
+
+  whatsapp:
+    name: Focused WhatsApp delivery and receipts
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        github.ref_name == 'implement/brsignudoc-brazil-v1' &&
+        inputs.suite == 'whatsapp') ||
+       (github.event_name == 'push' &&
+        github.ref_name == 'verify/brsignudoc-whatsapp'))
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: signudoc
+          POSTGRES_PASSWORD: signudoc
+          POSTGRES_DB: signudoc_e2e
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U signudoc -d signudoc_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-local-node
+      - name: WhatsApp focused unit tests
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          src/lib/whatsapp-phone.test.ts
+          src/lib/whatsapp-draft-contract.test.ts
+          src/lib/services/whatsapp.test.ts
+          src/lib/services/whatsapp-receipts.test.ts
+      - name: Delivery and receipt lifecycle against disposable PostgreSQL
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/whatsapp-receipts.dbtest.ts
+        env:
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - name: WhatsApp backup restore regression
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          --test-name-pattern="WhatsApp backup restore"
+          src/lib/backup.dbtest.ts
+        env:
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e

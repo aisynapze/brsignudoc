@@ -3,11 +3,11 @@ import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import type pg from "pg";
 
-import { openTestDatabase } from "./db/test-database.ts";
+import { openTestDatabase, afterStatement } from "./db/test-database.ts";
 import { issueOpaqueToken } from "./services/opaque-tokens.ts";
 import type { WhatsAppReceipt } from "./services/whatsapp-receipts.ts";
 import { beginWhatsAppAttempt, deleteExpiredWhatsAppReceipts, finishWhatsAppAttempt,
-  listLatestWhatsAppAttemptsForOwner, persistWhatsAppReceipts } from "./whatsapp-invites.ts";
+  listLatestWhatsAppAttemptsForOwner, listWhatsAppHistoryForOwner, persistWhatsAppReceipts } from "./whatsapp-invites.ts";
 import { createWhatsAppWebhookHandlers } from "./whatsapp-webhook.ts";
 import { saveDraftWhatsAppPermission, WhatsAppPermissionError } from "./whatsapp-permissions.ts";
 import { deliverWhatsAppAfterEmail } from "./whatsapp-delivery.ts";
@@ -207,4 +207,94 @@ test("optional channel outcome is recorded without raw link or phone and failure
   assert.ok(!JSON.stringify(events.rows).includes(f.issued.token));
   assert.ok(!JSON.stringify(events.rows).includes("5516912345678"));
   assert.equal((await database.query("select status from envelopes where id=$1",[f.envelopeId])).rows[0]?.status,"sent");
+});
+
+test("same-link concurrent post-email handoffs claim one send; unknown never replays",async()=>{
+  const f=await fixture(),a=account();
+  const config={...a,graphVersion:"v27.0",accessToken:"fixture",appUrl:"https://sign.example.test",inviteTemplate:"fixture_sign"};
+  const input={envelopeId:f.envelopeId,signerId:f.signerId,email:f.email,senderName:"Owner",
+    signingUrl:"https://sign.example.test/sign/"+f.issued.token,purpose:"initial" as const};
+  let calls=0;
+  const fetcher:typeof fetch=async()=>{calls++;return new Response("fixture",{status:503});};
+  const results=await Promise.all(Array.from({length:4},()=>deliverWhatsAppAfterEmail(config,input,{database,fetcher,now})));
+  assert.equal(calls,1);assert.equal(results.filter(Boolean).length,1);
+  assert.equal(await deliverWhatsAppAfterEmail(config,input,{database,fetcher,now:now+1}),null);
+  assert.equal(calls,1);
+  const first=await database.query("select dispatch_key,outcome,finalized from whatsapp_invitation_attempts where signer_id=$1",[f.signerId]);
+  assert.equal(first.rowCount,1);assert.equal(first.rows[0]?.outcome,"unknown");assert.equal(first.rows[0]?.finalized,true);
+  assert.match(first.rows[0]?.dispatch_key,/^[a-f0-9]{64}$/);
+  assert.notEqual(first.rows[0]?.dispatch_key,f.issued.tokenHash);
+  const next=issueOpaqueToken({expiresInSeconds:600,issuedAt:now+2});
+  await database.query("update signers set signing_token_hash=$2,signing_token_expires_at=$3 where id=$1",[f.signerId,next.tokenHash,next.exp]);
+  assert.equal(await deliverWhatsAppAfterEmail(config,input,{database,fetcher,now:now+2}),null);
+  const reminded=await deliverWhatsAppAfterEmail(config,{...input,purpose:"manual_reminder",signingUrl:"https://sign.example.test/sign/"+next.token},{database,fetcher,now:now+2});
+  assert.ok(reminded);assert.equal(calls,2);
+  const history=await listWhatsAppHistoryForOwner(f.userId,f.envelopeId,database);
+  assert.deepEqual(history[0]?.attempts.map(row=>row.purpose),["manual_reminder","initial"]);
+  assert.deepEqual(await listWhatsAppHistoryForOwner("outsider",f.envelopeId,database),[]);
+  assert.ok(!JSON.stringify(history).includes(next.token));
+  assert.ok(!JSON.stringify(history).includes(first.rows[0]?.dispatch_key));
+});
+
+test("owner history is bounded, current-revision scoped and ordered within a second",async()=>{
+  const f=await fixture(),a=account();
+  for(let i=0;i<12;i++){
+    const id=await beginWhatsAppAttempt({signerId:f.signerId,purpose:i===11?"manual_reminder":"initial",account:a},database,now);
+    const messageId="wamid.history_"+i;
+    await finishWhatsAppAttempt(a,id,{outcome:"accepted",messageId},database,now);
+    if(i===11)await persistWhatsAppReceipts(a,[receipt(messageId,"read",now+1)],policy,database,now+1);
+  }
+  const [history]=await listWhatsAppHistoryForOwner(f.userId,f.envelopeId,database);
+  assert.equal(history?.attempts.length,10);assert.equal(history?.hasMore,true);
+  assert.equal(history?.attempts[0]?.purpose,"manual_reminder");assert.equal(history?.attempts[0]?.status,"read");
+  assert.equal(history?.attempts[0]?.sentAt,null);assert.equal(history?.attempts[0]?.deliveredAt,null);
+  assert.equal((await listLatestWhatsAppAttemptsForOwner(f.userId,f.envelopeId,database))[0]?.purpose,"manual_reminder");
+  assert.ok(!JSON.stringify(history).includes("wamid."));
+  assert.ok(!JSON.stringify(history).includes("providerMessageId"));
+  assert.ok(!JSON.stringify(history).includes("failureCode"));
+  await database.query("update signers set whatsapp_recipient_revision=whatsapp_recipient_revision+1,whatsapp_phone=null,whatsapp_opt_in_at=null,whatsapp_opt_in_source=null where id=$1",[f.signerId]);
+  assert.deepEqual(await listWhatsAppHistoryForOwner(f.userId,f.envelopeId,database),[]);
+});
+
+test("signed callback retries after atomic database failure without partial receipts",async()=>{
+  const f=await fixture(),a=account();
+  const attempt=await beginWhatsAppAttempt({signerId:f.signerId,purpose:"initial",account:a},database,now);
+  await finishWhatsAppAttempt(a,attempt,{outcome:"accepted",messageId:"wamid.atomic"},database,now);
+  const config={...a,appSecret:"synthetic-fixture",verifyToken:"synthetic-verify",earlyReceiptPolicy:policy};
+  const raw=JSON.stringify({object:"whatsapp_business_account",entry:[{id:a.wabaId,changes:[{field:"messages",value:{
+    metadata:{phone_number_id:a.phoneNumberId},statuses:[
+      {id:"wamid.atomic",status:"sent",timestamp:String(now)},
+      {id:"wamid.atomic",status:"delivered",timestamp:String(now+1)},
+    ],
+  }}]}]});
+  const request=()=>new Request("https://example.test/webhook",{method:"POST",body:raw,headers:{
+    "x-hub-signature-256":"sha256="+createHmac("sha256",config.appSecret).update(raw).digest("hex"),
+  }});
+  let writes=0;
+  const fault=afterStatement(database,sql=>sql.includes("update whatsapp_receipt_correlations set"),async()=>{if(++writes===2)throw new Error("synthetic receipt persistence fault");});
+  assert.equal((await createWhatsAppWebhookHandlers(config,fault).POST(request())).status,503);
+  assert.equal(writes,2);
+  const before=await listLatestWhatsAppAttemptsForOwner(f.userId,f.envelopeId,database);
+  assert.equal(before[0]?.status,"accepted");assert.equal(before[0]?.sentAt,null);
+  const handlers=createWhatsAppWebhookHandlers(config,database);
+  assert.equal((await handlers.POST(request())).status,200);
+  const after=await listLatestWhatsAppAttemptsForOwner(f.userId,f.envelopeId,database);
+  assert.equal(after[0]?.status,"delivered");assert.equal(after[0]?.sentAt,now);assert.equal(after[0]?.deliveredAt,now+1);
+  assert.equal((await handlers.POST(request())).status,200);
+  assert.deepEqual(await listLatestWhatsAppAttemptsForOwner(f.userId,f.envelopeId,database),after);
+  assert.equal((await database.query("select status from signers where id=$1",[f.signerId])).rows[0]?.status,"notified");
+});
+
+test("invalid normalized receipt cannot partially persist a verified batch",async()=>{
+  const f=await fixture(),a=account();
+  const attempt=await beginWhatsAppAttempt({signerId:f.signerId,purpose:"initial",account:a},database,now);
+  await finishWhatsAppAttempt(a,attempt,{outcome:"accepted",messageId:"wamid.validated"},database,now);
+  const good=receipt("wamid.validated","sent",now);
+  for(const bad of [
+    {...good,status:"bogus" as WhatsAppReceipt["status"]},
+    {...good,timestamp:253402300800},
+    {...good,failureCode:"131026"},
+    {...good,status:"failed" as const,failureCode:"raw private text"},
+  ])await assert.rejects(persistWhatsAppReceipts(a,[good,bad],policy,database,now));
+  assert.equal((await listLatestWhatsAppAttemptsForOwner(f.userId,f.envelopeId,database))[0]?.sentAt,null);
 });

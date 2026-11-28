@@ -481,3 +481,5 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/lib/local-a1-http.ts` | Generic Portuguese request rejection |
 | `src/lib/services/local-a1-flow.ts` | Technical flow states |
 | `src/lib/services/local-a1-transport.ts` | Portuguese transport failures |
+
+| `src/components/envelopes/whatsapp-delivery-history.tsx` | Localized owner delivery history and refresh; browser visual review pending |

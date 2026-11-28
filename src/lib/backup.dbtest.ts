@@ -18,6 +18,7 @@ import {
   runBackup,
 } from "./backup.ts";
 import { openTestDatabase } from "./db/test-database.ts";
+import { beginWhatsAppAttempt, claimWhatsAppDispatch, finishWhatsAppAttempt, persistWhatsAppReceipts, listWhatsAppHistoryForOwner } from "./whatsapp-invites.ts";
 import { enforceSessionLimits } from "./session-controls.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
 import { saveSettings } from "./settings.ts";
@@ -730,4 +731,39 @@ test("privacy review cannot silently delete a protected restored envelope", asyn
     privacyReview: { backupPath: summary.databaseBackup, reviewedAt: new Date().toISOString(), reference: "PRIV-PROTECTED", excludedEnvelopeIds: [id], excludedFileKeys: [] },
   }), /active or protected/);
   assert.equal((await database.query("SELECT id FROM envelopes WHERE id=$1", [id])).rowCount, 0);
+});
+
+test("WhatsApp backup restore preserves dispatch claims and resumes attempt identity order",async()=>{
+  const userId=await addUser("whatsapp-restore@example.test");
+  const envelopeId=randomUUID(),signerId=randomUUID();
+  const now=Math.floor(Date.now()/1000),account={wabaId:"123456",phoneNumberId:"456789"};
+  await database.query(`
+    insert into envelopes(id,user_id,title,status,source_pdf_key,source_pdf_filename,source_pdf_size_bytes,page_count,source_pdf_hash,sent_at)
+    values($1,$2,'WhatsApp restore fixture','sent',$3,'fixture.pdf',10,1,$4,$5)
+  `,[envelopeId,userId,"test/"+envelopeId+".pdf","a".repeat(64),now]);
+  await database.query(`
+    insert into signers(id,envelope_id,name,email,sign_order,status,whatsapp_phone,whatsapp_opt_in_at,whatsapp_opt_in_source)
+    values($1,$2,'Fixture','recipient@example.test',1,'notified','+5516912345678',$3,'sender_attestation')
+  `,[signerId,envelopeId,now]);
+  const claim={signerId,purpose:"initial" as const,account,dispatchKey:"a".repeat(64)};
+  const id=await claimWhatsAppDispatch(claim,database,now);assert.ok(id);
+  await finishWhatsAppAttempt(account,id,{outcome:"accepted",messageId:"wamid.restore"},database,now);
+  await persistWhatsAppReceipts(account,[{messageId:"wamid.restore",status:"read",timestamp:now,failureCode:null},{messageId:"wamid.unmatched",status:"read",timestamp:now,failureCode:null}],{ttlSeconds:60,maxUnmatched:5},database,now);
+  const interrupted=await beginWhatsAppAttempt({signerId,purpose:"manual_reminder",account},database,now);
+  const before=await database.query("select max(dispatch_order) as n from whatsapp_invitation_attempts");
+  const source=memoryStore(),target=memoryStore();
+  const summary=await runBackup({database,keepDays:30,source,target});
+  await clearTables();
+  // Force the sequence below the backed-up maximum to exercise reset.
+  await database.query("select setval(pg_get_serial_sequence('public.whatsapp_invitation_attempts','dispatch_order'),1,false)");
+  await restoreDatabase({backupPath:summary.databaseBackup,database,store:target});
+  const restored=await database.query("select id,finalized,reason_code from whatsapp_invitation_attempts where id=$1",[interrupted]);
+  assert.equal(restored.rows[0]?.finalized,true);
+  assert.equal(restored.rows[0]?.reason_code,"restored_unknown");
+  assert.equal(await claimWhatsAppDispatch(claim,database,now),null);
+  assert.equal((await database.query("select 1 from whatsapp_receipt_correlations where provider_message_id='wamid.unmatched'")).rowCount,0);
+  assert.equal((await listWhatsAppHistoryForOwner(userId,envelopeId,database))[0]?.attempts[1]?.status,"read");
+  const newer=await beginWhatsAppAttempt({signerId,purpose:"correction",account},database,now);
+  const order=await database.query("select dispatch_order from whatsapp_invitation_attempts where id=$1",[newer]);
+  assert.ok(Number(order.rows[0]?.dispatch_order)>Number(before.rows[0]?.n));
 });

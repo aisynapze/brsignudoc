@@ -59,3 +59,7 @@ Wire existing sender flows against a hard-disabled runtime resolver and explicit
 - Setup stages are client presentation only; no account creation, token validation, policy mutation or persistence until the existing final server transaction. Claim mode cannot enter new credentials. No local/session storage or URL fields for credentials.
 
 - Registration invitations are not team membership or privileged tokens. Offer them after setup in the existing administrator People section; no hosted-instance invitation UI or endpoint use. No auto-opening signup policy, no account creation or access grants; current saved policy must permit every recipient before send. Report provider acceptance, never final delivery.
+
+### M4 dispatch replay and order (2026-11-27)
+
+Claim one send per signer and issued opaque link using a domain-separated digest of the token hash. No automatic replay on unknown outcomes; a new explicitly issued reminder/correction link is eligible. Historic claims cannot be reconstructed and remain null. Identity order resolves same-second new attempts; restore advances sequence. Owner history limited to 10 most recent attempts per current revision; underlying retention is unchanged. Receipt maximum 1024 per bounded 256 KiB batch is an engineering bound, not a retention decision. D06 remains open.

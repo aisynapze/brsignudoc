@@ -80,3 +80,18 @@ test("out of order and replayed receipts never regress observed delivery", () =>
   assert.equal(projectWhatsAppStatus("unknown", emptyReceiptState), "unknown");
   assert.equal(projectWhatsAppStatus("accepted", emptyReceiptState), "accepted");
 });
+
+test("webhook enforces batch cardinality and content length before persistence",async()=>{
+  const valid=body([status("sent","100")]);
+  const raw=JSON.stringify(valid);
+  const signed=request(valid);
+  const mismatch=new Request("https://example.test/webhook",{method:"POST",body:raw,headers:{
+    "x-hub-signature-256":signed.headers.get("x-hub-signature-256")!,
+    "content-length":String(raw.length-1),
+  }});
+  await assert.rejects(readVerifiedWhatsAppReceipts(mismatch,config),{statusCode:400});
+  const oversized=new Request("https://example.test/webhook",{method:"POST",body:"{}",headers:{"content-length":"262145"}});
+  await assert.rejects(readVerifiedWhatsAppReceipts(oversized,config),{statusCode:413});
+  const batch=body(Array.from({length:1025},()=>({id:messageId,status:"read",timestamp:"100"})));
+  await assert.rejects(readVerifiedWhatsAppReceipts(request(batch),config),{statusCode:413});
+});
