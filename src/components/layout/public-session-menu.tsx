@@ -31,6 +31,7 @@ export function PublicSessionMenu({
 }: PublicSessionMenuProps) {
   const { data: session } = authClient.useSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError,setSignOutError]=useState(false);
 
   if (!session) {
     return <>{children}</>;
@@ -48,11 +49,12 @@ export function PublicSessionMenu({
 
     setIsSigningOut(true);
 
-    const result = await authClient.signOut();
-
-    if (result.error) {
-      setIsSigningOut(false);
-    }
+    setSignOutError(false);
+    try {
+      const result = await authClient.signOut();
+      if (result.error) setSignOutError(true);
+    } catch {setSignOutError(true);}
+    finally {setIsSigningOut(false);}
   }
 
   return (
@@ -61,7 +63,7 @@ export function PublicSessionMenu({
         <button
           aria-label="Abrir menu da conta"
           className={cn(
-            "inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#ffd9c2] text-[0.8125rem] font-bold text-[#7a3412] transition hover:ring-4 hover:ring-[rgba(28,29,43,0.06)]",
+            "inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-(--accent-soft) text-[0.8125rem] font-bold text-(--accent-ink) transition hover:ring-4 hover:ring-ring/20 focus-visible:ring-2 focus-visible:ring-ring",
             buttonClassName,
           )}
           type="button"
@@ -82,6 +84,7 @@ export function PublicSessionMenu({
           </p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {signOutError?<p className="px-3 py-2 text-xs text-(--danger)" role="alert">Não foi possível sair da conta. Tente novamente.</p>:null}
         <DropdownMenuItem asChild>
           <Link href="/dashboard" prefetch>
             <LayoutDashboard className="size-4" />

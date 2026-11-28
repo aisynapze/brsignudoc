@@ -13,6 +13,8 @@ import type { WebhookDeliverySummary } from "@/lib/webhooks/log";
 // changed. Administrators only. A signing secret is shown once, right after
 // it is made, and never again.
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
 const WEBHOOK_DOCS_URL =
   "https://github.com/NYLLON-SOFTWARE/SignuDoc/blob/main/docs/api.md#webhooks";
@@ -116,7 +118,7 @@ function DeliveryLog({
             setDeliveries(payload.deliveries);
             setLoadError(null);
           } else {
-            setLoadError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+            setLoadError(settingsErrorMessage(payload?.error));
           }
         }
       } catch {
@@ -147,7 +149,7 @@ function DeliveryLog({
       );
 
       if (!ok) {
-        setActionError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setActionError(settingsErrorMessage(payload?.error));
         return;
       }
 
@@ -309,7 +311,7 @@ export function WebhooksPanel() {
         }
 
         if (!ok || !payload?.endpoints) {
-          setListError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+          setListError(settingsErrorMessage(payload?.error));
           return;
         }
 
@@ -397,7 +399,7 @@ export function WebhooksPanel() {
       });
 
       if (!ok || !payload?.secret || !payload.endpoint) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 
@@ -443,7 +445,7 @@ export function WebhooksPanel() {
                 });
 
       if (!ok) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 

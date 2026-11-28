@@ -6,6 +6,8 @@ import { SettingsActionDialog } from "./settings-action-dialog";
 // The sites allowed to show SignuDoc's signing page inside their own pages
 // (embedded signing, through the API). Administrators only.
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
 const EMBED_DOCS_URL =
   "https://github.com/NYLLON-SOFTWARE/SignuDoc/blob/main/docs/api.md#embedded-signing";
@@ -47,7 +49,7 @@ export function EmbeddingPanel() {
             setOrigins(payload.origins.map((entry) => entry.origin));
             setListError(null);
           } else {
-            setListError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+            setListError(settingsErrorMessage(payload?.error));
           }
         }
       } catch {
@@ -84,7 +86,7 @@ export function EmbeddingPanel() {
       const payload = (await response.json().catch(() => null)) as Payload;
 
       if (!response.ok) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return false;
       }
 
@@ -208,7 +210,7 @@ export function EmbeddingPanel() {
               <button
                 aria-label={`Remover ${origin}`}
                 className="btn-quiet btn-quiet-danger"
-                disabled={pending !== null}
+                disabled={pending !== null || Boolean(listError)}
                 onClick={() => setRemoving(origin)}
                 type="button"
               >

@@ -7,6 +7,8 @@ import type { ApiKeySummary } from "@/lib/api-keys";
 // API keys for the public API (/api/v1). Administrators only. A new key is
 // shown once, right after it is made, and never again.
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
 const API_DOCS_URL =
   "https://github.com/NYLLON-SOFTWARE/SignuDoc/blob/main/docs/api.md";
@@ -80,7 +82,7 @@ export function ApiKeysPanel() {
         }
 
         if (!response.ok || !payload?.keys) {
-          setListError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+          setListError(settingsErrorMessage(payload?.error));
           return;
         }
 
@@ -127,7 +129,7 @@ export function ApiKeysPanel() {
       } | null;
 
       if (!response.ok || !payload?.key || !payload.summary) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 
@@ -160,7 +162,7 @@ export function ApiKeysPanel() {
       } | null;
 
       if (!response.ok) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 

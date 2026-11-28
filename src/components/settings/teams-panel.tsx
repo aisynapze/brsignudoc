@@ -12,6 +12,8 @@ import type { Team } from "@/lib/teams";
 // envelopes their teammates send, and can download them once finished;
 // only the sender changes an envelope. See src/lib/envelope-access.ts.
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
 
 type TeamsResponse = { error?: string; teams?: Team[] } | null;
@@ -24,7 +26,7 @@ export function TeamsPanel() {
   const [listError,setListError] = useState(false);
   const [search,setSearch] = useState("");
   const [notice,setNotice] = useState("");
-  const [action,setAction] = useState<{kind:"rename"|"delete";team:Team}|{kind:"remove";team:Team;member:Team["members"][number]}|null>(null);
+  const [action,setAction] = useState<{kind:"rename";team:Team}|{kind:"delete";team:Team}|{kind:"remove";team:Team;member:Team["members"][number]}|null>(null);
   const [rename,setRename] = useState("");
   const busy = useRef(false);
   const [newName, setNewName] = useState("");
@@ -92,7 +94,7 @@ export function TeamsPanel() {
         .catch(() => null)) as TeamsResponse;
 
       if (!response.ok || !payload?.teams) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return false;
       }
 
@@ -204,7 +206,7 @@ export function TeamsPanel() {
         </p>
       ) : null}
 
-      {teams && teams.length>0?<div className="flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1"><SearchInput id="teams-search" value={search} onValueChange={setSearch} placeholder="Buscar equipe ou membro"/></div><span role="status" className="text-xs text-(--secondary)">{filtered.length} de {teams.length} equipes</span></div>:null}
+      {teams && teams.length>0?<div className="flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1"><SearchInput id="teams-search" value={search} onValueChange={setSearch} aria-label="Buscar equipe ou membro" placeholder="Buscar equipe ou membro"/></div><span role="status" className="text-xs text-(--secondary)">{filtered.length} de {teams.length} equipes</span></div>:null}
       {teams && teams.length>0&&filtered.length===0?<p className="text-sm text-(--secondary)">Nenhuma equipe encontrada.</p>:null}
       {filtered.length > 0 ? (
         <ul aria-label="Equipes" className="space-y-3">

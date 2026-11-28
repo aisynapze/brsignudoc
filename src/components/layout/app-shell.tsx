@@ -46,6 +46,7 @@ export function AppShell({
   const pathname = usePathname() ?? "/dashboard";
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError,setSignOutError]=useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -66,22 +67,20 @@ export function AppShell({
 
     setIsSigningOut(true);
 
-    const result = await authClient.signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          router.replace("/login");
-        },
-      },
-    });
-
-    if (result.error) {
-      setIsSigningOut(false);
-    }
+    setSignOutError(false);
+    try {
+      const result=await authClient.signOut();
+      if(result.error){setSignOutError(true);return;}
+      router.replace("/login");
+      router.refresh();
+    } catch {setSignOutError(true);}
+    finally {setIsSigningOut(false);}
   }
 
   return (
     <div className="workspace-shell flex min-h-screen flex-col">
       <CommandMenu key={pathname} open={commandOpen} onOpenChange={setCommandOpen} />
+      <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-(--paper) focus:p-3 focus:text-(--fg)">Pular para o conteúdo</a>
       <header className="sticky top-0 z-30 bg-[rgb(var(--page-rgb)/0.88)] backdrop-blur-md">
         <div className="page-width flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 sm:py-4">
           <div className="flex min-w-0 items-center gap-4 xl:gap-7">
@@ -108,7 +107,7 @@ export function AppShell({
             <DropdownMenuTrigger asChild>
               <button
                 aria-label={`Menu da conta de ${user.name}`}
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#ffd9c2] text-[0.8125rem] font-bold text-[#7a3412] transition hover:ring-4 hover:ring-[rgba(28,29,43,0.06)]"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-(--accent-soft) text-[0.8125rem] font-bold text-(--accent-ink) transition hover:ring-4 hover:ring-ring/20 focus-visible:ring-2 focus-visible:ring-ring"
                 type="button"
               >
                 {initials}
@@ -150,8 +149,9 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-2 sm:pt-4 xl:pb-14">
+      <main id="workspace-main" tabIndex={-1} className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-2 sm:pt-4 xl:pb-14">
         <div className="page-width">
+          {signOutError?<p className="notice notice-danger mb-4" role="alert">Não foi possível sair da conta. Tente novamente.</p>:null}
           {showEmailSetupNotice && currentSection !== "settings" ? (
             <div
               className="mb-5 flex flex-col gap-3 rounded-2xl bg-(--warning-soft) px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
