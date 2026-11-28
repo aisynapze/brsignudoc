@@ -17,6 +17,7 @@ import {
 } from "./fonts.ts";
 import { DOC_CSS } from "./doc-styles.ts";
 import { sanitizeHtml } from "./sanitize.ts";
+import { appendPdfLinks, collectPdfLinkRegions } from "./pdf-links.ts";
 import { MAX_PDF_PAGES, MAX_UPLOAD_SIZE_BYTES } from "../types/domain.ts";
 import {
   measureDocument,
@@ -530,7 +531,7 @@ export async function renderDocumentPdf(input: {
     pdf.registerFontkit(
       fontkit as Parameters<PDFDocument["registerFontkit"]>[0],
     );
-    pdf.setTitle(input.title || "Untitled document", {
+    pdf.setTitle(input.title || "Documento sem título", {
       showInWindowTitleBar: true,
     });
     pdf.setCreator("BRSignuDoc");
@@ -570,6 +571,7 @@ export async function renderDocumentPdf(input: {
         await drawItem(ctx, item);
       }
       for (const box of boxes) drawBox(ctx, box, "borders");
+      appendPdfLinks(lib, pdf, page, collectPdfLinkRegions(items, {width, height, left: ctx.marginLeft, top: ctx.marginTop}));
     }
 
     const bytes = await pdf.save({ useObjectStreams: false });

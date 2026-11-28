@@ -190,7 +190,7 @@ export default function DocumentComposer({ initialTitle, onCancel, onPdf }: { in
       </div>
       {linkDraft !== null ? <section aria-label="Editar link" className="rounded-xl border border-(--border) p-3 space-y-2">
         <label className="block text-sm font-medium">Endereço do link<input autoFocus type="text" inputMode="url" className="field-input mt-1 w-full" value={linkDraft} disabled={busy} onChange={event=>{setLinkDraft(event.target.value);setLinkError("")}} /></label>
-        <p className="text-xs text-(--secondary)">O link formata o texto no editor. Confira o conteúdo do PDF exportado; a exportação não garante links clicáveis.</p>
+        <p className="text-xs text-(--secondary)">Links válidos são incluídos no PDF como áreas clicáveis. Confira o endereço e todas as páginas antes de usar o documento.</p>
         {linkError ? <p role="alert" className="text-sm text-(--danger)">{linkError}</p> : null}
         <div className="flex flex-wrap gap-2"><Button type="button" disabled={busy} onClick={applyLink}>Aplicar link</Button><Button type="button" variant="outline" disabled={busy} onClick={()=>{editor.current?.removeLink();setLinkDraft(null)}}>Remover link</Button><Button type="button" variant="ghost" onClick={()=>{setLinkDraft(null);editor.current?.focus()}}>Cancelar</Button></div>
       </section> : null}

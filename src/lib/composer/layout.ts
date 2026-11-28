@@ -11,6 +11,7 @@
 // already divided by any zoom on the page.
 
 import { CHECKBOX_GAP_PT, CHECKBOX_SIZE_PT } from "./doc-styles.ts";
+import { composerLink } from "./link.ts";
 import {
   DEFAULT_FONT,
   fontFaceKey,
@@ -37,6 +38,7 @@ export type TextStyle = {
 export type LayoutItem =
   | {
       kind: "text";
+      href?: string;
       baseline: number;
       height: number;
       style: TextStyle;
@@ -47,6 +49,7 @@ export type LayoutItem =
     }
   | {
       kind: "image";
+      href?: string;
       height: number;
       src: string;
       width: number;
@@ -321,6 +324,11 @@ export function measureDocument(
     return style;
   };
 
+  const linkOf = (element: Element): string | undefined => {
+    const anchor = element.closest("a[href]");
+    return anchor && root.contains(anchor) ? composerLink(anchor.getAttribute("href") ?? "") ?? undefined : undefined;
+  };
+
   const addText = (
     text: string,
     rect: DOMRect,
@@ -338,6 +346,7 @@ export function measureDocument(
         baseline,
         height: r.height,
         kind: "text",
+        href: linkOf(host),
         style,
         text,
         width: r.width,
@@ -464,6 +473,7 @@ export function measureDocument(
           {
             height: r.height,
             kind: "image",
+            href: linkOf(element),
             src: image.currentSrc || image.src,
             width: r.width,
             x: r.left,

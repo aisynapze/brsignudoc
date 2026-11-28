@@ -10,6 +10,7 @@
 // only (uses DOMParser).
 
 import { DEFAULT_FONT, matchFont } from "./fonts.ts";
+import { composerLink } from "./link.ts";
 
 const DROP = new Set([
   "applet",
@@ -180,15 +181,7 @@ function safeUrl(raw: string | null, kind: "link" | "image") {
       : null;
   }
 
-  if (/^(https?:|mailto:|tel:)/i.test(value)) {
-    return value;
-  }
-
-  if (/^www\./i.test(value)) {
-    return `https://${value}`;
-  }
-
-  return null;
+  return composerLink(/^www\./i.test(value) ? `https://${value}` : value);
 }
 
 function parseLengthToPt(value: string, basePt = 11): number | null {

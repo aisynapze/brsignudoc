@@ -124,3 +124,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Complete focused browser stabilization acceptance including failed template POST/retry, embedding reload/mutation serialization, Portuguese error contracts and receipt storage-to-UI projection.
 
 - CI #14 passed 14 unit tests; post-commit draft navigation, owner receipt refresh and team add-member acceptance remain open. Updated source and added route-boundary/recovery checks; reverify after coherent follow-up batch.
+
+- Composer clickable PDF URI annotations implemented, including safe imported links, page-local geometry and regression fixtures; verify actual export and final signing PDF preservation separately.
