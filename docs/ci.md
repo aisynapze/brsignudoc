@@ -1,6 +1,6 @@
 # Specialized CI on alphalap
 
-The implementation branch has no automatic CI push trigger. Pick the smallest relevant suite, and reserve release for final acceptance. All jobs use the authorized self-hosted Linux X64 runner label brsigndocu, a clean checkout, the pinned Node version, and local npm cache. No remote npm cache restoration or upload.
+The implementation branch has no automatic CI push trigger. Pick the smallest relevant suite, and reserve release for final acceptance. All jobs use the authorized self-hosted Linux X64 runner label brsigndocu, a clean checkout, pinned Bun 1.4.5 for installs and application runtime, plus Node 24 for the existing test runner. The persistent Bun cache remains local; no remote cache transfer.
 
 | Suite    | Checks                                            | Trusted verification ref    |
 | -------- | ------------------------------------------------- | --------------------------- |
@@ -9,6 +9,7 @@ The implementation branch has no automatic CI push trigger. Pick the smallest re
 | build    | Production build, function dependency traces      | verify/brsignudoc-build     |
 | database | Disposable PostgreSQL 17 integration tests        | verify/brsignudoc-database  |
 | browser  | Production build, traces, Chromium E2E            | verify/brsignudoc-browser   |
+| bun-runtime | Bun production build and actual MVP | verify/brsignudoc-bun-runtime |
 | release  | Static, unit, database, browser (one build total) | verify/brsignudoc-brazil-v1 |
 
 Main pushes run static and unit only. Planning-only changes are ignored. Release must be explicitly selected before claiming release acceptance. Jobs use clean installs independently, not shared mutable node_modules; only DB/browser start a database, and only browser installs Chromium. Browser failures are not automatically retried.
@@ -34,3 +35,7 @@ gh workflow run ci.yml --ref implement/brsignudoc-brazil-v1 -f suite=database
 ```
 
 Select release only when integrated. The standalone build job is intentionally skipped during release because browser performs the build and dependency trace checks on the same checkout before starting the app. Record job conclusions and exact SHA, not just a workflow's overall green status: skipped jobs are not verification. Branch protection is managed separately. Do not expose the self-hosted runner to public pull-request code.
+
+## Bun lock migration
+
+Until the generated `bun.lock` is reviewed and committed, `package-lock.json` is the migration input. The setup action generates the text lock only when absent, then installs frozen. The dedicated runtime job uploads the generated lock for review. Keep the npm lock for the existing dependency audit and SBOM jobs until those are migrated separately. No intentional dependency upgrade. Node's existing test runner remains intentional, not the production server runtime.
