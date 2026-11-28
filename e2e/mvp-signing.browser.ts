@@ -83,6 +83,13 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   expect(sentResponse.request().postDataJSON().permittedUseVersion).toBe("2026-11-28-pt-BR");
   await detail;
   await capture(page,"07-sent-envelope");
+  // Keyboard opening/closing must restore the actual trigger, not body.
+  const cancelEnvelope=page.getByRole("button",{name:"Cancelar envelope",exact:true});
+  await cancelEnvelope.focus();await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(cancelEnvelope).toBeFocused();
   console.log("MVP_STAGE sent");
   const mail=await waitForEmail({template:"signing_invitation",to:email});
   const context=await browser.newContext({viewport:{width:390,height:844}});

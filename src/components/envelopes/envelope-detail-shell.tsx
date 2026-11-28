@@ -685,13 +685,13 @@ export function EnvelopeDetailShell({
                 >
                   Cancelar envelope
                 </ShellButton>
-                <ShellButton
+                {!isEmbedded?<ShellButton
                   disabled={!activeSigner || reminderLimited}
                   loading={isSendingReminder}
                   onClick={handleSendReminder}
                 >
                   Enviar lembrete
-                </ShellButton>
+                </ShellButton>:null}
               </>
             ) : null}
 

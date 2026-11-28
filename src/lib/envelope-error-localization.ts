@@ -1,5 +1,7 @@
 /** Translate the UI without changing legacy API error bodies. */
 const messages:Record<string,string>={
+  "Envelopes incorporados não enviam lembretes automáticos.":"Envelopes incorporados não enviam lembretes automáticos.",
+  "Envelopes incorporados não enviam lembretes automáticos. Omita reminderIntervalDays ou use null.":"Envelopes incorporados não enviam lembretes automáticos.",
   "Envelope not found.":"Envelope não encontrado.",
   "Only draft envelopes can be updated.":"Somente rascunhos podem ser alterados.",
   "Only draft envelopes can be sent.":"Somente rascunhos podem ser enviados.",

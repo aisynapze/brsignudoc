@@ -65,3 +65,7 @@ Short templates for the procedures Part 11 expects you to have. Put each into yo
 1. The install is validated with the [installation](installation-qualification.md) and [operational](operational-qualification.md) qualification before use.
 2. Every change follows [Release and change control](change-control.md).
 3. This validation pack is kept as a controlled document, with its version and approval.
+
+### Convite com nome anterior
+
+Se o nome confirmado da conta mudar, o convite anterior não pode ser assinado nem corrigido em modo Part 11. O signatário deve solicitar ao remetente o cancelamento com justificativa e o envio de um novo envelope no nome confirmado atual. Essa recusa não consome tentativas de senha e não revela o nome confirmado.

@@ -61,7 +61,6 @@ type SessionSecret = {
 };
 
 type SessionRow = {
-  envelopeStatus: "completed"|"declined"|"draft"|"sent"|"voided";
   baseSha256: string | null;
   contentDigest: string;
   envelopeId: string;
@@ -340,7 +339,6 @@ export async function resumeProviderSigning(
       SELECT
         sessions.id,
         sessions.envelope_id AS "envelopeId",
-        envelopes.status AS "envelopeStatus",
         sessions.provider,
         sessions.level,
         sessions.signature_policy AS "signaturePolicy",
@@ -354,7 +352,6 @@ export async function resumeProviderSigning(
         signers.name AS "signerName"
       FROM provider_signing_sessions AS sessions
       JOIN signers ON signers.id = sessions.signer_id
-      JOIN envelopes ON envelopes.id = sessions.envelope_id
       WHERE sessions.id = $1
     `,
     [sessionId],
@@ -407,7 +404,7 @@ export async function resumeProviderSigning(
   );
 
   if (claimed.rowCount !== 1) {
-    const latest=await queryOne<{state:SessionRow["state"];envelopeStatus:SessionRow["envelopeStatus"];signaturePolicy:string|null}>(database,`SELECT sessions.state, sessions.signature_policy AS "signaturePolicy", envelopes.status AS "envelopeStatus" FROM provider_signing_sessions sessions JOIN envelopes ON envelopes.id=sessions.envelope_id WHERE sessions.id=$1`,[session.id]);
+    const latest=await queryOne<{state:SessionRow["state"];signaturePolicy:string|null}>(database,`SELECT state, signature_policy AS "signaturePolicy" FROM provider_signing_sessions WHERE id=$1`,[session.id]);
     if(latest?.state==="completed"&&latest.signaturePolicy===null)return {redirectPath:completedProviderReturnPath(session.id)};
     throw alreadyClaimed(secret.token);
   }

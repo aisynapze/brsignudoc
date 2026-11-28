@@ -385,6 +385,10 @@ test("confirming someone again after a name change lets them sign in the new nam
   );
 
   assert.deepEqual(rows[0], { email: user.email, name: "Alice Married Name" });
+  let passwordChecks=0;
+  const mismatch=await checkSigningCredentials({email:user.email,password:"right",signerName:"Previous Name",userId:user.id},{database,verifyPassword:async()=>{passwordChecks++;return true;}});
+  assert.deepEqual(mismatch,{attemptsLeft:MAX_SIGNING_PASSWORD_ATTEMPTS,signerNameMismatch:true,locked:false,ok:false});
+  assert.equal(passwordChecks,0);
   assert.deepEqual(
     await checkSigningCredentials(
       {

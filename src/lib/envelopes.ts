@@ -2339,7 +2339,7 @@ export async function getEnvelopeDetailDataForUser(
   const nowUnixTimestamp = Math.floor(Date.now() / 1000);
   const expired = isEnvelopeExpired(envelope, nowUnixTimestamp);
 
-  if (envelope.status === "sent" && waitingSigners.length > 0 && expired) {
+  if (envelope.status === "sent" && envelope.delivery !== "embedded" && waitingSigners.length > 0 && expired) {
     // A reminder would carry a link that no longer works.
     manualReminder = { canSend: false, nextAvailableAt: null };
   } else if (envelope.status === "sent" && envelope.delivery !== "embedded" && waitingSigners.length > 0) {
