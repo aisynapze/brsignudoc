@@ -1,6 +1,6 @@
 # M1 localization inventory
 
-Source path coverage reconciled against implementation commit `9d7e8980536876104b0feec849eb6b8dfc0506ce`. 462 non-test TypeScript source files; 447 remain open for source/line review. This is not a complete localization certification. Every pending row requires inspection of human-facing text, dynamic builders, accessibility, validation and intentional technical/historical exceptions. Legal disclosures and signed artifacts remain immutable. Runtime acceptance is separate.
+Source path coverage reconciled through template workflow batch. 465 non-test TypeScript source files; 447 remain open for source/line review. No full localization certification. Technical keys, historical records and immutable legal disclosures remain unchanged. Runtime acceptance is separate.
 
 | Source file | Review status |
 |---|---|
@@ -220,12 +220,13 @@ Source path coverage reconciled against implementation commit `9d7e8980536876104
 | `src/components/signing/signing-live-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending; historical consent/Part 11 statements, drawn signature payload markers and remaining API errors preserved |
 | `src/components/signing/signing-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/signing/signing-state-screen.tsx` | Pending source and line review |
-| `src/components/templates/bulk-send-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending; CSV contract and legacy permitted-use text preserved |
+| `src/components/templates/bulk-send-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
 | `src/components/templates/save-template-dialog.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
-| `src/components/templates/template-detail.tsx` | Pending source and line review |
-| `src/components/templates/template-studio-finish.tsx` | Pending source and line review |
-| `src/components/templates/templates-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
-| `src/components/templates/use-template-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
+| `src/components/templates/template-detail.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
+| `src/components/templates/template-preview-panel.tsx` | Reviewed — page controls, filter, legend and field names Portuguese; original role names preserved. |
+| `src/components/templates/template-studio-finish.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
+| `src/components/templates/templates-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
+| `src/components/templates/use-template-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
 | `src/components/ui/button.tsx` | Intentional technical exception: design variants and native props, no built-in text. |
 | `src/components/ui/card.tsx` | Pending source and line review |
 | `src/components/ui/checkbox.tsx` | Pending source and line review |
@@ -275,6 +276,7 @@ Source path coverage reconciled against implementation commit `9d7e8980536876104
 | `src/lib/builder-layout.ts` | Pending source and line review; pure geometry, no UI strings |
 | `src/lib/builder-precision.ts` | Pending source and line review; pure geometry |
 | `src/lib/bulk-send-csv.ts` | Pending source and line review |
+| `src/lib/bulk-send-presentation.ts` | Reviewed — known API/CSV row error strings translated only at presentation boundary; unknown text fixed fallback; wire byte limit technical. |
 | `src/lib/bulk-send.ts` | Pending source and line review |
 | `src/lib/certificate-cleanup.ts` | Pending source and line review |
 | `src/lib/certificate-revision.ts` | Pending source and line review |
@@ -436,6 +438,7 @@ Source path coverage reconciled against implementation commit `9d7e8980536876104
 | `src/lib/software-update.ts` | Pending source and line review |
 | `src/lib/team-routes.ts` | Pending source and line review |
 | `src/lib/teams.ts` | Pending source and line review |
+| `src/lib/template-preview.ts` | Intentional technical exception: read-only validated geometry projection, no presentation strings. |
 | `src/lib/templates.ts` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/lib/text-truncate.ts` | Pending source and line review |
 | `src/lib/theme.ts` | Pending source and line review |
@@ -467,4 +470,4 @@ Source path coverage reconciled against implementation commit `9d7e8980536876104
 | `src/lib/whatsapp-webhook.ts` | Pending source and line review |
 | `src/lib/whole-characters.ts` | Pending source and line review |
 
-The automated gate checks exact path coverage, pt-BR layout and formatting fixtures. Pending reviews block the full L01 marker. A separate inventory-only mode reports coverage without claiming full localization.
+The strict checker requires complete reviewed inventory and pt-BR fixtures. Inventory-only never emits full acceptance marker.

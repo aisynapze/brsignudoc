@@ -261,6 +261,7 @@ export function BulkSendShell({
     const key = requestKey;
 
     try {
+      if(!bulkBodyFits({...request,batchKey:batchKeyRef.current.key,confirm:true,permittedUseConfirmed:true,permittedUseVersion:legalPolicy?.version??PERMITTED_USE_VERSION}))throw new Error("O conteúdo excede o limite de 1 MiB da solicitação.");
       const checkedPreview = await postBulkSend(request, false);
 
       batchKeyRef.current = bulkSendBatchKeyForCheck(

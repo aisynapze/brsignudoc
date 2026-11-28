@@ -19,6 +19,7 @@ on:
           - whatsapp
           - release-preflight
           - settings-ui
+          - template-ui
   push:
     branches:
       - main
@@ -32,6 +33,7 @@ on:
       - verify/brsignudoc-whatsapp
       - verify/brsignudoc-release-preflight
       - verify/brsignudoc-settings-ui
+      - verify/brsignudoc-template-ui
       - verify/brsignudoc-brazil-v1
     paths-ignore:
       - "plans/**"
@@ -426,6 +428,50 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Actual settings interactions and previously blocked owner browser
+        run: npx playwright test --config=playwright.whatsapp.config.ts
+        env:
+          E2E_DEV: "1"
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+
+  template-ui:
+    name: Focused template workflows and unresolved browser acceptance
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        github.ref_name == 'implement/brsignudoc-brazil-v1' &&
+        inputs.suite == 'template-ui') ||
+       (github.event_name == 'push' &&
+        github.ref_name == 'verify/brsignudoc-template-ui'))
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: signudoc
+          POSTGRES_PASSWORD: signudoc
+          POSTGRES_DB: signudoc_e2e
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U signudoc -d signudoc_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Setup project dependencies
+        uses: ./.github/actions/setup-local-node
+      - name: Template projection and bulk request tests
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          src/lib/template-preview.test.ts src/lib/bulk-send-presentation.test.ts
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Actual template workflows and unresolved settings/owner browser tests
         run: npx playwright test --config=playwright.whatsapp.config.ts
         env:
           E2E_DEV: "1"

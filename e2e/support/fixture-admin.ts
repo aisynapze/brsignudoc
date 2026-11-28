@@ -21,11 +21,14 @@ export async function signInAsFixtureAdmin(page:Page,baseURL:string) {
     }else expect(existing.rows[0]?.email).toBe(fixtureAdminEmail);
     await startSignInWindowAfresh(db);
   }finally{await db.end();}
-  await page.goto("/login");
-  if(new URL(page.url()).pathname==="/login"){
-    await page.getByLabel("E-mail").fill(fixtureAdminEmail);
-    await page.getByLabel("Senha").fill(E2E_PASSWORD);
-    await page.getByRole("button",{name:"Entrar"}).click();
+  // Setup can leave an authenticated session. Check the actual session
+  // endpoint, then use the normal email sign-in endpoint if necessary.
+  const current=await page.request.get("/api/auth/get-session");
+  const payload=await current.json().catch(()=>null);
+  if(!payload?.user){
+    const signIn=await page.request.post("/api/auth/sign-in/email",{headers:{origin:baseURL},data:{email:fixtureAdminEmail,password:E2E_PASSWORD}});
+    expect(signIn.ok()).toBe(true);
   }
-  await expect(page).toHaveURL(/\/dashboard$|\/settings(?:#.*)?$/);
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/dashboard$/);
 }

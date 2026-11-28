@@ -1,0 +1,83 @@
+import { expect,test } from "@playwright/test";
+import { PDFDocument } from "pdf-lib";
+import { signInAsFixtureAdmin } from "./support/fixture-admin";
+
+test("template studio creates a reusable multipage model, inspects fields, creates a draft and preserves a lost bulk result",async({page,baseURL})=>{
+  await signInAsFixtureAdmin(page,baseURL!);
+  const pdf=await PDFDocument.create();pdf.addPage([612,792]);pdf.addPage([792,612]);
+  await page.goto("/templates/new");
+  await page.getByLabel("Funções de assinatura (uma por linha)").fill("Cliente");
+  await page.getByLabel("Nome do modelo",{exact:true}).fill("Modelo de operações");
+  await page.getByLabel("Enviar PDF").setInputFiles({name:"mixed-pages.pdf",mimeType:"application/pdf",buffer:Buffer.from(await pdf.save())});
+  await page.getByRole("button",{name:"Avançar →"}).click();
+  await expect(page).toHaveURL(/\/prepare$/);
+  await page.getByRole("button",{name:"Ir à página 2"}).click();
+  await page.getByRole("button",{name:"Assinatura",exact:true}).click();
+  const target=page.getByLabel("Inserir Assinatura na página 2");
+  const box=await target.boundingBox();expect(box).not.toBeNull();
+  await target.click({position:{x:box!.width*0.3,y:box!.height*0.4}});
+  await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toBeVisible();
+  await page.getByRole("button",{name:"Revisar modelo →"}).click();
+  await expect(page).toHaveURL(/\/review$/);
+  await page.getByLabel("Nome da função 1").fill("Comprador");
+  await page.getByRole("button",{name:"Salvar modelo",exact:true}).click();
+  await page.getByRole("link",{name:"Abrir modelo"}).click();
+  await expect(page.getByRole("heading",{name:"Modelo de operações",exact:true})).toBeVisible();
+  const detail=page.url();
+  await page.getByRole("button",{name:"Próxima página",exact:true}).click();
+  await expect(page.getByRole("img",{name:"Comprador · Assinatura · Obrigatório"})).toBeVisible();
+  const viewport=page.locator("[data-field-viewport]");
+  const size=await viewport.boundingBox();expect(size).not.toBeNull();expect(size!.width).toBeGreaterThan(size!.height);
+  await page.getByRole("button",{name:"Ocultar campos"}).click();
+  await expect(page.getByRole("img",{name:"Comprador · Assinatura · Obrigatório"})).toHaveCount(0);
+  await page.getByRole("button",{name:"Mostrar campos"}).click();
+  await page.getByLabel("Filtrar campos por função").selectOption({label:"Comprador"});
+  await expect(page.getByRole("img",{name:"Comprador · Assinatura · Obrigatório"})).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole("button",{name:"Página anterior",exact:true}).click();
+  await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  await page.goto("/templates");
+  const search=page.getByRole("searchbox",{name:"Pesquisar modelos"});
+  await search.fill("operacoes");await expect(page.getByRole("link",{name:"Modelo de operações"})).toBeVisible();
+  await search.fill("inexistente");await expect(page.getByText("Nenhum modelo corresponde à busca.")).toBeVisible();
+  await search.press("Escape");await expect(search).toHaveValue("");
+  await page.goto(detail);
+  await page.getByRole("link",{name:"Usar modelo"}).click();
+  await page.getByRole("button",{name:"Criar rascunho"}).click();
+  await expect(page.getByLabel("Nome: Comprador")).toBeFocused();
+  await page.getByLabel("Nome: Comprador").fill("Comprador de teste");
+  await page.getByLabel("E-mail: Comprador").fill("comprador@example.test");
+  await page.getByRole("button",{name:"Criar rascunho"}).click();
+  await expect(page).toHaveURL(/\/envelopes\/[^/]+\/review$/);
+  await page.goto(detail);
+  await page.getByRole("link",{name:"Envio em lote"}).click();
+  await page.getByLabel("Enviar CSV").setInputFiles({name:"large.csv",mimeType:"text/csv",buffer:Buffer.alloc(1024*1024+1,65)});
+  await expect(page.getByText(/CSV excede 1 MiB/)).toBeVisible();
+  await page.getByLabel("Pessoas que devem assinar").fill("name,email\nPessoa Teste,pessoa@example.test");
+  await page.getByRole("button",{name:"Conferir lista"}).click();
+  await expect(page.getByRole("button",{name:"Enviar 1 envelope"})).toBeEnabled();
+  // Only confirm is intercepted: no live mail or actual batch is created.
+  // The real server has already checked the CSV and permissions.
+  const confirmations:string[]=[];
+  await page.route("**/api/templates/*/bulk-send",async route=>{
+    const body=route.request().postDataJSON();
+    if(!body.confirm){await route.continue();return;}
+    confirmations.push(route.request().postData()!);
+    if(confirmations.length===1){await route.abort("connectionreset");return;}
+    const templateId=new URL(route.request().url()).pathname.split("/")[3];
+    await route.fulfill({json:{error:null,maxRows:200,rows:[],summary:{ok:0,sent:1,failed:0,skipped:0},templateId,templateName:"Modelo de operações"}});
+  });
+  await page.getByRole("button",{name:"Enviar 1 envelope"}).click();
+  let dialog=page.getByRole("dialog",{name:"Enviar estes envelopes?"});
+  await dialog.getByRole("checkbox").check();
+  await dialog.getByRole("button",{name:"Enviar agora"}).click();
+  await expect(dialog.getByText(/resultado não foi confirmado/)).toBeVisible();
+  await dialog.getByRole("button",{name:"Cancelar"}).click();
+  await expect(page.getByLabel("Pessoas que devem assinar")).toBeDisabled();
+  await page.getByRole("button",{name:"Consultar mesmo lote"}).click();
+  dialog=page.getByRole("dialog",{name:"Enviar estes envelopes?"});
+  await dialog.getByRole("checkbox").check();await dialog.getByRole("button",{name:"Enviar agora"}).click();
+  await expect(page.getByRole("heading",{name:"Resultados",exact:true})).toBeVisible();
+  expect(confirmations.length).toBe(2);expect(confirmations[0]).toBe(confirmations[1]);
+});

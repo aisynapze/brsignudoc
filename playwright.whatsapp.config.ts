@@ -5,7 +5,7 @@ import base from "./playwright.config";
 // This independent suite bootstraps its own admin and never sends live mail.
 export default defineConfig({
   ...base,
-  testMatch: ["**/settings-interactions.browser.ts","**/whatsapp-owner.browser.ts"],
+  testMatch: ["**/settings-interactions.browser.ts","**/template-workflow.browser.ts","**/whatsapp-owner.browser.ts"],
   retries: 0,
   use: {...base.use, trace:"off", screenshot:"off", video:"off"},
 });

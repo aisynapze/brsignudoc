@@ -116,3 +116,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M5 operator documentation completed; run focused preflight. Final release remains blocked on D02/D04/D06, real provider validation, full exact-head verification and independent review.
 
 - M1 settings/admin interactions improved; all 462 source paths inventoried, 447 unresolved source reviews. M5 migration/diagnostics passed at 1678f8b; browser RSC boundary fixed; focused actual settings/owner browser verification pending. No final gate promotion.
+
+- Template multi-page preview, role filter/review, search/contact and bulk recovery implemented. Focused projection/body-limit/browser acceptance pending; no full localization or pixel-level parity claim.
