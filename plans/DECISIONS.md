@@ -102,3 +102,5 @@ Bun 1.4.5 is the pinned application runtime and package manager. Node 24 remains
 - Bun lock transition complete at source level: committed reviewed CI lock blob, mandatory frozen install; npm lock retained for existing audit/SBOM tooling. The one-time write workflow is isolated to its import ref and excluded from application tree. No dependency changes.
 
 - P2 uses the existing Bun/self-hosted deployment model; no new containerization, proxy vendor or provider dependency. Technical configuration readiness is distinct from actual deployment and Brazilian legal approval. Local filesystem backup remains operator-managed; do not treat the Blob-only scheduler as covering it. External target, credentials, authorized recipients and D02 evidence required for live acceptance.
+
+- P2 formatting import: reuse pinned Prettier output from isolated runner commit 8b78b70, retain newer CI specialist and omit temporary write workflow; no dependency, migration or policy changes. Thumbnail rendering is mounted only while visible, with readiness scoped to document/page and cleanup on unmount. Existing field map is retained if rendering fails.

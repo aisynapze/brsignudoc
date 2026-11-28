@@ -147,15 +147,13 @@ function createMockDetailDb(input: {
         )
       ) {
         return queryResult(
-          input.signers
-            .filter((signer) => signer.role !== "cc")
-            .map((signer) => ({
-              id: signer.id,
-              role: signer.role,
-              phone: null,
-              optedInAt: null,
-              source: null,
-            })),
+          input.signers.map((signer) => ({
+            id: signer.id,
+            role: signer.role,
+            phone: null,
+            optedInAt: null,
+            source: null,
+          })),
         );
       }
       if (sql.includes("FROM audit_events")) {

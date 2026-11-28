@@ -68,7 +68,21 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await expect(
     page.getByRole("img", { name: "Página PDF renderizada 1" }),
   ).toBeVisible();
+  const navigator = page.getByRole("navigation", {
+    name: "Páginas do documento",
+  });
+  await expect(
+    navigator.locator('[data-pdf-thumbnail="ready"]').first(),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Ir à página 2" }).click();
+  await expect(
+    navigator.getByRole("button", { name: "Ir à página 2" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
+    navigator
+      .getByRole("button", { name: "Ir à página 2" })
+      .locator('[data-pdf-thumbnail="ready"]'),
+  ).toBeVisible();
   await expect(page.locator("[data-pdf-render-state=ready]")).toBeVisible();
   await page.getByRole("button", { name: "Assinatura", exact: true }).click();
   const target = page.getByLabel("Inserir Assinatura na página 2");

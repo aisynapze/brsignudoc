@@ -42,41 +42,65 @@ function PageThumbnail({
   page: PageSize;
   active: boolean;
 }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapperRef = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
-  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry?.isIntersecting ?? false);
+    });
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  }, []);
+
+  // The wrapper stays mounted while the backing canvas is allocated only
+  // for a visible page. Leaving the viewport discards the render state.
+  const shouldRender =
+    visible || (typeof IntersectionObserver === "undefined" && active);
+
+  return (
+    <span aria-hidden="true" className="absolute inset-0" ref={wrapperRef}>
+      {document && shouldRender ? (
+        <RenderedThumbnail document={document} pageNumber={page.pageNumber} />
+      ) : (
+        <span data-pdf-thumbnail="pending" />
+      )}
+    </span>
+  );
+}
+
+function RenderedThumbnail({
+  document,
+  pageNumber,
+}: {
+  document: PdfDocument;
+  pageNumber: number;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [rendered, setRendered] = useState<{
+    document: PdfDocument;
+    pageNumber: number;
+  } | null>(null);
+  const ready =
+    rendered?.document === document && rendered.pageNumber === pageNumber;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setVisible(active);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      setVisible(entry?.isIntersecting ?? false);
-    });
-    observer.observe(canvas);
-    return () => observer.disconnect();
-  }, [active]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    setReady(false);
-    if (!canvas || !document || !visible) return;
     let cancelled = false;
     let pdfPage: PdfPage | null = null;
     let task: RenderTask | null = null;
 
     async function render() {
       try {
-        pdfPage = await document!.getPage(page.pageNumber);
+        pdfPage = await document.getPage(pageNumber);
         if (cancelled) {
           pdfPage.cleanup();
           return;
         }
         const base = pdfPage.getViewport({ scale: 1 });
-        // Bounded 2x thumbnail; do not allocate full-resolution PDF canvases.
         const scale = Math.min(128 / base.width, 168 / base.height);
         const viewport = pdfPage.getViewport({ scale });
         const target = canvasRef.current;
@@ -91,7 +115,7 @@ function PageThumbnail({
           viewport,
         });
         await task.promise;
-        if (!cancelled) setReady(true);
+        if (!cancelled) setRendered({ document, pageNumber });
       } catch {
         // The existing field map and page selection remain usable on failure.
       }
@@ -108,11 +132,10 @@ function PageThumbnail({
       } else {
         pdfPage?.cleanup();
       }
-      // Release backing pixels after leaving the visible scroll window.
       canvas.width = 1;
       canvas.height = 1;
     };
-  }, [document, page.pageNumber, visible]);
+  }, [document, pageNumber]);
 
   return (
     <canvas
