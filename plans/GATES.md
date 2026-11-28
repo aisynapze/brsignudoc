@@ -136,3 +136,11 @@ Baseline SHA: `0fb28ec5781f7c2cd7891f0a8d203c2ebf5df21f`. Authority: `plans/001-
   EVIDENCE: pending
 - [ ] R04: Independent review confirms exact SHA green CI, both remote and A1 real validation gates, actual Meta delivered/read gates, applicable external legal gates, evidence, approved decisions, source scope and no unapproved extra complexity; operational docs and release limits recorded.
   EVIDENCE: pending
+
+## P2 — Disposable installation evidence (not production release approval)
+
+- [x] P2 local recovery rehearsal: CI #34 at d5ee9c8d4e5e17d8d6473d04c719aab44ea744d1, 19/19 tests passed, including independent source/target PostgreSQL, real filesystem archive, exact hashes, privacy exclusions, revoked sessions, denied owner mismatch and same-size corruption rejection.
+- [x] P2 static regression repairs: CI #37 at ef969bcac9901920047d2372afc5b29a96173069, format/typecheck/lint green. CI #38 candidate 7bcc8876e7904fc53f5a98967378ff63ffb1b66e differs only in .github/workflows/ci.yml.
+- [x] Historical full unit and P0 PostgreSQL regression: formatting specialist #2 at runner-formatted tree 8b78b70, 772/772 unit tests; CI #35 at 9a36fca, 56/56 P0 database tests. These do not substitute for full exact-HEAD release regression.
+- [ ] P2 production browser specialist CI #38 (46160161135): actual P0/P1/P2 transactions and security boundaries on the Bun production build. Record completed results before promotion.
+- [ ] P2 live deployment acceptance: authorized public HTTPS endpoint and external device, actual invitation/completion email receipt, actual persistent volume restart, reviewed production backup recovery, D02 approval. No live provider/production credentials or authorized deployment target supplied. Default readiness CLI exits 2 while full Brazilian release remains blocked, even if basic configuration is configured; interpret configurationReadiness separately. Never mark R02/R03/R04 or external gates passed from partial synthetic evidence.

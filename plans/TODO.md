@@ -209,3 +209,6 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - [ ] P2.07 Final exact-HEAD release regression and independent review.
 
 - Historical closure evidence for P0/P1 functional substeps: CI #31 at 12ff8db, P0/P1 browser and database green, screenshots captured (CI #29 visually inspected; #31 corrected initial dashboard wait). P0.06 refers to the merged cec70e5 baseline, not the latest candidate. P1.01 remains open. P2 exact candidate revalidation pending; do not treat historical checks as new-head evidence.
+
+- [x] P2 disposable independent database/filesystem backup and restore (CI #34, 19/19), including negative hash, privacy and access cases. Production backup rehearsal remains open under P2.05.
+- [x] P2 static CI recovery (#37: format/typecheck/lint green); browser-only exact-application-tree candidate #38 underway. P2.07 and live gates remain open.
