@@ -4,7 +4,8 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { PDFDocument } from "pdf-lib";
 import pg from "pg";
-import { e2eDatabaseUrl,e2eDataDir,e2eSetupToken } from "../playwright.config";
+import { e2eDatabaseUrl,e2eDataDir } from "../playwright.config";
+import { fixtureAdminEmail,signInAsFixtureAdmin } from "./support/fixture-admin";
 import { issueOpaqueToken } from "../src/lib/services/opaque-tokens";
 import { RELEASE_MIGRATIONS } from "../src/lib/release-migrations";
 import { buildEnvelopeOriginalPdfKey } from "../src/lib/services/storage-keys";
@@ -18,7 +19,7 @@ function fixture<T>(input:object):T {
 }
 
 test("owner observes authenticated WhatsApp receipts independently of signing, nonowner never receives history",async({page,browser,baseURL})=>{
-  const email="whatsapp-owner@example.test",password="correct horse battery staple 42";
+  const email=fixtureAdminEmail;
   const db=new pg.Pool({connectionString:e2eDatabaseUrl});
   const account={wabaId:"123456789",phoneNumberId:"987654321"};
   const secret="synthetic-whatsapp-browser-secret";
@@ -27,19 +28,7 @@ test("owner observes authenticated WhatsApp receipts independently of signing, n
   const envelopeId=randomUUID(),signerId=randomUUID(),otherOwnerId=randomUUID();
   const title="Documento WhatsApp fixture";
   try{
-    // Real setup and sign-in API, not an injected auth cookie.
-    const setup=await page.request.post("/api/setup",{headers:{origin:baseURL!},data:{
-      organizationName:"WhatsApp fixture",supportAddress:"support@example.test",fullName:"Fixture Owner",
-      email,password,setupToken:e2eSetupToken,
-    }});
-    expect(setup.status()).toBe(201);
-    await page.goto("/login");
-    if(new URL(page.url()).pathname==="/login"){
-      await page.getByLabel("E-mail").fill(email);
-      await page.getByLabel("Senha").fill(password);
-      await page.getByRole("button",{name:"Entrar"}).click();
-      await expect(page).toHaveURL(/\/dashboard$/);
-    }
+    await signInAsFixtureAdmin(page,baseURL!);
     await page.goto("/settings#installation-readiness");
     const readiness=page.getByRole("region",{name:"Prontidão da instalação"});
     await expect(readiness).toBeVisible();
@@ -114,5 +103,8 @@ test("owner observes authenticated WhatsApp receipts independently of signing, n
     await db.query('update public."user" set role=\'user\' where id=$1',[userId]);
     await page.goto("/settings");
     await expect(page.getByRole("region",{name:"Prontidão da instalação"})).toHaveCount(0);
-  }finally{await db.end();}
+  }finally{
+    await db.query('update public."user" set role=\'admin\' where email=$1',[email]);
+    await db.end();
+  }
 });
