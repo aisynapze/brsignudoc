@@ -24,7 +24,7 @@ test("invalid destinations and geometry cannot create PDF actions",()=>{
 
 test("PDF save/load preserves safe URI annotations and page isolation",async()=>{
   const pdf=await lib.PDFDocument.create();
-  const first=pdf.addPage([600,800]);const second=pdf.addPage([600,800]);
+  const first=pdf.addPage([600,800]);pdf.addPage([600,800]);
   const regions=collectPdfLinkRegions([item,{...item,href:"https://example.test/a(b)?q=1&v=2",y:50}],bounds);
   appendPdfLinks(lib,pdf,first,regions);
   const reopened=await lib.PDFDocument.load(await pdf.save());

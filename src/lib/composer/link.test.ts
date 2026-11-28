@@ -13,3 +13,9 @@ test("unsafe, ambiguous, credential-bearing and header-bearing URLs are rejected
     assert.equal(composerLink(value), null, value);
   }
 });
+
+
+test("encoded control characters and excessive URI lengths are refused",()=>{
+  assert.equal(composerLink("mailto:a@example.test%0d%0aBcc:b@example.test"),null);
+  assert.equal(composerLink("https://example.test/"+ "a".repeat(2048)),null);
+});

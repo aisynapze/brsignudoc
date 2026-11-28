@@ -519,6 +519,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
     // Capture the selected file and thumbnail together. Controls remain locked
     // until creation succeeds or fails.
     const thumbnailForDraft = thumbnailRef.current;
+    let committed = false;
 
     try {
       try {
@@ -537,7 +538,13 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
             uploadPrefix: directUploadPrefix,
           })
         : await createDraftFromForm(draftInput);
+      committed = response.ok;
       const payload = await parseResponse<CreateEnvelopeResponse>(response);
+      if (committed && (!payload.data || payload.error)) {
+        setErrorMessage("O rascunho pode ter sido criado. Confira seus documentos antes de tentar novamente.");
+        setCreatedPath("/dashboard");
+        return;
+      }
 
       if (!payload.data || payload.error) {
         const failure = classifyEnvelopeCreateFailure({
@@ -561,6 +568,14 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
         return;
       }
 
+      const redirectPath = resolveCreatedDraftPath(payload.data, templateMode, contactRecipientId);
+      if (!redirectPath) {
+        // A 2xx response may already have committed a draft. Never blindly
+        // submit again when the response cannot be used for navigation.
+        setErrorMessage("O rascunho pode ter sido criado. Confira seus documentos antes de tentar novamente.");
+        setCreatedPath("/dashboard");
+        return;
+      }
       // Local caching is an optimization, not a prerequisite for a committed draft.
       void cacheDraftPdfBlob(payload.data.envelopeId, summary.file).catch(() => undefined);
 
@@ -573,19 +588,16 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
           : false,
       );
 
-      const redirectPath = resolveCreatedDraftPath(payload.data, templateMode, contactRecipientId);
-      if (!redirectPath) {
-        // A 2xx response may already have committed a draft. Never blindly
-        // submit again when the response cannot be used for navigation.
-        setErrorMessage("O rascunho pode ter sido criado. Confira seus documentos antes de tentar novamente.");
-        setCreatedPath("/dashboard");
-        return;
-      }
       setCreatedPath(redirectPath);
       // Cross the app/canvas layout boundary with an actual navigation.
       // The server reads the newly committed draft; no stale router payload.
       window.location.assign(redirectPath);
     } catch {
+      if (committed) {
+        setErrorMessage("O rascunho foi processado. Use o link para conferir seus documentos.");
+        setCreatedPath(current => current ?? "/dashboard");
+        return;
+      }
       setErrorMessage("Algo deu errado. Tente novamente.");
       creatingRef.current = false;
       setIsCreatingDraft(false);

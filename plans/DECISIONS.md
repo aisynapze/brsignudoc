@@ -67,3 +67,8 @@ Claim one send per signer and issued opaque link using a domain-separated digest
 - M4 lifecycle: require explicit positive email recipient acceptance, not merely a resolved transport call. Use an injected mailer only through server-side service options. Owner browser acceptance uses existing actual app and a disposable DB; no production fixture route and no live provider calls.
 
 - M5 diagnostics: read-only admin section/CLI; no public endpoint, no secret projection, no external network probes. Configuration status is distinct from service acceptance. Explicit release blocker remains until external approvals; do not add activation env flags or speculative credentials. Migration verification uses isolated e2e databases and existing migration runner, not destructive production down-migrations.
+
+
+### Browser recovery and composer output
+
+For confirmed draft creation, validate the exact envelope-specific navigation path and use a full document navigation across layout boundaries. A malformed success response must not unlock a second submission; expose the dashboard recovery link. Explicit WhatsApp history refresh rereads the authenticated owner page, not a new public API or provider call. Composer links use one URL allowlist and PDF URI annotations derived only from visible, paginated text/image geometry; no JavaScript, launch or embedded action. Annotation retention in the final signed artifact requires separate acceptance.

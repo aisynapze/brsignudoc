@@ -406,3 +406,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - No external feature activated; current source changes require focused browser acceptance.
 
 - Composer now carries approved hyperlinks through measured text/image geometry and pagination into actual PDF URI annotations. Same URL allowlist for import/editor/export, reject credentials and control-bearing mail links, clip annotation geometry and bound page complexity. Added PDF save/reopen and actual composer browser tests. No claim of browser or final-PDF preservation until execution.
+
+- Final follow-up: confirmed 2xx draft responses with malformed payloads retain the submission lock and provide an explicit recovery link; validate navigation before caching or thumbnail upload. Record full-navigation and URI-only output decisions. No gate promoted.
