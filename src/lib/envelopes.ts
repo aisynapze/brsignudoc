@@ -378,6 +378,7 @@ export type DashboardEnvelopeListItem = {
   createdAtLabel: string;
   /** Out for signature and past its deadline. */
   expired?: boolean;
+  delivery?: "email" | "embedded";
   id: string;
   searchableEmails: readonly string[];
   /** Who sent it, in a team's list or in an administrator's of all. */
@@ -2208,6 +2209,7 @@ async function listEnvelopes(
       createdAt: envelope.createdAt,
       createdAtLabel: formatBrUtcDate(envelope.createdAt),
       expired: isEnvelopeExpired(envelope, Math.floor(Date.now() / 1000)),
+      delivery: envelope.delivery ?? "email",
       id: envelope.id,
       // The search on the server matches copy recipients too.
       searchableEmails: [

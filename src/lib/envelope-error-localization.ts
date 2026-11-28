@@ -1,5 +1,9 @@
 /** Translate the UI without changing legacy API error bodies. */
 const messages:Record<string,string>={
+  "This envelope is signed in another app, which says who signs. Void it and send a new one to change a signer.":"Este envelope é assinado em outro aplicativo. Cancele e envie um novo envelope para alterar um signatário.",
+  "This envelope was sent in Part 11 mode. The signer\u0027s identity is bound to their account and cannot be corrected.":"Este envelope foi enviado no modo Part 11. A identidade está vinculada à conta e não pode ser corrigida.",
+  "The source document for this envelope could not be found.":"Não foi possível localizar o documento original do envelope.",
+  "This document has no thumbnail yet.":"A miniatura deste documento ainda não está disponível.",
   "Envelopes incorporados não enviam lembretes automáticos.":"Envelopes incorporados não enviam lembretes automáticos.",
   "Envelopes incorporados não enviam lembretes automáticos. Omita reminderIntervalDays ou use null.":"Envelopes incorporados não enviam lembretes automáticos.",
   "Envelope not found.":"Envelope não encontrado.",

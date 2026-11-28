@@ -1,5 +1,7 @@
 "use client";
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 import { useState, type ChangeEvent, type FormEvent } from "react";
 
 import { useBranding } from "@/components/layout/branding-provider";
@@ -285,13 +287,13 @@ export function SettingsShell({
           setProfileErrors({
             email:
               typeof fieldErrors.email === "string"
-                ? fieldErrors.email
+                ? settingsErrorMessage(fieldErrors.email)
                 : isDuplicateEmailMessage(errorMessage)
                   ? "Este e-mail já está cadastrado"
                   : undefined,
             fullName:
               typeof fieldErrors.fullName === "string"
-                ? fieldErrors.fullName
+                ? settingsErrorMessage(fieldErrors.fullName)
                 : undefined,
           });
           setFeedback({
@@ -299,7 +301,7 @@ export function SettingsShell({
               typeof fieldErrors.email === "string" ||
               typeof fieldErrors.fullName === "string"
                 ? "Corrija os campos destacados."
-                : errorMessage,
+                : settingsErrorMessage(errorMessage),
             tone: "error",
           });
           return;
@@ -345,7 +347,7 @@ export function SettingsShell({
               isDuplicateEmailMessage(errorMessage) ||
               isNoOpEmailChangeMessage(errorMessage)
                 ? "Corrija os campos destacados."
-                : errorMessage,
+                : settingsErrorMessage(errorMessage),
             tone: "error",
           });
           return;
@@ -426,7 +428,7 @@ export function SettingsShell({
           message:
             invalidCurrentPassword || newPasswordError
               ? "Corrija os campos destacados."
-              : errorMessage,
+              : settingsErrorMessage(errorMessage),
           tone: "error",
         });
         return;
@@ -489,7 +491,7 @@ export function SettingsShell({
 
       if (!response.ok) {
         setFeedback({
-          message: extractApiErrorMessage(payload),
+          message: settingsErrorMessage(extractApiErrorMessage(payload)),
           tone: "error",
         });
         return;
@@ -550,7 +552,7 @@ export function SettingsShell({
 
       if (!response.ok) {
         setFeedback({
-          message: extractApiErrorMessage(payload),
+          message: settingsErrorMessage(extractApiErrorMessage(payload)),
           tone: "error",
         });
         return;

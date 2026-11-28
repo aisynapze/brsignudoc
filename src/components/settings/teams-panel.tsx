@@ -195,7 +195,7 @@ export function TeamsPanel() {
           </span>
           <input
             className="field-input"
-            disabled={pending || loading || listError}
+            disabled={!hydrated || pending || loading || listError}
             maxLength={80}
             onChange={(event) => setNewName(event.target.value)}
             placeholder="Comercial"
@@ -204,7 +204,7 @@ export function TeamsPanel() {
           />
         </label>
         <ShellButton
-          disabled={pending || loading || listError || newName.trim().length === 0}
+          disabled={!hydrated || pending || loading || listError || newName.trim().length === 0}
           type="submit"
         >
           Adicionar equipe
@@ -236,7 +236,7 @@ export function TeamsPanel() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     className="btn-quiet"
-                    disabled={pending || listError}
+                    disabled={!hydrated || pending || listError}
                     aria-label={`Renomear equipe ${team.name}`}
                     onClick={() => {setRename(team.name);setAction({kind:"rename",team});}}
                     type="button"
@@ -245,7 +245,7 @@ export function TeamsPanel() {
                   </button>
                   <button
                     className="btn-quiet btn-quiet-danger"
-                    disabled={pending || listError}
+                    disabled={!hydrated || pending || listError}
                     aria-label={`Excluir equipe ${team.name}`}
                     onClick={() => setAction({kind:"delete",team})}
                     type="button"
@@ -274,7 +274,7 @@ export function TeamsPanel() {
                       <button
                         aria-label={`Remover ${member.email} de ${team.name}`}
                         className="btn-quiet btn-quiet-danger shrink-0"
-                        disabled={pending || listError}
+                        disabled={!hydrated || pending || listError}
                         onClick={() => setAction({kind:"remove",team,member})}
                         type="button"
                       >
@@ -297,7 +297,7 @@ export function TeamsPanel() {
                   aria-describedby={memberErrors[team.id] ? `team-member-error-${team.id}` : undefined}
                   required
                   className="field-input sm:max-w-xs"
-                  disabled={pending || listError}
+                  disabled={!hydrated || pending || listError}
                   onChange={(event) => {
                     setMemberEmails((current) => ({...current,[team.id]:event.target.value}));
                     setMemberErrors(current => ({...current,[team.id]:""}));
@@ -309,7 +309,7 @@ export function TeamsPanel() {
                 <button
                   className="btn-quiet"
                   disabled={
-                    pending || listError || (memberEmails[team.id] ?? "").trim() === ""
+                    !hydrated || pending || listError || (memberEmails[team.id] ?? "").trim() === ""
                   }
                   type="submit"
                 >
@@ -324,7 +324,7 @@ export function TeamsPanel() {
       {action?<SettingsActionDialog title={action.kind==="rename"?"Renomear equipe":action.kind==="delete"?"Excluir equipe":"Remover membro"}
         description={action.kind==="rename"?`Altere o nome de ${action.team.name}. Os membros e as permissões serão mantidos.`:action.kind==="delete"?`Excluir ${action.team.name}? Os membros mantêm seus envelopes, mas deixam de ver os envelopes uns dos outros por meio desta equipe.`:`Remover ${action.member.email} de ${action.team.name}? O acesso concedido por esta equipe será removido.`}
         danger={action.kind!=="rename"} confirmLabel={action.kind==="rename"?"Salvar nome":action.kind==="delete"?"Excluir equipe":"Remover membro"}
-        disabled={action.kind==="rename"&&(!rename.trim()||rename.trim()===action.team.name)} onClose={closeAction} onConfirm={confirmAction}>
+        disabled={listError || (action.kind==="rename"&&(!rename.trim()||rename.trim()===action.team.name))} onClose={closeAction} onConfirm={confirmAction}>
         {action.kind==="rename"?<label className="grid gap-1.5 text-sm font-medium">Novo nome da equipe<input className="field-input" autoComplete="off" maxLength={80} value={rename} onChange={event=>setRename(event.target.value)}/></label>:null}
       </SettingsActionDialog>:null}
     </div>

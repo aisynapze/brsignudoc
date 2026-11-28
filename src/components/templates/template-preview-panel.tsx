@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatBrCount } from "@/lib/locale";
 import { ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PdfPageCanvas, type PdfPageRenderState } from "@/components/envelopes/pdf-page-canvas";
@@ -38,7 +39,7 @@ export function TemplatePreviewPanel({preview,roles,documentUrl}:{preview:Templa
         {roles.map(role=><option key={role.id} value={role.id}>{role.name}</option>)}
       </select>
     </label>
-    <div className="flex flex-wrap items-center justify-between gap-2"><label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" checked={requiredOnly} disabled={!showFields} onChange={event=>{setRequiredOnly(event.target.checked);setSelectedField(null);}}/>Somente campos obrigatórios</label><span role="status" className="text-xs text-(--secondary)">{currentGroup.fields.length} campo(s) nesta página · {currentGroup.requiredCount} obrigatório(s)</span></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" checked={requiredOnly} disabled={!showFields} onChange={event=>{setRequiredOnly(event.target.checked);setSelectedField(null);}}/>Somente campos obrigatórios</label><span role="status" className="text-xs text-(--secondary)">{formatBrCount(currentGroup.fields.length,"campo","campos")} nesta página · {formatBrCount(currentGroup.requiredCount,"obrigatório","obrigatórios")}</span></div>
     <div className="grid min-w-0 gap-3 xl:grid-cols-[90px_minmax(0,1fr)]">
       <PdfPageNavigator activePage={active} disabled={false} documentUrl={documentUrl} fields={visible} pages={preview.pages} onSelect={onPage}/>
       <div className="min-w-0 rounded-xl bg-(--surface) p-2 sm:p-4">
@@ -54,7 +55,7 @@ export function TemplatePreviewPanel({preview,roles,documentUrl}:{preview:Templa
         </div>
       </div>
     </div>
-    {showFields?<details className="well p-3"><summary className="cursor-pointer text-sm font-semibold">Índice de campos</summary><div className="mt-3 space-y-3">{groups.filter(group=>group.fields.length).map(group=><section key={group.pageNumber} aria-label={`Campos da página ${group.pageNumber}`}><p className="mb-1 text-xs font-medium text-(--secondary)">Página {group.pageNumber} · {group.fields.length} campo(s)</p><ul className="grid gap-1">{group.fields.map(field=><li key={field.id}><button type="button" aria-pressed={selectedField===field.id} className={`btn-quiet w-full justify-start text-left ${selectedField===field.id?"bg-(--accent-soft)":""}`} onClick={()=>{onPage(field.page);setSelectedField(field.id);}}>{roles.find(role=>role.id===field.signerId)?.name} · {labels[field.type]} · {field.required?"Obrigatório":"Opcional"}</button></li>)}</ul></section>)}{!visible.length?<p className="text-sm text-(--secondary)">Nenhum campo corresponde aos filtros.</p>:null}</div></details>:null}
+    {showFields?<details className="well p-3"><summary className="cursor-pointer text-sm font-semibold">Índice de campos</summary><div className="mt-3 space-y-3">{groups.filter(group=>group.fields.length).map(group=><section key={group.pageNumber} aria-label={`Campos da página ${group.pageNumber}`}><p className="mb-1 text-xs font-medium text-(--secondary)">Página {group.pageNumber} · {formatBrCount(group.fields.length,"campo","campos")}</p><ul className="grid gap-1">{group.fields.map(field=><li key={field.id}><button type="button" aria-pressed={selectedField===field.id} className={`btn-quiet w-full justify-start text-left ${selectedField===field.id?"bg-(--accent-soft)":""}`} onClick={()=>{onPage(field.page);setSelectedField(field.id);}}>{roles.find(role=>role.id===field.signerId)?.name} · {labels[field.type]} · {field.required?"Obrigatório":"Opcional"}</button></li>)}</ul></section>)}{!visible.length?<p className="text-sm text-(--secondary)">Nenhum campo corresponde aos filtros.</p>:null}</div></details>:null}
     <ul aria-label="Legenda de funções" className="flex flex-wrap gap-2">
       {roles.map((role,index)=><li key={role.id} className="flex items-center gap-2 rounded-lg border border-(--border) px-3 py-2 text-xs"><span aria-hidden="true" className="size-3 rounded-full" style={{background:getSignerPalette(index).color}}/>{role.name}</li>)}
     </ul>

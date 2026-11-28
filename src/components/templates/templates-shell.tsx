@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef,useState } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { SearchInput } from "@/components/ui/search-input";
 import { formatBrCount } from "@/lib/locale";
 
@@ -32,6 +33,7 @@ export function TemplatesShell({
   templates = [],
 }: TemplatesShellProps) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [search, setSearch] = useState("");
   const [sort,setSort]=useState<"recent"|"name">("recent");
   const [deleted,setDeleted]=useState<string[]>([]);
@@ -46,9 +48,10 @@ export function TemplatesShell({
   );
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [unknownDelete,setUnknownDelete] = useState(false);
 
   async function handleConfirmDelete() {
-    if (!pendingDelete || deleting.current) {
+    if (!hydrated || unknownDelete || !pendingDelete || deleting.current) {
       return;
     }
 
@@ -63,11 +66,10 @@ export function TemplatesShell({
 
       // Already gone is as good as deleted.
       if (!response.ok && response.status !== 404) {
-        const payload = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-
-        setDeleteError(payload?.error ?? "Não foi possível excluir o modelo.");
+        if(response.status >= 500) {
+          setUnknownDelete(true);
+          setDeleteError("Exclusão sem confirmação. Atualize a lista antes de tentar novamente.");
+        } else setDeleteError("Não foi possível excluir o modelo.");
         return;
       }
 
@@ -76,7 +78,8 @@ export function TemplatesShell({
       setPendingDelete(null);
       router.refresh();
     } catch {
-      setDeleteError("Não foi possível excluir o modelo.");
+      setUnknownDelete(true);
+      setDeleteError("Exclusão sem confirmação. Atualize a lista antes de tentar novamente.");
     } finally {
       deleting.current=false;
       setIsDeleting(false);
@@ -100,6 +103,7 @@ export function TemplatesShell({
   return (
     <div className="space-y-5">
       <PageHeader description={pageDescription} title="Modelos" action={<ShellButton href="/templates/new">Novo modelo</ShellButton>} />
+      {unknownDelete?<div className="notice notice-danger" role="alert">Exclusão sem confirmação. <ShellButton variant="secondary" onClick={()=>window.location.reload()}>Atualizar lista</ShellButton></div>:null}
       {notice?<p role="status" className="notice notice-success">{notice}</p>:null}
       {available.length?<div className="flex flex-wrap items-end gap-3"><label className="grid min-w-0 flex-1 gap-1.5 text-sm font-medium">Pesquisar modelos<SearchInput aria-label="Pesquisar modelos" value={search} onValueChange={setSearch} placeholder="Nome do modelo ou função"/></label><label className="grid gap-1.5 text-sm font-medium">Ordenar<select className="field-input" value={sort} onChange={event=>setSort(event.target.value==="name"?"name":"recent")}><option value="recent">Mais recentes</option><option value="name">Nome (A–Z)</option></select></label><p role="status" className="pb-2 text-xs text-(--secondary)">{formatBrCount(filtered.length,"modelo","modelos")}</p></div>:null}
 
@@ -164,6 +168,7 @@ export function TemplatesShell({
                   <button
                     aria-label={`Excluir o modelo ${template.name}`}
                     className="btn-quiet btn-quiet-danger min-h-11 px-4"
+                    disabled={!hydrated || unknownDelete || isDeleting}
                     onClick={() => {
                       setDeleteError(null);
                       setPendingDelete(template);
@@ -230,6 +235,7 @@ export function TemplatesShell({
                   Cancelar
                 </ShellButton>
                 <ShellButton
+                  disabled={unknownDelete || !hydrated}
                   loading={isDeleting}
                   onClick={handleConfirmDelete}
                   variant="danger"

@@ -2,6 +2,7 @@ export type BulkRow = {
   id: string;
   status: "draft" | "sent" | "completed" | "declined" | "voided";
   expired?: boolean;
+  delivery?: "email" | "embedded";
 };
 export type BulkAction = "download" | "remind" | "delete";
 export function eligibleBulkRows<T extends BulkRow>(
@@ -10,7 +11,7 @@ export function eligibleBulkRows<T extends BulkRow>(
   const ids = new Set(selected);
   return rows.filter(row => ids.has(row.id) && (
     action === "download" ? row.status === "completed" :
-    ownerView && (action === "delete" ? row.status === "draft" : row.status === "sent" && !row.expired)
+    ownerView && (action === "delete" ? row.status === "draft" : row.status === "sent" && !row.expired && row.delivery !== "embedded")
   ));
 }
 export type BulkOutcome = { id: string; state: "ok" | "refused" | "failed" | "unknown" };

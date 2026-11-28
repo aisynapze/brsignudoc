@@ -235,7 +235,7 @@ export function EmbeddingPanel() {
           ))}
         </ul>
       )}
-      {removing?<SettingsActionDialog title="Revogar autorização do site" description={`O site ${removing} deixará de ser autorizado a incorporar a página de assinatura.`} danger confirmLabel="Revogar autorização" onClose={()=>setRemoving(null)} onConfirm={()=>change("DELETE",removing)}/>:null}
+      {removing?<SettingsActionDialog title="Revogar autorização do site" description={`O site ${removing} deixará de ser autorizado a incorporar a página de assinatura.`} danger disabled={Boolean(listError)||refreshing} confirmLabel="Revogar autorização" onClose={()=>setRemoving(null)} onConfirm={()=>change("DELETE",removing)}/>:null}
     </div>
   );
 }

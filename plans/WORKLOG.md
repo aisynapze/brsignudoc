@@ -490,3 +490,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 
 - P0 CI #26: Bun 1.4.5 install, lock generation and migrations passed; production build failed with login hydration/request locks scoped to wrapper and optional A1 routing order. Database 55/56 passed; one stale English provider presentation expectation. Move hooks to their actual consumer; reject absent/duplicate A1 routing order (no default order); retain legacy provider qualifier in assertions. No qualified runtime activation.
 - P1 settings and templates: block ambiguous team/site mutations pending fresh list, preserve form inputs and localized recovery; template rename requires exact returned identity/name and refresh after unconfirmed result. Runtime verification pending.
+
+- P1: propagate existing envelope delivery to dashboard projection and suppress embedded reminder actions; cover eligibility in unit fixture. Localize settings error fallback without exposing arbitrary exception text, use Brazilian count formatting in template preview, protect template deletion and settings dialog confirmation after ambiguous outcomes. No API protocol changes; browser evidence pending.
