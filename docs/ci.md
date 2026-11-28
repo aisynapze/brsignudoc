@@ -39,3 +39,7 @@ Select release only when integrated. The standalone build job is intentionally s
 ## Bun lock migration
 
 Until the generated `bun.lock` is reviewed and committed, `package-lock.json` is the migration input. The setup action generates the text lock only when absent, then installs frozen. The dedicated runtime job uploads the generated lock for review. Keep the npm lock for the existing dependency audit and SBOM jobs until those are migrated separately. No intentional dependency upgrade. Node's existing test runner remains intentional, not the production server runtime.
+
+## P0 acceptance
+
+The bun-runtime verification ref runs two independent jobs: the production build and actual MVP (with 13 required synthetic screenshots) and focused PR 279 database contracts. A browser failure no longer skips the independent database checks. Both must pass at the candidate SHA before MVP merge. Review and commit the generated Bun lock before final release-candidate verification.

@@ -483,3 +483,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## P0 MVP delivery — 2026-11-28
 
 - CI #25 stopped after send, before signing, on keyboard cancellation-dialog opening. Source inspection identified an unguarded pre-hydration control as a plausible cause (not proven). Reuse existing hydration hook and require enabled/focused trigger; exercise Enter, Space, Escape and cancel-button dismissal without sending a void request. Prevent duplicate cancellation while a request is pending; ambiguous network outcome requires refresh. Gate owner download controls on hydration. Screenshot failures now fail requested screenshot acceptance. No runtime result claimed yet.
+
+- P0 specialist now has independent PostgreSQL acceptance and Bun production-build/browser acceptance on the same verification ref, exact runtime version check and mandatory 13-screen artifact. Cancellation unknown outcome blocks retry after transport/5xx error without a confirmed refresh; use state for rendering and ref only for synchronous event lock. Preserve full release gates and avoid unrelated full-suite runs.

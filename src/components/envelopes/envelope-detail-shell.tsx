@@ -185,6 +185,7 @@ export function EnvelopeDetailShell({
   const [deleteReason, setDeleteReason] = useState("");
   const [isSendingReminder, setIsSendingReminder] = useState(false);
   const [isVoidingEnvelope, setIsVoidingEnvelope] = useState(false);
+  const [voidOutcomeUnknown, setVoidOutcomeUnknown] = useState(false);
   const [correctingSigner, setCorrectingSigner] =
     useState<EnvelopeDetailSigner | null>(null);
   const [voidReason, setVoidReason] = useState("");
@@ -573,9 +574,15 @@ export function EnvelopeDetailShell({
         return;
       }
 
+      if (response.status >= 500) {
+        setVoidOutcomeUnknown(true);
+        setActionError("Não foi possível confirmar o cancelamento. Recarregue a página para conferir a situação antes de tentar novamente.");
+        return;
+      }
       voidInFlight.current = false;
       setActionError(localizeEnvelopeError(payload?.error,"Não foi possível cancelar o envelope."));
     } catch {
+      setVoidOutcomeUnknown(true);
       setActionError("Não foi possível confirmar o cancelamento. Recarregue a página para conferir a situação antes de tentar novamente.");
       return;
     } finally {
@@ -689,7 +696,7 @@ export function EnvelopeDetailShell({
             {isOwnEnvelope && activeRecord.status === "sent" ? (
               <>
                 <ShellButton
-                  disabled={!hydrated}
+                  disabled={!hydrated || voidOutcomeUnknown}
                   onClick={() => {
                     setActionError(null);
                     setVoidReason("");
@@ -1245,7 +1252,7 @@ export function EnvelopeDetailShell({
             "Os signatários que receberam o envelope, inclusive os que já assinaram, serão notificados do cancelamento.",
             "Esta ação não pode ser desfeita.",
           ]}
-          confirmDisabled={!hydrated || voidInFlight.current || (record.part11 && voidReason.trim().length === 0)}
+          confirmDisabled={!hydrated || voidOutcomeUnknown || (record.part11 && voidReason.trim().length === 0)}
           errorMessage={actionError}
           onCancel={() => setActiveModal(null)}
           onConfirm={handleConfirmVoidEnvelope}

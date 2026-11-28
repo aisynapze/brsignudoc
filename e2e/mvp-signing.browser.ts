@@ -159,6 +159,7 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   for(const label of ["Baixar PDF assinado","Baixar certificado"]){
     const control=page.getByRole("button",{name:label,exact:true});
     await expect(control).toBeVisible();
+    await expect(control).toBeEnabled();
     const download=page.waitForEvent("download",{timeout:45000});
     await control.click();
     expect((await download).suggestedFilename()).toMatch(/\.pdf$/i);

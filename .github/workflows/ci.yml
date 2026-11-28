@@ -543,6 +543,8 @@ jobs:
         run: bun run db:migrate
         env:
           DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - name: Check application runtime version
+        run: bun -e 'if (process.versions.bun !== "1.4.5") process.exit(1); console.log("BR_BUN_RUNTIME_OK")'
       - name: Production build
         run: bun run build
         env:
@@ -552,7 +554,62 @@ jobs:
       - name: Install Chromium
         run: bun run playwright install chromium
       - name: Actual signing MVP on Bun production server
-        run: bun run playwright test --config=playwright.whatsapp.config.ts mvp-signing.browser.ts
+        run: bun run playwright test --config=playwright.whatsapp.config.ts mvp-signing.browser.ts br-localization.spec.ts
         env:
           E2E_REUSE_BUILD: "1"
+          E2E_MVP_SCREENSHOTS: "1"
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - name: Require complete synthetic screenshot set
+        run: |
+          count=$(find mvp-screenshots -maxdepth 1 -name '*.png' -type f | wc -l)
+          test "$count" -eq 13
+      - name: Upload actual synthetic MVP UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: brsignudoc-mvp-screenshots
+          path: mvp-screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 3
+
+  bun-p0-database:
+    name: P0 focused PR 279 PostgreSQL acceptance
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        github.ref_name == 'implement/brsignudoc-brazil-v1' &&
+        inputs.suite == 'bun-runtime') ||
+       (github.event_name == 'push' &&
+        github.ref_name == 'verify/brsignudoc-bun-runtime'))
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: signudoc
+          POSTGRES_PASSWORD: signudoc
+          POSTGRES_DB: signudoc_e2e
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U signudoc -d signudoc_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Setup project dependencies
+        uses: ./.github/actions/setup-local-node
+      - name: Require PDF tools
+        run: command -v pdfsig && command -v pdftotext
+      - name: Focused PR 279 PostgreSQL acceptance
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1
+          src/lib/api/route.dbtest.ts src/lib/embedding.dbtest.ts
+          src/lib/part11.dbtest.ts src/lib/provider-signing.dbtest.ts
+        env:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
