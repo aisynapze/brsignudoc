@@ -171,3 +171,12 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - [ ] PR #279 G1–G6 exact-head focused acceptance: PDF, API, keyboard tabs/dialog, embedded lifecycle, credentials/provider callbacks and privacy. Do not certify until executed.
 
 - [ ] Bun 1.4.5 runtime: migrate CI setup, review and commit generated Bun lock, verify migrations, production build and real MVP on Bun. Preserve existing Node test contracts and external release gates.
+
+## P0 MVP delivery
+
+- [ ] P0.01 Verify hydration-safe cancellation dialog with Enter/Space, Escape and focus restoration; no cancellation mutation on dismissal.
+- [ ] P0.02 Focused PR 279 PostgreSQL acceptance.
+- [ ] P0.03 Actual upload-to-signed-PDF on Bun production runtime.
+- [ ] P0.04 Bun production build and function traces; review and commit migrated lockfile.
+- [ ] P0.05 Complete 13-screen synthetic desktop/mobile capture.
+- [ ] P0.06 Merge verified candidate only after exact-head evidence; no production legal/provider approval implied.

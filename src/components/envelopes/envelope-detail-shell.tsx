@@ -14,7 +14,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { DocumentThumbnail } from "@/components/shared/document-thumbnail";
 import { ShellButton } from "@/components/shared/form-shell";
@@ -170,6 +171,8 @@ export function EnvelopeDetailShell({
   whatsappPermissions,
 }: EnvelopeDetailShellProps) {
   const isOwnEnvelope = ownerLabel === undefined;
+  const hydrated = useHydrated();
+  const voidInFlight = useRef(false);
   const [activeModal, setActiveModal] = useState<ModalState>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isChangingDeadline, setIsChangingDeadline] = useState(false);
@@ -541,6 +544,8 @@ export function EnvelopeDetailShell({
   }
 
   async function handleConfirmVoidEnvelope() {
+    if (!hydrated || voidInFlight.current) return;
+    voidInFlight.current = true;
     setActionError(null);
     setIsVoidingEnvelope(true);
 
@@ -568,7 +573,11 @@ export function EnvelopeDetailShell({
         return;
       }
 
+      voidInFlight.current = false;
       setActionError(localizeEnvelopeError(payload?.error,"Não foi possível cancelar o envelope."));
+    } catch {
+      setActionError("Não foi possível confirmar o cancelamento. Recarregue a página para conferir a situação antes de tentar novamente.");
+      return;
     } finally {
       setIsVoidingEnvelope(false);
     }
@@ -680,7 +689,12 @@ export function EnvelopeDetailShell({
             {isOwnEnvelope && activeRecord.status === "sent" ? (
               <>
                 <ShellButton
-                  onClick={() => setActiveModal("void-envelope")}
+                  disabled={!hydrated}
+                  onClick={() => {
+                    setActionError(null);
+                    setVoidReason("");
+                    setActiveModal("void-envelope");
+                  }}
                   variant="secondary"
                 >
                   Cancelar envelope
@@ -698,12 +712,13 @@ export function EnvelopeDetailShell({
             {activeRecord.status === "completed" ? (
               <>
                 <ShellButton
+                  disabled={!hydrated}
                   onClick={() => handleDownload("evidence")}
                   variant="secondary"
                 >
                   Baixar certificado
                 </ShellButton>
-                <ShellButton onClick={() => handleDownload("signed")}>
+                <ShellButton disabled={!hydrated} onClick={() => handleDownload("signed")}>
                   <DownloadIcon
                     aria-hidden="true"
                     className="size-[1.125rem]"
@@ -1230,7 +1245,7 @@ export function EnvelopeDetailShell({
             "Os signatários que receberam o envelope, inclusive os que já assinaram, serão notificados do cancelamento.",
             "Esta ação não pode ser desfeita.",
           ]}
-          confirmDisabled={record.part11 && voidReason.trim().length === 0}
+          confirmDisabled={!hydrated || voidInFlight.current || (record.part11 && voidReason.trim().length === 0)}
           errorMessage={actionError}
           onCancel={() => setActiveModal(null)}
           onConfirm={handleConfirmVoidEnvelope}

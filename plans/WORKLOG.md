@@ -479,3 +479,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 
 - Pin Bun 1.4.5, force Next dev/build/start to run with Bun, migrate local operational CLI scripts, preserve Next/CLI environment precedence and existing Node 24 test and npm audit/SBOM contracts. No signing, legal, or UI behavior change intended.
 - CI dependency setup, Bun lock review and exact-head execution pending; do not claim runtime certification until observed.
+
+## P0 MVP delivery — 2026-11-28
+
+- CI #25 stopped after send, before signing, on keyboard cancellation-dialog opening. Source inspection identified an unguarded pre-hydration control as a plausible cause (not proven). Reuse existing hydration hook and require enabled/focused trigger; exercise Enter, Space, Escape and cancel-button dismissal without sending a void request. Prevent duplicate cancellation while a request is pending; ambiguous network outcome requires refresh. Gate owner download controls on hydration. Screenshot failures now fail requested screenshot acceptance. No runtime result claimed yet.

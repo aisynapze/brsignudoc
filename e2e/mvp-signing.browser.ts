@@ -15,7 +15,7 @@ async function capture(page:Page,name:string){
     await mkdir(dir,{recursive:true});
     await page.screenshot({path:path.join(dir,name+".png"),animations:"disabled",timeout:30000});
     console.log("MVP_SCREENSHOT "+name);
-  }catch{console.warn("MVP_SCREENSHOT_FAILED "+name);}
+  }catch(error){throw new Error("MVP_SCREENSHOT_FAILED "+name,{cause:error});}
 }
 const navigation={waitUntil:"domcontentloaded" as const,timeout:90000};
 
@@ -85,11 +85,30 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   await capture(page,"07-sent-envelope");
   // Keyboard opening/closing must restore the actual trigger, not body.
   const cancelEnvelope=page.getByRole("button",{name:"Cancelar envelope",exact:true});
-  await cancelEnvelope.focus();await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(cancelEnvelope).toBeFocused();
+  await expect(cancelEnvelope).toBeEnabled();
+  const cancellationDialog = page.getByRole("dialog", { name: "Cancelar este envelope?" });
+  let cancellationRequests = 0;
+  const observeCancellation = (request: import("@playwright/test").Request) => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === `/api/envelopes/${id}/void`) cancellationRequests++;
+  };
+  page.on("request", observeCancellation);
+  try {
+    await cancelEnvelope.focus();
+    await expect(cancelEnvelope).toBeFocused();
+    await cancelEnvelope.press("Enter");
+    await expect(cancellationDialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(cancellationDialog).toHaveCount(0);
+    await expect(cancelEnvelope).toBeFocused();
+    await cancelEnvelope.press("Space");
+    await expect(cancellationDialog).toBeVisible();
+    await cancellationDialog.getByRole("button", { name: "Cancelar", exact: true }).click();
+    await expect(cancellationDialog).toHaveCount(0);
+    await expect(cancelEnvelope).toBeFocused();
+    expect(cancellationRequests).toBe(0);
+  } finally {
+    page.off("request", observeCancellation);
+  }
   console.log("MVP_STAGE sent");
   const mail=await waitForEmail({template:"signing_invitation",to:email});
   const context=await browser.newContext({viewport:{width:390,height:844}});
