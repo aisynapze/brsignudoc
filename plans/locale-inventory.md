@@ -476,3 +476,8 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/lib/services/icp-certificate-constraints.ts` | Portuguese generic certificate constraint rejection; technical preflight |
 
 | `src/lib/local-a1-test-boundary.ts` | Internal synthetic test boundary only |
+
+| `src/components/signing/local-a1-panel.tsx` | Portuguese recipient A1 states; browser review pending |
+| `src/lib/local-a1-http.ts` | Generic Portuguese request rejection |
+| `src/lib/services/local-a1-flow.ts` | Technical flow states |
+| `src/lib/services/local-a1-transport.ts` | Portuguese transport failures |

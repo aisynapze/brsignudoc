@@ -90,3 +90,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Focused A1 transaction regression covers first and final signer failures, replay, concurrency, prior identity drift, synthetic-only guard and audit integrity. Actual run at new head required.
 
 - M3 recipient local A1 bounded transport and two-phase controller implemented; integrate UI and exercise real browser fixture before production routes.
+
+- M3 recipient A1 panel and guarded signing payload integration implemented. Actual worker browser bundle and privacy validation pending; public capability always unavailable until approval.

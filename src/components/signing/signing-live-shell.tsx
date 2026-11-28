@@ -42,6 +42,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { SigningStateScreen } from "@/components/signing/signing-state-screen";
+import { LocalA1Panel } from "@/components/signing/local-a1-panel";
+import { localA1SubmissionSchema } from "@/lib/local-a1-session-contract";
 import {
   type SigningCurrentField,
   type SigningPayload,
@@ -527,6 +529,8 @@ export function SigningLiveShell({
   // Signed with a certificate in the signer's own name: Finish goes to the
   // signing provider, which signs, then sends the signer back.
   const providerSignature = record.providerSignature ?? null;
+  const icpSigning = record.icpSigning;
+  const localA1Ready = icpSigning?.status === "ready" && !embedOrigin && !part11 && record.signer.role !== "approver";
   // An approver reviews the document and approves or rejects it. They have
   // no fields, and Finish and Decline become Approve and Reject.
   const isApprover = record.signer.role === "approver";
@@ -846,7 +850,7 @@ export function SigningLiveShell({
   }
 
   async function handleFinishSigning() {
-    if (!canFinish || isSubmitting || !isReauthReady) {
+    if (!canFinish || isSubmitting || !isReauthReady || icpSigning) {
       return;
     }
 
@@ -1492,6 +1496,16 @@ export function SigningLiveShell({
               A aprovação será registrada na trilha de auditoria e no certificado.
               Você não insere uma assinatura no documento.
             </p>
+          ) : icpSigning ? (
+            localA1Ready && icpSigning.status === "ready" ? <LocalA1Panel
+              endpoints={icpSigning.endpoints} envelopeId={record.envelopeId}
+              submission={()=>localA1SubmissionSchema.parse(buildSigningSubmissionPayload(record,enteredValues))}
+              onLockChange={setIsSubmitting}
+              onCompleted={result=>{leavingOnPurposeRef.current=true;window.location.assign(result.redirectPath);}}
+              onReload={()=>{leavingOnPurposeRef.current=true;window.location.reload();}}
+            /> : <div className="notice notice-danger" role="alert">
+              A assinatura ICP-Brasil solicitada ainda não está disponível nesta instalação. Nenhum certificado ou senha será solicitado. Entre em contato com o remetente.
+            </div>
           ) : providerSignature ? (
             <div className="grid gap-3 text-sm leading-6 text-(--secondary)">
               <p>
@@ -1514,7 +1528,7 @@ export function SigningLiveShell({
               documento por meio da assinatura eletrônica.
             </p>
           )}
-          {part11 ? (
+          {part11 && !icpSigning ? (
             <div className="grid gap-4">
               <div className="well rounded-xl px-3.5 py-3">
                 <p className="text-xs font-semibold text-(--tertiary)">
@@ -1580,7 +1594,7 @@ export function SigningLiveShell({
             >
               Voltar
             </ShellButton>
-            <ShellButton
+            {!icpSigning ? <ShellButton
               disabled={!isReauthReady}
               loading={isSubmitting}
               onClick={handleFinishSigning}
@@ -1596,7 +1610,7 @@ export function SigningLiveShell({
                   : isSubmitting
                     ? "Finalizando..."
                     : "Finalizar assinatura"}
-            </ShellButton>
+            </ShellButton> : null}
           </div>
         </DialogFrame>
       ) : null}

@@ -2218,9 +2218,12 @@ export async function getSigningPayloadForToken(
                 .statement,
           }
         : null,
+    ...(context.envelope.signaturePolicy === "icp_brasil_pades_v1" ? {
+      icpSigning: { status: "unavailable", method: context.envelope.signatureProvider === "local_a1" ? "local_a1" : "remote_psc" },
+    } : {}),
     providerSignature:
-      context.envelope.signatureLevel === "advanced" ||
-      context.envelope.signatureLevel === "qualified"
+      context.envelope.signaturePolicy !== "icp_brasil_pades_v1" &&
+      (context.envelope.signatureLevel === "advanced" || context.envelope.signatureLevel === "qualified")
         ? {
             level: context.envelope.signatureLevel,
             providerName:

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { localA1EndpointsSchema } from "../local-a1-contract.ts";
 
 import { signatureMeanings } from "../types/domain.ts";
 import { envelopePageSchema } from "./envelope.ts";
@@ -102,6 +103,11 @@ export const signingPayloadSchema = z.object({
     })
     .nullable()
     .optional(),
+  /** Explicit ICP capability, never inferred from a legacy qualified level. */
+  icpSigning: z.discriminatedUnion("status", [
+    z.object({status:z.literal("unavailable"),method:z.enum(["local_a1","remote_psc"])}).strict(),
+    z.object({status:z.literal("ready"),method:z.literal("local_a1"),endpoints:localA1EndpointsSchema}).strict(),
+  ]).optional(),
   senderName: z.string().trim().min(1).max(320),
   signer: z.object({
     email: emailSchema,
