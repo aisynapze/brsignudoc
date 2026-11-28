@@ -8,6 +8,15 @@ export function bulkBodyFits(body:unknown):boolean {
 
 /** UI-only mapping; leave API and result CSV contracts unchanged. */
 const labels:Readonly<Record<string,string>>={
+  "This template can no longer be used. Delete it, then save the document as a template again.":"Este modelo não pode mais ser utilizado. Exclua-o e salve novamente o documento como modelo.",
+  "Add signers and place fields before sending this envelope.":"Adicione signatários e insira campos antes de enviar o envelope.",
+  "Add at least one signer. Approvers approve or reject, so someone else has to sign.":"Adicione pelo menos um signatário. Aprovadores aprovam ou recusam; outra pessoa precisa assinar.",
+  "Name one person for each signer in this template.":"Informe uma pessoa para cada função de assinatura do modelo.",
+  "Template not found.":"Modelo não encontrado.",
+  "Modelo não encontrado.":"Modelo não encontrado.",
+  "Documento do modelo não encontrado.":"Documento do modelo não encontrado.",
+  "Não foi possível carregar o documento do modelo.":"Não foi possível carregar o documento do modelo.",
+  "The template's document could not be deleted, so the template was kept. Try again in a moment.":"Não foi possível excluir o documento do modelo. O modelo foi mantido.",
   "Name is required.":"Informe o nome.",
   "Email is required.":"Informe o e-mail.",
   "Enter a valid email address.":"Informe um e-mail válido.",
@@ -30,6 +39,8 @@ export function bulkMessage(value:unknown):string{
     if(Object.hasOwn(labels,value))return labels[value]!;
     const duplicate=/^This row is the same as row ([1-9][0-9]{0,8})\.$/.exec(value);
     if(duplicate)return "Esta linha é igual à linha "+duplicate[1]+".";
+    if(/^Every signer must have at least one Signature field before sending\. .+ is missing one\.$/.test(value))return "Cada signatário precisa de pelo menos um campo de assinatura. Revise os campos do modelo.";
+    if(/^.+ is an approver, and approvers have no fields\. Remove their fields, or make them a signer\.$/.test(value))return "Aprovadores não preenchem campos. Remova esses campos ou altere a função para signatário.";
     if(value==="Confirme a versão atual dos usos permitidos.")return value;
   }
   return "Não foi possível concluir esta operação. Confira os dados e o resultado.";

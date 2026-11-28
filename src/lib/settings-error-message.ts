@@ -2,6 +2,7 @@
  * API's error contract or display arbitrary provider/exception text.
  * Unknown messages use a fixed Portuguese fallback. */
 const known: Readonly<Record<string,string>> = {
+  "You are the only administrator. Make someone else an administrator first, then close your account.":"Você é a única pessoa administradora. Conceda a função de administrador a outra pessoa antes de encerrar sua conta.",
   "Unauthorized.":"Sua sessão expirou. Entre novamente.",
   "Unable to update your profile.":"Não foi possível atualizar seu perfil.",
   "Enter your full name.":"Informe seu nome completo.",

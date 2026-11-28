@@ -4,34 +4,34 @@ Source path coverage reconciled through the signer localization batch. Historica
 
 | Source file | Review status |
 |---|---|
-| `src/app/(app)/activity/loading.tsx` | Pending source and line review |
-| `src/app/(app)/activity/page.tsx` | Pending source and line review |
-| `src/app/(app)/contacts/loading.tsx` | Pending source and line review |
-| `src/app/(app)/contacts/page.tsx` | Pending source and line review |
-| `src/app/(app)/dashboard/page.tsx` | Pending source and line review |
+| `src/app/(app)/activity/loading.tsx` | Reviewed — Portuguese loading state |
+| `src/app/(app)/activity/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/app/(app)/contacts/loading.tsx` | Reviewed — Portuguese loading state |
+| `src/app/(app)/contacts/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/app/(app)/dashboard/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(app)/envelopes/[id]/page.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
-| `src/app/(app)/envelopes/[id]/review/page.tsx` | Pending source and line review |
-| `src/app/(app)/envelopes/[id]/signers/page.tsx` | Pending source and line review |
-| `src/app/(app)/envelopes/new/page.tsx` | Pending source and line review |
+| `src/app/(app)/envelopes/[id]/review/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/app/(app)/envelopes/[id]/signers/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/app/(app)/envelopes/new/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(app)/error.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
-| `src/app/(app)/layout.tsx` | Pending source and line review |
+| `src/app/(app)/layout.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(app)/loading.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
-| `src/app/(app)/settings/page.tsx` | Pending source and line review |
-| `src/app/(app)/templates/[id]/page.tsx` | Pending source and line review |
-| `src/app/(app)/templates/[id]/send-many/page.tsx` | Pending source and line review |
-| `src/app/(app)/templates/[id]/use/page.tsx` | Pending source and line review |
-| `src/app/(app)/templates/new/page.tsx` | Pending source and line review |
-| `src/app/(app)/templates/page.tsx` | Pending source and line review |
+| `src/app/(app)/settings/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/app/(app)/templates/[id]/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/app/(app)/templates/[id]/send-many/page.tsx` | Reviewed — delegates to localized bulkMessage projection in BulkSendShell |
+| `src/app/(app)/templates/[id]/use/page.tsx` | Reviewed — delegates to localized bulkMessage projection in UseTemplateShell |
+| `src/app/(app)/templates/new/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/app/(app)/templates/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(auth)/error.tsx` | pt-BR presentation implemented; focused regression evidence pending |
-| `src/app/(auth)/layout.tsx` | Pending source and line review |
+| `src/app/(auth)/layout.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(auth)/loading.tsx` | pt-BR presentation implemented; focused regression evidence pending |
-| `src/app/(auth)/login/page.tsx` | Pending source and line review |
+| `src/app/(auth)/login/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(auth)/signup/page.tsx` | pt-BR presentation implemented; focused regression evidence pending |
-| `src/app/(auth)/two-step-setup/page.tsx` | Pending source and line review |
-| `src/app/(canvas)/envelopes/[id]/prepare/page.tsx` | Pending source and line review |
+| `src/app/(auth)/two-step-setup/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/app/(canvas)/envelopes/[id]/prepare/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(canvas)/error.tsx` | Portuguese sender UI implemented; runtime evidence pending |
-| `src/app/(canvas)/layout.tsx` | Pending source and line review |
-| `src/app/(canvas)/loading.tsx` | Pending source and line review |
+| `src/app/(canvas)/layout.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/app/(canvas)/loading.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/accessibility/page.tsx` | Pending source and line review |
 | `src/app/api/account/closure-request/route.ts` | Pending source and line review |
 | `src/app/api/account/profile/route.ts` | Pending source and line review |
@@ -139,30 +139,30 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/signer-privacy/page.tsx` | Pending source and line review |
 | `src/app/terms/page.tsx` | Self-hosted pt-BR factual page and Portuguese metadata; hosted historical contract retained |
 | `src/app/verify/page.tsx` | pt-BR presentation implemented; regression evidence pending |
-| `src/components/activity/activity-shell.tsx` | Pending source and line review |
+| `src/components/activity/activity-shell.tsx` | Reviewed — Portuguese activity actions, states and pagination; reasons are participant-authored |
 | `src/components/auth/login-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/signup-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/sso-button.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/two-step-setup-required.tsx` | pt-BR presentation implemented; focused regression evidence pending |
-| `src/components/command/command-menu.tsx` | Pending source and line review |
+| `src/components/command/command-menu.tsx` | Reviewed — Portuguese search/navigation labels and failure states |
 | `src/components/composer/document-composer.tsx` | Pending source and line review |
 | `src/components/contact/contact-form.tsx` | Portuguese placeholders and validation implemented; runtime pending |
-| `src/components/contacts/contact-input.tsx` | Pending source and line review |
-| `src/components/contacts/contact-search.ts` | Pending source and line review |
-| `src/components/contacts/contacts-shell.tsx` | Pending source and line review |
+| `src/components/contacts/contact-input.tsx` | Reviewed — Portuguese contact dialog and explicit selection |
+| `src/components/contacts/contact-search.ts` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/contacts/contacts-shell.tsx` | Reviewed — Portuguese contact labels, statuses and details |
 | `src/components/dashboard/dashboard-bulk-bar.tsx` | Portuguese presentation implemented; browser acceptance pending |
 | `src/components/dashboard/dashboard-documents-surface.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/dashboard/dashboard-shell.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/downloads/renew-download-button.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/envelopes/envelope-detail-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
-| `src/components/envelopes/envelope-field-preview.tsx` | Pending source and line review |
+| `src/components/envelopes/envelope-field-preview.tsx` | Reviewed — Portuguese map, legend, numeric and other field labels |
 | `src/components/envelopes/field-precision-editor.tsx` | Portuguese geometry inspector; browser acceptance pending |
 | `src/components/envelopes/interactive-placed-field.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/envelopes/pdf-page-canvas.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/envelopes/pdf-page-navigator.tsx` | pt-BR page navigation and accessible names implemented; runtime evidence pending |
 | `src/components/envelopes/prepare-live-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; shared PDF preview and choice validation messages pending |
 | `src/components/envelopes/review-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; legacy legal/Part 11 text preserved, remaining server error mapping pending |
-| `src/components/envelopes/signer-palette.ts` | Pending source and line review |
+| `src/components/envelopes/signer-palette.ts` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/components/envelopes/signers-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending; legacy legal/Part 11 text preserved, remaining server error mapping pending |
 | `src/components/envelopes/upload-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/envelopes/whatsapp-delivery-history.tsx` | Localized owner delivery history and refresh; browser visual review pending |
@@ -171,17 +171,17 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/landing/landing-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/layout/app-shell.tsx` | Reviewed — navigation, email status notice, skip link, account actions and labels Portuguese; routes and keyboard names technical. |
 | `src/components/layout/auth-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
-| `src/components/layout/br-legal-public.tsx` | Pending source and line review |
+| `src/components/layout/br-legal-public.tsx` | Reviewed — Portuguese legal presentation; approved text rendered verbatim |
 | `src/components/layout/brand.tsx` | Reviewed; dynamic configured brand, no layout change |
-| `src/components/layout/branding-provider.tsx` | Pending source and line review |
+| `src/components/layout/branding-provider.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/components/layout/canvas-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending |
-| `src/components/layout/legal-inline-text.tsx` | Pending source and line review |
+| `src/components/layout/legal-inline-text.tsx` | Reviewed — renders caller-supplied policy text verbatim |
 | `src/components/layout/nav-items.tsx` | Navigation labels updated; browser checks pending |
 | `src/components/layout/public-document-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
 | `src/components/layout/public-legal-links.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
 | `src/components/layout/public-session-menu.tsx` | Reviewed — account menu names, action, failure message Portuguese; user-provided name/email unchanged. |
-| `src/components/layout/theme-sync.tsx` | Pending source and line review |
-| `src/components/layout/theme-toggle.tsx` | Pending source and line review |
+| `src/components/layout/theme-sync.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/layout/theme-toggle.tsx` | Reviewed — Portuguese theme choices and accessibility label |
 | `src/components/not-found/not-found-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/settings/api-keys-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/br-legal-panel.tsx` | Pending source and line review |
@@ -195,7 +195,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/settings/security-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/sessions-panel.tsx` | Reviewed — sign-out and confirmation text Portuguese; auth path technical. |
 | `src/components/settings/settings-action-dialog.tsx` | Reviewed — full component: Portuguese pending/cancel/error defaults; caller-provided labels reviewed at each consumer, no provider text. Runtime acceptance separate. |
-| `src/components/settings/settings-navigation.tsx` | Pending source and line review |
+| `src/components/settings/settings-navigation.tsx` | Reviewed — Portuguese account/admin navigation; API, webhooks and Part 11 technical names |
 | `src/components/settings/settings-shell.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/signer-data-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/teams-panel.tsx` | Reviewed — team editor, member controls, dialogs, search and error presentation Portuguese; stored names/emails remain original. |
@@ -203,14 +203,14 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/settings/updates-panel.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending; upstream release notes and workflow names preserved |
 | `src/components/settings/webhooks-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/setup/setup-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
-| `src/components/shared/document-thumbnail.tsx` | Pending source and line review |
+| `src/components/shared/document-thumbnail.tsx` | Reviewed — Portuguese thumbnail alternative text; decorative samples hidden from accessibility tree |
 | `src/components/shared/document-viewport.tsx` | pt-BR zoom controls implemented; runtime review pending |
-| `src/components/shared/form-shell.tsx` | Pending source and line review |
+| `src/components/shared/form-shell.tsx` | Reviewed — caller-supplied content; technical button variants only |
 | `src/components/shared/interactive-field-shell.tsx` | Reviewed — full component: Portuguese password visibility names; caller text remains caller responsibility; input names and HTML attrs technical. |
-| `src/components/shared/local-time.tsx` | Pending source and line review |
-| `src/components/shared/page-header.tsx` | Pending source and line review |
-| `src/components/shared/shell-state.ts` | Pending source and line review |
-| `src/components/shared/status-panel.tsx` | Pending source and line review |
+| `src/components/shared/local-time.tsx` | Reviewed — pt-BR formatter; ISO title is machine-readable timestamp |
+| `src/components/shared/page-header.tsx` | Reviewed — caller-supplied headings and descriptions |
+| `src/components/shared/shell-state.ts` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/shared/status-panel.tsx` | Reviewed — Portuguese default error/loading/ready badges |
 | `src/components/shared/step-indicator.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/components/signing/embed-parent-message.tsx` | Pending source and line review |
 | `src/components/signing/local-a1-panel.tsx` | Portuguese recipient A1 states; browser review pending |
@@ -219,7 +219,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/signing/signing-done-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/signing/signing-live-shell.tsx` | pt-BR consent controls and signature dialog implemented; historical snapshots preserved; runtime review pending |
 | `src/components/signing/signing-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending |
-| `src/components/signing/signing-state-screen.tsx` | Pending source and line review |
+| `src/components/signing/signing-state-screen.tsx` | Reviewed — caller-supplied localized terminal presentation |
 | `src/components/templates/bulk-send-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
 | `src/components/templates/save-template-dialog.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/components/templates/template-detail.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
@@ -228,23 +228,23 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/templates/templates-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
 | `src/components/templates/use-template-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
 | `src/components/ui/button.tsx` | Intentional technical exception: design variants and native props, no built-in text. |
-| `src/components/ui/card.tsx` | Pending source and line review |
-| `src/components/ui/checkbox.tsx` | Pending source and line review |
+| `src/components/ui/card.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/ui/checkbox.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/components/ui/dialog.tsx` | Reviewed — dialog.tsx close labels in content/footer; Portuguese; data-slot and Radix props remain technical. Browser acceptance separate. |
-| `src/components/ui/dropdown-menu.tsx` | Pending source and line review |
-| `src/components/ui/field.tsx` | Pending source and line review |
-| `src/components/ui/input.tsx` | Pending source and line review |
-| `src/components/ui/label.tsx` | Pending source and line review |
+| `src/components/ui/dropdown-menu.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/ui/field.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/ui/input.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/ui/label.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/components/ui/search-input.tsx` | Portuguese clear action; shared controlled search; browser acceptance pending |
-| `src/components/ui/separator.tsx` | Pending source and line review |
-| `src/components/ui/skeleton.tsx` | Pending source and line review |
-| `src/components/ui/tabs.tsx` | Pending source and line review |
-| `src/components/ui/textarea.tsx` | Pending source and line review |
-| `src/components/ui/toggle.tsx` | Pending source and line review |
-| `src/components/ui/tooltip.tsx` | Pending source and line review |
+| `src/components/ui/separator.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/ui/skeleton.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/ui/tabs.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/ui/textarea.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/ui/toggle.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
+| `src/components/ui/tooltip.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/components/verify/verify-form.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/lib/account.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
-| `src/lib/activity-display.ts` | Pending source and line review |
+| `src/lib/activity-display.ts` | Reviewed — Portuguese activity labels and sentences; internal ISO-like grouping key |
 | `src/lib/activity.ts` | Pending source and line review |
 | `src/lib/api-keys.ts` | Pending source and line review |
 | `src/lib/api/body.ts` | Pending source and line review |
@@ -267,7 +267,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/auth/sso.ts` | Pending source and line review |
 | `src/lib/backup.ts` | Pending source and line review |
 | `src/lib/br-legal-draft-text.ts` | Pending source and line review |
-| `src/lib/br-legal-profile-contract.ts` | Pending source and line review |
+| `src/lib/br-legal-profile-contract.ts` | Reviewed — Portuguese provider labels and legal acknowledgement; technical enums unchanged |
 | `src/lib/br-legal-profile.ts` | Pending source and line review |
 | `src/lib/brand-color.ts` | Pending source and line review |
 | `src/lib/brand-logo.ts` | Pending source and line review |
@@ -295,7 +295,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/composer/sanitize.ts` | Pending source and line review |
 | `src/lib/composer/zip.ts` | Pending source and line review |
 | `src/lib/consent-disclosure-notice.ts` | pt-BR versioned administrator notice implemented; runtime pending |
-| `src/lib/contact-words.ts` | Pending source and line review |
+| `src/lib/contact-words.ts` | Reviewed — Portuguese relative times, counts and status labels |
 | `src/lib/contact.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/contacts.ts` | Pending source and line review |
 | `src/lib/dashboard-bulk.ts` | Reviewed — technical request/outcome identifiers; no user-facing English |
@@ -331,7 +331,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/local-a1-session-contract.ts` | Pending source and line review |
 | `src/lib/local-a1-signing.ts` | Pending source and line review |
 | `src/lib/local-a1-test-boundary.ts` | Internal synthetic test boundary only |
-| `src/lib/local-time.ts` | Pending source and line review |
+| `src/lib/local-time.ts` | Reviewed — pt-BR dates and reader timezone; no evidence changes |
 | `src/lib/locale.ts` | pt-BR presentation implemented; regression evidence pending |
 | `src/lib/name-match.ts` | Pending source and line review |
 | `src/lib/organization-settings.ts` | Localized default template wired; remaining validation errors under review |

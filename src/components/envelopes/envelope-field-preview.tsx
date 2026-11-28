@@ -6,7 +6,7 @@ import { PdfPageCanvas } from "./pdf-page-canvas";
 import { getSignerPalette } from "./signer-palette";
 import type { EnvelopeDetailData } from "@/lib/envelopes";
 
-const labels: Record<string,string>={signature:"Assinatura",initials:"Rubrica",date:"Data",name:"Nome",text:"Texto",checkbox:"Caixa de seleção",dropdown:"Lista",radio:"Opção"};
+const labels: Record<string,string>={signature:"Assinatura",initials:"Rubrica",date:"Data",name:"Nome",text:"Texto",number:"Número",checkbox:"Caixa de seleção",dropdown:"Lista",radio:"Opção"};
 
 export function EnvelopeFieldPreview({record}: {record: EnvelopeDetailData}) {
   const [open,setOpen]=useState(false);

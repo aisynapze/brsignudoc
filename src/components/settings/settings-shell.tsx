@@ -699,7 +699,7 @@ export function SettingsShell({
               </p>
               {closureBlockedReason ? (
                 <p className="notice notice-warning max-w-2xl" role="status">
-                  {closureBlockedReason}
+                  {settingsErrorMessage(closureBlockedReason)}
                 </p>
               ) : (
                 <ShellButton

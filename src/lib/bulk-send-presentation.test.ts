@@ -37,3 +37,9 @@ test("preview cannot represent sent envelopes and confirmed result cannot retain
   assert.deepEqual(readBulkSendResult(preview,"template",false),preview);
   assert.equal(readBulkSendResult(preview,"template",true,[1]),null);
 });
+
+ test("template errors retain Portuguese guidance without rendering provider or participant interpolation",()=>{
+  assert.equal(bulkMessage("Template not found."),"Modelo não encontrado.");
+  assert.match(bulkMessage("Every signer must have at least one Signature field before sending. Private Person is missing one."),/campo de assinatura/);
+  assert.ok(!bulkMessage("Every signer must have at least one Signature field before sending. Private Person is missing one.").includes("Private Person"));
+});

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef,useState, type FormEvent } from "react";
+import { bulkMessage } from "@/lib/bulk-send-presentation";
 import { useHydrated } from "@/lib/use-hydrated";
 import { ContactInput } from "@/components/contacts/contact-input";
 
@@ -85,7 +86,7 @@ export function UseTemplateShell({
         <StatusPanel
           action={{ href: "/templates", label: "Voltar aos modelos" }}
           description={
-            errorMessage ??
+            errorMessage ? bulkMessage(errorMessage) :
             "Não foi possível carregar o modelo. Tente novamente."
           }
           title="Este modelo não pode ser utilizado"
@@ -139,7 +140,7 @@ export function UseTemplateShell({
 
       if (!response.ok) {
         if(response.status>=500){setUncertain(true);setSubmitError("Não foi possível confirmar a criação. Confira seus rascunhos antes de tentar novamente.");}
-        else setSubmitError(payload?.error ?? genericError);
+        else setSubmitError(payload?.error ? bulkMessage(payload.error) : genericError);
         return;
       }
       const path=resolveTemplateDraftPath(payload);

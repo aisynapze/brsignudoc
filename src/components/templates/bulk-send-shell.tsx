@@ -176,7 +176,7 @@ export function BulkSendShell({
         <StatusPanel
           action={{ href: "/templates", label: "Voltar aos modelos" }}
           description={
-            errorMessage ??
+            errorMessage ? bulkMessage(errorMessage) :
             "Não foi possível carregar o modelo. Tente novamente."
           }
           title="Este modelo não pode ser utilizado"

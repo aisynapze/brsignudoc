@@ -23,3 +23,7 @@ test("team and rate-limit failures use fixed Portuguese messages", () => {
   assert.equal(settingsErrorMessage("Unable to update your profile."), "Não foi possível atualizar seu perfil.");
   assert.equal(settingsErrorMessage("Informe seu nome completo"), "Informe seu nome completo");
 });
+
+ test("last administrator closure restriction remains explicit in Portuguese",()=>{
+  assert.match(settingsErrorMessage("You are the only administrator. Make someone else an administrator first, then close your account."),/única pessoa administradora/);
+});
