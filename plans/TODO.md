@@ -169,3 +169,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Remaining M1: source reviews still open, including email status/provider and other error branches, admin settings, downloaded evidence wording and hosted historical legal pages. New policy/Part11/audit-PDF changes await focused verification. Keep approved D02 separate; no claim of full localization.
 
 - [ ] PR #279 G1–G6 exact-head focused acceptance: PDF, API, keyboard tabs/dialog, embedded lifecycle, credentials/provider callbacks and privacy. Do not certify until executed.
+
+- [ ] Bun 1.4.5 runtime: migrate CI setup, review and commit generated Bun lock, verify migrations, production build and real MVP on Bun. Preserve existing Node test contracts and external release gates.

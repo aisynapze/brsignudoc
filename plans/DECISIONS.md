@@ -94,3 +94,7 @@ For confirmed draft creation, validate the exact envelope-specific navigation pa
 - Legacy permitted-use translated display uses version 2026-11-28-pt-BR; old API policy version remains valid only when no approved Brazilian policy is active. New UI sends record the exact requested version. Generated PDFs use localized display projections; existing sealed artifacts and raw historical audit statements are not rewritten. CSV remains compatibility format.
 
 - PR #279 selective adaptation, not merge. Use existing high-entropy provider session ID for read-only status-only receipt; verify committed signer/envelope and null legacy provider policy, no document/title disclosure. Preserve Brazilian legal profile, UTC, original evidence, WhatsApp restrictions and ICP fail-closed behavior. Do not assume provider transfer mechanisms or delivery confirmation.
+
+## Bun runtime migration
+
+Bun 1.4.5 is the pinned application runtime and package manager. Node 24 remains for existing Node test runner, Playwright tooling, and npm audit/SBOM, so no cryptographic test semantics are silently changed. Keep the existing npm lock as migration input until generated Bun lock review; no dependency upgrade. Hosted Vercel execution remains a separate deployment contract; self-hosted Next commands force Bun. No provider activation or gate promotion.

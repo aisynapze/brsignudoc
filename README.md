@@ -227,13 +227,13 @@ There is nothing to type in Vercel and no terminal to open. Until step 5 is done
 
 ### Try it on your computer
 
-With Node.js 24 and Docker:
+With Bun 1.4.5, Node.js 24 (test tooling), and Docker:
 
 ```bash
-npm install
+bun install
 cp .env.example .env
-npm run db:start   # Postgres in Docker, with the schema applied
-npm run dev        # SignuDoc at http://localhost:3000
+bun run db:start   # Postgres in Docker, with the schema applied
+bun run dev        # SignuDoc at http://localhost:3000
 ```
 
 Files stay on disk and emails are written to `.data/outbox` instead of being sent, so you need no outside account. [Development](docs/development.md) says more.
@@ -290,7 +290,7 @@ SignuDoc is provided "as is", without warranty of any kind, as the [MIT License]
 
 ## Brazilian release status (BRSignuDoc)
 
-This branch contains staged Brazilian localization, legal-profile, ICP-Brasil and optional WhatsApp work. The full Brazilian release remains blocked pending the approved external legal/provider gates. Existing legacy signing methods must not be described as ICP-Brasil. See [Brazilian release preflight](docs/br-release-preflight.md) for installation diagnostics, migration rehearsal, capability boundaries and rollback. Run `npm run release:readiness` for a read-only JSON report, or use Settings → Sistema → Prontidão da instalação (administrator only).
+This branch contains staged Brazilian localization, legal-profile, ICP-Brasil and optional WhatsApp work. The full Brazilian release remains blocked pending the approved external legal/provider gates. Existing legacy signing methods must not be described as ICP-Brasil. See [Brazilian release preflight](docs/br-release-preflight.md) for installation diagnostics, migration rehearsal, capability boundaries and rollback. Run `bun run release:readiness` for a read-only JSON report, or use Settings → Sistema → Prontidão da instalação (administrator only).
 
 
 For a local, capture-only demonstration of the core electronic-signature workflow, see [MVP demonstration](docs/mvp-local.md). This is not ICP-Brasil certification or public release approval.

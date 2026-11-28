@@ -2,7 +2,7 @@
 
 Scope: existing electronic signature workflow (not an ICP-Brasil qualified signature). Use synthetic documents and test email addresses. No live WhatsApp, real certificate custody, legal approval or official validation is implied.
 
-## Start on Linux (Node 24 and Docker Compose)
+## Start on Linux (Bun 1.4.5 and Docker Compose)
 
 From the implementation branch, in a dedicated local checkout:
 
@@ -10,10 +10,10 @@ From the implementation branch, in a dedicated local checkout:
 git fetch origin
 git switch implement/brsignudoc-brazil-v1
 git pull --ff-only
-npm ci
+bun install
 test -e .env || cp .env.example .env
-npm run db:start
-npm run dev -- --hostname 127.0.0.1
+bun run db:start
+bun run dev -- --hostname 127.0.0.1
 ```
 
 Do not reset an existing database. Open http://localhost:3000; complete setup if necessary. Keep this capture-only demo on loopback, not a public deployment. Use a strong unique setup token and Better Auth secret in the local .env before initial setup; never commit .env. Existing values must be preserved if already configured. If another app owns port 3000/5432, resolve that before starting.

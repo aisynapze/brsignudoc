@@ -4,26 +4,27 @@
   "license": "MIT",
   "private": true,
   "engines": {
-    "node": "24.x"
+    "node": "24.x",
+    "bun": "1.4.x"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "db:start": "docker compose up -d --wait db && node db/migrate.mjs",
+    "dev": "bun --bun next dev",
+    "build": "bun --bun next build",
+    "start": "bun --bun next start",
+    "db:start": "docker compose up -d --wait db && bun db/migrate.mjs",
     "db:stop": "docker compose down",
-    "db:reset": "docker compose down -v && docker compose up -d --wait db && node db/migrate.mjs",
-    "db:migrate": "node db/migrate.mjs",
+    "db:reset": "docker compose down -v && docker compose up -d --wait db && bun db/migrate.mjs",
+    "db:migrate": "bun db/migrate.mjs",
     "auth:generate": "auth generate --config ./src/lib/auth/better-auth.config.ts",
     "typecheck": "next typegen && tsc --noEmit --incremental false",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.ts\" \"db/**/*.test.mjs\"",
-    "restore-backup": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/restore-backup.ts",
+    "restore-backup": "bun scripts/restore-backup.ts",
     "test:db": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 \"src/**/*.dbtest.ts\"",
     "test:e2e": "playwright test",
-    "release:readiness": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/installation-readiness.ts"
+    "release:readiness": "bun scripts/installation-readiness.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
@@ -71,5 +72,6 @@
     "@vercel/cli-config": {
       "zod": "$zod"
     }
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }

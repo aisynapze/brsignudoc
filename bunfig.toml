@@ -1,0 +1,2 @@
+# Preserve Next.js and migration CLI environment-file precedence.
+env = false

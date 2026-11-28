@@ -474,3 +474,8 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Source baseline 1f053de, upstream f848721. Corrected 4 localized certificate expectations retaining order, actor and redaction checks. Adapted all 12 issue areas: shared required fields/OpenAPI, /me retry scheduling, signer tabs, sender dialog focus, pt-BR UTC, copy state, embedded reminder and expiry contracts, Part11 name mismatch, SSO, completed provider receipt, factual deployment notice. Provider receipt resolves only committed email signer record with legacy/null signature policy; no title/query-trusted status or activation of ICP. Added targeted checks. Runtime evidence pending.
 
 - Final PR #279 source review: suppress manual reminder UI for embedded envelopes too; verify actual sender-dialog Escape focus restoration and signature tab panels in the existing MVP browser acceptance; test zero password checks for prior-name invitations. Exact-head specialist run pending.
+
+## Bun 1.4 runtime migration — 2026-11-28
+
+- Pin Bun 1.4.5, force Next dev/build/start to run with Bun, migrate local operational CLI scripts, preserve Next/CLI environment precedence and existing Node 24 test and npm audit/SBOM contracts. No signing, legal, or UI behavior change intended.
+- CI dependency setup, Bun lock review and exact-head execution pending; do not claim runtime certification until observed.

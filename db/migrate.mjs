@@ -1,9 +1,9 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Applies db/migrations/*.sql in filename order and records each one in the
 // signudoc_migrations table. Safe to run repeatedly: applied files are skipped.
 //
-//   node db/migrate.mjs             apply pending migrations (fails without a database URL)
-//   node db/migrate.mjs --optional  same, but exits cleanly when no database URL is set
+//   bun db/migrate.mjs             apply pending migrations (fails without a database URL)
+//   bun db/migrate.mjs --optional  same, but exits cleanly when no database URL is set
 //
 // On Vercel this runs inside the build (see vercel.json). It only touches the
 // database for production builds unless MIGRATE_ON_PREVIEW=1 is set, because
@@ -143,7 +143,7 @@ async function main() {
 
     if (optional) {
       console.warn(
-        `${message} Skipping. Run "npm run db:migrate" once a database is connected, or deploy again.`,
+        `${message} Skipping. Run "bun run db:migrate" once a database is connected, or deploy again.`,
       );
       return;
     }

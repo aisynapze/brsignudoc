@@ -9,10 +9,10 @@ For development, or to try it on your own machine first.
 ### 1. Install dependencies
 
 ```bash
-npm install
+bun install
 ```
 
-SignuDoc targets Node.js 24 and is built on Next.js 16.
+BRSignuDoc runs Next.js 16 on Bun 1.4.5. Node.js 24 remains required for the existing Node test runner and npm audit/SBOM tooling.
 
 ### 2. Create your environment file
 
@@ -29,19 +29,19 @@ Every setting, and which ones are optional, is described in `.env.example`.
 With Docker installed, this starts Postgres and applies the migrations:
 
 ```bash
-npm run db:start
+bun run db:start
 ```
 
 If you already have a Postgres server, point `DATABASE_URL` at it and run the migrations on their own:
 
 ```bash
-npm run db:migrate
+bun run db:migrate
 ```
 
 ### 4. Start the dev server
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
@@ -89,14 +89,14 @@ On Vercel Blob, the upload page sends the PDF straight from the browser to the s
 To run the end-to-end test against a real Blob store instead of local disk:
 
 ```bash
-E2E_STORAGE_DRIVER=blob BLOB_READ_WRITE_TOKEN=... npm run test:e2e
+E2E_STORAGE_DRIVER=blob BLOB_READ_WRITE_TOKEN=... bun run test:e2e
 ```
 
 ## Database
 
 SignuDoc uses Postgres as its only database and talks to it with `pg`. Any Postgres 15 or newer works, including Neon and Supabase.
 
-The schema lives in `db/migrations` as plain SQL files. `npm run db:migrate` applies the ones that have not run yet and records them in the `signudoc_migrations` table, so it is safe to run on every deploy.
+The schema lives in `db/migrations` as plain SQL files. `bun run db:migrate` applies the ones that have not run yet and records them in the `signudoc_migrations` table, so it is safe to run on every deploy.
 
 ## Email delivery
 
@@ -108,7 +108,7 @@ SignuDoc sends transactional email through Resend.
 - In hosted mode the support address is also the contact shown on the Terms, Privacy, and Accessibility pages.
 - For local development, `EMAIL_DRIVER=capture` writes each email to `.data/outbox` as a JSON file instead of sending it. Open the newest file to find a verification or signing link. Use a delivery provider for deployed sites that need to send email: on a deployed site the capture driver refuses to run, because it delivers no mail.
 
-To test a production build on your machine, set `APP_URL=http://localhost:3000` and `EMAIL_DRIVER=capture` in your local `.env`. With the example database password, sign-in also needs a `BETTER_AUTH_SECRET` of at least 32 characters. Generate one with `openssl rand -hex 32` and save its output as `BETTER_AUTH_SECRET` in the same file. Run `npm run build`, then `npm run start`.
+To test a production build on your machine, set `APP_URL=http://localhost:3000` and `EMAIL_DRIVER=capture` in your local `.env`. With the example database password, sign-in also needs a `BETTER_AUTH_SECRET` of at least 32 characters. Generate one with `openssl rand -hex 32` and save its output as `BETTER_AUTH_SECRET` in the same file. Run `bun run build`, then `bun run start`.
 
 ## Upload constraints
 
@@ -122,26 +122,26 @@ Document import currently enforces these limits:
 ## Common scripts
 
 ```bash
-npm run dev
-npm run build
-npm run start
-npm run db:start
-npm run db:stop
-npm run db:reset
-npm run db:migrate
-npm run auth:generate
-npm run lint
-npm run typecheck
-npm run format
-npm run format:check
-npm test
-npm run test:db
-npm run test:e2e
+bun run dev
+bun run build
+bun run start
+bun run db:start
+bun run db:stop
+bun run db:reset
+bun run db:migrate
+bun run auth:generate
+bun run lint
+bun run typecheck
+bun run format
+bun run format:check
+bun run test
+bun run test:db
+bun run test:e2e
 ```
 
-`npm test` runs the unit tests, which need nothing else running. `npm run test:db` runs the few tests that need a real Postgres (the rate limit counter, the cleanup job's lock and first-run setup) against the `signudoc_e2e` database.
+`bun run test` runs the unit tests, which need nothing else running. `bun run test:db` runs the few tests that need a real Postgres (the rate limit counter, the cleanup job's lock and first-run setup) against the `signudoc_e2e` database.
 
-`npm run test:e2e` runs the Playwright end-to-end test. It starts the app against a separate `signudoc_e2e` database on the same Postgres server, sets the site up as its first visitor, signs up a sender, sends a PDF, signs it as the recipient and downloads the results. Install the browser once with `npx playwright install chromium`.
+`bun run test:e2e` runs the Playwright end-to-end test. It starts the app against a separate `signudoc_e2e` database on the same Postgres server, sets the site up as its first visitor, signs up a sender, sends a PDF, signs it as the recipient and downloads the results. Install the browser once with `bun run playwright install chromium`.
 
 ## Project structure
 

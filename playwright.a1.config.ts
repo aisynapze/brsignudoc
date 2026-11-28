@@ -13,7 +13,7 @@ export default defineConfig({
   reporter:"list",
   use:{...devices["Desktop Chrome"],baseURL:`http://localhost:${port}`,trace:"off",screenshot:"off",video:"off"},
   webServer:{
-    command:`npx next dev e2e/a1-browser/fixture --port ${port}`,
+    command:`bun run dev e2e/a1-browser/fixture --port ${port}`,
     url:`http://localhost:${port}`,
     timeout:180000,
     reuseExistingServer:false,

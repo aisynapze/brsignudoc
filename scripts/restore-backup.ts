@@ -5,11 +5,11 @@
 //   BLOB_READ_WRITE_TOKEN=vercel_blob_rw_  the new install's Blob store
 //   BACKUP_BLOB_READ_WRITE_TOKEN=...       the backup store
 //
-//   npm run restore-backup -- --list            list the database backups
-//   npm run restore-backup                      restore the newest one, and the files
-//   npm run restore-backup -- --backup <path>   restore that one
-//   npm run restore-backup -- --skip-files      the database only
-//   npm run restore-backup -- --files-only      the files only, for example to
+//   bun run restore-backup -- --list            list the database backups
+//   bun run restore-backup                      restore the newest one, and the files
+//   bun run restore-backup -- --backup <path>   restore that one
+//   bun run restore-backup -- --skip-files      the database only
+//   bun run restore-backup -- --files-only      the files only, for example to
 //                                               finish a copy that stopped
 //
 // It applies the migrations first, then loads the backup in one transaction,

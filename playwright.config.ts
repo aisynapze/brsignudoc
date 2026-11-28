@@ -5,8 +5,8 @@ import { defineConfig, devices } from "@playwright/test";
 // One end-to-end test that walks the whole product against a real Postgres,
 // with files on local disk and emails captured to JSON instead of sent.
 //
-//   npm run db:start   (once, for a local Postgres)
-//   npm run test:e2e
+//   bun run db:start   (once, for a local Postgres)
+//   bun run test:e2e
 //
 // The test database is wiped on every run. It must have "e2e" in its name.
 //
@@ -54,10 +54,10 @@ export default defineConfig({
     {
       command:
         process.env.E2E_DEV === "1"
-          ? `npx next dev --port ${String(port)}`
+          ? `bun run dev --port ${String(port)}`
           : process.env.E2E_REUSE_BUILD === "1"
-            ? `npx next start --port ${String(port)}`
-            : `npx next build && npx next start --port ${String(port)}`,
+            ? `bun run start --port ${String(port)}`
+            : `bun run build && bun run start --port ${String(port)}`,
       env: {
         APP_URL: baseURL,
         BETTER_AUTH_SECRET: "e2e-only-secret-not-used-anywhere-else-0123456789",

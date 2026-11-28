@@ -342,17 +342,17 @@ It is opt-in for now because it has not yet been proven against a live Vercel de
 
 ## Self-hosting somewhere else
 
-SignuDoc is a regular Next.js app and runs anywhere Node.js 24 and Postgres do:
+SignuDoc is a regular Next.js app and runs on Bun 1.4.5 and PostgreSQL (Node.js 24 remains for test and audit tooling):
 
 ```bash
-npm run db:migrate
-npm run build
-npm run start
+bun run db:migrate
+bun run build
+bun run start
 ```
 
 Away from Vercel, a few things Vercel does for you are yours to set:
 
-- `DATABASE_URL`, pointing at your Postgres. Run `npm run db:migrate` on every deploy; it only applies what is new.
+- `DATABASE_URL`, pointing at your Postgres. Run `bun run db:migrate` on every deploy; it only applies what is new.
 - `APP_URL`, the site's public HTTPS address.
 - `BETTER_AUTH_SECRET`, at least 32 characters (`openssl rand -hex 32`). Without it a secret is derived from the database password, which must then be at least 12 characters long.
 - `RESEND_API_KEY`, from your Resend account.
@@ -368,4 +368,4 @@ Self-hosted operators are responsible for:
 
 ## BRSignuDoc staging preflight
 
-See [Brazilian release preflight](br-release-preflight.md) for the operator checklist, migration rehearsal, credential requirements, rollback and current blocked ICP-Brasil/WhatsApp activation. The administrator readiness panel and `npm run release:readiness` are read-only configuration diagnostics; they do not contact providers or certify delivery/signatures. A blocked full release is expected until the external gates pass.
+See [Brazilian release preflight](br-release-preflight.md) for the operator checklist, migration rehearsal, credential requirements, rollback and current blocked ICP-Brasil/WhatsApp activation. The administrator readiness panel and `bun run release:readiness` are read-only configuration diagnostics; they do not contact providers or certify delivery/signatures. A blocked full release is expected until the external gates pass.
