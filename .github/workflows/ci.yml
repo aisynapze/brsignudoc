@@ -21,6 +21,7 @@ on:
           - settings-ui
           - template-ui
           - bun-runtime
+          - p2-production
           - p2-recovery
   push:
     branches:
@@ -532,7 +533,7 @@ jobs:
       github.ref_type == 'branch' &&
       ((github.event_name == 'workflow_dispatch' &&
         github.ref_name == 'implement/brsignudoc-brazil-v1' &&
-        inputs.suite == 'bun-runtime') ||
+        (inputs.suite == 'bun-runtime' || inputs.suite == 'p2-production')) ||
        (github.event_name == 'push' &&
         (github.ref_name == 'verify/brsignudoc-bun-runtime' || github.ref_name == 'verify/brsignudoc-p2-production')))
     runs-on: [self-hosted, Linux, X64, brsigndocu]
@@ -578,6 +579,7 @@ jobs:
         id: chromium
         run: bun run playwright install chromium
       - name: Clear stale synthetic screenshot output
+        id: screenshot-cleanup
         run: |
           rm -rf -- mvp-screenshots p1-screenshots
           mkdir -p mvp-screenshots p1-screenshots
@@ -592,7 +594,7 @@ jobs:
           count=$(find mvp-screenshots -maxdepth 1 -name '*.png' -type f | wc -l)
           test "$count" -eq 13
       - name: Upload actual synthetic MVP UI screenshots
-        if: ${{ !cancelled() && steps.production-traces.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.screenshot-cleanup.outcome == 'success' }}
         uses: actions/upload-artifact@v6
         with:
           name: brsignudoc-mvp-screenshots
@@ -635,7 +637,7 @@ jobs:
         if: ${{ !cancelled() && steps.p1-browser.outcome == 'success' }}
         run: test "$(find p1-screenshots -maxdepth 1 -name '*.png' -type f | wc -l)" -eq 9
       - name: Upload P1 synthetic screenshots
-        if: ${{ !cancelled() && steps.production-traces.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.screenshot-cleanup.outcome == 'success' }}
         uses: actions/upload-artifact@v6
         with:
           name: brsignudoc-p1-screenshots
