@@ -80,3 +80,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M3 offline strict issuer revocation evidence staging check authored; targeted synthetic PKI execution and full PKIX/policy review remain pending.
 
 - M3 narrow certificate constraints source implemented; run synthetic tests, review actual certificate profile and full PKIX requirements before using result as trusted validation.
+
+- M3 final-artifact exact-revision validation helper and negative synthetic tests authored; approved finalization policy, trusted per-signer reports, and transactional handoff pending.

@@ -24,7 +24,7 @@ import {
   encodeSmallInteger,
 } from "./der.ts";
 import { fillSignature, findSignatures } from "./pdf-incremental.ts";
-import { fillValidatedLocalRevision } from "./local-a1-revision.ts";
+import { checkLocalFinalArtifact, fillValidatedLocalRevision, type ExpectedLocalFinalSignature } from "./local-a1-revision.ts";
 import { prepareLocalPolicyAttributes, type IcpPolicyPin } from "./icp-brasil-policy.ts";
 import {
   addLongTermValidation,
@@ -612,6 +612,7 @@ test("two synthetic local A1 revisions preserve prior signatures and exact PDF p
     };
     let base = await prepareRevisionZero(await makeSource());
     const prior: Uint8Array[]=[];
+    const expected: ExpectedLocalFinalSignature[] = [];
     for (const [index, fields] of [aliceFields,bobFields].entries()) {
       const name = index===0?"Alice Example":"Bob Example";
       const signer=pki.issueSigner({commonName:name});
@@ -626,9 +627,31 @@ test("two synthetic local A1 revisions preserve prior signatures and exact PDF p
         signedAttributesDer:attributes.signedAttributesDer,signature,now:clock});
       assert.equal(filled.signatureCount,index+1);
       assert.deepEqual(Buffer.from(filled.bytes.subarray(0,base.length)),Buffer.from(base));
+      const contentDigest = prepared.digest.toString("hex");
+      const signerBindingRef = "fixture-signer-" + index;
+      expected.push({ signerBindingRef, certificate: signer.certificate, contentDigest, report: {
+        signerBindingRef, contentDigest, certificateSha256: createHash("sha256").update(signer.certificate).digest("hex"),
+        policyOid: pin.policyOid, policyDigest: pin.policyDigest, trustBundleVersion: pin.trustBundleVersion,
+        rootFingerprint: pin.rootFingerprints[0]!, path: "valid", certificatePolicy: "valid", identity: "match",
+        revocation: "good", profile: "valid", timestamp: "not_present", validatedAt: clock, validUntil: clock+60,
+        pdfSha256: "", // bound below to the final file, not the individual revision
+      } });
       prior.push(filled.bytes);
       base=filled.bytes;
     }
+    const finalHash = createHash("sha256").update(base).digest("hex");
+    for (const item of expected) item.report.pdfSha256 = finalHash;
+    const finalInput = { bytes: base, expectedRevisionSha256: finalHash, pin, expected, now: clock };
+    assert.deepEqual(checkLocalFinalArtifact(finalInput), { sha256: finalHash, signatureCount: 2, validUntil: clock+60 });
+    assert.throws(() => checkLocalFinalArtifact({...finalInput, expected: expected.slice(1)}));
+    assert.throws(() => checkLocalFinalArtifact({...finalInput, expected: [...expected].reverse()}));
+    assert.throws(() => checkLocalFinalArtifact({...finalInput, now: clock+60}));
+    assert.throws(() => checkLocalFinalArtifact({...finalInput, expected: [{...expected[0]!, report: {...expected[0]!.report, pdfSha256: "d".repeat(64)}}, expected[1]!]}));
+    assert.throws(() => checkLocalFinalArtifact({...finalInput, expected: [{...expected[0]!, report: {...expected[0]!.report, identity: "mismatch"}}, expected[1]!]}));
+    const appended = Buffer.concat([base, Buffer.from("\\n% unsigned append")]);
+    assert.throws(() => checkLocalFinalArtifact({...finalInput, bytes: appended, expectedRevisionSha256: createHash("sha256").update(appended).digest("hex")}));
+    const changed = Buffer.from(base); changed[10] = changed[10]! ^ 1;
+    assert.throws(() => checkLocalFinalArtifact({...finalInput, bytes: changed}));
     const signatures=findSignatures(base);
     assert.equal(signatures.length,2);
     assert.deepEqual(signatures[0]?.contents,findSignatures(prior[0]!)[0]?.contents);

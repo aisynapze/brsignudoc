@@ -48,3 +48,7 @@ The staging verifier requires one raw signed CRL or issuer-signed byName OCSP re
 ### Certificate profile constraint preflight
 
 `checkIcpCertificateConstraints` requires independently pinned chain linkage and an explicit certificate-policy OID allowlist, distinct from the PAdES policy OID. It checks basic constraints, path length, critical key usage, duplicate/unknown critical extensions and an intentionally narrow policy subset. Name/policy constraints, mappings, inhibitAnyPolicy and EKU are rejected rather than ignored. The selected certificate-policy OIDs remain unapproved and no defaults are set. This is not RFC 5280 path/policy processing, identity verification or authorization to issue a qualified signature.
+
+### Exact final artifact candidate (staging only)
+
+`checkLocalFinalArtifact` checks that the final PDF exactly matches the last signed revision; expected signatures are server-ordered, with distinct signer-binding references and per-signature CMS/digest/certificate checks. Every trusted report must cover the same full final PDF hash and its corresponding signature digest and identity. For the proposed narrow AD-RB subset, no generic installation seal, unsigned append, or timestamp is permitted. No claim that this subset matches a currently approved ITI policy; no production use until reviewed. AD-RT and any approved later append require their own validated contract.

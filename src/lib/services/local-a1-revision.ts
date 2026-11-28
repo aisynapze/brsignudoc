@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { findSignatures, fillSignature } from "./pdf-incremental.ts";
-import { assembleLocalPolicyCms, type IcpPolicyPin } from "./icp-brasil-policy.ts";
+import { assembleLocalPolicyCms, parseIcpPolicyPin, requireIcpValidation, type IcpPolicyPin, type IcpValidationReport } from "./icp-brasil-policy.ts";
 import { checkExplicitPolicySignature } from "./signer-cms.ts";
 
 const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest();
@@ -67,4 +67,63 @@ export function fillValidatedLocalRevision(input: {
   const checked = checkExplicitPolicySignature(last.contents, input.contentDigest, input.certificates[0]!,
     { oid: input.pin.policyOid, sha256: input.pin.policyDigest }, new Date(input.now * 1000));
   return { bytes: signed, sha256: hash(signed).toString("hex"), checked, signatureCount: signatures.length };
+}
+
+export type ExpectedLocalFinalSignature = {
+  // Server-owned expected order and identity binding, never request JSON.
+  signerBindingRef: string;
+  certificate: Uint8Array;
+  contentDigest: string;
+  report: IcpValidationReport & { pdfSha256: string };
+};
+
+/** Candidate for a reviewed AD-RB finalization contract. The final file must
+ * be exactly the last signed revision, without a generic install seal, LTV
+ * append or unsigned changes. Every expected signer needs an independent
+ * trusted report bound to this exact final file. No persistence or live
+ * qualification is authorized by this staging helper.
+ */
+export function checkLocalFinalArtifact(input: {
+  bytes: Uint8Array;
+  expectedRevisionSha256: string;
+  pin: IcpPolicyPin;
+  expected: readonly ExpectedLocalFinalSignature[];
+  now: number;
+}) {
+  const pin = parseIcpPolicyPin(input.pin, input.now);
+  const sha256 = hash(input.bytes).toString("hex");
+  if (pin.profile !== "AD-RB" || sha256 !== input.expectedRevisionSha256 ||
+      !input.expected.length ||
+      new Set(input.expected.map(item => item.signerBindingRef)).size !== input.expected.length) {
+    throw new Error("Final PDF context does not match.");
+  }
+  const signatures = findSignatures(input.bytes);
+  if (signatures.length !== input.expected.length) throw new Error("Unexpected final signature count.");
+  let previousEnd = 0;
+  let validUntil = pin.validUntil;
+  for (const [index, expected] of input.expected.entries()) {
+    const signature = signatures[index]!;
+    const [, start, resume, remaining] = signature.byteRange;
+    const revisionEnd = resume + remaining;
+    if (signature.subFilter !== "ETSI.CAdES.detached" || start < previousEnd ||
+        revisionEnd <= previousEnd || !signature.contents.length) {
+      throw new Error("Final signature order or type does not match.");
+    }
+    const digest = rangeDigest(input.bytes, signature.byteRange);
+    if (digest.toString("hex") !== expected.contentDigest ||
+        expected.report.pdfSha256 !== sha256 || expected.report.timestamp !== "not_present") {
+      throw new Error("Final signature evidence does not match.");
+    }
+    const { checked } = checkExplicitPolicySignature(signature.contents, digest, expected.certificate,
+      { oid: pin.policyOid, sha256: pin.policyDigest }, new Date(input.now * 1000));
+    if (checked.timestamped) throw new Error("Unexpected signature timestamp.");
+    requireIcpValidation({
+      method: "local_a1", policy: pin, certificateSha256: hash(expected.certificate).toString("hex"),
+      contentDigest: expected.contentDigest, signerBindingRef: expected.signerBindingRef, now: input.now,
+    }, expected.report);
+    validUntil = Math.min(validUntil, expected.report.validUntil, Math.floor(checked.validTo.getTime() / 1000));
+    previousEnd = revisionEnd;
+  }
+  if (previousEnd !== input.bytes.length || validUntil <= input.now) throw new Error("Final artifact is not current or fully covered.");
+  return { sha256, signatureCount: signatures.length, validUntil };
 }
