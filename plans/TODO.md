@@ -146,3 +146,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Verify restored dashboard exports and actual dashboard/template browser workflows. Setup recovery destination and status classification unit coverage added; first-run browser acceptance remains open.
 
 - Verify invitation confirmation and positional receipt against actual capture provider; verify login/signup hydration, setup reconciliation, and direct signer field focus with actual browser sessions. No production delivery claim.
+
+- CI next: dashboard helper module, setup and invitation contract checks; actual first-run/auth, dashboard, template and signer browser scenarios. No full regression. First-run scenario depends on fresh disposable database and lexical file ordering before other fixture-admin tests.

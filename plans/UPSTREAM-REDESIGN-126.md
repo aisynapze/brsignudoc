@@ -75,3 +75,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - CI #16: actual composer browser export and both targeted URI retention tests passed; template copy/undo/redo reached builder review transition, still open. Added revision-bound save recovery, read-only indexed field inspection and confirmed rename. Full visual parity remains unverified.
 
 - #135 dashboard exact confirmed targets, partial outcomes and uncertain-row recovery implemented; #136 direct current-signer field index, optional status, desktop next-field control and accessible progress implemented. Source changes not visual or recipient runtime certification.
+
+- #137 first-run wizard reconciliation and invitation per-recipient confirmation added; #136 actual cross-page navigation fixture added; full browser and visual certification pending.
