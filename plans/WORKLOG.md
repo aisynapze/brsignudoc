@@ -433,3 +433,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## Continuation — 2026-11-28
 - CI #17 exact HEAD: 9/9 changed contracts and 1/1 two-signature synthetic cryptographic URI test passed. Template browser failed waiting for first save status; no HTTP receipt captured by prior spec. Added explicit HTTP/revision/field-count checks before UI acknowledgement; no private response text printed.
 - DB schema uses REAL for field geometry; receipt comparison now accepts the equivalent float32 storage representation, while exact identity/metadata and changed geometry remain protected. Malformed successful responses block further writes until explicit reload. Save feedback no longer truncates errors.
+
+- Dashboard selection and batch confirmation now freeze exact visible eligible IDs, display target names, track sequential progress and per-document outcomes, remove confirmed deletions locally, and block uncertain targets until explicit server refresh. Added independent authenticated browser scenario with real deletion and simulated ambiguous 503. Existing owner/team permissions and sequential authorized endpoints preserved.

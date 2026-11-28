@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { DocumentsOverview } from "@/lib/activity";
 import { PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
+import { selectableDashboardIds, type BulkOutcome, type BulkAction } from "@/lib/dashboard-bulk";
 import { DashboardBulkBar } from "./dashboard-bulk-bar";
 import { Button } from "@/components/ui/button";
 
@@ -45,6 +47,9 @@ export function DashboardShell({
   view,
   views,
 }: DashboardShellProps) {
+  const hydrated=useHydrated();
+  const [removed,setRemoved]=useState<string[]>([]);
+  const [uncertain,setUncertain]=useState<string[]>([]);
   const [searchValue, setSearchValue] = useState(initialSearch);
   const [selectedFilter, setSelectedFilter] = useState<DashboardFilter>(initialFilter);
   const [selecting, setSelecting] = useState(false);
@@ -57,11 +62,17 @@ export function DashboardShell({
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, [bulkBusy]);
+  useEffect(()=>{
+    if(!bulkBusy)return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue="";};
+    window.addEventListener("beforeunload",warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[bulkBusy]);
 
   const envelopes =
     initialState === "empty"
       ? ([] as readonly DashboardEnvelopeListItem[])
-      : (providedEnvelopes ?? []);
+      : (providedEnvelopes ?? []).filter(row=>!removed.includes(row.id));
   const normalizedSearchValue = searchValue.trim().toLowerCase();
   const filteredEnvelopes = envelopes.filter((envelope) => {
     const matchesFilter =
@@ -80,7 +91,15 @@ export function DashboardShell({
     return matchesFilter && matchesSearch;
   });
   const isError = initialState === "error";
-  const visibleIds = selectedIds.filter(id => filteredEnvelopes.some(row => row.id === id));
+  const eligibleIds=selectableDashboardIds(filteredEnvelopes,uncertain);
+  const visibleIds = selectedIds.filter(id => eligibleIds.includes(id));
+  const allSelected=eligibleIds.length>0&&eligibleIds.every(id=>visibleIds.includes(id));
+  function onProcessed(outcomes:readonly BulkOutcome[],action:Exclude<BulkAction,"download">){
+    const settled=outcomes.filter(item=>item.state==="ok"||item.state==="unknown");
+    setSelectedIds(current=>current.filter(id=>!settled.some(item=>item.id===id)));
+    setUncertain(current=>[...new Set([...current,...outcomes.filter(item=>item.state==="unknown").map(item=>item.id)])]);
+    if(action==="delete")setRemoved(current=>[...new Set([...current,...outcomes.filter(item=>item.state==="ok").map(item=>item.id)])]);
+  }
 
   function handleSearchChange(value: string) {
     if (bulkBusy) return;
@@ -120,7 +139,7 @@ export function DashboardShell({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" onClickCapture={event=>{if(bulkBusy&&event.target instanceof Element&&event.target.closest("a"))event.preventDefault();}} onSubmitCapture={event=>{if(bulkBusy)event.preventDefault();}}>
       <DashboardDocumentsHeader view={view} views={views} />
       {overview && !isError ? <><OverviewCards overview={overview} /><NeedsYou overview={overview} /></> : null}
 
@@ -133,8 +152,8 @@ export function DashboardShell({
       ) : (
         <>
         {!isError && filteredEnvelopes.length ? <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button type="button" variant="outline" disabled={bulkBusy} aria-pressed={selecting} onClick={() => { setSelecting(!selecting); setSelectedIds([]); }}>{selecting ? "Sair da seleção" : "Selecionar documentos"}</Button>
-          {selecting ? <Button type="button" variant="ghost" disabled={bulkBusy} onClick={() => setSelectedIds(filteredEnvelopes.map(row => row.id))}>Selecionar esta página</Button> : null}
+          <Button type="button" variant="outline" disabled={!hydrated||bulkBusy} aria-pressed={selecting} onClick={() => { setSelecting(!selecting); setSelectedIds([]); }}>{selecting ? "Sair da seleção" : "Selecionar documentos"}</Button>
+          {selecting ? <Button type="button" variant="ghost" disabled={!hydrated||bulkBusy||!eligibleIds.length} onClick={() => setSelectedIds(allSelected?[]:eligibleIds)}>{allSelected?"Desmarcar esta página":"Selecionar esta página"}</Button> : null}
         </div> : null}
         <DashboardDocumentsPanel
           envelopes={envelopes}
@@ -148,11 +167,11 @@ export function DashboardShell({
           searchValue={searchValue}
           view={view}
           selectedFilter={selectedFilter}
-          selection={selecting ? { ids: visibleIds, disabled: bulkBusy, onToggle: id => setSelectedIds(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id]) } : undefined}
+          selection={selecting ? { ids: visibleIds, disabled: !hydrated||bulkBusy, blockedIds:uncertain, onToggle: id => {if(!eligibleIds.includes(id)||bulkBusy)return;setSelectedIds(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id]);} } : undefined}
         />
         </>
       )}
-        <DashboardBulkBar rows={filteredEnvelopes} selected={visibleIds} ownerView={!view || view === "mine"} onClear={() => { setSelectedIds([]); setSelecting(false); }} onProcessed={ids => setSelectedIds(current => current.filter(id => !ids.includes(id)))} onBusy={setBulkBusy} />
+        <DashboardBulkBar rows={filteredEnvelopes} selected={visibleIds} ownerView={!view || view === "mine"} onClear={() => { setSelectedIds([]); setSelecting(false); }} onProcessed={onProcessed} onBusy={setBulkBusy} />
     </div>
   );
 }

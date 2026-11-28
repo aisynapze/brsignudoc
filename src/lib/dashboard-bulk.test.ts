@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { eligibleBulkRows, runBulkMutation, type BulkRow } from "./dashboard-bulk.ts";
+import { eligibleBulkRows, runBulkMutation, resolveConfirmedBulkRows, summarizeBulkOutcomes, selectableDashboardIds, type BulkRow } from "./dashboard-bulk.ts";
 
 const rows: BulkRow[] = [
   { id: "draft", status: "draft" },
@@ -39,4 +39,22 @@ test("a success response must identify the same envelope and expected operation"
   for (const body of [null, {}, { deletedEnvelopeId: "another" }, { envelopeId: target.id }]) {
     assert.deepEqual(await runBulkMutation([target], "delete", request(body)), [{ id: target.id, state: "unknown" }]);
   }
+});
+
+
+test("a confirmation does not silently replace or skip a changed target",()=>{
+  assert.deepEqual(resolveConfirmedBulkRows(rows,["draft"],"delete",true)?.map(row=>row.id),["draft"]);
+  assert.equal(resolveConfirmedBulkRows(rows,["draft","sent"],"delete",true),null);
+  assert.equal(resolveConfirmedBulkRows(rows,["draft"],"delete",false),null);
+  assert.equal(resolveConfirmedBulkRows([],["draft"],"delete",true),null);
+  assert.deepEqual(selectableDashboardIds(rows,["draft","expired"]),["sent","done","declined"]);
+});
+test("sequential progress and outcome counts include ambiguous responses without duplicate requests",async()=>{
+  const progress:number[]=[];let calls=0;
+  const results=await runBulkMutation([rows[0]!,rows[0]!,rows[1]!],"delete",async()=>{
+    calls++;return new Response(null,{status:503});
+  },(_result,completed,total)=>{assert.equal(total,2);progress.push(completed);});
+  assert.equal(calls,2);
+  assert.deepEqual(progress,[1,2]);
+  assert.deepEqual(summarizeBulkOutcomes(results),{ok:0,refused:0,failed:0,unknown:2});
 });

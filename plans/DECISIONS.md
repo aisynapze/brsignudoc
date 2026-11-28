@@ -78,3 +78,5 @@ For confirmed draft creation, validate the exact envelope-specific navigation pa
 - Draft save identity comparison ignores server page ordering, not any field geometry or recipient metadata. For a revision conflict, keep the local snapshot visible and require explicit reload rather than guessing the latest revision. Only an exact committed response authorizes review navigation.
 
 - Compare field receipt geometry with the existing PostgreSQL REAL storage representation and six-decimal wire contract, rather than introducing a migration or broad tolerance. On unconfirmed 2xx keep the editor blocked until explicit reconciliation.
+
+- Dashboard batch actions remain individual authorized requests. A confirmed action cannot substitute later selection; unknown mutations are not automatically retried and are blocked for the current dashboard view until reload.

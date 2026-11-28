@@ -138,3 +138,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Latest specialist scope: changed builder persistence, preview projection and render budget units; new synthetic cryptographic URI test; one actual template workflow with save retry, review, private PDF retry, rename and same-body bulk recovery. Preserve previous exact-head evidence, no full suite.
 
 - First template field-write HTTP status and receipt shape must be established before declaring builder recovery. CI #17 cryptographic URI retention passed (synthetic, not official provider).
+
+- Certify dashboard mixed-outcome deletion and exact confirmation; confirm no repeat of ambiguous mutation before refresh. Preserve owner/team access boundaries.

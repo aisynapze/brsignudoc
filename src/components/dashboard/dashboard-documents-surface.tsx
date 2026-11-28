@@ -101,7 +101,7 @@ type DashboardDocumentsHeaderProps = {
   views?: readonly DashboardView[];
 };
 
-type DocumentSelection = { ids: readonly string[]; disabled: boolean; onToggle: (id: string) => void };
+type DocumentSelection = { ids: readonly string[]; disabled: boolean; blockedIds?:readonly string[]; onToggle: (id: string) => void };
 
 type DashboardDocumentsPanelProps = {
   selection?: DocumentSelection;
@@ -355,8 +355,8 @@ function EnvelopeGrid({ envelopes, interactive, selection }: EnvelopeGridProps) 
           <h2 className="mb-2 px-1 text-sm font-semibold text-(--secondary)">{group.label}</h2>
           <ul className="panel divide-y divide-(--border) overflow-hidden">
             {group.documents.map(envelope => <li key={envelope.id} className="flex min-w-0 items-center">
-              {selection ? <label className="flex min-h-11 w-12 shrink-0 items-center justify-center"><input type="checkbox" aria-label={`Selecionar ${envelope.title}`} checked={selection.ids.includes(envelope.id)} disabled={selection.disabled} onChange={() => selection.onToggle(envelope.id)} /></label> : null}
-              <div className="min-w-0 flex-1"><EnvelopeRow envelope={envelope} /></div>
+              {selection ? <label className="flex min-h-11 w-12 shrink-0 items-center justify-center"><input type="checkbox" aria-label={`Selecionar ${envelope.title}`} checked={selection.ids.includes(envelope.id)} disabled={selection.disabled||selection.blockedIds?.includes(envelope.id)} onChange={() => selection.onToggle(envelope.id)} /></label> : null}
+              <div className="min-w-0 flex-1"><EnvelopeRow envelope={envelope} />{selection?.blockedIds?.includes(envelope.id)?<p className="px-4 pb-3 text-xs text-(--secondary)">Resultado não confirmado. Atualize antes de repetir.</p>:null}</div>
             </li>)}
           </ul>
         </section>
