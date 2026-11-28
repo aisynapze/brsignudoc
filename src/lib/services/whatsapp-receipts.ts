@@ -22,8 +22,11 @@ export const emptyReceiptState: Readonly<WhatsAppReceiptState> = {
 };
 export type WhatsAppOutcome = "accepted" | "failed" | "unknown";
 export class WhatsAppReceiptError extends Error {
-  constructor(readonly statusCode: 400 | 401 | 403 | 413 | 503) {
+  readonly statusCode: 400 | 401 | 403 | 413 | 503;
+
+  constructor(statusCode: 400 | 401 | 403 | 413 | 503) {
     super("WhatsApp webhook rejected");
+    this.statusCode = statusCode;
   }
 }
 
