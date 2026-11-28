@@ -309,11 +309,19 @@ jobs:
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
           src/lib/whatsapp-phone.test.ts
+          src/lib/services/email-acceptance.test.ts
           src/lib/whatsapp-draft-contract.test.ts
           src/lib/services/whatsapp.test.ts
           src/lib/services/whatsapp-receipts.test.ts
       - name: Delivery and receipt lifecycle against disposable PostgreSQL
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/whatsapp-receipts.dbtest.ts
+        env:
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - name: Actual envelope lifecycle with synthetic email and WhatsApp
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          --test-name-pattern="WhatsApp lifecycle"
+          src/lib/parallel-signing.dbtest.ts
         env:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
       - name: WhatsApp backup restore regression

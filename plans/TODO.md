@@ -102,3 +102,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Run focused verify/brsignudoc-whatsapp once after implementation batch. Browser owner detail and real approved WABA delivery/read remain separate gates.
 
 - M4 actual initial/next/correction/reminder delivery now requires explicit recipient email acceptance. Add lifecycle tests using real application services; no live activation.
+
+- M4 application lifecycle synthetic integration cases authored against real PG and actual envelope/signing/reminder/correction services; execution pending.
