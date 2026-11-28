@@ -8,6 +8,7 @@ import {
 } from "./services/document-import.ts";
 import {
   classifyEnvelopeCreateFailure,
+  resolveCreatedDraftPath,
   ENVELOPE_TITLE_MAX_LENGTH,
   ENVELOPE_TITLE_REQUIRED_MESSAGE,
   ENVELOPE_TITLE_TOO_LONG_MESSAGE,
@@ -232,5 +233,17 @@ test("Portuguese draft transport and authorization errors preserve retryable fil
     const result=classifyEnvelopeCreateFailure({error,status});
     assert.equal(result.clearSelectedFile,false);
     assert.equal(localizeUploadMessage(result.message),expected);
+  }
+});
+
+
+test("draft navigation is bound to the committed envelope and mode", () => {
+  const id="e36df94f-6fe8-41ea-9924-96b0cd1a365a";
+  const prepare=`/envelopes/${id}/prepare`;
+  const signers=`/envelopes/${id}/signers`;
+  assert.equal(resolveCreatedDraftPath({envelopeId:id,redirectPath:prepare},true),prepare);
+  assert.equal(resolveCreatedDraftPath({envelopeId:id,redirectPath:signers},false,"a/b"),signers+"?recipient=a%2Fb");
+  for(const path of ["https://example.test", "//example.test", signers, prepare+"?x=1", "/envelopes/other/prepare"]) {
+    assert.equal(resolveCreatedDraftPath({envelopeId:id,redirectPath:path},true),null);
   }
 });

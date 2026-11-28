@@ -234,3 +234,19 @@ export function localizeUploadMessage(message: string): string {
       return message;
   }
 }
+
+/** Only the server-issued path for this exact newly created envelope is usable.
+ * Prevent accidental or cross-origin navigation and preserve optional contact.
+ */
+export function resolveCreatedDraftPath(
+  value: { envelopeId: string; redirectPath: string },
+  templateMode: boolean,
+  contactRecipientId?: string,
+): string | null {
+  if (typeof value.envelopeId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.envelopeId)) return null;
+  const expected = `/envelopes/${value.envelopeId}/${templateMode ? "prepare" : "signers"}`;
+  if (value.redirectPath !== expected) return null;
+  return !templateMode && contactRecipientId
+    ? `${expected}?recipient=${encodeURIComponent(contactRecipientId)}` : expected;
+}

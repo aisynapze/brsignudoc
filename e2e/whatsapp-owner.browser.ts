@@ -67,7 +67,7 @@ test("owner observes authenticated WhatsApp receipts independently of signing, n
     const refresh=async()=>{
       const button=delivery.getByRole("button",{name:"Atualizar status do WhatsApp"});
       await expect(button).toBeEnabled();
-      await button.click();
+      await Promise.all([page.waitForEvent("load"),button.click()]);
     };
     for(const [status,label] of [["sent","Enviado"],["delivered","Entregue"],["read","Lido"]] as const){
       await callback(status);

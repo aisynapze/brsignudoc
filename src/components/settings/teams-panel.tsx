@@ -31,6 +31,7 @@ export function TeamsPanel() {
   const busy = useRef(false);
   const [newName, setNewName] = useState("");
   const [memberEmails, setMemberEmails] = useState<Record<string, string>>({});
+  const [memberErrors, setMemberErrors] = useState<Record<string, string>>({});
   // Until the first list arrives, no change is sent: its answer could land
   // before the list and then be overwritten by it, hiding the change.
   const loading = teams === null && !listError;
@@ -70,6 +71,7 @@ export function TeamsPanel() {
     path: string,
     method: "DELETE" | "PATCH" | "POST",
     body?: unknown,
+    onFailure?: (message: string) => void,
   ): Promise<boolean> {
     if (busy.current || loading || listError || teams===null) {
       return false;
@@ -95,7 +97,8 @@ export function TeamsPanel() {
         .catch(() => null)) as TeamsResponse;
 
       if (!response.ok || !payload?.teams) {
-        setError(settingsErrorMessage(payload?.error));
+        const message = settingsErrorMessage(payload?.error);
+        if (onFailure) onFailure(message); else setError(message);
         return false;
       }
 
@@ -103,7 +106,7 @@ export function TeamsPanel() {
       setNotice("Alteração salva.");
       return true;
     } catch {
-      setError(GENERIC_ERROR_MESSAGE);
+      if (onFailure) onFailure(GENERIC_ERROR_MESSAGE); else setError(GENERIC_ERROR_MESSAGE);
       return false;
     } finally {
       busy.current=false;
@@ -129,11 +132,14 @@ export function TeamsPanel() {
   ) {
     event.preventDefault();
 
+    const email = (memberEmails[team.id] ?? "").trim();
+    setMemberErrors(current => ({...current,[team.id]:""}));
     if (
       await change(
         `/api/admin/teams/${encodeURIComponent(team.id)}/members`,
         "POST",
-        { email: memberEmails[team.id] ?? "" },
+        { email },
+        message => setMemberErrors(current => ({...current,[team.id]:message})),
       )
     ) {
       setMemberEmails((current) => ({ ...current, [team.id]: "" }));
@@ -274,19 +280,20 @@ export function TeamsPanel() {
               )}
 
               <form
-                className="flex flex-col gap-2 sm:flex-row"
+                className="flex flex-col gap-2 sm:flex-row sm:flex-wrap"
                 onSubmit={(event) => void handleAddMember(event, team)}
               >
                 <input
                   aria-label={`E-mail da pessoa a adicionar a ${team.name}`}
+                  aria-invalid={Boolean(memberErrors[team.id])}
+                  aria-describedby={memberErrors[team.id] ? `team-member-error-${team.id}` : undefined}
+                  required
                   className="field-input sm:max-w-xs"
                   disabled={pending || listError}
-                  onChange={(event) =>
-                    setMemberEmails((current) => ({
-                      ...current,
-                      [team.id]: event.target.value,
-                    }))
-                  }
+                  onChange={(event) => {
+                    setMemberEmails((current) => ({...current,[team.id]:event.target.value}));
+                    setMemberErrors(current => ({...current,[team.id]:""}));
+                  }}
                   placeholder="nome@exemplo.com"
                   type="email"
                   value={memberEmails[team.id] ?? ""}
@@ -300,6 +307,7 @@ export function TeamsPanel() {
                 >
                   Adicionar membro
                 </button>
+                {memberErrors[team.id] ? <p id={`team-member-error-${team.id}`} role="alert" className="w-full text-sm text-(--danger)">{memberErrors[team.id]}</p> : null}
               </form>
             </li>
           ))}

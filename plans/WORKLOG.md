@@ -397,3 +397,10 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Template browser test checks actual draft-create HTTP status and PDF visibility before subsequent actions. Exact-head focused browser acceptance pending; no gate promoted.
 
 - Follow-up: embedded-origin controls now block concurrent mutation during initial/revalidation fetch, cancel stale requests, expose a live loading state and require explicit retry. Portuguese draft errors expanded with targeted tests; template browser test now proves failed POST preserves selection and permits actual successful retry. Relevant unit checks included in template specialist CI; no full suite scheduled.
+
+
+## Post-write browser recovery (CI #14 follow-up)
+
+- Run 46096921047: 14/14 focused unit tests passed; three browser workflows still failed. Team workflow reached add-member, template API returned 201 but navigation did not occur, and signed fixture receipt persisted before refresh but UI remained stale.
+- Use exact validated committed draft path and full navigation across layout groups; provide explicit recovery link and do not resubmit an ambiguous committed response. Manual owner receipt refresh reloads the authenticated document page without adding a public endpoint. Team member errors now display beside input; test checks actual 404 and successful mutation status.
+- No external feature activated; current source changes require focused browser acceptance.

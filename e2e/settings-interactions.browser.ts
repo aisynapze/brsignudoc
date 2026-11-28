@@ -40,8 +40,16 @@ test("admin teams and embedding controls support keyboard, retry, cancellation, 
   await dialog.getByRole("button",{name:"Salvar nome"}).click();
   await expect(dialog).toHaveCount(0);
   await expect(teams.getByRole("button",{name:"Renomear equipe Equipe de operações"})).toBeVisible();
-  await teams.getByLabel("E-mail da pessoa a adicionar a Equipe de operações").fill(fixtureAdminEmail);
-  await teams.getByRole("button",{name:"Adicionar membro"}).click();
+  const memberEmail=teams.getByLabel("E-mail da pessoa a adicionar a Equipe de operações");
+  await memberEmail.fill("missing-fixture@example.test");
+  const missing=page.waitForResponse(response=>/\/api\/admin\/teams\/[^/]+\/members$/.test(new URL(response.url()).pathname)&&response.request().method()==="POST");
+  await memberEmail.press("Enter");
+  expect((await missing).status(),"unknown member is rejected").toBe(404);
+  await expect(teams.getByRole("alert").filter({hasText:"Nenhuma conta encontrada"})).toBeVisible();
+  await memberEmail.fill(fixtureAdminEmail);
+  const added=page.waitForResponse(response=>/\/api\/admin\/teams\/[^/]+\/members$/.test(new URL(response.url()).pathname)&&response.request().method()==="POST");
+  await memberEmail.press("Enter");
+  expect((await added).status(),"actual team member mutation").toBe(200);
   const remove=teams.getByRole("button",{name:`Remover ${fixtureAdminEmail} de Equipe de operações`});
   await expect(remove).toBeVisible();
   await remove.click();

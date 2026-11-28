@@ -23,7 +23,10 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await expect(page.getByLabel("Nome do modelo",{exact:true})).toHaveValue("Modelo de operações");
   const created=page.waitForResponse(response=>new URL(response.url()).pathname==="/api/envelopes" && response.request().method()==="POST");
   await advance.click();
-  expect((await created).status(),"actual draft creation HTTP status").toBe(201);
+  const createdResponse=await created;
+  expect(createdResponse.status(),"actual draft creation HTTP status").toBe(201);
+  const createdBody=await createdResponse.json();
+  expect(createdBody.redirectPath).toBe(`/envelopes/${createdBody.envelopeId}/prepare`);
   await expect(page).toHaveURL(/\/prepare$/);
   await page.unroute("**/api/envelopes");
   await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();

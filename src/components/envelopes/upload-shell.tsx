@@ -3,9 +3,7 @@
 import { FileTextIcon, UploadIcon } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import {
-  startTransition,
   useEffect,
   useRef,
   useState,
@@ -35,6 +33,7 @@ import { templateDraftRoleNamesSchema } from "@/lib/schemas/template";
 import { type CreateEnvelopeResponse } from "@/lib/schemas/envelope";
 import {
   classifyEnvelopeCreateFailure,
+  resolveCreatedDraftPath,
   ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE,
   ENVELOPE_TITLE_MAX_LENGTH,
   getEnvelopeTitleLengthError,
@@ -335,7 +334,6 @@ type UploadShellProps = {
 };
 
 export function UploadShell({ directUploadPrefix = null, contactRecipientId, templateMode = false }: UploadShellProps) {
-  const router = useRouter();
   const hydrated = useHydrated();
   const creatingRef = useRef(false);
   const [title, setTitle] = useState("");
@@ -346,6 +344,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [serverTitleError, setServerTitleError] = useState<string | null>(null);
   const [isCreatingDraft, setIsCreatingDraft] = useState(false);
+  const [createdPath, setCreatedPath] = useState<string | null>(null);
   const [autoFilledTitle, setAutoFilledTitle] = useState<string | null>(null);
   const [isDragActive, setIsDragActive] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -574,13 +573,18 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
           : false,
       );
 
-      const redirectPath = payload.data.redirectPath;
-
-      startTransition(() => {
-        router.push(contactRecipientId && /^\/envelopes\/[^/]+\/signers$/.test(redirectPath)
-          ? `${redirectPath}?recipient=${encodeURIComponent(contactRecipientId)}`
-          : redirectPath);
-      });
+      const redirectPath = resolveCreatedDraftPath(payload.data, templateMode, contactRecipientId);
+      if (!redirectPath) {
+        // A 2xx response may already have committed a draft. Never blindly
+        // submit again when the response cannot be used for navigation.
+        setErrorMessage("O rascunho pode ter sido criado. Confira seus documentos antes de tentar novamente.");
+        setCreatedPath("/dashboard");
+        return;
+      }
+      setCreatedPath(redirectPath);
+      // Cross the app/canvas layout boundary with an actual navigation.
+      // The server reads the newly committed draft; no stale router payload.
+      window.location.assign(redirectPath);
     } catch {
       setErrorMessage("Algo deu errado. Tente novamente.");
       creatingRef.current = false;
@@ -632,6 +636,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
       <div className="mb-3 flex justify-end"><Button type="button" variant="outline" disabled={!hydrated || isCreatingDraft} onClick={()=>setComposerOpen(true)}>Escrever ou importar documento</Button></div>
       {composerOpen ? <DocumentComposer initialTitle={title} onCancel={()=>setComposerOpen(false)} onPdf={(file,documentTitle)=>{beginUpload(file);setTitle(documentTitle);setAutoFilledTitle(null);setServerTitleError(null);setComposerOpen(false);}} /> : null}
       {templateMode && <section className="panel mb-4 p-5"><label className="block text-sm font-semibold" htmlFor="template-role-names">Funções de assinatura (uma por linha)</label><textarea id="template-role-names" rows={3} maxLength={6100} className="field-input mt-2 w-full" value={roles} disabled={!hydrated || isCreatingDraft} onChange={event=>setRoles(event.target.value)} /><p className="mt-2 text-xs text-(--secondary)">Ex.: Cliente, Empresa. Os nomes e e-mails reais serão informados somente ao usar o modelo.</p>{!roleNames.success && <p role="alert" className="text-sm text-(--danger)">Informe funções válidas e distintas.</p>}</section>}
+      {createdPath ? <div className="notice flex flex-wrap items-center justify-between gap-2" role="status"><span>O envio foi processado. Continue para conferir o rascunho.</span><a className="btn-quiet" href={createdPath}>Abrir rascunho ou documentos →</a></div> : null}
       <UploadShellLayout
         templateMode={templateMode}
         canContinue={canContinue}

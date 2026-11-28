@@ -122,3 +122,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Browser stabilization: upload lifecycle, PDF.js canvas cleanup, team retry cancellation and owner refresh hydration hardened; focused template/settings/receipt browser checks now distinguish creation HTTP, durable callback and UI failures. Execute specialist verification at exact head. No production activation.
 
 - Complete focused browser stabilization acceptance including failed template POST/retry, embedding reload/mutation serialization, Portuguese error contracts and receipt storage-to-UI projection.
+
+- CI #14 passed 14 unit tests; post-commit draft navigation, owner receipt refresh and team add-member acceptance remain open. Updated source and added route-boundary/recovery checks; reverify after coherent follow-up batch.
