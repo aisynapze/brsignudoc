@@ -441,3 +441,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 
 ## Continuation — 2026-11-28
 - CI #18 stopped during module loading: dashboard-bulk exports were absent despite their consumers and tests. 10 other checks passed; no browser evidence. Restored actual exported helpers and added duplicate-target refusal tests. Setup wizard now locks concurrent submissions/switch-account, requires an exact success destination and reconciles ambiguous outcomes instead of retrying; secrets cleared before recovery.
+
+- Registration invitation API retains aggregate counts and now returns positional accepted/unconfirmed receipts (no recipient address echo). UI reviews normalized exact recipients before sending, displays per-recipient results and blocks uncertain retries in the current page. Receipt unit tests reject duplicates, malformed states and inconsistent totals. Login/signup now gate submissions on hydration and synchronous locks; signup uncertainty clears password and prevents blind repeated account creation. Server auth, signup policy and rate limits unchanged.

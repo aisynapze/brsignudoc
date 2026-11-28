@@ -144,3 +144,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Verify desktop/mobile direct field navigation, optional choices and radio grouping in actual signer session; run affected unit checks now, browser signer certification separately. #17 two-signature URI test passed; do not repeat unchanged crypto suite.
 
 - Verify restored dashboard exports and actual dashboard/template browser workflows. Setup recovery destination and status classification unit coverage added; first-run browser acceptance remains open.
+
+- Verify invitation confirmation and positional receipt against actual capture provider; verify login/signup hydration, setup reconciliation, and direct signer field focus with actual browser sessions. No production delivery claim.

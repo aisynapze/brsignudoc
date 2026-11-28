@@ -82,3 +82,5 @@ For confirmed draft creation, validate the exact envelope-specific navigation pa
 - Dashboard batch actions remain individual authorized requests. A confirmed action cannot substitute later selection; unknown mutations are not automatically retried and are blocked for the current dashboard view until reload.
 
 - First-run setup treats network, 5xx, 409 and malformed success as potentially committed. No automatic resubmission or arbitrary redirect; clear password/token and require explicit installation-state verification. Existing server token and single-winner rules remain unchanged.
+
+- Registration invitation receipts contain only normalized request indices and accepted/unconfirmed status, retaining prior aggregate API fields. UI maps positions to memory-only input; never claim delivery or persist recipient data in browser storage.

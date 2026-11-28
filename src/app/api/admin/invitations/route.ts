@@ -7,7 +7,7 @@ import { emailSchema } from "@/lib/schemas/common";
 import { applyRateLimit, buildRateLimitKey } from "@/lib/security/route-controls";
 import { logSecurityEvent } from "@/lib/security/logging";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
-import { invitationPolicyProblems, MAX_INVITEES, normalizeInvitees } from "@/lib/registration-invitations";
+import { invitationPolicyProblems, MAX_INVITEES, normalizeInvitees, type InvitationReceipt } from "@/lib/registration-invitations";
 import { createEmailService, canSendEmail } from "@/lib/services/email";
 import { withUserEmailLegalFooter } from "@/lib/services/email-legal-footer";
 import { readStoredSettings, resolveSettings, toSignupPolicy } from "@/lib/settings";
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     category: "registration_invitations", key: buildRateLimitKey(["registration-invitations", session.user.id]),
     limit: 5, windowMs: 10 * 60 * 1000, request, userId: session.user.id,
   });
-  if (limited) return limited;
+  if (limited) {limited.headers.set("cache-control","private, no-store");return limited;}
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Informe de 1 a 10 e-mails válidos." }, { headers, status: 400 });
   const emails = normalizeInvitees(parsed.data.emails);
@@ -57,19 +57,22 @@ export async function POST(request: Request) {
     const emailService = createEmailService();
     let accepted = 0;
     let unconfirmed = 0;
-    for (const email of emails) {
+    const results:InvitationReceipt[]=[];
+    for (const [index,email] of emails.entries()) {
+      let state:InvitationReceipt["state"]="unconfirmed";
       try {
         const result = await emailService.send({ ...body, to: email, subject: "Convite para criar uma conta", template: "team_invitation" });
-        if (result.accepted.includes(email) && !result.rejected.includes(email)) accepted++;
-        else unconfirmed++;
-      } catch { unconfirmed++; }
+        if (result.accepted.includes(email) && !result.rejected.includes(email)) state="accepted";
+      } catch { /* A transport error cannot prove non-delivery. */ }
+      if(state==="accepted")accepted++;else unconfirmed++;
+      results.push({index,state});
     }
     logSecurityEvent("info", {
       category: "registration_invitations_requested", message: "Registration invitations processed.",
       userId: session.user.id, ipAddress: getClientIpAddress(request.headers), path: getRequestPathname(request),
       metadata: { accepted, unconfirmed },
     });
-    return NextResponse.json({ accepted, unconfirmed }, { headers, status: 200 });
+    return NextResponse.json({ accepted, unconfirmed, results }, { headers, status: 200 });
   } catch {
     // Do not include recipient addresses or provider payloads in security logs.
     logSecurityEvent("error", { category: "registration_invitations_failure", message: "Registration invitation request failed.", userId: session.user.id, path: getRequestPathname(request) });

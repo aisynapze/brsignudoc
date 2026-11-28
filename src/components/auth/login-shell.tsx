@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { useBranding } from "@/components/layout/branding-provider";
 import {
@@ -124,6 +125,10 @@ function normalizeAuthErrorMessage(
 }
 
 export function LoginShell(props: LoginShellProps) {
+  const hydrated=useHydrated();
+  const signInLock=useRef(false);
+  const resetRequestLock=useRef(false);
+  const resendLock=useRef(false);
   return <LiveLoginShell {...props} />;
 }
 
@@ -210,9 +215,7 @@ function LiveLoginShell({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (isSubmitting) {
-      return;
-    }
+    if (!hydrated || signInLock.current || resendLock.current || resetRequestLock.current) return;
 
     const formData = new FormData(event.currentTarget);
     const trimmedValues = trimLoginValues({
@@ -246,7 +249,7 @@ function LiveLoginShell({
     setErrors({});
     setBannerMessage(null);
     setShowResendVerification(false);
-    setIsSubmitting(true);
+    signInLock.current=true;setIsSubmitting(true);
 
     const result = await authClient.signIn.email({
       email: validationResult.data.email,
@@ -254,7 +257,7 @@ function LiveLoginShell({
     }).catch(() => null);
     if (!result) {
       setBannerMessage("Não foi possível conectar. Confira a conexão e tente novamente.");
-      setIsSubmitting(false);
+      signInLock.current=false;setIsSubmitting(false);
       return;
     }
 
@@ -288,7 +291,7 @@ function LiveLoginShell({
             : "Algo deu errado. Tente novamente.",
         );
       }
-      setIsSubmitting(false);
+      signInLock.current=false;setIsSubmitting(false);
       return;
     }
 
@@ -299,19 +302,18 @@ function LiveLoginShell({
     ) {
       setValues(current => ({ ...current, password: "" }));
       setNeedsSecondStep(true);
-      setIsSubmitting(false);
+      signInLock.current=false;setIsSubmitting(false);
       return;
     }
 
-    router.replace("/dashboard");
+    setValues(current=>({...current,password:""}));
+    window.location.assign("/dashboard");
   }
 
   async function handleForgotPasswordSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (forgotPassword.isSubmitting) {
-      return;
-    }
+    if (!hydrated || resetRequestLock.current || signInLock.current || resendLock.current) return;
 
     const formData = new FormData(event.currentTarget);
     const trimmedValues = trimForgotPasswordValues({
@@ -334,6 +336,7 @@ function LiveLoginShell({
       return;
     }
 
+    resetRequestLock.current=true;
     setForgotPassword((currentForgotPassword) => ({
       ...currentForgotPassword,
       bannerMessage: null,
@@ -348,6 +351,7 @@ function LiveLoginShell({
       redirectTo: `${window.location.origin}/login`,
     }).catch(() => null);
 
+    resetRequestLock.current=false;
     setForgotPassword((currentForgotPassword) => ({
       ...currentForgotPassword,
       bannerMessage: !result || result.error
@@ -364,11 +368,11 @@ function LiveLoginShell({
   async function handleResendVerification() {
     const email = values.email.trim();
 
-    if (!email || isResendingVerification) {
+    if (!hydrated || !email || resendLock.current || signInLock.current || resetRequestLock.current) {
       return;
     }
 
-    setIsResendingVerification(true);
+    resendLock.current=true;setIsResendingVerification(true);
 
     try {
       const response = await fetch("/api/auth/send-verification-email", {
@@ -391,7 +395,7 @@ function LiveLoginShell({
     } catch {
       setBannerMessage("Não foi possível reenviar o e-mail de confirmação.");
     } finally {
-      setIsResendingVerification(false);
+      resendLock.current=false;setIsResendingVerification(false);
     }
   }
 
@@ -412,8 +416,8 @@ function LiveLoginShell({
     );
   }
 
-  const formLocked = isSubmitting;
-  const forgotPasswordLocked = forgotPassword.isSubmitting;
+  const formLocked = !hydrated||isSubmitting||isResendingVerification||forgotPassword.isSubmitting;
+  const forgotPasswordLocked = !hydrated||forgotPassword.isSubmitting;
 
   return (
     <>

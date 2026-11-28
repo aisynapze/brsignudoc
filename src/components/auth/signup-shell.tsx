@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   useState,
+  useRef,
   type ChangeEvent,
   type ChangeEventHandler,
   type FormEvent,
@@ -18,6 +19,7 @@ import {
   PASSWORD_TOO_SHORT_MESSAGE,
 } from "@/lib/password-messages";
 import { signUpSchema } from "@/lib/schemas/auth";
+import { useHydrated } from "@/lib/use-hydrated";
 
 const defaultSuccessMessage = "Confira seu e-mail para confirmar sua conta.";
 // With no email provider connected, the verification email cannot be sent.
@@ -311,6 +313,10 @@ function LiveSignupShell({
   );
   const [errors, setErrors] = useState<SignupFormErrors>({});
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
+  const hydrated=useHydrated();
+  const submitLock=useRef(false);
+  const resendLock=useRef(false);
+  const [uncertain,setUncertain]=useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResendingVerification, setIsResendingVerification] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -337,12 +343,12 @@ function LiveSignupShell({
   }
 
   async function handleResendVerification() {
-    if (!successEmail || isResendingVerification) {
+    if (!hydrated || !successEmail || resendLock.current || submitLock.current) {
       return;
     }
 
     setBannerMessage(null);
-    setIsResendingVerification(true);
+    resendLock.current=true;setIsResendingVerification(true);
 
     try {
       const response = await fetch("/api/auth/send-verification-email", {
@@ -365,14 +371,14 @@ function LiveSignupShell({
     } catch {
       setBannerMessage("Não foi possível reenviar o e-mail de confirmação.");
     } finally {
-      setIsResendingVerification(false);
+      resendLock.current=false;setIsResendingVerification(false);
     }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (isSubmitting || isResendingVerification) {
+    if (!hydrated || submitLock.current || resendLock.current || showSuccess || uncertain) {
       return;
     }
 
@@ -420,7 +426,7 @@ function LiveSignupShell({
     setBannerMessage(null);
     setShowSuccess(false);
     setSuccessMessage(null);
-    setIsSubmitting(true);
+    submitLock.current=true;setIsSubmitting(true);
 
     const result = await authClient.signUp.email({
       callbackURL: `${window.location.origin}/dashboard`,
@@ -430,7 +436,7 @@ function LiveSignupShell({
     }).catch(() => null);
     if (!result) {
       setBannerMessage("Não foi possível confirmar a criação da conta. Confira sua caixa de entrada ou tente entrar antes de repetir.");
-      setIsSubmitting(false);
+      setValues(current=>({...current,password:""}));setUncertain(true);setIsSubmitting(false);
       return;
     }
 
@@ -462,10 +468,11 @@ function LiveSignupShell({
         setBannerMessage("Algo deu errado. Tente novamente.");
       }
 
-      setIsSubmitting(false);
+      submitLock.current=false;setIsSubmitting(false);
       return;
     }
 
+    submitLock.current=false;
     setValues(current => ({ ...current, password: "" }));
     setSuccessEmail(validationResult.data.email);
     // With no email provider the confirmation email cannot have gone, so
@@ -483,7 +490,7 @@ function LiveSignupShell({
     <SignupFormCard
       bannerMessage={bannerMessage}
       errors={errors}
-      formLocked={isSubmitting || isResendingVerification}
+      formLocked={!hydrated || isSubmitting || isResendingVerification || uncertain}
       isResendingVerification={isResendingVerification}
       isSubmitting={isSubmitting}
       onEmailChange={handleChange("email")}
