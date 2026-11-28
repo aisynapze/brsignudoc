@@ -26,6 +26,7 @@ import {
   findChoiceFieldProblem,
 } from "./field-choices.ts";
 import { fieldPlacementListSchema } from "./schemas/field.ts";
+import { projectTemplatePreview, type TemplatePreview } from "./template-preview.ts";
 import {
   saveTemplateSchema,
   templateRolesSchema,
@@ -120,6 +121,8 @@ export type UseTemplateData = {
   pageCountLabel: string;
   roles: TemplateRole[];
 };
+
+export type TemplateDetailData = UseTemplateData & {preview:TemplatePreview|null; filename:string; bulkReady:boolean};
 
 export type SavedTemplate = {
   id: string;
@@ -430,6 +433,20 @@ export async function getUseTemplateDataForUser(
     pageCountLabel: template.pageCountLabel,
     roles: template.roles,
   };
+}
+
+/** Owner-only detail projection. Missing/corrupt original has explicit fallback. */
+export async function getTemplateDetailForUser(userId:string,templateId:string,{database=getDb(),storageService}:TemplateOptions={}):Promise<TemplateDetailData|null>{
+  const template=await getTemplateForBulkSend(userId,templateId,database,{checkDropdownReadability:false});
+  if(!template)return null;
+  let preview:TemplatePreview|null=null;
+  try{
+    const object=await (storageService??createStorageService()).getObject(template.sourcePdfKey);
+    const imported=await importPdfDocument({body:object.body,filename:template.sourcePdfFilename,contentType:"application/pdf"});
+    preview=projectTemplatePreview(imported.pages,template.roles,template.fields);
+  }catch{/* Safe unavailable state; never expose storage diagnostics. */}
+  return {id:template.id,name:template.name,roles:template.roles,pageCountLabel:template.pageCountLabel,fieldCountLabel:template.fieldCountLabel,
+    filename:template.sourcePdfFilename,preview,bulkReady:preview!==null&&describeUnsendableTemplate(template.roles,template.fields)===null};
 }
 
 /**

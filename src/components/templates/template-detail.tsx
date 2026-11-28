@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, FileText, Pencil } from "lucide-react";
 import Link from "next/link";
 import { ShellButton } from "@/components/shared/form-shell";
-import { PdfPageCanvas } from "@/components/envelopes/pdf-page-canvas";
-import type { UseTemplateData } from "@/lib/templates";
+import { TemplatePreviewPanel } from "./template-preview-panel";
+import type { TemplateDetailData } from "@/lib/templates";
 
-export function TemplateDetail({ template }: { template: UseTemplateData }) {
+export function TemplateDetail({ template }: { template: TemplateDetailData }) {
   const router = useRouter();
   const [name, setName] = useState(template.name);
   const [editing, setEditing] = useState(false);
@@ -23,6 +23,7 @@ export function TemplateDetail({ template }: { template: UseTemplateData }) {
       const response = await fetch(`/api/templates/${encodeURIComponent(template.id)}`, { method:"PATCH", headers:{"content-type":"application/json"}, body:JSON.stringify({name}) });
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.error ?? "Não foi possível renomear.");
+      if(typeof result?.name!=="string"||result.id!==template.id)throw new Error("Não foi possível confirmar a alteração.");
       setName(result.name); setEditing(false); setNotice("Modelo renomeado."); router.refresh();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Não foi possível renomear.");
@@ -32,14 +33,15 @@ export function TemplateDetail({ template }: { template: UseTemplateData }) {
     <Link href="/templates" className="inline-flex min-h-11 items-center gap-2 text-sm text-(--secondary)"><ArrowLeft size={16} aria-hidden="true" /> Todos os modelos</Link>
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0 flex-1"><h1 className="break-words text-2xl font-semibold">{template.name}</h1><p className="mt-1 text-sm text-(--secondary)">{template.pageCountLabel} · {template.fieldCountLabel}</p></div>
-      <div className="flex flex-wrap gap-2"><ShellButton href={`/templates/${template.id}/send-many`} variant="secondary">Envio em lote</ShellButton><ShellButton href={`/templates/${template.id}/use`}>Usar modelo</ShellButton></div>
+      <div className="flex flex-wrap gap-2"><ShellButton href={`/templates/${template.id}/send-many`} disabled={!template.bulkReady} variant="secondary">Envio em lote</ShellButton><ShellButton href={`/templates/${template.id}/use`}>Usar modelo</ShellButton></div>
     </header>
     {notice ? <p role="status" className="notice notice-success">{notice}</p> : null}
     <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section className="panel min-w-0 space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Documento original</h2><ShellButton href={documentUrl} inNewTab variant="secondary"><FileText size={16} aria-hidden="true" /> Abrir PDF</ShellButton></div>
-        <div data-field-viewport className="relative mx-auto aspect-[210/297] max-w-lg overflow-hidden rounded-md bg-white shadow-sm"><PdfPageCanvas documentUrl={documentUrl} pageNumber={1} /></div>
-        <p className="text-xs text-(--secondary)">Prévia da primeira página. Abra o PDF para consultar todas as páginas.</p>
+        <p className="break-all text-xs text-(--secondary)">{template.filename}</p>
+        {template.preview?<TemplatePreviewPanel preview={template.preview} roles={template.roles} documentUrl={documentUrl}/>:<p className="notice notice-warning" role="status">Não foi possível carregar a prévia e os campos do modelo. Você pode abrir o PDF original ou voltar à lista.</p>}
+        {!template.bulkReady?<p className="notice notice-warning">Este modelo precisa de revisão dos campos antes do envio em lote. Use o modelo para preparar um rascunho, sem enviar.</p>:null}
       </section>
       <aside className="min-w-0 space-y-4">
         <section className="panel space-y-3 p-5"><h2 className="font-semibold">Participantes</h2>

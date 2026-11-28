@@ -377,3 +377,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Added actual settings E2E with real team and embed APIs, retry, duplicate-name error, keyboard and mobile confirmations, search, session cancellation and accessible labels. Both focused specs share the actual setup/login fixture. Existing owner browser restores fixture administrator role after its privacy test. Browser evidence pending.
 
 - Reconciled all 462 source inventory paths (6 previously missing), no stale or duplicate rows; 447 remain open. Recorded inspected settings/shared sources and technical exceptions; inventory-only CI checks exact path coverage and formatting, never emits the full localization success marker. Full L01 still fails pending review. Dedicated settings-ui job runs new translation tests, inventory-only and two actual browser cases, skipping prior passing migration/M4/A1 suites. Node/Next full typecheck remains pending.
+
+## Template workflow completeness
+
+- Owner-only detail reads original PDF geometry and projects validated template field placements without answers/storage keys or arbitrary JSON. All pages including mixed dimensions, thumbnail navigation, role filtering, visibility toggle and explicit unavailable state. Structurally incomplete/unavailable templates do not advertise bulk send; normal draft creation remains available. Existing API/use/bulk contracts unchanged; dropdown/readability and other authoritative send validation remain server-side. Projection tests authored; runtime pending.
