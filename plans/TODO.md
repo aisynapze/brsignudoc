@@ -86,3 +86,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M3 real signing transaction reuse with exact PDF mode implemented for disposable synthetic tests; complete session handoff and test it.
 
 - M3 synthetic transaction handoff and final multi-signer revalidation implemented; verify new real PostgreSQL cases, typecheck, privacy/approved runtime prerequisites before promotion.
+
+- Focused A1 transaction regression covers first and final signer failures, replay, concurrency, prior identity drift, synthetic-only guard and audit integrity. Actual run at new head required.

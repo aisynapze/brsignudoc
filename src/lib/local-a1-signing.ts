@@ -352,6 +352,7 @@ async function completeLocalA1(token: string, input: unknown, options: Options, 
     `, [session.id,session.signerId,session.envelopeId,now]);
     if (claim.rowCount !== 1) unavailable();
   }, database);
+  let committed = false;
   try {
     const certificates = secret.certificates.map(fromBase64);
     const digest = Buffer.from(hex.parse(session.contentDigest), "hex");
@@ -373,7 +374,7 @@ async function completeLocalA1(token: string, input: unknown, options: Options, 
       signerBindingRef: request.signerBindingRef, contentDigest: request.contentDigest,
       signedPdf: filled.bytes, pdfSha256: filled.sha256 });
     if (validation.pdfSha256 !== filled.sha256 || sha256(filled.bytes) !== filled.sha256 ||
-        validation.timestamp !== "not_present") unavailable();
+        validation.rootFingerprint !== preflight.rootFingerprint || validation.timestamp !== "not_present") unavailable();
     const evidence = requireIcpValidation({ ...request, now: timestamp() }, validation);
     // Re-check state after validator I/O (no lock was held during it).
     const checkLocked = async (tx: DbExecutor) => {
@@ -393,7 +394,8 @@ async function completeLocalA1(token: string, input: unknown, options: Options, 
       return { stage: "validated_not_committed" as const, pdfSha256: filled.sha256, signatureCount: filled.signatureCount };
     }
     const finalArtifact = await finalArtifactForCommit(prepared, session, pin, validator, filled,
-      { signerBindingRef: secret.signerBindingRef, certificate: certificates[0]!, contentDigest: session.contentDigest, report: validation }, database);
+      { signerBindingRef: secret.signerBindingRef, certificate: certificates[0]!, contentDigest: session.contentDigest,
+        report: {...validation, validUntil: Math.min(validation.validUntil, preflight.validUntil)} }, database);
     if (sha256(filled.bytes) !== filled.sha256) unavailable();
     await storageService.putObject({ body: filled.bytes, contentType: "application/pdf", key: session.revisionKey });
     if (sha256((await storageService.getObject(session.revisionKey)).body) !== filled.sha256) unavailable();
@@ -416,9 +418,10 @@ async function completeLocalA1(token: string, input: unknown, options: Options, 
         if (finalArtifact && finalArtifact.validUntil <= timestamp()) unavailable();
       },
     });
+    committed = true;
     return { stage: "committed_in_disposable_test" as const, result, pdfSha256: filled.sha256, signatureCount: filled.signatureCount };
   } finally {
-    await discard(session, "signing", database, storageService);
+    if (!committed) await discard(session, "signing", database, storageService);
   }
 }
 
@@ -440,11 +443,12 @@ async function finalArtifactForCommit(
   if (earlier.length + 1 !== ordered.length) return null;
   const expected: ExpectedLocalFinalSignature[] = [];
   for (const [index, signer] of earlier.entries()) {
-    const event = await queryOne<{ evidence: LocalA1TransactionProof["audit"] }>(database, `
+    const events = await database.query<{ evidence: LocalA1TransactionProof["audit"] }>(`
       select metadata->'localA1Evidence' as evidence from audit_events
-      where envelope_id=$1 and event='signed' and metadata->>'signerId'=$2
+      where envelope_id=$1 and event='signed' and metadata->>'signerId'=$2 limit 2
     `, [session.envelopeId, signer.id]);
-    const proof = event?.evidence;
+    if (events.rows.length !== 1) unavailable();
+    const proof = events.rows[0]?.evidence;
     if (!proof || proof.synthetic !== true || proof.policyFingerprint !== policyFingerprint(pin) ||
         !hex.safeParse(proof.certificateSha256).success || !hex.safeParse(proof.contentDigest).success) unavailable();
     const signature = signatures[index]!;
@@ -461,12 +465,11 @@ async function finalArtifactForCommit(
     if (sha256(binding) !== proof.signerBindingSha256) unavailable();
     const report = await validator.validateRevision({ ...identity, now: timestamp(), signerBindingRef: binding,
       contentDigest: proof.contentDigest, signedPdf: filled.bytes, pdfSha256: filled.sha256 });
-    if (report.rootFingerprint !== proof.rootFingerprint || report.validUntil > preflight.validUntil) {
-      // Do not extend the earlier identity/path/revocation evidence window.
-      if (report.rootFingerprint !== proof.rootFingerprint) unavailable();
-      report.validUntil = preflight.validUntil;
-    }
-    expected.push({ signerBindingRef: binding, certificate: leaf, contentDigest: proof.contentDigest, report });
+    if (report.rootFingerprint !== proof.rootFingerprint || report.rootFingerprint !== preflight.rootFingerprint) unavailable();
+    // Do not extend the identity/path/revocation evidence window, and do
+    // not mutate a report supplied by the validator.
+    expected.push({ signerBindingRef: binding, certificate: leaf, contentDigest: proof.contentDigest,
+      report: {...report, validUntil: Math.min(report.validUntil, preflight.validUntil)} });
   }
   expected.push(current);
   return checkLocalFinalArtifact({ bytes: filled.bytes, expectedRevisionSha256: filled.sha256,
