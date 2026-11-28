@@ -20,11 +20,12 @@ export function serializeFieldRequest(fields:readonly BuilderField[]):string{
 }
 
 /** Never advance using a stale, malformed or unrelated save response. */
-export function readFieldSaveReceipt(value:unknown,envelopeId:string,expectedRevision:number):ReplaceFieldsResponse|null{
+export function readFieldSaveReceipt(value:unknown,envelopeId:string,expectedRevision:number,expectedFields?:readonly BuilderField[]):ReplaceFieldsResponse|null{
   const parsed=replaceFieldsResponseSchema.safeParse(value);
   if(!parsed.success || parsed.data.envelopeId!==envelopeId ||
     parsed.data.fieldsRevision!==expectedRevision+1 ||
     parsed.data.redirectPath!==`/envelopes/${envelopeId}/review`)return null;
+  if(expectedFields&&serializeFieldRequest(parsed.data.fields)!==serializeFieldRequest(expectedFields))return null;
   return parsed.data;
 }
 

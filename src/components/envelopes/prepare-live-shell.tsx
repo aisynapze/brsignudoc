@@ -278,7 +278,6 @@ function newLocalId() {
     : `local-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-const genericSubmitError = "Algo deu errado. Tente novamente.";
 const autosaveDelayMs = 450;
 
 function buildLiveSigners(
@@ -770,7 +769,7 @@ function PrepareLiveShellContent({
             if(response.status===409){conflictRef.current=true;setHasConflict(true);setSaveError(builderSaveError(response.status,payload));setSaveState("error");}
             return;
           }
-          const saved=readFieldSaveReceipt(payload,envelopeId,revision);
+          const saved=readFieldSaveReceipt(payload,envelopeId,revision,snapshot);
           if(!saved)return;
           fieldsRevisionRef.current=saved.fieldsRevision;
           lastSavedSignatureRef.current=serializeFieldRequest(saved.fields);
@@ -779,7 +778,7 @@ function PrepareLiveShellContent({
           // changed while this save was on its way, even back to the list
           // saved before it, which autosave would have skipped. Save what
           // is on screen so the server does not keep this older list.
-          if (serializeFieldRequest(currentFieldsRef.current) !== signature) {
+          if (serializeFieldRequest(currentFieldsRef.current) !== lastSavedSignatureRef.current) {
             void persistFieldsRef.current(currentFieldsRef.current);
           }
         } catch {
@@ -909,7 +908,7 @@ function PrepareLiveShellContent({
       return { ok: false, redirectPath: null };
     }
     const payload:unknown=await response.json().catch(()=>null);
-    const receipt=response.ok?readFieldSaveReceipt(payload,envelopeId,revision):null;
+    const receipt=response.ok?readFieldSaveReceipt(payload,envelopeId,revision,nextFields):null;
     if (!receipt) {
       if (response.status===409) {conflictRef.current=true;setHasConflict(true);}
       setSaveError(builderSaveError(response.status,payload));

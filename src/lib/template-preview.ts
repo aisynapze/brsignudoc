@@ -19,3 +19,18 @@ export function projectTemplatePreview(pages:readonly TemplatePreviewPage[],role
     fields:parsed.data.map(({type,page,x,y,width,height,required,signerId},index)=>({id:"field-"+index,type,page,x,y,width,height,required,signerId})),
   };
 }
+
+
+/** Read-only inspection groups only geometry already authorized for preview. */
+export function templateFieldPages(preview:TemplatePreview,roleId:string,requiredOnly:boolean):{pageNumber:number;fields:TemplatePreviewField[];requiredCount:number}[]{
+  const byPage=new Map<number,TemplatePreviewField[]>();
+  for(const field of preview.fields){
+    if((roleId&&field.signerId!==roleId)||(requiredOnly&&!field.required))continue;
+    const list=byPage.get(field.page)??[];
+    list.push(field);byPage.set(field.page,list);
+  }
+  return preview.pages.map(page=>{
+    const fields=(byPage.get(page.pageNumber)??[]).sort((a,b)=>a.y-b.y||a.x-b.x||a.id.localeCompare(b.id));
+    return {pageNumber:page.pageNumber,fields,requiredCount:fields.filter(field=>field.required).length};
+  });
+}

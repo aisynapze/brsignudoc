@@ -30,3 +30,10 @@ test("save errors distinguish conflict and do not leak unknown server text",()=>
   assert.equal(builderSaveError(400,{error:"Each field must be unique."}),"Cada campo deve ter uma identificação exclusiva.");
   assert.ok(!builderSaveError(500,{error:"private fixture secret"}).includes("private"));
 });
+
+
+test("successful receipt cannot acknowledge a different placement snapshot",()=>{
+  const receipt={envelopeId:"doc",fieldsRevision:3,fields:[a],redirectPath:"/envelopes/doc/review",updatedAt:10};
+  assert.ok(readFieldSaveReceipt(receipt,"doc",2,[a]));
+  assert.equal(readFieldSaveReceipt(receipt,"doc",2,[b]),null);
+});

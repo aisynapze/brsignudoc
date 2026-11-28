@@ -677,3 +677,25 @@ test("revision zero retains safe composer URI annotations",async()=>{
   assert.equal(action.lookup(PDFName.of("S"),PDFName).asString(),"/URI");
   assert.equal(new TextDecoder().decode(action.lookup(PDFName.of("URI"),PDFHexString).asBytes()),"https://example.test/contrato");
 });
+
+
+test("two synthetic cryptographic revisions retain composer URI annotations",async()=>{
+  await withPki(async pki=>{
+    const pdf=await PDFDocument.load(await makeSource());
+    appendPdfLinks(pdfLib,pdf,pdf.getPage(0),[{uri:"https://example.test/contrato",rect:[72,640,180,660]}]);
+    const zero=await prepareRevisionZero(await pdf.save());
+    const alice=pki.issueSigner({commonName:"Alice Example",qualified:true});
+    const bob=pki.issueSigner({commonName:"Bob Example",qualified:true});
+    const first=await signRevision(await prepareSignerRevision(zero,{fields:aliceFields,images:new Map(),pages:[],signature:{fieldName:"Alice Example",signingTime:new Date()}}),alice,{timestampUrl:pki.timestampUrl});
+    const second=await signRevision(await prepareSignerRevision(first.bytes,{fields:bobFields,images:new Map(),pages:[],signature:{fieldName:"Bob Example",signingTime:new Date()}}),bob,{timestampUrl:pki.timestampUrl});
+    assert.deepEqual(second.bytes.subarray(0,first.bytes.length),first.bytes);
+    assert.equal(findSignatures(second.bytes).length,2);
+    const result=await PDFDocument.load(second.bytes);
+    const annotations=result.getPage(0).node.Annots()!;
+    const links=Array.from({length:annotations.size()},(_,index)=>annotations.lookup(index,PDFDict)).filter(dict=>dict.lookup(PDFName.of("Subtype"),PDFName).asString()==="/Link");
+    assert.equal(links.length,1);
+    const action=links[0]!.lookup(PDFName.of("A"),PDFDict);
+    assert.equal(action.lookup(PDFName.of("S"),PDFName).asString(),"/URI");
+    assert.equal(new TextDecoder().decode(action.lookup(PDFName.of("URI"),PDFHexString).asBytes()),"https://example.test/contrato");
+  });
+});

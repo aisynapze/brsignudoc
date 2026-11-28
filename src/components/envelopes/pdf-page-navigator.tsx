@@ -85,7 +85,7 @@ function PageThumbnail({
         target.height = Math.max(1, Math.ceil(viewport.height));
         const context = target.getContext("2d");
         if (!context) return;
-        task = pdfPage.render({ canvasContext: context, viewport });
+        task = pdfPage.render({ canvas:target, canvasContext: context, viewport });
         await task.promise;
         if (!cancelled) setReady(true);
       } catch {

@@ -71,3 +71,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - #138: expose existing rich-edit commands through Portuguese controls, explicit link editing, accurate imported margins, and processing lock for keyboard/drop. Signature lines are decorative only; existing PDF handoff and signer-field lifecycle remain authoritative.
 
 - #135: compact sticky desktop dock, drag/drop with in-memory source and page/signer checks, keyboard-centered placement, existing mobile sheet. #138: editor hyperlink UI does not claim exported PDF annotation support. Both require browser verification.
+
+- CI #16: actual composer browser export and both targeted URI retention tests passed; template copy/undo/redo reached builder review transition, still open. Added revision-bound save recovery, read-only indexed field inspection and confirmed rename. Full visual parity remains unverified.

@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, FileText, Pencil } from "lucide-react";
 import Link from "next/link";
@@ -9,7 +9,9 @@ import type { TemplateDetailData } from "@/lib/templates";
 
 export function TemplateDetail({ template }: { template: TemplateDetailData }) {
   const router = useRouter();
+  const [confirmedName,setConfirmedName]=useState(template.name);
   const [name, setName] = useState(template.name);
+  const saving=useRef(false);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -17,22 +19,22 @@ export function TemplateDetail({ template }: { template: TemplateDetailData }) {
   const documentUrl = `/api/templates/${encodeURIComponent(template.id)}/document`;
   async function rename(event: FormEvent) {
     event.preventDefault();
-    if (busy || !name.trim()) return;
-    setBusy(true); setError(null); setNotice(null);
+    if (saving.current || !name.trim() || name.trim()===confirmedName) return;
+    saving.current=true;setBusy(true); setError(null); setNotice(null);
     try {
-      const response = await fetch(`/api/templates/${encodeURIComponent(template.id)}`, { method:"PATCH", headers:{"content-type":"application/json"}, body:JSON.stringify({name}) });
+      const response = await fetch(`/api/templates/${encodeURIComponent(template.id)}`, { method:"PATCH", headers:{"content-type":"application/json"}, body:JSON.stringify({name:name.trim()}) });
       const result = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(result?.error ?? "Não foi possível renomear.");
+      if (!response.ok) throw new Error(response.status===409?"O nome não está disponível. Confira os modelos.":"Não foi possível renomear.");
       if(typeof result?.name!=="string"||result.id!==template.id)throw new Error("Não foi possível confirmar a alteração.");
-      setName(result.name); setEditing(false); setNotice("Modelo renomeado."); router.refresh();
+      setConfirmedName(result.name);setName(result.name); setEditing(false); setNotice("Modelo renomeado."); router.refresh();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Não foi possível renomear.");
-    } finally { setBusy(false); }
+    } finally { saving.current=false;setBusy(false); }
   }
   return <div className="space-y-5">
     <Link href="/templates" className="inline-flex min-h-11 items-center gap-2 text-sm text-(--secondary)"><ArrowLeft size={16} aria-hidden="true" /> Todos os modelos</Link>
     <header className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0 flex-1"><h1 className="break-words text-2xl font-semibold">{template.name}</h1><p className="mt-1 text-sm text-(--secondary)">{template.pageCountLabel} · {template.fieldCountLabel}</p></div>
+      <div className="min-w-0 flex-1"><h1 className="break-words text-2xl font-semibold">{confirmedName}</h1><p className="mt-1 text-sm text-(--secondary)">{template.pageCountLabel} · {template.fieldCountLabel}</p></div>
       <div className="flex flex-wrap gap-2"><ShellButton href={`/templates/${template.id}/send-many`} disabled={!template.bulkReady} variant="secondary">Envio em lote</ShellButton><ShellButton href={`/templates/${template.id}/use`}>Usar modelo</ShellButton></div>
     </header>
     {notice ? <p role="status" className="notice notice-success">{notice}</p> : null}
@@ -48,7 +50,7 @@ export function TemplateDetail({ template }: { template: TemplateDetailData }) {
           <ol className="divide-y divide-(--border)">{template.roles.map((role,index)=><li key={role.id} className="py-3"><p className="break-words font-medium">{role.name}</p><p className="text-xs text-(--secondary)">Etapa {role.step ?? index+1} · {role.kind==="approver"?"Aprovador":"Signatário"}</p></li>)}</ol>
         </section>
         <section className="panel space-y-3 p-5"><h2 className="font-semibold">Gerenciar modelo</h2>
-          {editing ? <form className="space-y-3" onSubmit={rename}><label className="block text-sm">Nome do modelo<input className="field-input mt-1 w-full" maxLength={160} required value={name} disabled={busy} onChange={event=>setName(event.target.value)}/></label>{error?<p role="alert" className="notice notice-danger">{error}</p>:null}<div className="flex flex-wrap gap-2"><ShellButton type="submit" disabled={!name.trim()} loading={busy}>Salvar nome</ShellButton><ShellButton variant="secondary" disabled={busy} onClick={()=>{setEditing(false);setName(template.name);setError(null)}}>Cancelar</ShellButton></div></form> : <ShellButton variant="secondary" onClick={()=>{setName(template.name);setEditing(true);setNotice(null)}}><Pencil size={16} aria-hidden="true" /> Renomear modelo</ShellButton>}
+          {editing ? <form className="space-y-3" onSubmit={rename}><label className="block text-sm">Nome do modelo<input className="field-input mt-1 w-full" maxLength={160} required value={name} disabled={busy} onChange={event=>setName(event.target.value)}/></label>{error?<p role="alert" className="notice notice-danger">{error}</p>:null}<div className="flex flex-wrap gap-2"><ShellButton type="submit" disabled={!name.trim()||name.trim()===confirmedName} loading={busy}>Salvar nome</ShellButton><ShellButton variant="secondary" disabled={busy} onClick={()=>{setEditing(false);setName(confirmedName);setError(null)}}>Cancelar</ShellButton></div></form> : <ShellButton variant="secondary" onClick={()=>{setName(confirmedName);setEditing(true);setNotice(null)}}><Pencil size={16} aria-hidden="true" /> Renomear modelo</ShellButton>}
           <p className="text-xs text-(--secondary)">Para excluir, volte à lista de modelos.</p>
         </section>
       </aside>

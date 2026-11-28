@@ -30,7 +30,7 @@ export async function loadPdfJsModule(): Promise<PdfJsModule> {
 
       return pdfjs;
     },
-  );
+  ).catch(error=>{pdfJsModulePromise=null;throw error;});
 
   return pdfJsModulePromise;
 }

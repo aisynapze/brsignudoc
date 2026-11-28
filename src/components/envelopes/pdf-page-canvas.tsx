@@ -27,9 +27,9 @@ export function PdfPageCanvas({
   pageNumber,
 }: PdfPageCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [documentProxy, setDocumentProxy] = useState<PdfDocumentProxy | null>(
-    null,
-  );
+  const [retry,setRetry]=useState(0);
+  const [loaded,setLoaded]=useState<{url:string;attempt:number;document:PdfDocumentProxy}|null>(null);
+  const documentProxy=loaded?.url===documentUrl&&loaded.attempt===retry?loaded.document:null;
   const [viewportSize, setViewportSize] = useState({
     height: 0,
     width: 0,
@@ -92,12 +92,11 @@ export function PdfPageCanvas({
 
   useEffect(() => {
     let isActive = true;
-    let activeDocument: PdfDocumentProxy | null = null;
     let loadingTask: ReturnType<PdfJsModule["getDocument"]> | null = null;
 
     async function loadDocument() {
       setRenderState("loading");
-      setDocumentProxy(null);
+      setLoaded(null);
 
       if (!documentUrl) {
         return;
@@ -105,23 +104,18 @@ export function PdfPageCanvas({
 
       try {
         const pdfjs = await loadPdfJsModule();
+        if(!isActive)return;
         loadingTask = pdfjs.getDocument({
           standardFontDataUrl: PDF_JS_STANDARD_FONT_DATA_URL,
           url: documentUrl,
         });
         const nextDocument = await loadingTask.promise;
 
-        if (!isActive) {
-          await nextDocument.destroy();
-          return;
-        }
-
-        activeDocument = nextDocument;
-        setDocumentProxy(nextDocument);
-      } catch (error) {
+        if (!isActive) return;
+        setLoaded({url:documentUrl,attempt:retry,document:nextDocument});
+      } catch {
         if (isActive) {
-          console.error("Failed to load the PDF preview document.", error);
-          setDocumentProxy(null);
+          setLoaded(null);
           setRenderState("error");
         }
       }
@@ -131,10 +125,9 @@ export function PdfPageCanvas({
 
     return () => {
       isActive = false;
-      loadingTask?.destroy();
-      void activeDocument?.destroy();
+      if(loadingTask)void loadingTask.destroy().catch(()=>undefined);
     };
-  }, [documentUrl]);
+  }, [documentUrl,retry]);
 
   useEffect(() => {
     if (
@@ -169,27 +162,28 @@ export function PdfPageCanvas({
           viewportSize.height / baseViewport.height,
         );
         const viewport = page.getViewport({ scale });
-        const outputScale = window.devicePixelRatio || 1;
+        // Bound backing pixels independently of zoom and device pixel ratio.
+        const outputScale = Math.min(window.devicePixelRatio || 1, 4096/Math.max(viewport.width,viewport.height), Math.sqrt(8_000_000/(viewport.width*viewport.height)));
         const canvas = canvasRef.current;
 
         if (!canvas) {
           return;
         }
 
-        const context = canvas.getContext("2d");
+        // Render to a private canvas per attempt: a cancelled page cannot
+        // overwrite a newer page or share an active PDF.js render target.
+        const scratch=document.createElement("canvas");
+        const context = scratch.getContext("2d");
 
         if (!context) {
           throw new Error("Unable to render PDF canvas context.");
         }
 
-        canvas.width = Math.floor(viewport.width * outputScale);
-        canvas.height = Math.floor(viewport.height * outputScale);
-        canvas.style.width = `${viewport.width}px`;
-        canvas.style.height = `${viewport.height}px`;
-        context.setTransform(1, 0, 0, 1, 0, 0);
-        context.clearRect(0, 0, canvas.width, canvas.height);
+        scratch.width = Math.max(1,Math.floor(viewport.width * outputScale));
+        scratch.height = Math.max(1,Math.floor(viewport.height * outputScale));
 
         renderTask = page.render({
+          canvas:scratch,
           canvasContext: context,
           transform:
             outputScale === 1
@@ -204,6 +198,12 @@ export function PdfPageCanvas({
           return;
         }
 
+        canvas.width=scratch.width;canvas.height=scratch.height;
+        canvas.style.width=`${viewport.width}px`;canvas.style.height=`${viewport.height}px`;
+        const destination=canvas.getContext("2d");
+        if(!destination)throw new Error("PDF canvas unavailable");
+        destination.drawImage(scratch,0,0);
+        scratch.width=1;scratch.height=1;
         setRenderState("ready");
       } catch (error) {
         if (
@@ -213,7 +213,6 @@ export function PdfPageCanvas({
             !("name" in error) ||
             error.name !== "RenderingCancelledException")
         ) {
-          console.error("Failed to render the PDF preview page.", error);
           setRenderState("error");
         }
       }
@@ -224,7 +223,8 @@ export function PdfPageCanvas({
     return () => {
       isActive = false;
       renderTask?.cancel();
-      activePage?.cleanup();
+      if(renderTask)void renderTask.promise.catch(()=>undefined).finally(()=>activePage?.cleanup());
+      else activePage?.cleanup();
     };
   }, [documentProxy, pageNumber, viewportSize.height, viewportSize.width]);
 
@@ -233,12 +233,8 @@ export function PdfPageCanvas({
   }, [onRenderStateChange, renderState]);
 
   return (
-    <div
-      aria-label={`Página PDF renderizada ${pageNumber}`}
-      className="absolute inset-0 flex items-center justify-center"
-      role="img"
-    >
-      <canvas
+    <div className="absolute inset-0 flex items-center justify-center" data-pdf-render-state={renderState}>
+      <canvas role="img" aria-label={`Página PDF renderizada ${pageNumber}`}
         className={`max-h-full max-w-full ${
           renderState === "ready" ? "opacity-100" : "opacity-0"
         }`}
@@ -254,9 +250,10 @@ export function PdfPageCanvas({
             </p>
             <p className="mt-1.5 text-sm leading-6 text-(--secondary)">
               {renderState === "error"
-                ? "Recarregue a página ou tente novamente em instantes."
+                ? "Tente carregar o PDF novamente sem perder suas alterações."
                 : "Preparando o PDF original para alinhar os campos ao tamanho da página."}
             </p>
+            {renderState==="error"&&documentUrl?<button type="button" className="btn-quiet mt-3" onClick={()=>{setRenderState("loading");setRetry(value=>value+1);}}>Tentar carregar PDF</button>:null}
           </div>
         </div>
       ) : null}

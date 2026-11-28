@@ -132,3 +132,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Verify exact-wire bulk recovery after both lost and inconsistent success responses; template use path ownership/recipient input checks. Do not rerun unchanged settings/owner scenarios in the template specialist job.
 
 - CI #16 composer browser and two PDF retention checks passed. Builder review transition remains open; verify canonical snapshot equality, queued undo save and explicit 503 retry against actual field API.
+
+- Verify preview field index, required-only filter, durable rename, bounded PDF rendering/retry, exact saved placement receipt, and synthetic two-signer URI preservation. Official provider certification remains separate.

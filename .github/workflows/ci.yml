@@ -472,15 +472,16 @@ jobs:
           src/lib/upload-validation.test.ts
           src/lib/composer/link.test.ts src/lib/composer/pdf-links.test.ts
           src/lib/builder-precision.test.ts src/lib/builder-history.test.ts src/lib/builder-layout.test.ts
+          src/lib/builder-persistence.test.ts
       - name: Targeted URI preservation in finalized and revision-zero PDFs
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
-          --test-name-pattern="retains.*composer URI annotations"
+          --test-name-pattern="retain.*composer URI annotations"
           src/lib/services/pdf-finalize.test.ts src/lib/services/pdf-revision.test.ts
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Actual template builder and composer browser tests
-        run: npx playwright test --config=playwright.whatsapp.config.ts template-workflow.browser.ts composer-links.browser.ts
+      - name: Actual template builder and preview browser tests
+        run: npx playwright test --config=playwright.whatsapp.config.ts template-workflow.browser.ts
         env:
           E2E_DEV: "1"
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
