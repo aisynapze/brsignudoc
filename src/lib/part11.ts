@@ -343,6 +343,7 @@ export type SigningPasswordResult =
        * address is no longer confirmed, since the envelope was sent.
        */
       identityNotConfirmed?: true;
+      signerNameMismatch?: true;
       locked: boolean;
       ok: false;
     };
@@ -420,9 +421,7 @@ export async function checkSigningCredentials(
     // now. Not a wrong password, so it does not count towards the lock.
     if (
       !account.emailVerified ||
-      account.identityVerifiedAt === null ||
-      (input.signerName !== undefined &&
-        !namesMatch(input.signerName, account.name))
+      account.identityVerifiedAt === null
     ) {
       return {
         attemptsLeft: Math.max(
@@ -433,6 +432,10 @@ export async function checkSigningCredentials(
         locked: false,
         ok: false as const,
       };
+    }
+
+    if(input.signerName!==undefined&&!namesMatch(input.signerName,account.name)){
+      return {attemptsLeft:Math.max(0,MAX_SIGNING_PASSWORD_ATTEMPTS-account.failedAttempts),signerNameMismatch:true as const,locked:false,ok:false as const};
     }
 
     const emailMatches =
@@ -508,6 +511,7 @@ export async function checkSigningCredentials(
     ...("identityNotConfirmed" in outcome && outcome.identityNotConfirmed
       ? { identityNotConfirmed: true as const }
       : {}),
+    ...("signerNameMismatch" in outcome && outcome.signerNameMismatch ? {signerNameMismatch:true as const}:{}),
     locked: outcome.locked,
     ok: false,
   };

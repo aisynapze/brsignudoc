@@ -1,3 +1,4 @@
+import { formatBrUtcTimestamp } from "../locale.ts";
 import { MANUAL_NUDGE_COOLDOWN_SECONDS } from "../types/domain.ts";
 
 export function getManualNudgeAvailableAt(lastNudgedAt: number): number {
@@ -14,13 +15,6 @@ export function isManualNudgeAvailable(
 
   return getManualNudgeAvailableAt(lastNudgedAt) <= nowUnixTimestamp;
 }
-
-const reminderAvailabilityFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  month: "long",
-});
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
 
@@ -88,5 +82,5 @@ export function isAutomaticReminderDue(
 }
 
 export function formatReminderAvailableAt(unixTimestamp: number): string {
-  return reminderAvailabilityFormatter.format(new Date(unixTimestamp * 1000));
+  return formatBrUtcTimestamp(unixTimestamp);
 }

@@ -41,7 +41,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { SigningStateScreen } from "@/components/signing/signing-state-screen";
 import { LocalA1Panel } from "@/components/signing/local-a1-panel";
@@ -2197,8 +2197,8 @@ function SignatureModal({
       onClose={onClose}
     >
       <Tabs
-        className="gap-4"
-        onValueChange={(value) => onModeChange(value as "typed" | "drawn")}
+        className="min-w-0 gap-4"
+        onValueChange={(value) => {if(value==="typed"||value==="drawn")onModeChange(value);}}
         value={signatureMode}
       >
         <TabsList className="segmented flex h-auto w-full p-1 group-data-horizontal/tabs:h-auto">
@@ -2215,10 +2215,8 @@ function SignatureModal({
             Desenhar
           </TabsTrigger>
         </TabsList>
-      </Tabs>
-
-      {signatureMode === "typed" ? (
-        <div className="space-y-4">
+        <TabsContent value="typed" forceMount hidden={signatureMode!=="typed"} tabIndex={undefined} className="min-w-0 space-y-4">
+        {signatureMode === "typed" ? <>
           <label className="grid gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
               {fieldType === "initials" ? "Digitar rubrica" : "Digitar assinatura"}
@@ -2252,9 +2250,10 @@ function SignatureModal({
               Prévia no estilo de assinatura
             </p>
           </div>
-        </div>
-      ) : (
-        <div className="well p-3">
+        </> : null}
+        </TabsContent>
+        <TabsContent value="drawn" forceMount hidden={signatureMode!=="drawn"} tabIndex={undefined} className="well min-w-0 p-3">
+        {signatureMode === "drawn" ? <>
           <SignatureDrawCanvas
             emptyMessage={drawPreviewMessage}
             // The canvas unmounts while the Type tab is shown, so it is seeded
@@ -2275,8 +2274,9 @@ function SignatureModal({
               Limpar
             </ShellButton>
           </div>
-        </div>
-      )}
+        </> : null}
+        </TabsContent>
+      </Tabs>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <ShellButton onClick={onClose} variant="secondary">

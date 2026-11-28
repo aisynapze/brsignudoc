@@ -149,7 +149,7 @@ function LiveLoginShell({
     resetError === "INVALID_TOKEN"
       ? "Este link de redefinição é inválido ou expirou."
       : ssoError
-        ? describeSsoError(ssoError)
+        ? describeSsoError(ssoError,{passwordSignIn})
         : null,
   );
   // With password sign-in off, the form is only shown on request, for the

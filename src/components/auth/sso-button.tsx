@@ -11,25 +11,8 @@ import { ShellButton } from "@/components/shared/form-shell";
 
 export type SsoOption = { name: string };
 
-/** What the sign-in page says for an ?error= the provider callback sent. */
-export function describeSsoError(code: string): string {
-  switch (code) {
-    case "signup_closed":
-    case "signup_domain_not_allowed":
-      return "Esse endereço não tem uma conta e a regra de cadastro não permite criá-la. Fale com um administrador.";
-    case "access_denied":
-      return "A entrada foi cancelada.";
-    case "email_not_found":
-      return "Seu provedor de identidade não informou um e-mail. Peça à equipe de TI para incluir o atributo de e-mail.";
-    case "unable_to_link_account":
-    case "email_not_verified":
-      return "Já existe uma conta com esse endereço, mas o e-mail ainda não foi confirmado. Entre com sua senha ou fale com um administrador.";
-    case "account_already_linked_to_different_user":
-      return "Este acesso já está vinculado a outra conta. Fale com um administrador.";
-    default:
-      return "Não foi possível concluir o acesso único (SSO). Tente novamente.";
-  }
-}
+export { describeSsoError } from "@/lib/auth/sso-errors";
+import { describeSsoError } from "@/lib/auth/sso-errors";
 
 export function SsoButton({
   label,

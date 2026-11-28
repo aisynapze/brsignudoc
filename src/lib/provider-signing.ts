@@ -61,6 +61,7 @@ type SessionSecret = {
 };
 
 type SessionRow = {
+  envelopeStatus: "completed"|"declined"|"draft"|"sent"|"voided";
   baseSha256: string | null;
   contentDigest: string;
   envelopeId: string;
@@ -311,6 +312,10 @@ function signedContentDigest(bytes: Uint8Array): Buffer {
  * step, or the signature is checked and the submission saved. Returns where
  * to send the signer's browser.
  */
+export function completedProviderReturnPath(status:SessionRow["envelopeStatus"]):string{
+  return `/sign/completed/done?status=${status==="voided"||status==="declined"?status:"provider-completed"}`;
+}
+
 export async function resumeProviderSigning(
   sessionId: string,
   query: URLSearchParams,
@@ -335,6 +340,7 @@ export async function resumeProviderSigning(
       SELECT
         sessions.id,
         sessions.envelope_id AS "envelopeId",
+        envelopes.status AS "envelopeStatus",
         sessions.provider,
         sessions.level,
         sessions.signature_policy AS "signaturePolicy",
@@ -348,6 +354,7 @@ export async function resumeProviderSigning(
         signers.name AS "signerName"
       FROM provider_signing_sessions AS sessions
       JOIN signers ON signers.id = sessions.signer_id
+      JOIN envelopes ON envelopes.id = sessions.envelope_id
       WHERE sessions.id = $1
     `,
     [sessionId],
@@ -355,6 +362,8 @@ export async function resumeProviderSigning(
   if (session?.signaturePolicy !== null && session?.signaturePolicy !== undefined) {
     throw new ProviderSigningError("A modalidade ICP-Brasil ainda não está disponível.", "failed", null);
   }
+  // Do not expose envelope title or claim a receipt without authenticated evidence.
+  if(session?.state==="completed")return {redirectPath:completedProviderReturnPath(session.envelopeStatus)};
   const secret = session ? openSecret(session.secretData, env) : null;
 
   if (!session || !secret) {
@@ -368,7 +377,7 @@ export async function resumeProviderSigning(
   // Another return for this session (a reload, or the provider calling back
   // twice) is finishing it. Leave it to finish: failing the session here
   // would delete the revision it is saving.
-  if (session.state === "signing" || session.state === "completed") {
+  if (session.state === "signing") {
     throw alreadyClaimed(secret.token);
   }
 
@@ -398,6 +407,8 @@ export async function resumeProviderSigning(
   );
 
   if (claimed.rowCount !== 1) {
+    const latest=await queryOne<{state:SessionRow["state"];envelopeStatus:SessionRow["envelopeStatus"];signaturePolicy:string|null}>(database,`SELECT sessions.state, sessions.signature_policy AS "signaturePolicy", envelopes.status AS "envelopeStatus" FROM provider_signing_sessions sessions JOIN envelopes ON envelopes.id=sessions.envelope_id WHERE sessions.id=$1`,[session.id]);
+    if(latest?.state==="completed"&&latest.signaturePolicy===null)return {redirectPath:completedProviderReturnPath(latest.envelopeStatus)};
     throw alreadyClaimed(secret.token);
   }
 
