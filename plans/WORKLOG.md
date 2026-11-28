@@ -449,3 +449,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 
 ## MVP scope reset — 2026-11-28
 - CI #19: 12/12 units and actual setup/invitation browsers passed; dashboard upload failed before /signers; signer optional field displayed complete despite no answer; template reached saved/review and then timed out at PDF retry. Reuse exact selected-file thumbnail render on upload; fix display-only optional status, bind sender responses, guard duplicate send and reconcile lost response. PDF retry bypasses cached response. Dedicated actual MVP smoke and local demonstration guide added; no qualification or legal approval implied.
+
+- CI #20 exact 19d65ee: 13/13 unit tests passed, actual normal PDF create HTTP 201 and signer write HTTP 200 confirmed. Browser stopped at /prepare navigation with an empty received URL; cause not proven (cold dev compile possible). Preserve exact receipt, lock confirmed signer write and provide direct authorized preparation link. Smoke observes the real navigation response and PDF readiness with bounded cold-start timeout, and exercises both owner UI download controls. No previously passing units repeated.

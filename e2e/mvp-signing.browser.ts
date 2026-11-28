@@ -6,7 +6,7 @@ import { PDFDocument } from "pdf-lib";
 
 // Independent, actual happy path. Capture-only email, disposable PG, no PSC or WhatsApp.
 test("MVP: upload PDF, assign signer, save field, send, sign and download evidence",async({page,browser,baseURL},testInfo)=>{
-  test.setTimeout(300000);
+  test.setTimeout(420000);
   await signInAsFixtureAdmin(page,baseURL!);
   const title="MVP contrato "+Date.now();
   const email="mvp-signer@example.test";
@@ -26,10 +26,15 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   await page.getByLabel("Nome do signatário 1").fill("MVP Signatário");
   await page.getByLabel("E-mail do signatário 1").fill(email);
   const signers=page.waitForResponse(r=>new URL(r.url()).pathname===`/api/envelopes/${id}/signers`&&r.request().method()==="PUT");
+  // On a cold Next dev server the canvas layout may compile on this first
+  // navigation. Observe the actual page response, not an intermediate URL.
+  const preparation=page.waitForResponse(r=>new URL(r.url()).pathname===`/envelopes/${id}/prepare`&&r.request().isNavigationRequest(),{timeout:90000});
   await advance.click();
-  expect((await signers).status()).toBe(200);
-  await expect(page).toHaveURL(/\/prepare$/);
-  await expect(page.locator("[data-pdf-render-state=ready]")).toBeVisible();
+  expect((await signers).status(),"actual signer write").toBe(200);
+  const prepared=await preparation;
+  expect(prepared.status(),"actual preparation page response").toBe(200);
+  await expect(page).toHaveURL(/\/prepare$/,{timeout:90000});
+  await expect(page.locator("[data-pdf-render-state=ready]")).toBeVisible({timeout:60000});
   await page.getByRole("button",{name:"Assinatura",exact:true}).click();
   const target=page.getByLabel("Inserir Assinatura na página 1");
   const box=await target.boundingBox();expect(box).not.toBeNull();
@@ -66,6 +71,14 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
     await expect(signer.getByRole("heading",{name:"Etapa concluída."})).toBeVisible();
   }finally{await context.close();}
   await page.reload();
+  // Real owner-facing download controls, then validate the returned PDF bytes.
+  for(const label of ["Baixar PDF assinado","Baixar certificado"]){
+    const control=page.getByText(label,{exact:true}).first();
+    await expect(control).toBeVisible();
+    const download=page.waitForEvent("download",{timeout:45000});
+    await control.click();
+    expect((await download).suggestedFilename()).toMatch(/\.pdf$/i);
+  }
   for(const type of ["signed","certificate"]){
     const response=await page.request.get(`/api/envelopes/${id}/download?type=${type}`);
     expect(response.status(),type+" download").toBe(200);

@@ -926,6 +926,7 @@ export function SignersShell({
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const hydrated=useHydrated();
   const submitLock=useRef(false);
+  const [savedPath,setSavedPath]=useState<string|null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const nextSignerNumberRef = useRef(initialModel.signers.length + 1);
 
@@ -1150,6 +1151,7 @@ export function SignersShell({
     clearSubmitError();
     submitLock.current=true;
     setIsSubmitting(true);
+    let confirmed=false;
 
     try {
       const response = await fetch(`/api/envelopes/${envelopeId}/signers`, {
@@ -1173,13 +1175,16 @@ export function SignersShell({
       if(!receipt.success||receipt.data.envelopeId!==envelopeId||receipt.data.redirectPath!==expected){
         setSubmissionError("Não foi possível confirmar os signatários. Recarregue para conferir os dados salvos.");return;
       }
+      confirmed=true;
+      setSavedPath(expected);
       window.location.assign(expected);
       return;
     } catch {
       setSubmissionError("Conexão interrompida. Confira os signatários antes de continuar.");
     } finally {
-      submitLock.current=false;
-      setIsSubmitting(false);
+      // After a confirmed save, keep the editor locked and expose a normal
+      // same-origin link even if the first navigation is interrupted.
+      if (!confirmed){submitLock.current=false;setIsSubmitting(false);}
     }
   }
 
@@ -1231,6 +1236,7 @@ export function SignersShell({
             </p>
           </div>
 
+          {savedPath ? <div role="status" className="notice notice-success flex flex-wrap items-center justify-between gap-3"><span>Signatários salvos. Continue para posicionar os campos.</span><a className="btn-quiet" href={savedPath}>Abrir preparação do documento →</a></div> : null}
           {submissionError ? (
             <div className="notice notice-danger" role="alert">
               <p>{submissionError}</p>
