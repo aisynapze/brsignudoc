@@ -39,6 +39,13 @@ test("owner observes authenticated WhatsApp receipts independently of signing, n
       await page.getByRole("button",{name:"Entrar"}).click();
       await expect(page).toHaveURL(/\/dashboard$/);
     }
+    await page.goto("/settings#installation-readiness");
+    const readiness=page.getByRole("region",{name:"Prontidão da instalação"});
+    await expect(readiness).toBeVisible();
+    await expect(readiness.getByText("Lançamento brasileiro completo bloqueado")).toBeVisible();
+    await expect(readiness.getByText(/45\/45 aplicadas/)).toBeVisible();
+    await readiness.getByRole("button",{name:"Atualizar diagnóstico"}).click();
+    await expect(readiness.getByText("Lançamento brasileiro completo bloqueado")).toBeVisible();
     const owner=await db.query<{id:string}>('select id from public."user" where email=$1',[email]);
     const userId=owner.rows[0]!.id;
     const source=await PDFDocument.create();source.addPage([612,792]);const bytes=await source.save();
@@ -102,5 +109,8 @@ test("owner observes authenticated WhatsApp receipts independently of signing, n
     await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();
     await expect(delivery).toHaveCount(0);
     expect((await page.content()).includes(messageId)).toBe(false);
+    await db.query('update public."user" set role=\'user\' where id=$1',[userId]);
+    await page.goto("/settings");
+    await expect(page.getByRole("region",{name:"Prontidão da instalação"})).toHaveCount(0);
   }finally{await db.end();}
 });

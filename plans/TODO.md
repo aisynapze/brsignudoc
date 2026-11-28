@@ -110,3 +110,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M4 31 targeted tests passed at 4814241; owner browser loading fixed, re-execution pending.
 
 - M5 installation readiness diagnostics (admin panel and CLI) and migration manifest implemented; focused tests, upgrade/rollback and operational docs pending.
+
+- M5 real fresh/legacy upgrade, migration rollback, and administrator/non-admin browser diagnostic coverage authored. Execute focused release-preflight suite; external approvals and final full suite remain open.

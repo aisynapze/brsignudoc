@@ -115,7 +115,7 @@ Baseline SHA: `0fb28ec5781f7c2cd7891f0a8d203c2ebf5df21f`. Authority: `plans/001-
   EXPECT: /^(?:#|ℹ) fail 0\r?$/m
   EVIDENCE: pending
 - [ ] W08: Sender UI correctly shows accepted/sent/delivered/read/failed/unknown from verified test callbacks, independently of email and signature status; authorization and stale attempts checked.
-  CHECK: npx playwright test e2e/br-whatsapp-receipts.spec.ts
+  CHECK: npx playwright test --config=playwright.whatsapp.config.ts
   EXPECT: /[1-9][0-9]* passed/
   EVIDENCE: pending
 - [ ] W09: Actual signed Meta sent/delivered/read callbacks observed from authorized test device, matched to real message ID and UI; sanitized evidence and exact SHA, no simulated receipt as live proof.
@@ -124,7 +124,8 @@ Baseline SHA: `0fb28ec5781f7c2cd7891f0a8d203c2ebf5df21f`. Authority: `plans/001-
 ## M5 — Release
 
 - [ ] R01: Fresh and upgrade migrations, no changes to historical migrations, rollback behavior reviewed and independently tested on disposable DB.
-  EVIDENCE: pending
+  CHECK: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/release-migrations.dbtest.ts
+  EVIDENCE: authored; independent execution and historical migration integrity review pending
 - [ ] R02: Full final exact-HEAD static/build/unit suite passes.
   CHECK: npm run typecheck && npm run lint && npm test && npm run build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-function-traces.ts
   EXPECT: /^(?:#|ℹ) fail 0\r?$/m

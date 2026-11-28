@@ -17,6 +17,7 @@ on:
           - release
           - local-a1
           - whatsapp
+          - release-preflight
   push:
     branches:
       - main
@@ -28,6 +29,7 @@ on:
       - verify/brsignudoc-redesign
       - verify/brsignudoc-a1
       - verify/brsignudoc-whatsapp
+      - verify/brsignudoc-release-preflight
       - verify/brsignudoc-brazil-v1
     paths-ignore:
       - "plans/**"
@@ -334,6 +336,51 @@ jobs:
       - name: Install Chromium for owner delivery acceptance
         run: npx playwright install chromium
       - name: Actual owner delivery page and auth acceptance (development server)
+        run: npx playwright test --config=playwright.whatsapp.config.ts
+        env:
+          E2E_DEV: "1"
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+
+  release-preflight:
+    name: Focused release diagnostics, upgrade and owner browser
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        github.ref_name == 'implement/brsignudoc-brazil-v1' &&
+        inputs.suite == 'release-preflight') ||
+       (github.event_name == 'push' &&
+        github.ref_name == 'verify/brsignudoc-release-preflight'))
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: signudoc
+          POSTGRES_PASSWORD: signudoc
+          POSTGRES_DB: signudoc_e2e
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U signudoc -d signudoc_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-local-node
+      - name: Installation diagnostics and migration manifest
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/installation-readiness.test.ts
+      - name: Fresh and upgrade migrations with rollback
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/release-migrations.dbtest.ts
+        env:
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Previously blocked owner browser and new admin diagnostics
         run: npx playwright test --config=playwright.whatsapp.config.ts
         env:
           E2E_DEV: "1"
