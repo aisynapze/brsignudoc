@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { SearchInput } from "@/components/ui/search-input";
+import { SettingsActionDialog } from "./settings-action-dialog";
+import { Button } from "@/components/ui/button";
 
 import { ShellButton } from "@/components/shared/form-shell";
 import type { Team } from "@/lib/teams";
@@ -17,11 +20,19 @@ export function TeamsPanel() {
   const [teams, setTeams] = useState<Team[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [revision,setRevision] = useState(0);
+  const [listError,setListError] = useState(false);
+  const [search,setSearch] = useState("");
+  const [notice,setNotice] = useState("");
+  const [action,setAction] = useState<{kind:"rename"|"delete";team:Team}|{kind:"remove";team:Team;member:Team["members"][number]}|null>(null);
+  const [rename,setRename] = useState("");
+  const busy = useRef(false);
   const [newName, setNewName] = useState("");
   const [memberEmails, setMemberEmails] = useState<Record<string, string>>({});
   // Until the first list arrives, no change is sent: its answer could land
   // before the list and then be overwritten by it, hiding the change.
-  const loading = teams === null && error === null;
+  const loading = teams === null && !listError;
+  const filtered = (teams??[]).filter(team=>[team.name,...team.members.flatMap(member=>[member.name,member.email])].some(value=>value.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,22 +44,23 @@ export function TeamsPanel() {
           .catch(() => null)) as TeamsResponse;
 
         if (!response.ok || !payload?.teams) {
-          setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+          setListError(true);
           return;
         }
 
         setTeams(payload.teams);
+        setListError(false);
       })
       .catch((loadError: unknown) => {
         if (!(
           loadError instanceof DOMException && loadError.name === "AbortError"
         )) {
-          setError(GENERIC_ERROR_MESSAGE);
+          setListError(true);
         }
       });
 
     return () => controller.abort();
-  }, []);
+  }, [revision]);
 
   /** Sends one change, and shows the list as it stands after it. */
   async function change(
@@ -56,12 +68,14 @@ export function TeamsPanel() {
     method: "DELETE" | "PATCH" | "POST",
     body?: unknown,
   ): Promise<boolean> {
-    if (pending || loading) {
+    if (busy.current || loading || listError || teams===null) {
       return false;
     }
 
+    busy.current=true;
     setPending(true);
     setError(null);
+    setNotice("");
 
     try {
       const response = await fetch(path, {
@@ -83,11 +97,13 @@ export function TeamsPanel() {
       }
 
       setTeams(payload.teams);
+      setNotice("Alteração salva.");
       return true;
     } catch {
       setError(GENERIC_ERROR_MESSAGE);
       return false;
     } finally {
+      busy.current=false;
       setPending(false);
     }
   }
@@ -121,28 +137,13 @@ export function TeamsPanel() {
     }
   }
 
-  async function handleRename(team: Team) {
-    const name = window.prompt("Novo nome da equipe", team.name);
-
-    if (name === null || name.trim() === team.name) {
-      return;
-    }
-
-    await change(`/api/admin/teams/${encodeURIComponent(team.id)}`, "PATCH", {
-      name,
-    });
-  }
-
-  async function handleDelete(team: Team) {
-    if (
-      !window.confirm(
-        `Excluir a equipe "${team.name}"? Os membros mantêm seus envelopes, mas deixam de ver os envelopes uns dos outros.`,
-      )
-    ) {
-      return;
-    }
-
-    await change(`/api/admin/teams/${encodeURIComponent(team.id)}`, "DELETE");
+  function closeAction(){setAction(null);setRename("");}
+  async function confirmAction(){
+    if(!action)return false;
+    const path="/api/admin/teams/"+encodeURIComponent(action.team.id);
+    if(action.kind==="rename")return change(path,"PATCH",{name:rename.trim()});
+    if(action.kind==="delete")return change(path,"DELETE");
+    return change(path+"/members/"+encodeURIComponent(action.member.id),"DELETE");
   }
 
   return (
@@ -159,6 +160,8 @@ export function TeamsPanel() {
         </p>
       </div>
 
+      {notice?<p role="status" className="text-sm text-(--secondary)">{notice}</p>:null}
+      {listError?<div className="notice notice-danger flex flex-wrap items-center justify-between gap-2" role="alert"><span>Não foi possível carregar as equipes.</span><Button variant="outline" type="button" onClick={()=>{setListError(false);setRevision(value=>value+1);}}>Tentar novamente</Button></div>:null}
       {error ? (
         <div className="notice notice-danger" role="alert">
           {error}
@@ -175,7 +178,7 @@ export function TeamsPanel() {
           </span>
           <input
             className="field-input"
-            disabled={pending || loading}
+            disabled={pending || loading || listError}
             maxLength={80}
             onChange={(event) => setNewName(event.target.value)}
             placeholder="Comercial"
@@ -184,14 +187,14 @@ export function TeamsPanel() {
           />
         </label>
         <ShellButton
-          disabled={pending || loading || newName.trim().length === 0}
+          disabled={pending || loading || listError || newName.trim().length === 0}
           type="submit"
         >
           Adicionar equipe
         </ShellButton>
       </form>
 
-      {teams === null && !error ? (
+      {loading ? (
         <p className="text-sm text-(--secondary)">Carregando equipes...</p>
       ) : null}
 
@@ -201,9 +204,11 @@ export function TeamsPanel() {
         </p>
       ) : null}
 
-      {teams && teams.length > 0 ? (
+      {teams && teams.length>0?<div className="flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1"><SearchInput id="teams-search" value={search} onValueChange={setSearch} placeholder="Buscar equipe ou membro"/></div><span role="status" className="text-xs text-(--secondary)">{filtered.length} de {teams.length} equipes</span></div>:null}
+      {teams && teams.length>0&&filtered.length===0?<p className="text-sm text-(--secondary)">Nenhuma equipe encontrada.</p>:null}
+      {filtered.length > 0 ? (
         <ul aria-label="Equipes" className="space-y-3">
-          {teams.map((team) => (
+          {filtered.map((team) => (
             <li className="well space-y-3 p-4" key={team.id}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-1">
@@ -214,16 +219,18 @@ export function TeamsPanel() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     className="btn-quiet"
-                    disabled={pending}
-                    onClick={() => void handleRename(team)}
+                    disabled={pending || listError}
+                    aria-label={`Renomear equipe ${team.name}`}
+                    onClick={() => {setRename(team.name);setAction({kind:"rename",team});}}
                     type="button"
                   >
                     Renomear
                   </button>
                   <button
                     className="btn-quiet btn-quiet-danger"
-                    disabled={pending}
-                    onClick={() => void handleDelete(team)}
+                    disabled={pending || listError}
+                    aria-label={`Excluir equipe ${team.name}`}
+                    onClick={() => setAction({kind:"delete",team})}
                     type="button"
                   >
                     Excluir
@@ -238,7 +245,7 @@ export function TeamsPanel() {
                 >
                   {team.members.map((member) => (
                     <li
-                      className="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-(--paper) px-3 py-2"
                       key={member.id}
                     >
                       <span className="min-w-0 truncate text-sm text-(--fg)">
@@ -250,13 +257,8 @@ export function TeamsPanel() {
                       <button
                         aria-label={`Remover ${member.email} de ${team.name}`}
                         className="btn-quiet btn-quiet-danger shrink-0"
-                        disabled={pending}
-                        onClick={() =>
-                          void change(
-                            `/api/admin/teams/${encodeURIComponent(team.id)}/members/${encodeURIComponent(member.id)}`,
-                            "DELETE",
-                          )
-                        }
+                        disabled={pending || listError}
+                        onClick={() => setAction({kind:"remove",team,member})}
                         type="button"
                       >
                         Remover
@@ -275,21 +277,21 @@ export function TeamsPanel() {
                 <input
                   aria-label={`E-mail da pessoa a adicionar a ${team.name}`}
                   className="field-input sm:max-w-xs"
-                  disabled={pending}
+                  disabled={pending || listError}
                   onChange={(event) =>
                     setMemberEmails((current) => ({
                       ...current,
                       [team.id]: event.target.value,
                     }))
                   }
-                  placeholder="name@example.com"
+                  placeholder="nome@exemplo.com"
                   type="email"
                   value={memberEmails[team.id] ?? ""}
                 />
                 <button
                   className="btn-quiet"
                   disabled={
-                    pending || (memberEmails[team.id] ?? "").trim() === ""
+                    pending || listError || (memberEmails[team.id] ?? "").trim() === ""
                   }
                   type="submit"
                 >
@@ -300,6 +302,12 @@ export function TeamsPanel() {
           ))}
         </ul>
       ) : null}
+      {action?<SettingsActionDialog title={action.kind==="rename"?"Renomear equipe":action.kind==="delete"?"Excluir equipe":"Remover membro"}
+        description={action.kind==="rename"?`Altere o nome de ${action.team.name}. Os membros e as permissões serão mantidos.`:action.kind==="delete"?`Excluir ${action.team.name}? Os membros mantêm seus envelopes, mas deixam de ver os envelopes uns dos outros por meio desta equipe.`:`Remover ${action.member.email} de ${action.team.name}? O acesso concedido por esta equipe será removido.`}
+        danger={action.kind!=="rename"} confirmLabel={action.kind==="rename"?"Salvar nome":action.kind==="delete"?"Excluir equipe":"Remover membro"}
+        disabled={action.kind==="rename"&&(!rename.trim()||rename.trim()===action.team.name)} onClose={closeAction} onConfirm={confirmAction}>
+        {action.kind==="rename"?<label className="grid gap-1.5 text-sm font-medium">Novo nome da equipe<input className="field-input" autoComplete="off" maxLength={80} value={rename} onChange={event=>setRename(event.target.value)}/></label>:null}
+      </SettingsActionDialog>:null}
     </div>
   );
 }

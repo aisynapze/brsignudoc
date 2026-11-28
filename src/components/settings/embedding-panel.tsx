@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SettingsActionDialog } from "./settings-action-dialog";
 
 // The sites allowed to show SignuDoc's signing page inside their own pages
 // (embedded signing, through the API). Administrators only.
@@ -27,6 +28,9 @@ export function EmbeddingPanel() {
   // What is being changed, so each button names only its own change.
   const [pending, setPending] = useState<Change | null>(null);
   const [revision, setRevision] = useState(0);
+  const [removing,setRemoving] = useState<string|null>(null);
+  const [notice,setNotice] = useState("");
+  const busy=useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,8 +63,10 @@ export function EmbeddingPanel() {
   }, [revision]);
 
   async function change(method: Change["method"], origin: string) {
+    if(busy.current||origins===null||listError)return false;
+    busy.current=true;
     setPending({ method, origin });
-    setError(null);
+    setError(null);setNotice("");
 
     try {
       const response = await fetch(
@@ -79,7 +85,7 @@ export function EmbeddingPanel() {
 
       if (!response.ok) {
         setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
-        return;
+        return false;
       }
 
       // The list changes at once, in case reading it again fails.
@@ -97,9 +103,13 @@ export function EmbeddingPanel() {
       }
 
       setRevision((current) => current + 1);
+      setNotice(method==="POST"?"Site autorizado.":"Autorização removida.");
+      return true;
     } catch {
       setError(GENERIC_ERROR_MESSAGE);
+      return false;
     } finally {
+      busy.current=false;
       setPending(null);
     }
   }
@@ -127,7 +137,7 @@ export function EmbeddingPanel() {
         </p>
       </div>
 
-      <div className="flex max-w-xl flex-wrap items-end gap-3">
+      <form className="flex max-w-xl flex-wrap items-end gap-3" onSubmit={event=>{event.preventDefault();void change("POST",value.trim());}}>
         <label className="grid min-w-0 flex-1 gap-1.5">
           <span className="text-[0.8125rem] font-semibold text-(--secondary)">
             Site
@@ -145,14 +155,13 @@ export function EmbeddingPanel() {
         </label>
         <button
           className="btn-quiet min-h-12 px-5 text-sm"
-          disabled={pending !== null || value.trim().length === 0}
-          onClick={() => void change("POST", value)}
-          type="button"
+          disabled={pending !== null || origins===null || Boolean(listError) || value.trim().length === 0}
+          type="submit"
         >
           {pending?.method === "POST" ? "Adicionando..." : "Autorizar site"}
         </button>
-      </div>
-
+      </form>
+      {notice?<p role="status" className="text-sm text-(--secondary)">{notice}</p>:null}
       {error ? (
         <p className="notice notice-danger max-w-2xl" role="alert">
           {error}
@@ -200,7 +209,7 @@ export function EmbeddingPanel() {
                 aria-label={`Remover ${origin}`}
                 className="btn-quiet btn-quiet-danger"
                 disabled={pending !== null}
-                onClick={() => void change("DELETE", origin)}
+                onClick={() => setRemoving(origin)}
                 type="button"
               >
                 {pending?.method === "DELETE" && pending.origin === origin
@@ -211,6 +220,7 @@ export function EmbeddingPanel() {
           ))}
         </ul>
       )}
+      {removing?<SettingsActionDialog title="Revogar autorização do site" description={`O site ${removing} deixará de ser autorizado a incorporar a página de assinatura.`} danger confirmLabel="Revogar autorização" onClose={()=>setRemoving(null)} onConfirm={()=>change("DELETE",removing)}/>:null}
     </div>
   );
 }
