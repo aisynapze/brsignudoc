@@ -21,7 +21,7 @@ Neither a matching PDF hash nor an installation seal establishes ICP qualificati
 
 ## 2. Installation checklist
 
-1. Use Node 24 and supported PostgreSQL; ensure the application and migrations
+1. Use Bun 1.4.5 (Node 24 for existing test tools) and supported PostgreSQL; ensure the application and migrations
    target the intended same database. Keep application credentials separate
    from deployment/migration credentials where supported.
 2. Use a stable explicit `BETTER_AUTH_SECRET` of at least 32 characters and a
@@ -43,7 +43,7 @@ Neither a matching PDF hash nor an installation seal establishes ICP qualificati
 7. Review Settings → Sistema → Prontidão da instalação, or run:
 
    ```sh
-   npm run release:readiness
+   bun run release:readiness
    ```
 
    The JSON CLI reads the configured DB and emits statuses/counts only. Exit
@@ -63,7 +63,7 @@ Neither a matching PDF hash nor an installation seal establishes ICP qualificati
   [backup-and-restore.md](backup-and-restore.md).
 - Stop new sends for the upgrade window; allow approved in-flight operations
   to finish or explicitly revoke them under the existing procedure.
-- Run `npm run db:migrate` against the intended database and verify the
+- Run `bun run db:migrate` against the intended database and verify the
   migration ledger. Do not edit historical migrations. The migration
   runner is additive/idempotent and applies each file transactionally.
 - Check the read-only readiness panel: no missing/unexpected migrations.
@@ -125,3 +125,19 @@ current dormant runtime.
 Record exact SHA and test/approval references in plans/GATES.md and WORKLOG.md.
 Full final static/build/unit/database/browser checks and independent review are
 required at release, after these external gates pass.
+
+## 6. P2 deployment acceptance (operator-run)
+
+For a self-hosted installation, use the existing supported deployment model. Do not change a running production database or expose setup before approval. Set `NODE_ENV=production`, matching public HTTPS origins, explicit strong secrets, actual database credentials and Resend verified sender/support addresses. Create an absolute private persistent storage directory owned by the service account; do not mount it under the web root. Keep the reverse proxy as the only public ingress; bind the app to loopback when the proxy is on the same host. Run as a non-root service account. Use `bun install --frozen-lockfile`, `bun run db:migrate`, `bun run build`, `bun run start --hostname 127.0.0.1 --port 3000` (adjust bind only for the intended topology). The readiness report's configurationReadiness field is not deployment or legal certification. Full Brazilian release remains blocked.
+
+Run explicitly as the application user with the deployment environment loaded:
+
+```sh
+bun run release:readiness
+bun run release:probe -- --https
+bun run release:probe -- --local-storage # local driver only
+```
+
+The HTTPS probe checks two fixed anonymous routes using TLS verification, refuses redirects and validates HSTS, content type, CSP framing and referrer policy. It does not prove public reachability from an external device. Run from an independent network, then open an actual synthetic invitation on the authorized phone. The local storage probe uses a fresh scratch directory, verifies bytes and metadata after reopening the driver, and removes its own files. It does not prove volume persistence after host restart, file authorization or backup recovery. For Blob, use the existing documented private-storage acceptance instead. Reports contain only check names and outcomes; never capture tokens or full URLs.
+
+Record P2.01–P2.07 in the restricted operational ledger: exact SHA and timestamp, actual environment owner, external HTTPS device check, actual invitation and completed-document email receipt (not capture or provider acceptance alone), authenticated download hash before/after service restart, unauthorized download denial, backup identifier and isolated restore comparison, signed D02 approval digest and final CI. Never record signing links, email credentials, raw personal data or real private keys. For local storage backup/recovery, follow the separate operator procedure in backup-and-restore.md. No probe or environment flag substitutes for approval or activates ICP/WhatsApp.

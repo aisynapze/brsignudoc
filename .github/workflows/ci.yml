@@ -348,7 +348,7 @@ jobs:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
 
   release-preflight:
-    name: Focused release diagnostics, upgrade and owner browser
+    name: P2 deployment preflight and recovery acceptance
     if: >-
       github.repository == 'aisynapze/brsignudoc' &&
       github.ref_type == 'branch' &&
@@ -378,16 +378,25 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-local-node
-      - name: Installation diagnostics and migration manifest
-        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/installation-readiness.test.ts
-      - name: Fresh and upgrade migrations with rollback
-        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/release-migrations.dbtest.ts
+      - name: Deployment contracts and observed release regression fixtures
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          src/lib/installation-readiness.test.ts src/lib/deployment-probe.test.ts
+          src/lib/draft-fields-race.test.ts src/lib/envelope-detail-field-counts.test.ts
+          src/lib/same-second-send-audit.test.ts src/lib/local-time.test.ts
+          src/lib/restore-privacy.test.ts src/lib/br-legal-profile.test.ts
+          src/lib/services/email-acceptance.test.ts
+      - name: Disposable PostgreSQL fresh, upgrade, rollback and privacy restore
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1
+          src/lib/release-migrations.dbtest.ts src/lib/backup.dbtest.ts
+          src/lib/br-legal-profile.dbtest.ts
         env:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
       - name: Install Chromium
         run: bun run playwright install chromium
-      - name: Previously blocked owner browser and new admin diagnostics
-        run: bun run playwright test --config=playwright.whatsapp.config.ts
+      - name: Actual owner diagnostics and public legal boundaries
+        run: bun run playwright test --config=playwright.whatsapp.config.ts whatsapp-owner.browser.ts br-legal.spec.ts
         env:
           E2E_DEV: "1"
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e

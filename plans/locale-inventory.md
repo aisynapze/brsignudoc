@@ -482,3 +482,4 @@ The strict checker requires complete reviewed inventory and pt-BR fixtures. Inve
 | `src/lib/envelope-detail-copy.ts` | Reviewed — Portuguese copy recipient and deadline explanations |
 | `src/lib/signer-privacy-deployment.ts` | Reviewed — Portuguese deployment notices and provider names |
 | `src/lib/use-hydrated.ts` | Intentional technical exception: hydration guard without display text |
+| `src/lib/deployment-probe.ts` | Intentional technical exception: operator CLI status identifiers, no human-facing text or secret values |
