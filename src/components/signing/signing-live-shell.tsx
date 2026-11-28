@@ -48,6 +48,8 @@ import { SigningStateScreen } from "@/components/signing/signing-state-screen";
 import { LocalA1Panel } from "@/components/signing/local-a1-panel";
 import { localA1SubmissionSchema } from "@/lib/local-a1-session-contract";
 import {
+  signingSubmitResponseSchema,
+  signingDeclineResponseSchema,
   type SigningCurrentField,
   type SigningPayload,
   type SigningVisibleField,
@@ -485,6 +487,7 @@ export function SigningLiveShell({
   const hydrated = useHydrated();
   const consentLock = useRef(false);
   const terminalLock = useRef(false);
+  const [terminalUnknown, setTerminalUnknown] = useState(false);
   const [hasDeclined, setHasDeclined] = useState(false);
   const [activePage, setActivePage] = useState(
     record.currentSignerFields[0]?.page ??
@@ -826,7 +829,7 @@ export function SigningLiveShell({
   }
 
   async function handleFinishSigning() {
-    if (!hydrated || terminalLock.current || consentLock.current || consentedAt === null || !canFinish || isSubmitting || !isReauthReady || icpSigning) {
+    if (!hydrated || terminalUnknown || terminalLock.current || consentLock.current || consentedAt === null || !canFinish || isSubmitting || !isReauthReady || icpSigning) {
       return;
     }
 
@@ -878,6 +881,13 @@ export function SigningLiveShell({
           return;
         }
 
+        if (response.status >= 500) {
+          setTerminalUnknown(true);
+          setSubmitError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+          setReauthPassword("");
+          setIsSubmitting(false);
+          return;
+        }
         setSubmitError(localizeSigningError(payload?.error,defaultSubmitErrorMessage));
         setReauthPassword("");
         terminalLock.current = false;
@@ -900,6 +910,13 @@ export function SigningLiveShell({
 
       const fallbackRedirectPath = `${window.location.pathname.replace(/\/$/, "")}/done${embedOrigin ? `?${new URLSearchParams({ origin: embedOrigin })}` : ""}`;
 
+      const receipt = signingSubmitResponseSchema.safeParse(payload);
+      if (!receipt.success || receipt.data.envelopeId !== record.envelopeId || receipt.data.redirectPath !== fallbackRedirectPath) {
+        setTerminalUnknown(true);
+        setSubmitError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+        setIsSubmitting(false);
+        return;
+      }
       if (embedOrigin) {
         postToEmbedParent(embedOrigin, {
           envelopeId: record.envelopeId,
@@ -909,10 +926,11 @@ export function SigningLiveShell({
       }
 
       leavingOnPurposeRef.current = true;
-      window.location.assign(payload?.redirectPath ?? fallbackRedirectPath);
+      window.location.assign(receipt.data.redirectPath);
     } catch {
-      terminalLock.current = false;
-      setSubmitError(defaultSubmitErrorMessage);
+      setTerminalUnknown(true);
+      setSubmitError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+      setReauthPassword("");
       setIsSubmitting(false);
     }
   }
@@ -954,7 +972,7 @@ export function SigningLiveShell({
   }
 
   async function handleDeclineSigning() {
-    if (!hydrated || terminalLock.current || consentLock.current || isDeclining) {
+    if (!hydrated || terminalUnknown || terminalLock.current || consentLock.current || isDeclining) {
       return;
     }
 
@@ -984,12 +1002,25 @@ export function SigningLiveShell({
           return;
         }
 
+        if (response.status >= 500) {
+          setTerminalUnknown(true);
+          setDeclineError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+          setIsDeclining(false);
+          return;
+        }
         setDeclineError(localizeSigningError(payload?.error,defaultDeclineErrorMessage));
         terminalLock.current = false;
         setIsDeclining(false);
         return;
       }
 
+      const receipt = signingDeclineResponseSchema.safeParse(payload);
+      if (!receipt.success || receipt.data.envelopeId !== record.envelopeId) {
+        setTerminalUnknown(true);
+        setDeclineError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+        setIsDeclining(false);
+        return;
+      }
       if (embedOrigin) {
         postToEmbedParent(embedOrigin, {
           envelopeId: record.envelopeId,
@@ -1003,8 +1034,8 @@ export function SigningLiveShell({
       // recorded (issue #55).
       setHasDeclined(true);
     } catch {
-      terminalLock.current = false;
-      setDeclineError(defaultDeclineErrorMessage);
+      setTerminalUnknown(true);
+      setDeclineError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
       setIsDeclining(false);
     }
   }
@@ -1348,7 +1379,7 @@ export function SigningLiveShell({
               <div className="mt-4" ref={finishRegionRef}>
                 <ShellButton
                   className="w-full"
-                  disabled={!hydrated || consentedAt === null || !canFinish || isDeclining || isSubmitting}
+                  disabled={!hydrated || terminalUnknown || consentedAt === null || !canFinish || isDeclining || isSubmitting}
                   onClick={() => {
                     setSubmitError(null);
                     setIsFinishDialogOpen(true);
@@ -1463,7 +1494,7 @@ export function SigningLiveShell({
           }
           title={isApprover ? "Aprovar este documento?" : "Finalizar assinatura?"}
           onClose={() => {
-            if (isSubmitting) {
+            if (isSubmitting || terminalUnknown) {
               return;
             }
 
@@ -1562,11 +1593,12 @@ export function SigningLiveShell({
           {submitError ? (
             <div className="notice notice-danger" role="alert">
               {submitError}
+              {terminalUnknown ? <ShellButton variant="secondary" onClick={()=>{leavingOnPurposeRef.current=true;window.location.reload();}}>Atualizar página</ShellButton> : null}
             </div>
           ) : null}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <ShellButton
-              disabled={isDeclining || isSubmitting}
+              disabled={terminalUnknown || isDeclining || isSubmitting}
               onClick={() => {
                 setIsFinishDialogOpen(false);
                 setSubmitError(null);
@@ -1576,7 +1608,7 @@ export function SigningLiveShell({
               Voltar
             </ShellButton>
             {!icpSigning ? <ShellButton
-              disabled={!hydrated || !isReauthReady}
+              disabled={!hydrated || terminalUnknown || !isReauthReady}
               loading={isSubmitting}
               onClick={handleFinishSigning}
             >
@@ -1665,7 +1697,7 @@ export function SigningLiveShell({
           description={`O remetente (${record.senderName}) será notificado de que você ${isApprover ? "rejeitou o documento" : "recusou a assinatura"}. Isso encerra o envelope para todos e não pode ser desfeito.`}
           title={isApprover ? "Rejeitar este documento?" : "Recusar assinatura?"}
           onClose={() => {
-            if (isDeclining) {
+            if (isDeclining || terminalUnknown) {
               return;
             }
 
@@ -1690,11 +1722,12 @@ export function SigningLiveShell({
           {declineError ? (
             <div className="notice notice-danger" role="alert">
               {declineError}
+              {terminalUnknown ? <ShellButton variant="secondary" onClick={()=>{leavingOnPurposeRef.current=true;window.location.reload();}}>Atualizar página</ShellButton> : null}
             </div>
           ) : null}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <ShellButton
-              disabled={isDeclining}
+              disabled={terminalUnknown || isDeclining}
               onClick={() => {
                 setDeclineError(null);
                 setIsDeclineDialogOpen(false);
@@ -1704,7 +1737,7 @@ export function SigningLiveShell({
               Cancelar
             </ShellButton>
             <ShellButton
-              disabled={!hydrated || isSavingConsent || isSubmitting}
+              disabled={!hydrated || terminalUnknown || isSavingConsent || isSubmitting}
               loading={isDeclining}
               onClick={handleDeclineSigning}
               variant="danger"

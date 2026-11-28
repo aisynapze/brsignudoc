@@ -1,4 +1,7 @@
 import { captureP1 } from "./support/p1-screenshots";
+import { waitForEmail } from "./support/outbox";
+import pg from "pg";
+import { e2eDatabaseUrl } from "../playwright.config";
 import { expect,test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { signInAsFixtureAdmin } from "./support/fixture-admin";
@@ -146,17 +149,16 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.getByLabel("Pessoas que devem assinar").fill("name,email\nPessoa Teste,pessoa@example.test");
   await page.getByRole("button",{name:"Conferir lista"}).click();
   await expect(page.getByRole("button",{name:"Enviar 1 envelope"})).toBeEnabled();
-  // Only confirm is intercepted: no live mail or actual batch is created.
-  // The real server has already checked the CSV and permissions.
+  // First confirmation commits to disposable PostgreSQL and capture-only email.
+  // Hide its reply, then distort one replay; the third reply comes from the real server.
   const confirmations:string[]=[];
   await page.route("**/api/templates/*/bulk-send",async route=>{
     const body=route.request().postDataJSON();
     if(!body.confirm){await route.continue();return;}
     confirmations.push(route.request().postData()!);
-    if(confirmations.length===1){await route.abort("connectionreset");return;}
-    if(confirmations.length===2){await route.fulfill({json:{error:null,maxRows:200,rows:[],summary:{ok:0,sent:1,failed:0,skipped:0},templateId:new URL(route.request().url()).pathname.split("/")[3],templateName:"Modelo de operações"}});return;}
-    const templateId=new URL(route.request().url()).pathname.split("/")[3];
-    await route.fulfill({json:{error:null,maxRows:200,rows:[{rowNumber:1,status:"sent",title:"Modelo de operações",reason:null,envelopeId:"fixture-sent",envelopePath:"/envelopes/fixture-sent",signers:[{email:"pessoa@example.test",name:"Pessoa Teste",roleName:"Comprador"}]}],summary:{ok:0,sent:1,failed:0,skipped:0},templateId,templateName:"Modelo de operações"}});
+    if(confirmations.length===1){const result=await route.fetch();expect(result.status()).toBe(200);const body=await result.json();expect(body.summary.sent).toBe(1);await route.abort("connectionreset");return;}
+    if(confirmations.length===2){const replay=await route.fetch();expect(replay.status()).toBe(200);expect((await replay.json()).summary.sent).toBe(1);await route.fulfill({json:{error:null,maxRows:200,rows:[],summary:{ok:0,sent:1,failed:0,skipped:0},templateId:new URL(route.request().url()).pathname.split("/")[3],templateName:"Modelo de operações"}});return;}
+    await route.continue();
   });
   await page.getByRole("button",{name:"Enviar 1 envelope"}).click();
   let dialog=page.getByRole("dialog",{name:"Enviar estes envelopes?"});
@@ -173,4 +175,11 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await expect(page.getByRole("heading",{name:"Resultados",exact:true})).toBeVisible();
   await captureP1(page,"05-template-bulk-results");
   expect(confirmations.length).toBe(3);expect(confirmations.every(body=>body===confirmations[0])).toBe(true);
+  await waitForEmail({template:"signing_invitation",to:"pessoa@example.test"});
+  const db = new pg.Client({connectionString:e2eDatabaseUrl});
+  await db.connect();
+  try {
+    const rows=await db.query("select count(*)::int as count from signers where email=$1",["pessoa@example.test"]);
+    expect(rows.rows[0]?.count).toBe(1);
+  } finally {await db.end();}
 });

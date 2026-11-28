@@ -186,7 +186,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/settings/api-keys-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/br-legal-panel.tsx` | Pending source and line review |
 | `src/components/settings/branding-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
-| `src/components/settings/embedding-panel.tsx` | Reviewed — authorization form, list error, confirmation and result text Portuguese; origins and docs URL technical. |
+| `src/components/settings/embedding-panel.tsx` | Reviewed — Portuguese UI, status and safe error mapping; technical URL examples retained |
 | `src/components/settings/installation-readiness-panel.tsx` | Reviewed — descriptions/status labels/refresh and warning text Portuguese; environment variable names technical. |
 | `src/components/settings/organization-settings.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending; original legal disclosure and notice preserved |
 | `src/components/settings/part11-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
@@ -223,7 +223,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/templates/bulk-send-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
 | `src/components/templates/save-template-dialog.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/components/templates/template-detail.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
-| `src/components/templates/template-preview-panel.tsx` | Reviewed — page controls, filter, legend and field names Portuguese; original role names preserved. |
+| `src/components/templates/template-preview-panel.tsx` | Reviewed — Portuguese controls, labels and Brazilian plural/count presentation; browser acceptance pending |
 | `src/components/templates/template-studio-finish.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
 | `src/components/templates/templates-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
 | `src/components/templates/use-template-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
@@ -276,7 +276,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/builder-layout.ts` | Pending source and line review; pure geometry, no UI strings |
 | `src/lib/builder-precision.ts` | Pending source and line review; pure geometry |
 | `src/lib/bulk-send-csv.ts` | Pending source and line review |
-| `src/lib/bulk-send-presentation.ts` | Reviewed — known API/CSV row error strings translated only at presentation boundary; unknown text fixed fallback; wire byte limit technical. |
+| `src/lib/bulk-send-presentation.ts` | Reviewed — pt-BR UI projection with fixed fallback; API/CSV identifiers retained |
 | `src/lib/bulk-send.ts` | Pending source and line review |
 | `src/lib/certificate-cleanup.ts` | Pending source and line review |
 | `src/lib/certificate-revision.ts` | Pending source and line review |
@@ -298,7 +298,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/contact-words.ts` | Pending source and line review |
 | `src/lib/contact.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/contacts.ts` | Pending source and line review |
-| `src/lib/dashboard-bulk.ts` | Pending source and line review; technical mutation result keys |
+| `src/lib/dashboard-bulk.ts` | Reviewed — technical request/outcome identifiers; no user-facing English |
 | `src/lib/dashboard-groups.ts` | Pending source and line review |
 | `src/lib/db/connection.ts` | Pending source and line review |
 | `src/lib/db/test-database.ts` | Pending source and line review |
@@ -417,7 +417,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/services/whatsapp.ts` | Pending source and line review |
 | `src/lib/session-choices.ts` | Pending source and line review |
 | `src/lib/session-controls.ts` | Pending source and line review |
-| `src/lib/settings-error-message.ts` | Reviewed — complete fixed translation map and bounded numeric API limit; English map keys preserve existing API contracts; unknown content fixed pt-BR fallback. |
+| `src/lib/settings-error-message.ts` | Reviewed — fixed Portuguese display messages and bounded numeric interpolation; raw API unchanged |
 | `src/lib/settings.ts` | Pending source and line review |
 | `src/lib/setup-wizard.ts` | Pending source and line review; technical stage mapping |
 | `src/lib/setup.ts` | Pending source and line review |
@@ -438,7 +438,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/software-update.ts` | Pending source and line review |
 | `src/lib/team-routes.ts` | Pending source and line review |
 | `src/lib/teams.ts` | Pending source and line review |
-| `src/lib/template-preview.ts` | Intentional technical exception: read-only validated geometry projection, no presentation strings. |
+| `src/lib/template-preview.ts` | Reviewed — internal read-only geometry and filters; no user-facing English |
 | `src/lib/templates.ts` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/lib/text-truncate.ts` | Pending source and line review |
 | `src/lib/theme.ts` | Pending source and line review |

@@ -43,3 +43,5 @@ Until the generated `bun.lock` is reviewed and committed, `package-lock.json` is
 ## P0 acceptance
 
 The bun-runtime verification ref runs two independent jobs: the production build and actual MVP (with 13 required synthetic screenshots) and focused PR 279 database contracts. A browser failure no longer skips the independent database checks. Both must pass at the candidate SHA before MVP merge. Review and commit the generated Bun lock before final release-candidate verification.
+
+P1 is included in the Bun runtime specialist after the shared production build. It runs selected UI contract tests, inventory coverage, actual first-run/admin, template, dashboard, mobile and embedded acceptance and uploads nine synthetic screenshots. It can execute after a P0 browser failure if build/traces/Chromium succeeded. Inventory coverage is not full localization certification; manual visual review is separate.

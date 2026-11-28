@@ -180,3 +180,12 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - [ ] P0.04 Bun production build and function traces; review and commit migrated lockfile.
 - [ ] P0.05 Complete 13-screen synthetic desktop/mobile capture.
 - [ ] P0.06 Merge verified candidate only after exact-head evidence; no production legal/provider approval implied.
+
+## P1 application experience
+
+- [ ] P1.01 Complete full pt-BR inventory and final localization checker; reviewed presentation subset, historical/API contracts retained.
+- [ ] P1.02 Settings/admin actual setup, invitations, teams, embedding and sessions acceptance.
+- [ ] P1.03 Actual template create/edit/reuse and real bulk send, lost response + idempotent replay acceptance.
+- [ ] P1.04 Actual dashboard mixed-outcome recovery and embedded reminder exclusion.
+- [ ] P1.05 Mobile field navigation and authorized iframe sign/receipt, denied origin and no invitation.
+- [ ] P1.06 Nine synthetic screenshots and manual visual-fidelity review. No screenshots as proxy for successful transactions.
