@@ -11,8 +11,8 @@ import { findPublicSupportAddress } from "@/lib/public-contact";
 
 export const metadata: Metadata = {
   description:
-    "Read how SignuDoc collects, uses, shares, retains, and protects information for its public U.S. e-signature service.",
-  title: "Privacy Policy | SignuDoc",
+    "Consulte as informações sobre coleta, uso, compartilhamento, retenção e proteção de dados.",
+  title: "Privacidade | SignuDoc",
 };
 
 export default async function PrivacyPage() {

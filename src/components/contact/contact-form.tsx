@@ -41,13 +41,13 @@ function localizeContactError(message: string): string {
     case "Enter a message":
       return "Informe uma mensagem";
     default:
-      return message;
+      return "Confira os dados informados.";
   }
 }
 
 function readApiErrorMessage(payload: ContactApiPayload): string {
   if (typeof payload?.error === "string" && payload.error.trim()) {
-    return payload.error;
+    return payload.error==="Too many requests. Try again shortly."?"Muitas solicitações. Tente novamente em instantes.":"Não foi possível enviar a mensagem agora. Tente novamente.";
   }
 
   return "Algo deu errado. Tente novamente.";
@@ -209,7 +209,7 @@ export function ContactForm() {
             label="Nome"
             name="contact-name"
             onChange={handleChange("name")}
-            placeholder="Your name"
+            placeholder="Seu nome"
             readOnly={false}
             value={values.name}
           />
@@ -220,7 +220,7 @@ export function ContactForm() {
             label="E-mail"
             name="contact-email"
             onChange={handleChange("email")}
-            placeholder="you@example.com"
+            placeholder="voce@exemplo.com"
             readOnly={false}
             type="email"
             value={values.email}

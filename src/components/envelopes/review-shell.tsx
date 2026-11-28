@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import type { ReviewEnvelopeData } from "@/lib/envelopes";
 import { BR_ENVELOPE_STEPS, formatBrCount, formatBrReminderInterval } from "@/lib/locale";
-import { PERMITTED_USE_PATH, PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
+import { PERMITTED_USE_PATH, PT_BR_PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
 import { sendEnvelopeResponseSchema } from "@/lib/schemas/envelope";
 
 import {
@@ -162,7 +162,7 @@ export function ReviewShell({
         body: JSON.stringify({
           expiresInDays: deadlineDays,
           permittedUseConfirmed: true,
-          permittedUseVersion: record?.legalPolicy?.version ?? PERMITTED_USE_VERSION,
+          permittedUseVersion: record?.legalPolicy?.version ?? PT_BR_PERMITTED_USE_VERSION,
           reminderIntervalDays: reminderDays,
           ...(signatureLevel === "simple"
             ? { signatureLevel, signaturePolicy: "br_simple_v1" }

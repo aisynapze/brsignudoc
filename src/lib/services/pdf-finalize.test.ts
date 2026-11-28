@@ -316,9 +316,9 @@ test("recipient certificates omit a correction's previous email", async () => {
   const redacted = await render(true);
 
   assert.ok(full.includes(previousEmail));
-  assert.ok(full.includes("Signer email corrected from"));
+  assert.ok(full.includes("E-mail do signatário corrigido de"));
   assert.ok(!redacted.includes(previousEmail));
-  assert.ok(redacted.includes("Signer email was corrected"));
+  assert.ok(redacted.includes("E-mail do signatário corrigido"));
 });
 
 test("the certificate credits consent recorded after a signer correction", async () => {
@@ -640,7 +640,7 @@ test("a sent row names the sender, not the first signer (issue #52)", async () =
     const text = await render(redacted);
 
     assert.ok(!text.includes(`${SIGNER_NAME} <sam@sender.example>`), text);
-    assert.match(text, /sent \| sam@sender\.example/);
+    assert.match(text, /Convite enviado \| sam@sender\.example/);
     assert.match(text, /reminded_auto \| system/);
     assert.ok(
       text.includes(
@@ -685,7 +685,7 @@ test("describeAuditActor keeps the signer's name on the signer's own rows", () =
       event: "expired",
       metadata: { signerEmail: "p@example.com", signerName: "Priya Patel" },
     }),
-    "system",
+    "sistema",
   );
 });
 
@@ -1281,13 +1281,13 @@ test("side-by-side Part 11 signature manifestations do not overlap (issue #220)"
       .join(" ")
       .replace(/\s+/g, " ");
 
-    assert.ok(aliceText.includes(`Signed by ${alice}`), aliceText);
+    assert.ok(aliceText.includes(`Assinado por ${alice}`), aliceText);
     assert.ok(aliceText.includes("2026-11-22 14:30:00 UTC"), aliceText);
-    assert.ok(aliceText.includes("Meaning: Approval"), aliceText);
+    assert.ok(aliceText.includes("Significado: Aprovação"), aliceText);
 
-    assert.ok(bobText.includes(`Signed by ${bob}`), bobText);
+    assert.ok(bobText.includes(`Assinado por ${bob}`), bobText);
     assert.ok(bobText.includes("2026-11-22 14:30:00 UTC"), bobText);
-    assert.ok(bobText.includes("Meaning: Review"), bobText);
+    assert.ok(bobText.includes("Significado: Revisão"), bobText);
   }
 });
 
@@ -1359,20 +1359,20 @@ test("three narrow side-by-side Part 11 signatures wrap cleanly without overlapp
       .replace(/\s+/g, " ");
 
   assert.ok(
-    joinText(col1).includes("Signed by Alice Alexander Example-Smythe"),
+    joinText(col1).includes("Assinado por Alice Alexander Example-Smythe"),
   );
   assert.ok(joinText(col1).includes("2026-11-22 14:30:00 UTC"));
-  assert.ok(joinText(col1).includes("Meaning: Authorship"));
+  assert.ok(joinText(col1).includes("Significado: Autoria"));
 
-  assert.ok(joinText(col2).includes("Signed by Bob Bartholomew Example-Jones"));
+  assert.ok(joinText(col2).includes("Assinado por Bob Bartholomew Example-Jones"));
   assert.ok(joinText(col2).includes("2026-11-22 14:30:00 UTC"));
-  assert.ok(joinText(col2).includes("Meaning: Review"));
+  assert.ok(joinText(col2).includes("Significado: Revisão"));
 
   assert.ok(
-    joinText(col3).includes("Signed by Charlotte Christina Example-Montgomery"),
+    joinText(col3).includes("Assinado por Charlotte Christina Example-Montgomery"),
   );
   assert.ok(joinText(col3).includes("2026-11-22 14:30:00 UTC"));
-  assert.ok(joinText(col3).includes("Meaning: Approval"));
+  assert.ok(joinText(col3).includes("Significado: Aprovação"));
 });
 
 test("a Part 11 signature near the right margin wraps inside the page under its box", async () => {
@@ -1408,9 +1408,9 @@ test("a Part 11 signature near the right margin wraps inside the page under its 
     .join(" ")
     .replace(/\s+/g, " ");
 
-  assert.ok(joined.includes(`Signed by ${name}`), joined);
+  assert.ok(joined.includes(`Assinado por ${name}`), joined);
   assert.ok(joined.includes("2026-11-22 14:30:00 UTC"), joined);
-  assert.ok(joined.includes("Meaning: Approval"), joined);
+  assert.ok(joined.includes("Significado: Aprovação"), joined);
 });
 
 test("Part 11 signatures near the bottom of the page stay inside bounds without overlapping", async () => {
@@ -1475,12 +1475,12 @@ test("Part 11 signatures near the bottom of the page stay inside bounds without 
       .join(" ")
       .replace(/\s+/g, " ");
 
-    assert.ok(aliceText.includes(`Signed by ${alice}`), aliceText);
+    assert.ok(aliceText.includes(`Assinado por ${alice}`), aliceText);
     assert.ok(aliceText.includes("2026-11-22 14:30:00 UTC"), aliceText);
-    assert.ok(aliceText.includes("Meaning: Approval"), aliceText);
-    assert.ok(bobText.includes(`Signed by ${bob}`), bobText);
+    assert.ok(aliceText.includes("Significado: Aprovação"), aliceText);
+    assert.ok(bobText.includes(`Assinado por ${bob}`), bobText);
     assert.ok(bobText.includes("2026-11-22 14:30:00 UTC"), bobText);
-    assert.ok(bobText.includes("Meaning: Review"), bobText);
+    assert.ok(bobText.includes("Significado: Revisão"), bobText);
   }
 });
 
@@ -1524,12 +1524,12 @@ test("separate-row Part 11 signatures keep clean single-line manifestations", as
 
   assert.ok(
     texts.includes(
-      `Signed by ${alice} | 2026-11-22 14:30:00 UTC | Meaning: Approval`,
+      `Assinado por ${alice} | 2026-11-22 14:30:00 UTC | Significado: Aprovação`,
     ),
   );
   assert.ok(
     texts.includes(
-      `Signed by ${bob} | 2026-11-22 14:30:00 UTC | Meaning: Review`,
+      `Assinado por ${bob} | 2026-11-22 14:30:00 UTC | Significado: Revisão`,
     ),
   );
 });
@@ -1670,7 +1670,7 @@ test("touching side-by-side Part 11 signatures with long unbroken names keep a c
 
   assert.ok(firstCompact.includes(longUnbroken), firstCompact);
   assert.ok(firstSpaced.includes("2026-11-22 14:30:00 UTC"), firstSpaced);
-  assert.ok(firstSpaced.includes("Meaning: Responsibility"), firstSpaced);
+  assert.ok(firstSpaced.includes("Significado: Responsabilidade"), firstSpaced);
 });
 
 function assertNoOverlapWithFieldBoxes(
@@ -1796,9 +1796,9 @@ test("a right-edge Part 11 signature sandwiched between date fields shifts left 
     .join(" ")
     .replace(/\s+/g, " ");
 
-  assert.ok(joined.includes(`Signed by ${longName}`), joined);
+  assert.ok(joined.includes(`Assinado por ${longName}`), joined);
   assert.ok(joined.includes("2026-11-22 14:30:00 UTC"), joined);
-  assert.ok(joined.includes("Meaning: Approval"), joined);
+  assert.ok(joined.includes("Significado: Aprovação"), joined);
 });
 
 test("a Part 11 signature boxed in horizontally and vertically fits in collision-free space without covering fields", async () => {
@@ -1907,9 +1907,9 @@ test("a Part 11 signature boxed in horizontally and vertically fits in collision
     .join(" ")
     .replace(/\s+/g, " ");
 
-  assert.ok(joined.includes(`Signed by ${longName}`), joined);
+  assert.ok(joined.includes(`Assinado por ${longName}`), joined);
   assert.ok(joined.includes("2026-11-22 14:30:00 UTC"), joined);
-  assert.ok(joined.includes("Meaning: Approval"), joined);
+  assert.ok(joined.includes("Significado: Aprovação"), joined);
 });
 
 test("a Part 11 signature touched directly above and below places its manifestation beside the box", async () => {
@@ -2008,9 +2008,9 @@ test("a Part 11 signature touched directly above and below places its manifestat
     .join(" ")
     .replace(/\s+/g, " ");
 
-  assert.ok(joined.includes(`Signed by ${longName}`), joined);
+  assert.ok(joined.includes(`Assinado por ${longName}`), joined);
   assert.ok(joined.includes("2026-11-22 14:30:00 UTC"), joined);
-  assert.ok(joined.includes("Meaning: Review"), joined);
+  assert.ok(joined.includes("Significado: Revisão"), joined);
 });
 
 test("finalized stamped PDF retains composer URI annotations",async()=>{

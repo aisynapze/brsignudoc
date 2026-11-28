@@ -11,8 +11,8 @@ import { findPublicSupportAddress } from "@/lib/public-contact";
 
 export const metadata: Metadata = {
   description:
-    "Review the terms that govern use of the SignuDoc public e-signature service.",
-  title: "Terms of Service | SignuDoc",
+    "Consulte os termos de uso da plataforma de assinaturas eletrônicas.",
+  title: "Termos de serviço | SignuDoc",
 };
 
 export default async function TermsPage() {

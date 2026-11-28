@@ -61,3 +61,44 @@ export const BR_DRAFT_PERMITTED_USE = {
     "A adequação do documento deve ser avaliada pela organização responsável; não há aprovação jurídica geral.",
   ],
 } satisfies UseSection;
+
+// Portuguese rendering of the legacy limits. Original source constants and
+// version remain available for legacy clients and audit interpretation.
+// This is not D02 approval or a claim of Brazilian legal suitability.
+export const PT_BR_PERMITTED_USE_VERSION = "2026-11-28-pt-BR";
+export const PT_BR_US_EXCLUDED_DOCUMENTS: string[] = [
+  "Testamentos, codicilos e fideicomissos testamentários.",
+  "Adoção, divórcio e outras questões de direito de família.",
+  "Ordens, notificações e documentos judiciais oficiais, como petições e memoriais.",
+  "Notificações de inadimplência, execução, despejo ou retomada de bens relativas a crédito ou locação da residência principal.",
+  "Avisos de cancelamento ou interrupção de serviços essenciais, como água, aquecimento e energia.",
+  "Avisos de cancelamento ou encerramento de benefícios de seguro de saúde ou de vida (exceto anuidades).",
+  "Avisos de recolhimento de produtos e de falhas relevantes que representem risco à saúde ou à segurança.",
+  "Documentos exigidos para acompanhar o transporte ou manuseio de materiais perigosos, pesticidas ou outras substâncias tóxicas ou perigosas.",
+  "A maior parte do Código Comercial Uniforme dos EUA, exceto vendas e locações (por exemplo, títulos negociáveis destinados à transferência).",
+  "Outros atos que a legislação aplicável exija em papel, com reconhecimento notarial ou testemunhas presenciais, como diversas escrituras imobiliárias.",
+];
+export const PT_BR_EU_LIMITS: string[] = [
+  "Contratos que constituam ou transfiram direitos sobre imóveis (exceto locação), para os quais muitos Estados-membros exigem forma notarial.",
+  "Contratos que, por lei, exijam a participação de tribunal, autoridade pública ou notário.",
+  "Contratos de fiança e garantias prestadas por consumidores, bem como questões familiares e sucessórias, em muitos Estados-membros.",
+  "Atos que exijam assinatura eletrônica qualificada (QES), salvo quando a instalação tiver provedor de assinatura e o envelope for enviado nessa modalidade, com certificado qualificado de cada signatário.",
+];
+export const PT_BR_WHAT_IT_IS: UseSection = {
+  heading:"O que é a plataforma",
+  items:[
+    "Ferramenta para acordos comerciais usuais: contratos de venda e prestação de serviços, acordos de confidencialidade, cartas de oferta, pedidos de compra, formulários de consentimento e aprovação e documentos semelhantes.",
+    "Nos Estados Unidos, as assinaturas realizadas aqui se enquadram na descrição legada de assinaturas eletrônicas da ESIGN, UETA e ESRA de Nova York.",
+    "A política legada descreve as assinaturas simples (SES) no contexto europeu e britânico. Pode ser necessário demonstrar quem assinou; o certificado de auditoria, o PDF selado e os códigos opcionais ajudam a documentar o processo.",
+  ],
+};
+export const PT_BR_WHAT_IT_IS_NOT: UseSection = {
+  heading:"O que a plataforma não é",
+  items:[
+    "A instalação padrão não fornece assinatura eletrônica avançada (AdES) ou qualificada (QES) nos termos da política legada eIDAS. Uma integração de provedor pode permitir assinatura em nome de cada signatário. Sem ela, o selo dos PDFs concluídos pertence à instalação ou à organização, não aos signatários.",
+    "Não é um sistema validado segundo FDA 21 CFR Part 11 por padrão. A organização precisa validar a instalação, estabelecer e seguir seus procedimentos e certificar suas assinaturas perante a FDA, mesmo quando o modo Part 11 está ativo.",
+    "Não é um serviço coberto pela HIPAA. Não envie informações de saúde protegidas sem os acordos e controles necessários para todos os serviços utilizados.",
+    "Não é um sistema de notificações legais a consumidores além do aceite de documentos eletrônicos de cada signatário. Verifique os requisitos específicos quando a lei exigir a entrega eletrônica de notificações.",
+    "Não oferece aconselhamento jurídico. O responsável pela instalação determina os documentos adequados ao seu uso.",
+  ],
+};

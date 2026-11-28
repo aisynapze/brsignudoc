@@ -3305,7 +3305,7 @@ export async function sendDraftEnvelope(
             expiresAt,
             reminderIntervalDays: input.reminderIntervalDays ?? null,
             permittedUseConfirmed: true,
-            permittedUseVersion: activeLegal?.permittedUseVersion ?? PERMITTED_USE_VERSION,
+            permittedUseVersion: activeLegal?.permittedUseVersion ?? input.permittedUseVersion ?? PERMITTED_USE_VERSION,
             ...(activeLegal ? { legalPolicyDigest: activeLegal.digest } : {}),
             ...(part11 ? { part11: true } : {}),
             ...(signingProvider

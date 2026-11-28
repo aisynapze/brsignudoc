@@ -3,7 +3,7 @@ import { getDb, queryOne, type DbExecutor } from "./db/connection.ts";
 import { brLegalProfileSchema, hasCompleteProviderReview, type BrLegalProfile, type BrLegalProfileView } from "./br-legal-profile-contract.ts";
 import { canonicalJson } from "./utils/canonical-json.ts";
 import { buildBrazilianDraftDisclosure, BR_DRAFT_CONSENT_STATEMENT, BR_DRAFT_DISCLOSURE_VERSION } from "./disclosure-snapshot.ts";
-import { BR_DRAFT_PERMITTED_USE_VERSION, PERMITTED_USE_VERSION } from "./permitted-uses.ts";
+import { BR_DRAFT_PERMITTED_USE_VERSION, PERMITTED_USE_VERSION, PT_BR_PERMITTED_USE_VERSION } from "./permitted-uses.ts";
 
 export function legalProfileDigest(profile: BrLegalProfile): string {
   return createHash("sha256").update(canonicalJson(brLegalProfileSchema.parse(profile))).digest("hex");
@@ -42,7 +42,7 @@ export async function readActiveBrLegalPolicy(db?: DbExecutor) {
 }
 
 export function permittedUseVersionMatches(requested: string | undefined, approved: ReturnType<typeof resolveBrLegalPolicy>): boolean {
-  return approved ? requested === approved.permittedUseVersion : requested === undefined || requested === PERMITTED_USE_VERSION;
+  return approved ? requested === approved.permittedUseVersion : requested === undefined || requested === PERMITTED_USE_VERSION || requested === PT_BR_PERMITTED_USE_VERSION;
 }
 
 export async function readBrLegalProfile(db: DbExecutor = getDb()): Promise<BrLegalProfileView> {

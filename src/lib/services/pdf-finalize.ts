@@ -11,7 +11,7 @@ import type { FieldRecord } from "../schemas/field.ts";
 import type { SignerRecord } from "../schemas/signer.ts";
 import { buildSignatureManifestation } from "../signature-meanings.ts";
 import { hasSharedSigningStep, signingStepOf } from "../signing-steps.ts";
-import { describeSignerCorrectedEvent } from "./audit.ts";
+import { describeSignerCorrectedEventPtBr } from "./audit.ts";
 import { isCapturedMessageId } from "./captured-email.ts";
 import { canonicalJson } from "../utils/canonical-json.ts";
 import { normalizedRectToPdfRect } from "../utils/pdf-coords.ts";
@@ -169,14 +169,14 @@ function redactAuditEventForRecipients(
  */
 export function describeAuditActor(event: AuditEventRecord): string {
   if (event.actorType !== "signer") {
-    return event.actorEmail ?? event.actorType;
+    return event.actorEmail ?? (event.actorType==="system"?"sistema":event.actorType==="sender"?"remetente":event.actorType);
   }
 
   const actor =
     event.actorEmail ??
     (typeof event.metadata?.signerEmail === "string"
       ? event.metadata.signerEmail
-      : event.actorType);
+      : "signatário");
   const signerName =
     typeof event.metadata?.signerName === "string"
       ? event.metadata.signerName
@@ -1945,17 +1945,10 @@ function buildAuditLines(input: {
 
   for (const event of auditEvents) {
     const actorLabel = describeAuditActor(event);
-    const eventLabel =
-      event.event === "signer_corrected" ? "Signer corrected" : event.event;
+    const eventLabel = BR_AUDIT_EVENT_LABELS[event.event];
 
     pushParagraph(
       `${formatAuditTimestamp(event.createdAt)} | ${eventLabel} | ${actorLabel}`,
-      input.fonts.regular,
-      bodyFontSize,
-    );
-
-    pushParagraph(
-      `   ${BR_AUDIT_EVENT_LABELS[event.event]}`,
       input.fonts.regular,
       bodyFontSize,
     );
@@ -2205,7 +2198,7 @@ function describeSignerEvidence(
   const methods = readStringArray(signed?.metadata?.signatureMethods);
 
   if (methods.length > 0) {
-    details.push(`Método de assinatura: ${methods.join(", ")}`);
+    details.push(`Método de assinatura: ${methods.map(method=>method==="typed"?"digitada":method==="drawn"?"desenhada":method).join(", ")}`);
   }
 
   details.push(...describeProviderSignatureEvidence(signed, redacted));
@@ -2274,7 +2267,7 @@ function describeEventEvidence(event: AuditEventRecord): string[] {
   }
 
   if (event.event === "signer_corrected") {
-    details.push(describeSignerCorrectedEvent(metadata));
+    details.push(describeSignerCorrectedEventPtBr(metadata));
   }
 
   if (event.event === "verified" && typeof metadata.method === "string") {
