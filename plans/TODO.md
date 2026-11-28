@@ -154,3 +154,12 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - MVP #20 confirms real upload and signer write. Preparation navigation remains unverified; next specialist checks actual preparation response and both signed-PDF and audit-certificate UI downloads. No bypass or manual fixture substitution in transaction.
 
 - MVP #21 upload confirmed, navigation not certified. Next smoke includes progressive actual screenshot artifact and correct signed/evidence route parameters; no mock substitution and no repeated units.
+
+
+## MVP core path — PASS (CI #22)
+
+- [x] Actual upload-to-signed-PDF and certificate UI transaction at application SHA `97b7b93d62f5e604562b0bb5c556ed4e830e958d`.
+- [x] 13 actual desktop/mobile screenshots captured and reviewed.
+- [ ] Local operator demonstration on intended machine; confirm setup/storage, use synthetic PDF and capture email.
+- [ ] Brazilian localization review: legacy consent English, signature modal description and Fit label. Preserve exact versioned legal disclosure; approved Portuguese legal version requires D02. No gate promotion.
+- [ ] Production deployment and external service acceptance remain independent; do not repeat green MVP for documentation-only changes.

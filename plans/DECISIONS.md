@@ -86,3 +86,5 @@ For confirmed draft creation, validate the exact envelope-specific navigation pa
 - Registration invitation receipts contain only normalized request indices and accepted/unconfirmed status, retaining prior aggregate API fields. UI maps positions to memory-only input; never claim delivery or persist recipient data in browser storage.
 
 - Urgent MVP is the existing simple electronic signature flow on disposable/local synthetic data, not full Brazilian release. No weakening of legal, provider, consent or tenant guards. Unapproved external services remain inactive.
+
+- Preserve CI #22 verified application snapshot for urgent local MVP demonstration; record evidence in docs only rather than modifying runtime code or triggering another CI. Main remains unchanged. Do not claim approved Brazilian production release, live provider delivery or complete localization.
