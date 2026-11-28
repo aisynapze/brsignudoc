@@ -1,5 +1,7 @@
 "use client";
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type ChangeEvent } from "react";
 
@@ -65,7 +67,7 @@ export function BrandingPanel({
       const payload = (await response.json().catch(() => null)) as LogoResponse;
 
       if (!response.ok || !payload || payload.logoUrl === undefined) {
-        setLogoError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setLogoError(settingsErrorMessage(payload?.error));
         return;
       }
 

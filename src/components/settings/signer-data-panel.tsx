@@ -1,5 +1,7 @@
 "use client";
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 import { useState } from "react";
 
 import { FieldShell, ShellButton } from "@/components/shared/form-shell";
@@ -38,7 +40,7 @@ export function SignerDataPanel() {
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
-        throw new Error(payload?.error ?? "Não foi possível exportar os dados.");
+        throw new Error(settingsErrorMessage(payload?.error));
       }
       const url = URL.createObjectURL(await response.blob());
       try {
@@ -52,7 +54,7 @@ export function SignerDataPanel() {
       setIdentityConfirmed(false);
       setMessage({ tone: "success", text: "Exportação preparada. Entregue somente ao solicitante autorizado." });
     } catch (error) {
-      setMessage({ tone: "error", text: error instanceof Error ? error.message : "Não foi possível exportar os dados." });
+      setMessage({ tone: "error", text: "Não foi possível exportar os dados. Confira a solicitação e tente novamente." });
     } finally {
       setIsExporting(false);
     }
@@ -73,7 +75,7 @@ export function SignerDataPanel() {
 
       if (!response.ok || !payload) {
         setMessage({
-          text: payload?.error ?? "Não foi possível concluir a solicitação.",
+          text: settingsErrorMessage(payload?.error),
           tone: "error",
         });
         return;

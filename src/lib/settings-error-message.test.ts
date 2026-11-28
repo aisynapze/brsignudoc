@@ -27,3 +27,10 @@ test("team and rate-limit failures use fixed Portuguese messages", () => {
  test("last administrator closure restriction remains explicit in Portuguese",()=>{
   assert.match(settingsErrorMessage("You are the only administrator. Make someone else an administrator first, then close your account."),/única pessoa administradora/);
 });
+
+ test("administration messages retain actionable Portuguese guidance",()=>{
+  assert.equal(settingsErrorMessage("The logo must be 512 KB or smaller."),"O logotipo deve ter até 512 KB.");
+  assert.match(settingsErrorMessage("There has to be at least one administrator. Make someone else an administrator first."),/pelo menos um administrador/);
+  assert.match(settingsErrorMessage("This person does not use two-step sign-in."),/verificação em duas etapas/);
+  assert.ok(!settingsErrorMessage("provider private exception").includes("private"));
+});

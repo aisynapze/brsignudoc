@@ -1,5 +1,7 @@
 "use client";
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 import { useState } from "react";
 
 // Part 11 mode. Administrators only. The install's audit trail is in the
@@ -28,7 +30,7 @@ export function Part11Panel({ initialEnabled }: { initialEnabled: boolean }) {
       } | null;
 
       if (!response.ok || typeof payload?.part11Mode !== "boolean") {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 

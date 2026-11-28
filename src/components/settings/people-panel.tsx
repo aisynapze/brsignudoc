@@ -1,5 +1,7 @@
 "use client";
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 import { useEffect, useRef, useState } from "react";
 
 import type { PeopleList, Person, PersonRole } from "@/lib/people";
@@ -87,7 +89,7 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
         const loaded = readPeopleList(payload);
 
         if (!response.ok || !loaded) {
-          setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+          setError(settingsErrorMessage(payload?.error));
           return;
         }
 
@@ -131,7 +133,7 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
       const changed = readPeopleList(payload);
 
       if (!response.ok || !changed) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 
@@ -175,7 +177,7 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
       const changed = readPeopleList(payload);
 
       if (!response.ok || !changed) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 
@@ -224,7 +226,7 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
       const changed = readPeopleList(payload);
 
       if (!response.ok || !changed) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 

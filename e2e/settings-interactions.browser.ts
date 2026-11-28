@@ -87,6 +87,12 @@ test("admin teams and embedding controls support keyboard, retry, cancellation, 
   dialog=page.getByRole("dialog",{name:"Encerrar todas as sessões?"});
   await dialog.getByRole("button",{name:"Cancelar"}).click();
   await expect(page).toHaveURL(/\/settings/);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);
+  const legalDraft=page.getByRole("button",{name:"Preencher campos vazios com minutas de referência"});
+  await expect(legalDraft).toBeVisible();
+  const legalBounds=await legalDraft.boundingBox();
+  expect(legalBounds).not.toBeNull();
+  expect(legalBounds!.x+legalBounds!.width).toBeLessThanOrEqual(391);
   await captureP1(page,"02-settings-mobile");
   expect(nativeDialogs).toBe(0);
   await expect(page.getByRole("link",{name:"Pular para o conteúdo"})).toHaveCount(1);

@@ -184,7 +184,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/layout/theme-toggle.tsx` | Reviewed — Portuguese theme choices and accessibility label |
 | `src/components/not-found/not-found-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/settings/api-keys-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
-| `src/components/settings/br-legal-panel.tsx` | Pending source and line review |
+| `src/components/settings/br-legal-panel.tsx` | Reviewed — Portuguese legal draft controls, fixed recovery messages and no raw provider errors; approved policy contents unchanged |
 | `src/components/settings/branding-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/settings/embedding-panel.tsx` | Reviewed — Portuguese UI, status and safe error mapping; technical URL examples retained |
 | `src/components/settings/installation-readiness-panel.tsx` | Reviewed — descriptions/status labels/refresh and warning text Portuguese; environment variable names technical. |

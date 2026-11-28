@@ -1,5 +1,7 @@
 "use client";
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
@@ -242,7 +244,7 @@ export function OrganizationSettings({
       if (!response.ok || !payload?.settings) {
         setErrors(localizeOrganizationErrors(payload?.fieldErrors ?? {}));
         setFeedback({
-          message: payload?.error ?? GENERIC_ERROR_MESSAGE,
+          message: settingsErrorMessage(payload?.error),
           tone: "error",
         });
         return;
@@ -661,7 +663,7 @@ async function fetchEmailStatus(
   const payload = (await response.json().catch(() => null)) as EmailResponse;
 
   if (!response.ok || !payload?.status) {
-    return { error: payload?.error ?? GENERIC_ERROR_MESSAGE, status: null };
+    return { error: settingsErrorMessage(payload?.error), status: null };
   }
 
   return { status: payload.status };
@@ -725,10 +727,10 @@ function EmailSetupPanel() {
                 message: `E-mail de teste enviado para ${payload.test.to}. Confira a caixa de entrada.`,
                 tone: "success",
               }
-            : { message: payload.test.message, tone: "error" },
+            : { message: settingsErrorMessage(payload.test.message), tone: "error" },
         );
       } else if (!response.ok) {
-        setLoadError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setLoadError(settingsErrorMessage(payload?.error));
       }
     } catch {
       setLoadError(GENERIC_ERROR_MESSAGE);

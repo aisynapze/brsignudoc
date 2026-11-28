@@ -33,7 +33,7 @@ export default async function SettingsPage() {
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <SettingsNavigation admin={isAdmin} hosted={organization?.hosted ?? false} />
-      <div className="min-w-0 space-y-8 [&_[id]]:scroll-mt-28">
+      <div className="min-w-0 space-y-8 [&_[id]]:scroll-mt-28 [&_button]:max-w-full [&_button]:min-w-0 [&_button]:whitespace-normal [&_button]:break-words [&_button]:text-center [&_fieldset]:min-w-0 [&_select]:min-w-0 [&_select]:max-w-full">
       <SettingsShell
         closureBlockedReason={closureBlockedReason}
         initialProfile={{

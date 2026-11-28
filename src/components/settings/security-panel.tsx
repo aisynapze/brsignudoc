@@ -1,5 +1,7 @@
 "use client";
 
+import { settingsErrorMessage } from "@/lib/settings-error-message";
+
 import { useEffect, useState } from "react";
 
 import type { SystemAuditEvent } from "@/lib/services/system-audit";
@@ -252,7 +254,7 @@ export function SecurityPanel({
         setAudit(
           response.ok
             ? payload
-            : { error: payload?.error ?? GENERIC_ERROR_MESSAGE },
+            : { error: settingsErrorMessage(payload?.error) },
         );
       })
       .catch((loadError: unknown) => {
@@ -282,7 +284,7 @@ export function SecurityPanel({
       } | null;
 
       if (!response.ok || typeof payload?.requireTwoFactor !== "boolean") {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 
@@ -313,7 +315,7 @@ export function SecurityPanel({
       } | null;
 
       if (!response.ok || payload?.sessionIdleMinutes === undefined) {
-        setError(payload?.error ?? GENERIC_ERROR_MESSAGE);
+        setError(settingsErrorMessage(payload?.error));
         return;
       }
 
