@@ -8,6 +8,7 @@ test("composer exports an actual clickable URI annotation",async({page,baseURL})
   await page.getByRole("button",{name:"Escrever ou importar documento"}).click();
   await page.getByLabel("Título do documento").fill("Modelo com link");
   const editor=page.getByRole("textbox",{name:"Conteúdo do documento"});
+  await expect(editor).toBeEditable();
   await editor.fill("Confira este endereço");
   await editor.press("ControlOrMeta+a");
   await page.getByRole("button",{name:"Inserir ou editar link"}).click();

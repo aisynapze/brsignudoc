@@ -25,9 +25,9 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await advance.click();
   const createdResponse=await created;
   expect(createdResponse.status(),"actual draft creation HTTP status").toBe(201);
-  const createdBody=await createdResponse.json();
-  expect(createdBody.redirectPath).toBe(`/envelopes/${createdBody.envelopeId}/prepare`);
-  await expect(page).toHaveURL(/\/prepare$/);
+  // A full document navigation may dispose the old network response body.
+  // Assert the actual destination and use its authenticated builder instead.
+  await expect(page).toHaveURL(/\/envelopes\/[0-9a-f-]{36}\/prepare$/);
   await page.unroute("**/api/envelopes");
   await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();
   await page.getByRole("button",{name:"Ir à página 2"}).click();
@@ -37,6 +37,16 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   const box=await target.boundingBox();expect(box).not.toBeNull();
   await target.click({position:{x:box!.width*0.3,y:box!.height*0.4}});
   await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toBeVisible();
+  await page.getByLabel("Copiar para página").selectOption("1");
+  await page.getByRole("button",{name:"Copiar campos",exact:true}).click();
+  await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toBeVisible();
+  await page.getByRole("button",{name:"Desfazer",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toHaveCount(0);
+  await page.getByRole("button",{name:"Refazer",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toBeVisible();
+  // Keep the originally specified single field on page 2 for later checks.
+  await page.getByRole("button",{name:"Desfazer",exact:true}).click();
   await page.getByRole("button",{name:"Revisar modelo →"}).click();
   await expect(page).toHaveURL(/\/review$/);
   await page.getByLabel("Nome da função 1").fill("Comprador");

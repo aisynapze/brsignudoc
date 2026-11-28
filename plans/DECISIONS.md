@@ -72,3 +72,5 @@ Claim one send per signer and issued opaque link using a domain-separated digest
 ### Browser recovery and composer output
 
 For confirmed draft creation, validate the exact envelope-specific navigation path and use a full document navigation across layout boundaries. A malformed success response must not unlock a second submission; expose the dashboard recovery link. Explicit WhatsApp history refresh rereads the authenticated owner page, not a new public API or provider call. Composer links use one URL allowlist and PDF URI annotations derived only from visible, paginated text/image geometry; no JavaScript, launch or embedded action. Annotation retention in the final signed artifact requires separate acceptance.
+
+- Builder copies between pages use normalized coordinates (proportional layout on different paper sizes); movement uses physical PDF points and clamps the group as a whole. Incomplete radio groups cannot be copied. Composer rejects indivisible content larger than the printable area rather than knowingly exporting truncated text or images.

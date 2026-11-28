@@ -29,7 +29,7 @@ import {
 
 import { startHistory, editHistory, undoHistory, redoHistory } from "@/lib/builder-history";
 import { arrangeFields, snapField, type LayoutAction } from "@/lib/builder-layout";
-import { duplicatePageFields } from "@/lib/builder-precision";
+import { copySelectionToPage, duplicatePageFields, movePageSelection } from "@/lib/builder-precision";
 import { FieldPrecisionEditor } from "./field-precision-editor";
 import { type PrepareEnvelopeData } from "@/lib/envelopes";
 import {
@@ -500,6 +500,7 @@ function PrepareLiveShellContent({
   const rawDragRef = useRef<{ id: string; x: number; y: number } | null>(null);
   const [snapEnabled, setSnapEnabled] = useState(true);
   const [layoutMessage, setLayoutMessage] = useState("");
+  const [copyPage, setCopyPage] = useState("");
   const [snapGuides, setSnapGuides] = useState<Partial<Record<"x" | "y", number>>>({});
   const [layoutSelection, setLayoutSelection] = useState<{ page: number; ids: string[] }>({ page: 1, ids: [] });
   const pendingSavesRef = useRef(0);
@@ -682,6 +683,25 @@ function PrepareLiveShellContent({
     setSelectedFieldId(copies.at(-1)!.id);
     setLayoutSelection({ page: activePage, ids: copies.length > 1 ? copies.map(field => field.id) : [] });
     setLayoutMessage(`${copies.length} campo(s) duplicado(s).`);
+  }
+  function copyToPage() {
+    const target = Number(copyPage);
+    if (layoutDisabled || !record.pages.some(page=>page.pageNumber===target)) return;
+    const current=historyRef.current.present;
+    const copies=copySelectionToPage(current,duplicateIds,activePage,target,newLocalId);
+    if (!copies) { setLayoutMessage("Selecione todos os campos do grupo de opções antes de copiar."); return; }
+    setFields([...current,...copies]);
+    setActivePage(target);
+    setSelectedFieldId(copies.at(-1)!.id);
+    setArmedTool(null);
+    setLayoutSelection({page:target,ids:copies.length>1?copies.map(field=>field.id):[]});
+    setCopyPage("");
+    setLayoutMessage(`${copies.length} campo(s) copiado(s) para a página ${target}.`);
+  }
+  function nudgeSelection(dx: number,dy: number,ids=duplicateIds) {
+    if (layoutDisabled || !ids.length) return;
+    const moved=movePageSelection(historyRef.current.present,ids,activePage,activePageRecord,dx,dy);
+    if (moved) setFields(moved);
   }
   const selectedGroupSize = selectedField
     ? fields.filter((field) => isSameChoice(selectedField, field)).length
@@ -1236,6 +1256,7 @@ function PrepareLiveShellContent({
             {duplicateIds.length ? <div role="group" aria-label="Ações dos campos" className="mt-3 flex flex-wrap items-center gap-2 border-t border-(--border) pt-3">
               <span className="mr-auto text-xs font-semibold text-(--secondary)">{duplicateIds.length} campo(s) selecionado(s)</span>
               <Button type="button" variant="outline" size="sm" disabled={layoutDisabled} onClick={duplicateSelection}><Copy aria-hidden="true" /> Duplicar</Button>
+              {pageCount>1 ? <div className="flex flex-wrap items-center gap-2"><label className="text-xs font-medium">Copiar para página<select className="field-input ml-2" value={copyPage} disabled={layoutDisabled} onChange={event=>setCopyPage(event.target.value)}><option value="">Selecionar</option>{record.pages.filter(page=>page.pageNumber!==activePage).map(page=><option key={page.pageNumber} value={page.pageNumber}>{page.pageNumber}</option>)}</select></label><Button type="button" size="sm" variant="outline" disabled={layoutDisabled||!copyPage||Number(copyPage)===activePage} onClick={copyToPage}>Copiar campos</Button></div> : null}
               <Button type="button" variant="ghost" size="icon" aria-label="Desmarcar campos" disabled={layoutDisabled} onClick={() => { setSelectedFieldId(null); setLayoutSelection({ page: activePage, ids: [] }); setLayoutMessage(""); }}><X aria-hidden="true" /></Button>
             </div> : null}
             {layoutMessage ? <p role="status" className="mt-2 text-xs text-(--secondary)">{layoutMessage}</p> : null}
@@ -1292,6 +1313,7 @@ function PrepareLiveShellContent({
                   </label>
                 ))}
               </div>
+              <div role="group" aria-label="Mover campos selecionados" className="flex flex-wrap items-center gap-2"><span className="text-xs text-(--secondary)">Mover 1 pt:</span>{([["←","Mover à esquerda",-1,0],["→","Mover à direita",1,0],["↑","Mover acima",0,-1],["↓","Mover abaixo",0,1]] as const).map(([symbol,label,dx,dy])=><Button key={label} type="button" size="sm" variant="outline" aria-label={label} disabled={layoutDisabled||!duplicateIds.length} onClick={()=>nudgeSelection(dx,dy)}>{symbol}</Button>)}</div>
               <div role="group" aria-label="Posicionar campos selecionados" className="flex flex-wrap gap-2">
                 {([
                   ["left", "Esquerda"], ["center", "Centro horizontal"], ["right", "Direita"],
@@ -1429,7 +1451,7 @@ function PrepareLiveShellContent({
                           }
                           onInteractionChange={handleFieldInteraction}
                           onMove={(deltaX, deltaY) => moveWithSnap(field.id, deltaX, deltaY)}
-                          onNudge={(x, y) => { if (!layoutDisabled) moveField(field.id, x / activePageRecord.widthPt, y / activePageRecord.heightPt, setFields); }}
+                          onNudge={(x, y) => nudgeSelection(x,y,layoutIds.includes(field.id)?layoutIds:[field.id])}
                           disabled={isContinuing || isLeaving}
                           layoutSelected={layoutIds.includes(field.id)}
                           onResize={(corner, deltaX, deltaY) =>

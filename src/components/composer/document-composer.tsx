@@ -13,12 +13,12 @@ import { defaultPageSetup, PAGE_SIZES, MARGIN_PRESETS, matchMarginPreset, type P
 import { ensureComposerStyles, renderDocumentPdf } from "@/lib/composer/pdf";
 
 export default function DocumentComposer({ initialTitle, onCancel, onPdf }: { initialTitle: string; onCancel: () => void; onPdf: (file: File, title: string) => void }) {
-  const root = useRef<HTMLDivElement>(null);
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const editor = useRef<ComposerEditor | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const busyRef = useRef(false);
-  const aliveRef = useRef(true);
+  const aliveRef = useRef(false);
   const dirtyRef = useRef(false);
   const [title, setTitle] = useState(initialTitle);
   const [page, setPage] = useState(defaultPageSetup);
@@ -42,9 +42,9 @@ export default function DocumentComposer({ initialTitle, onCancel, onPdf }: { in
 
   useEffect(() => {
     aliveRef.current = true;
-    if (!root.current) return;
+    if (!root) return;
     ensureComposerStyles();
-    const instance = new ComposerEditor(root.current, EMPTY_DOCUMENT, {
+    const instance = new ComposerEditor(root, EMPTY_DOCUMENT, {
       onChange: () => { dirtyRef.current = true; setPdf(null); refresh(); },
       onSelectionChange: refresh,
       onImageSelect: refresh,
@@ -66,7 +66,7 @@ export default function DocumentComposer({ initialTitle, onCancel, onPdf }: { in
     return () => { aliveRef.current = false; instance.destroy(); editor.current = null; window.removeEventListener("beforeunload", beforeUnload); };
     // The editor owns its DOM and listeners for the lifetime of this dialog.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [root]);
 
   useEffect(() => () => { if (pdf) URL.revokeObjectURL(pdf.url); }, [pdf]);
 
@@ -88,7 +88,7 @@ export default function DocumentComposer({ initialTitle, onCancel, onPdf }: { in
   function setWorking(value: boolean) {
     busyRef.current = value;
     setBusy(value);
-    if (root.current) root.current.contentEditable = value ? "false" : "true";
+    if (editor.current) editor.current.root.contentEditable = value ? "false" : "true";
   }
 
   function changePage(next: typeof page) {
@@ -213,16 +213,17 @@ export default function DocumentComposer({ initialTitle, onCancel, onPdf }: { in
       {format?.inTable ? <div className="flex flex-wrap items-center gap-2"><span className="text-xs text-(--secondary)">Tabela:</span>{([["rowAbove","Linha acima"],["rowBelow","Linha abaixo"],["columnLeft","Coluna à esquerda"],["columnRight","Coluna à direita"],["toggleHeader","Alternar cabeçalho"],["toggleBorders","Alternar bordas"],["deleteRow","Excluir linha"],["deleteColumn","Excluir coluna"],["deleteTable","Excluir tabela"]] as const).map(([action,label])=><Button key={action} type="button" variant="outline" size="sm" disabled={busy} onPointerDown={e=>e.preventDefault()} onClick={()=>editor.current?.tableAction(action)}>{label}</Button>)}</div>:null}
       {error ? <p role="alert" className="notice notice-danger">{error}</p> : null}
       {notes.length ? <div className="notice notice-warning text-sm">{notes.map((note,i)=><p key={i}>{note}</p>)}</div> : null}
+      {!format ? <p role="status" className="text-sm text-(--secondary)">Carregando editor…</p> : null}
       <div className="min-h-[280px] flex-1 overflow-auto rounded-xl bg-(--surface) p-3 sm:p-6">
         <div className="mx-auto bg-white shadow-sm" style={{width:`${documentWidth}pt`,minHeight:`${documentHeight}pt`,padding:`${page.margins.top}pt ${page.margins.right}pt ${page.margins.bottom}pt ${page.margins.left}pt`}}>
-          <div ref={root} aria-label="Conteúdo do documento" className="composer-doc composer-editing min-h-[320px]" />
+          <div ref={setRoot} role="textbox" aria-multiline="true" aria-busy={!format || busy} aria-label="Conteúdo do documento" className="composer-doc composer-editing min-h-[320px]" />
         </div>
       </div>
       {pdf ? <section className="space-y-2" aria-label="PDF gerado">
         <p role="status" className="font-medium">PDF gerado · {pdf.pageCount} {pdf.pageCount===1?"página":"páginas"}</p>
         <p className="text-sm text-(--secondary)">Abra e confira todas as páginas antes de usar este documento.</p>
         <div className="flex flex-wrap gap-2"><a className="btn-quiet min-h-11 px-4" href={pdf.url} target="_blank" rel="noopener noreferrer"><FileText size={16} aria-hidden="true"/> Conferir PDF</a><ShellButton onClick={acceptPdf}>Usar este PDF</ShellButton></div>
-      </section> : <div className="flex justify-end"><ShellButton disabled={empty||!title.trim()} loading={busy} onClick={()=>void generate()}>{busy?"Processando…":"Gerar PDF para revisão"}</ShellButton></div>}
+      </section> : <div className="flex justify-end"><ShellButton disabled={!format||empty||!title.trim()} loading={busy} onClick={()=>void generate()}>{busy?"Processando…":"Gerar PDF para revisão"}</ShellButton></div>}
     </DialogContent>
   </Dialog>;
 }

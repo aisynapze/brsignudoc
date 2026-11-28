@@ -471,6 +471,7 @@ jobs:
           src/lib/template-preview.test.ts src/lib/bulk-send-presentation.test.ts
           src/lib/upload-validation.test.ts src/lib/settings-error-message.test.ts
           src/lib/composer/link.test.ts src/lib/composer/pdf-links.test.ts
+          src/lib/builder-precision.test.ts src/lib/builder-history.test.ts src/lib/builder-layout.test.ts
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Actual template workflows and unresolved settings/owner browser tests

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFDict, PDFName, PDFHexString } from "pdf-lib";
+import * as pdfLib from "pdf-lib";
+import { appendPdfLinks } from "../composer/pdf-links.ts";
 
 import type { AuditEventRecord, EnvelopeRecord } from "../schemas/envelope.ts";
 import type { FieldRecord } from "../schemas/field.ts";
@@ -49,10 +51,11 @@ async function extractText(pdfBytes: Uint8Array): Promise<string> {
   return parts.join("\n");
 }
 
-async function makeFixture() {
+async function makeFixture(withLink = false) {
   const sourceDocument = await PDFDocument.create();
 
-  sourceDocument.addPage([612, 792]);
+  const sourcePage=sourceDocument.addPage([612, 792]);
+  if (withLink) appendPdfLinks(pdfLib,sourceDocument,sourcePage,[{uri:"https://example.test/contrato",rect:[72,640,180,660]}]);
 
   const sourcePdf = await sourceDocument.save();
   const now = 1_800_000_000;
@@ -2008,4 +2011,21 @@ test("a Part 11 signature touched directly above and below places its manifestat
   assert.ok(joined.includes(`Signed by ${longName}`), joined);
   assert.ok(joined.includes("2026-11-22 14:30:00 UTC"), joined);
   assert.ok(joined.includes("Meaning: Review"), joined);
+});
+
+test("finalized stamped PDF retains composer URI annotations",async()=>{
+  const fixture=await makeFixture(true);
+  const bytes=await renderFinalizedEnvelopePdf({
+    auditEvents:fixture.auditEvents,completedAt:fixture.envelope.completedAt!,
+    envelope:fixture.envelope,fields:fixture.fields,signers:fixture.signers,
+    pages:[],sourcePdfKey:fixture.envelope.sourcePdfKey,
+  },{seal:saveUnsealed,storageService:fixture.storageService});
+  const output=await PDFDocument.load(bytes);
+  const annots=output.getPage(0).node.Annots();
+  assert.ok(annots?.size());
+  const link=annots!.lookup(0,PDFDict);
+  assert.equal(link.lookup(PDFName.of("Subtype"),PDFName).asString(),"/Link");
+  const action=link.lookup(PDFName.of("A"),PDFDict);
+  assert.equal(action.lookup(PDFName.of("S"),PDFName).asString(),"/URI");
+  assert.equal(new TextDecoder().decode(action.lookup(PDFName.of("URI"),PDFHexString).asBytes()),"https://example.test/contrato");
 });

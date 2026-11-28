@@ -525,7 +525,11 @@ export async function renderDocumentPdf(input: {
 
   try {
     const measured = measureDocument(root, { words: true });
+    // Refuse an indivisible row/image taller than the printable area rather
+    // than silently clipping content out of a legally relevant document.
+    if (measured.atoms.some(atom => atom.bottom-atom.top>contentHeightPx+0.5)) throw new Error("O documento contém uma linha, tabela ou imagem maior que a área imprimível. Reduza o conteúdo ou ajuste a página.");
     const paged = paginate(measured, contentHeightPx);
+    if (paged.items.some(item=>item.y < -0.5 || item.y+item.height > contentHeightPx+0.5)) throw new Error("O documento contém conteúdo fora da área imprimível. Confira as margens e quebras de página.");
     if (paged.pageCount > MAX_PDF_PAGES) throw new Error("O documento excede o limite de páginas.");
     const pdf = await lib.PDFDocument.create();
     pdf.registerFontkit(

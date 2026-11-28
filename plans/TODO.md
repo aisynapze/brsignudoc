@@ -126,3 +126,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - CI #14 passed 14 unit tests; post-commit draft navigation, owner receipt refresh and team add-member acceptance remain open. Updated source and added route-boundary/recovery checks; reverify after coherent follow-up batch.
 
 - Composer clickable PDF URI annotations implemented, including safe imported links, page-local geometry and regression fixtures; verify actual export and final signing PDF preservation separately.
+
+- Complete specialist verification of portal editor initialization, builder group movement/copy/undo, PDF geometry limits and URI retention through finalization/revision zero. CI #15 settings and owner receipt browser acceptance passed on prior HEAD; retain separate formal gates.

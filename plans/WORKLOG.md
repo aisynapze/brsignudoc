@@ -408,3 +408,11 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Composer now carries approved hyperlinks through measured text/image geometry and pagination into actual PDF URI annotations. Same URL allowlist for import/editor/export, reject credentials and control-bearing mail links, clip annotation geometry and bound page complexity. Added PDF save/reopen and actual composer browser tests. No claim of browser or final-PDF preservation until execution.
 
 - Final follow-up: confirmed 2xx draft responses with malformed payloads retain the submission lock and provide an explicit recovery link; validate navigation before caching or thumbnail upload. Record full-navigation and URI-only output decisions. No gate promoted.
+
+
+## Builder and composer implementation (2026-11-28)
+
+- CI #15: 21/21 targeted unit tests, 2/4 browser workflows passed; composer contenteditable never initialized and template browser assertion attempted to read the disposed response body after actual navigation. Settings and owner receipt workflows passed.
+- Composer initialization now follows the actual dialog portal DOM mount; editable/loading status exposed. Refuse oversize indivisible content or off-page export instead of silently clipping. Template browser test checks actual authenticated navigation, copy between pages and undo/redo.
+- Builder supports moving a selected group in PDF-point increments while preserving relative spacing, and copying complete selections to another page with fresh IDs and independent radio groups. Unit regressions cover boundary clamping, cross-page selection rejection and identity preservation.
+- Added final stamped-PDF and revision-zero URI preservation tests. They do not establish seal/provider certification. No live provider enabled, no gate promoted.

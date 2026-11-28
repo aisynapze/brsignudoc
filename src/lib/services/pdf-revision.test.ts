@@ -13,7 +13,9 @@ import path from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
 
-import { PDFDocument, PDFName, StandardFonts } from "pdf-lib";
+import { PDFDocument, PDFName, PDFDict, PDFHexString, StandardFonts } from "pdf-lib";
+import * as pdfLib from "pdf-lib";
+import { appendPdfLinks } from "../composer/pdf-links.ts";
 
 import type { FieldRecord } from "../schemas/field.ts";
 import {
@@ -661,4 +663,17 @@ test("two synthetic local A1 revisions preserve prior signatures and exact PDF p
       assert.doesNotThrow(()=>checkSignerSignature(signature.contents,digest,{level:"advanced",now:new Date(clock*1000)}));
     }
   });
+});
+
+
+test("revision zero retains safe composer URI annotations",async()=>{
+  const pdf=await PDFDocument.create();
+  const page=pdf.addPage([612,792]);
+  appendPdfLinks(pdfLib,pdf,page,[{uri:"https://example.test/contrato",rect:[72,640,180,660]}]);
+  const result=await PDFDocument.load(await prepareRevisionZero(await pdf.save()));
+  const annots=result.getPage(0).node.Annots();
+  assert.equal(annots?.size(),1);
+  const action=annots!.lookup(0,PDFDict).lookup(PDFName.of("A"),PDFDict);
+  assert.equal(action.lookup(PDFName.of("S"),PDFName).asString(),"/URI");
+  assert.equal(new TextDecoder().decode(action.lookup(PDFName.of("URI"),PDFHexString).asBytes()),"https://example.test/contrato");
 });
