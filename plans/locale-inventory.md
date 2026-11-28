@@ -13,23 +13,23 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/(app)/envelopes/[id]/review/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(app)/envelopes/[id]/signers/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(app)/envelopes/new/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
-| `src/app/(app)/error.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
+| `src/app/(app)/error.tsx` | Reviewed — Portuguese fixed error and retry copy |
 | `src/app/(app)/layout.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
-| `src/app/(app)/loading.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
+| `src/app/(app)/loading.tsx` | Reviewed — Portuguese loading accessibility label |
 | `src/app/(app)/settings/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(app)/templates/[id]/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(app)/templates/[id]/send-many/page.tsx` | Reviewed — delegates to localized bulkMessage projection in BulkSendShell |
 | `src/app/(app)/templates/[id]/use/page.tsx` | Reviewed — delegates to localized bulkMessage projection in UseTemplateShell |
 | `src/app/(app)/templates/new/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(app)/templates/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
-| `src/app/(auth)/error.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/app/(auth)/error.tsx` | Reviewed — Portuguese fixed error and retry copy |
 | `src/app/(auth)/layout.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
-| `src/app/(auth)/loading.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/app/(auth)/loading.tsx` | Reviewed — Portuguese authentication loading accessibility label |
 | `src/app/(auth)/login/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
-| `src/app/(auth)/signup/page.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/app/(auth)/signup/page.tsx` | Reviewed — signup rule projected through describeSignupPolicyBr |
 | `src/app/(auth)/two-step-setup/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(canvas)/envelopes/[id]/prepare/page.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
-| `src/app/(canvas)/error.tsx` | Portuguese sender UI implemented; runtime evidence pending |
+| `src/app/(canvas)/error.tsx` | Reviewed — Portuguese document editor recovery |
 | `src/app/(canvas)/layout.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(canvas)/loading.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/accessibility/page.tsx` | Reviewed — Portuguese metadata, accessibility information and assistance |
@@ -122,14 +122,14 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/api/v1/uploads/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
 | `src/app/api/v1/webhook-deliveries/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
 | `src/app/api/verify/route.ts` | Pending source and line review |
-| `src/app/contact/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
-| `src/app/download/[token]/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
-| `src/app/electronic-signatures/page.tsx` | Portuguese legacy policy page implemented; browser acceptance pending |
+| `src/app/contact/page.tsx` | Reviewed — Portuguese contact and privacy channels; hosted historical update date retained |
+| `src/app/download/[token]/page.tsx` | Reviewed — Portuguese metadata and renewal copy |
+| `src/app/electronic-signatures/page.tsx` | Reviewed — Portuguese permitted use and historical limits; CI 29 actual public regression passed |
 | `src/app/embed/sign/[token]/done/page.tsx` | Intentional technical exception: receipt routing; localized done shell handles presentation |
 | `src/app/embed/sign/[token]/layout.tsx` | Intentional technical exception: metadata and branding delegation |
 | `src/app/embed/sign/[token]/page.tsx` | Intentional technical exception: origin/token binding and shell state identifiers |
 | `src/app/layout.tsx` | Reviewed — pt-BR document language and product metadata |
-| `src/app/not-found.tsx` | Pending source and line review |
+| `src/app/not-found.tsx` | Intentional technical exception: localized NotFoundShell route wrapper |
 | `src/app/page.tsx` | Intentional technical exception: installation and hosted-route selection |
 | `src/app/privacy/page.tsx` | Self-hosted pt-BR factual page and Portuguese metadata; hosted historical contract retained |
 | `src/app/setup/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
@@ -138,7 +138,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/sign/[token]/page.tsx` | Intentional technical exception: signing and verification state routing |
 | `src/app/signer-privacy/page.tsx` | Reviewed — Portuguese metadata and technical privacy notice; existing organization policy retained |
 | `src/app/terms/page.tsx` | Self-hosted pt-BR factual page and Portuguese metadata; hosted historical contract retained |
-| `src/app/verify/page.tsx` | pt-BR presentation implemented; regression evidence pending |
+| `src/app/verify/page.tsx` | Reviewed — Portuguese metadata and verification instructions; CI 29 public regression passed |
 | `src/components/activity/activity-shell.tsx` | Reviewed — Portuguese activity actions, states and pagination; reasons are participant-authored |
 | `src/components/auth/login-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/auth/signup-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
@@ -170,15 +170,15 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/landing/landing-session-actions.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/landing/landing-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/layout/app-shell.tsx` | Reviewed — navigation, email status notice, skip link, account actions and labels Portuguese; routes and keyboard names technical. |
-| `src/components/layout/auth-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
+| `src/components/layout/auth-shell.tsx` | Reviewed — Portuguese authentication navigation |
 | `src/components/layout/br-legal-public.tsx` | Reviewed — Portuguese legal presentation; approved text rendered verbatim |
-| `src/components/layout/brand.tsx` | Reviewed; dynamic configured brand, no layout change |
+| `src/components/layout/brand.tsx` | Reviewed — dynamic product name and decorative logo; no fixed English label |
 | `src/components/layout/branding-provider.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
-| `src/components/layout/canvas-shell.tsx` | Portuguese sender UI implemented; runtime evidence pending |
+| `src/components/layout/canvas-shell.tsx` | Reviewed — Portuguese default navigation and loading |
 | `src/components/layout/legal-inline-text.tsx` | Reviewed — renders caller-supplied policy text verbatim |
-| `src/components/layout/nav-items.tsx` | Navigation labels updated; browser checks pending |
-| `src/components/layout/public-document-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
-| `src/components/layout/public-legal-links.tsx` | pt-BR presentation implemented; focused regression evidence pending; legal substance/date text deferred to M2 |
+| `src/components/layout/nav-items.tsx` | Reviewed — Portuguese navigation labels |
+| `src/components/layout/public-document-shell.tsx` | Reviewed — Portuguese document shell; caller-supplied historical version and policy retained |
+| `src/components/layout/public-legal-links.tsx` | Reviewed — Portuguese footer navigation; provider brand names retained |
 | `src/components/layout/public-session-menu.tsx` | Reviewed — account menu names, action, failure message Portuguese; user-provided name/email unchanged. |
 | `src/components/layout/theme-sync.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/components/layout/theme-toggle.tsx` | Reviewed — Portuguese theme choices and accessibility label |

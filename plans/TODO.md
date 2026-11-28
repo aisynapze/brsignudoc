@@ -195,3 +195,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - [x] Import verified Bun lock bytes from CI #26 and enforce mandatory frozen installs (exact candidate verification still pending).
 
 - [ ] Verify mobile template title reading width and capture top of template detail (CI #27 visual defect fixed in source).
+
+- CI #29 functional evidence: P0 production signing 7/7 and P1 browser 7/7 passed at cec70e5. Nine P1 images reviewed; mobile layout and title fixed. Initial dashboard capture requires rendering wait (implemented). Latest localization changes and new save-as-template lost-response scenario await final candidate verification; no claim of full localization or exact-head closure yet.

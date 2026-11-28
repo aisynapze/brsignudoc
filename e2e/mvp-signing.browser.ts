@@ -24,6 +24,7 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   test.setTimeout(600000);
   page.setDefaultNavigationTimeout(navigation.timeout);
   await signInAsFixtureAdmin(page,baseURL!);
+  await expect(page.getByRole("heading",{name:"Documentos",exact:true})).toBeVisible();
   await capture(page,"01-dashboard");
   const title="MVP contrato "+Date.now();
   const email="mvp-signer@example.test";

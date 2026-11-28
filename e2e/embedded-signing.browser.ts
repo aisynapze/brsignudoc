@@ -239,6 +239,30 @@ test("an app shows the signing page in its own site, only on a site an administr
     expect(invitations).toEqual([]);
   });
 
+  await test.step("save a completed envelope as a real template and recover a lost reply",async()=>{
+    await page.goto(`/envelopes/${envelopeId}`);
+    await page.getByRole("button",{name:"Salvar como modelo",exact:true}).click();
+    const dialog=page.getByRole("dialog",{name:"Salvar como modelo"});
+    const templateName="Modelo de portal recuperado";
+    await dialog.getByLabel("Nome do modelo",{exact:true}).fill(templateName);
+    let saved=0;
+    await page.route(`**/api/envelopes/${envelopeId}/template`,async route=>{
+      if(route.request().method()!=="POST"){await route.continue();return;}
+      const response=await route.fetch();
+      expect(response.status()).toBe(201);
+      expect((await response.json()).name).toBe(templateName);
+      saved++;
+      await route.abort("connectionreset");
+    });
+    await dialog.getByRole("button",{name:"Salvar modelo",exact:true}).click();
+    await expect(dialog.getByRole("alert")).toContainText("Não foi possível confirmar a criação.");
+    await expect(dialog.getByRole("button",{name:"Salvar modelo",exact:true})).toBeDisabled();
+    expect(saved).toBe(1);
+    await page.unroute(`**/api/envelopes/${envelopeId}/template`);
+    await dialog.getByRole("link",{name:"Conferir modelos"}).click();
+    await expect(page.getByRole("link",{name:templateName,exact:true})).toHaveCount(1);
+  });
+
   } finally {
     await api.dispose();
     await portal.close();
