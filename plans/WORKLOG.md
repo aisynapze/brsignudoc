@@ -395,3 +395,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Team list ignores cancelled requests, bypasses cached responses and resets stale list on explicit retry. Browser failure injection persists until the user retries (React dev Strict Mode can mount twice).
 - Owner WhatsApp refresh disabled until hydration; announces pending refresh. Browser assertions now independently prove persisted signed fixture receipts before checking UI. No provider route or production feature activated.
 - Template browser test checks actual draft-create HTTP status and PDF visibility before subsequent actions. Exact-head focused browser acceptance pending; no gate promoted.
+
+- Follow-up: embedded-origin controls now block concurrent mutation during initial/revalidation fetch, cancel stale requests, expose a live loading state and require explicit retry. Portuguese draft errors expanded with targeted tests; template browser test now proves failed POST preserves selection and permits actual successful retry. Relevant unit checks included in template specialist CI; no full suite scheduled.

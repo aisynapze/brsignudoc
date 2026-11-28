@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SettingsActionDialog } from "./settings-action-dialog";
+import { useHydrated } from "@/lib/use-hydrated";
 
 // The sites allowed to show SignuDoc's signing page inside their own pages
 // (embedded signing, through the API). Administrators only.
@@ -21,6 +22,8 @@ type Payload = {
 type Change = { method: "DELETE" | "POST"; origin: string };
 
 export function EmbeddingPanel() {
+  const hydrated = useHydrated();
+  const [refreshing, setRefreshing] = useState(true);
   const [origins, setOrigins] = useState<string[] | null>(null);
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -35,17 +38,18 @@ export function EmbeddingPanel() {
   const busy=useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
 
     void (async () => {
       try {
         const response = await fetch("/api/admin/embed-origins", {
           cache: "no-store",
+          signal: controller.signal,
         });
         const payload = (await response.json().catch(() => null)) as Payload;
 
-        if (!cancelled) {
-          if (response.ok && payload?.origins) {
+        if (!controller.signal.aborted) {
+          if (response.ok && Array.isArray(payload?.origins)) {
             setOrigins(payload.origins.map((entry) => entry.origin));
             setListError(null);
           } else {
@@ -53,19 +57,21 @@ export function EmbeddingPanel() {
           }
         }
       } catch {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setListError(GENERIC_ERROR_MESSAGE);
         }
+      } finally {
+        if (!controller.signal.aborted) setRefreshing(false);
       }
     })();
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [revision]);
 
   async function change(method: Change["method"], origin: string) {
-    if(busy.current||origins===null||listError)return false;
+    if(!hydrated||refreshing||busy.current||origins===null||listError)return false;
     busy.current=true;
     setPending({ method, origin });
     setError(null);setNotice("");
@@ -104,6 +110,7 @@ export function EmbeddingPanel() {
         );
       }
 
+      setRefreshing(true);
       setRevision((current) => current + 1);
       setNotice(method==="POST"?"Site autorizado.":"Autorização removida.");
       return true;
@@ -147,7 +154,7 @@ export function EmbeddingPanel() {
           <input
             autoComplete="off"
             className="field-input"
-            disabled={pending !== null}
+            disabled={!hydrated || refreshing || pending !== null || Boolean(listError)}
             inputMode="url"
             name="embed-origin"
             onChange={(event) => setValue(event.target.value)}
@@ -157,7 +164,7 @@ export function EmbeddingPanel() {
         </label>
         <button
           className="btn-quiet min-h-12 px-5 text-sm"
-          disabled={pending !== null || origins===null || Boolean(listError) || value.trim().length === 0}
+          disabled={!hydrated || refreshing || pending !== null || origins===null || Boolean(listError) || value.trim().length === 0}
           type="submit"
         >
           {pending?.method === "POST" ? "Adicionando..." : "Autorizar site"}
@@ -182,7 +189,8 @@ export function EmbeddingPanel() {
           </span>
           <button
             className="btn-quiet"
-            onClick={() => setRevision((current) => current + 1)}
+            disabled={refreshing}
+            onClick={() => { setListError(null); setRefreshing(true); setRevision((current) => current + 1); }}
             type="button"
           >
             Tentar novamente
@@ -190,6 +198,7 @@ export function EmbeddingPanel() {
         </div>
       ) : null}
 
+      {refreshing ? <p role="status" className="text-sm text-(--secondary)">Atualizando sites autorizados…</p> : null}
       {origins === null ? null : origins.length === 0 ? (
         <p className="text-sm text-(--secondary)">
           Nenhum site autorizado. A assinatura incorporada está desativada.
@@ -210,7 +219,7 @@ export function EmbeddingPanel() {
               <button
                 aria-label={`Remover ${origin}`}
                 className="btn-quiet btn-quiet-danger"
-                disabled={pending !== null || Boolean(listError)}
+                disabled={!hydrated || refreshing || pending !== null || Boolean(listError)}
                 onClick={() => setRemoving(origin)}
                 type="button"
               >

@@ -220,3 +220,17 @@ test("Portuguese upload errors preserve classification and selected-file behavio
   assert.equal(locked.clearSelectedFile, true);
   assert.match(localizeUploadMessage(locked.message), /PDF desbloqueado/);
 });
+
+
+test("Portuguese draft transport and authorization errors preserve retryable files", () => {
+  for (const [error,status,expected] of [
+    ["Unable to create the draft envelope.",500,"Não foi possível criar o rascunho. Tente novamente."],
+    ["Too many requests. Try again shortly.",429,"Muitas solicitações. Tente novamente em instantes."],
+    ["Unauthorized.",401,"Sua sessão não está disponível. Entre novamente."],
+    ["Verify your email address before continuing.",403,"Confirme seu e-mail antes de continuar."],
+  ] as const) {
+    const result=classifyEnvelopeCreateFailure({error,status});
+    assert.equal(result.clearSelectedFile,false);
+    assert.equal(localizeUploadMessage(result.message),expected);
+  }
+});

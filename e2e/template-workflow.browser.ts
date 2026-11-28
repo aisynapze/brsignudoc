@@ -11,10 +11,21 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.getByLabel("Enviar PDF").setInputFiles({name:"mixed-pages.pdf",mimeType:"application/pdf",buffer:Buffer.from(await pdf.save())});
   const advance=page.getByRole("button",{name:"Avançar →"});
   await expect(advance).toBeEnabled();
+  let rejected = false;
+  await page.route("**/api/envelopes",async route=>{
+    if(route.request().method()==="POST"&&!rejected){rejected=true;await route.fulfill({status:500,json:{error:"Unable to create the draft envelope."}});}
+    else await route.continue();
+  });
+  await advance.click();
+  await expect(page.getByRole("alert").filter({hasText:"Não foi possível criar o rascunho."})).toBeVisible();
+  await expect(page.getByText("mixed-pages.pdf",{exact:true})).toBeVisible();
+  await expect(advance).toBeEnabled();
+  await expect(page.getByLabel("Nome do modelo",{exact:true})).toHaveValue("Modelo de operações");
   const created=page.waitForResponse(response=>new URL(response.url()).pathname==="/api/envelopes" && response.request().method()==="POST");
   await advance.click();
   expect((await created).status(),"actual draft creation HTTP status").toBe(201);
   await expect(page).toHaveURL(/\/prepare$/);
+  await page.unroute("**/api/envelopes");
   await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();
   await page.getByRole("button",{name:"Ir à página 2"}).click();
   await page.getByRole("button",{name:"Assinatura",exact:true}).click();

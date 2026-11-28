@@ -120,3 +120,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Template multi-page preview, role filter/review, search/contact and bulk recovery implemented. Focused projection/body-limit/browser acceptance pending; no full localization or pixel-level parity claim.
 
 - Browser stabilization: upload lifecycle, PDF.js canvas cleanup, team retry cancellation and owner refresh hydration hardened; focused template/settings/receipt browser checks now distinguish creation HTTP, durable callback and UI failures. Execute specialist verification at exact head. No production activation.
+
+- Complete focused browser stabilization acceptance including failed template POST/retry, embedding reload/mutation serialization, Portuguese error contracts and receipt storage-to-UI projection.

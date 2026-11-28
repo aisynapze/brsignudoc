@@ -61,6 +61,7 @@ test("admin teams and embedding controls support keyboard, retry, cancellation, 
   await dialog.getByRole("button",{name:"Excluir equipe"}).click();
   await expect(deleteButton).toHaveCount(0);
   const embedding=page.locator("#settings-embedding");
+  await expect(embedding.getByLabel("Site",{exact:true})).toBeEnabled();
   await embedding.getByLabel("Site",{exact:true}).fill("https://fixture.example.test");
   await embedding.getByLabel("Site",{exact:true}).press("Enter");
   const removeSite=embedding.getByRole("button",{name:"Remover https://fixture.example.test"});

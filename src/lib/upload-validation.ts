@@ -208,6 +208,26 @@ export function localizeUploadMessage(message: string): string {
       return "É necessário enviar um arquivo PDF.";
     case "the upload could not be read. choose the pdf again and retry.":
       return "Não foi possível ler o envio. Selecione novamente o PDF e tente outra vez.";
+    case "invalid envelope request.":
+      return "Confira os dados do envelope e tente novamente.";
+    case "direct uploads are not available on this install.":
+      return "O envio direto não está disponível nesta instalação.";
+    case "invalid upload reference.":
+      return "A referência do envio é inválida. Selecione novamente o PDF.";
+    case "the uploaded file was not found. please upload it again.":
+      return "O arquivo enviado não foi encontrado. Envie-o novamente.";
+    case "upload failed. please try again.":
+      return "Não foi possível enviar o arquivo. Tente novamente.";
+    case "too many requests. try again shortly.":
+      return "Muitas solicitações. Tente novamente em instantes.";
+    case "unable to create the draft envelope.":
+      return "Não foi possível criar o rascunho. Tente novamente.";
+    case "unauthorized.":
+      return "Sua sessão não está disponível. Entre novamente.";
+    case "verify your email address before continuing.":
+      return "Confirme seu e-mail antes de continuar.";
+    case "set up two-step sign-in before continuing.":
+      return "Configure a autenticação em duas etapas antes de continuar.";
     case DEFAULT_CREATE_ERROR_MESSAGE.toLowerCase():
       return "Algo deu errado. Tente novamente.";
     default:

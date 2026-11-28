@@ -128,7 +128,7 @@ function UploadShellLayout({
       <PageHeader
         action={
           <Link className="btn-quiet min-h-11 px-4" href="/templates">
-            Usar um modelo
+            {templateMode ? "Voltar aos modelos" : "Usar um modelo"}
           </Link>
         }
         description={templateMode ? "Defina o documento e as funções; nenhum convite será enviado." : "Etapa 1 de 4 — Enviar documento"}
@@ -170,7 +170,7 @@ function UploadShellLayout({
             onDrop={undefined}
             onKeyDown={onDropzoneKeyDown}
             role="button"
-            tabIndex={0}
+            tabIndex={isBusy ? -1 : 0}
           >
             <div className="mx-auto flex max-w-xl flex-col items-center gap-4">
               {isBusy ? (
@@ -187,7 +187,7 @@ function UploadShellLayout({
                       Enviando...
                     </p>
                     <p className="text-sm leading-6 text-(--secondary)">
-                      Validando o PDF antes de configurar os signatários.
+                      {templateMode ? "Validando o PDF antes de posicionar os campos do modelo." : "Validando o PDF antes de configurar os signatários."}
                     </p>
                   </div>
                 </>

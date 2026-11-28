@@ -11,3 +11,9 @@ test("unknown response content and prototype names never reach the UI",()=>{
     assert.equal(settingsErrorMessage(value),"Algo deu errado. Tente novamente.");
   }
 });
+
+
+test("team and rate-limit failures use fixed Portuguese messages", () => {
+  assert.equal(settingsErrorMessage("That change could not be saved."), "Não foi possível salvar a alteração.");
+  assert.equal(settingsErrorMessage("Too many requests. Try again shortly."), "Muitas solicitações. Tente novamente em instantes.");
+});

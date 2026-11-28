@@ -469,6 +469,7 @@ jobs:
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
           src/lib/template-preview.test.ts src/lib/bulk-send-presentation.test.ts
+          src/lib/upload-validation.test.ts src/lib/settings-error-message.test.ts
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Actual template workflows and unresolved settings/owner browser tests

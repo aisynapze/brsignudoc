@@ -14,6 +14,8 @@ const known: Readonly<Record<string,string>> = {
   "Nobody has an account with that email address. They need one before they can join a team.":"Nenhuma conta encontrada para este e-mail. A pessoa precisa ter uma conta antes de entrar na equipe.",
   "That person is not on this team.":"Essa pessoa não pertence à equipe.",
   "The teams could not be loaded.":"Não foi possível carregar as equipes.",
+  "That change could not be saved.":"Não foi possível salvar a alteração.",
+  "Too many requests. Try again shortly.":"Muitas solicitações. Tente novamente em instantes.",
   "API keys are for self-hosted installs.":"As chaves de API estão disponíveis em instalações próprias.",
   "That key no longer exists.":"Essa chave não existe mais.",
   "The key could not be created.":"Não foi possível criar a chave.",
