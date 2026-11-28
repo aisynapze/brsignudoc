@@ -5,12 +5,63 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
+import {
+  captureDialogReturnFocusTarget,
+  restoreDialogReturnFocus,
+  shouldRestoreDialogReturnFocus,
+  type FocusableElement,
+} from "@/lib/dialog-focus";
 import { XIcon } from "lucide-react";
 
+type DialogReturnFocusContextValue = {
+  isOpen: boolean;
+  returnFocusTarget: FocusableElement | null;
+};
+
+const DialogReturnFocusContext =
+  React.createContext<DialogReturnFocusContextValue | null>(null);
+
+function captureCurrentFocusTarget(): FocusableElement | null {
+  return captureDialogReturnFocusTarget(
+    typeof document === "undefined" ? null : document,
+  );
+}
+
 function Dialog({
+  open,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+  // Most dialogs open from React state without a Radix DialogTrigger, so
+  // Radix's default close handler calls triggerRef.current?.focus() (a no-op)
+  // and focus falls to document.body. Remember what had focus when the dialog
+  // opened so DialogContent restores it on close.
+  const isControlledOpen = open === true;
+  const [prevOpen, setPrevOpen] = React.useState(isControlledOpen);
+  const [returnFocusTarget, setReturnFocusTarget] =
+    React.useState<FocusableElement | null>(() =>
+      isControlledOpen ? captureCurrentFocusTarget() : null,
+    );
+
+  if (isControlledOpen !== prevOpen) {
+    setPrevOpen(isControlledOpen);
+    if (isControlledOpen) {
+      setReturnFocusTarget(captureCurrentFocusTarget());
+    }
+  }
+
+  const focusContextValue = React.useMemo(
+    () => ({
+      isOpen: isControlledOpen,
+      returnFocusTarget,
+    }),
+    [isControlledOpen, returnFocusTarget],
+  );
+
+  return (
+    <DialogReturnFocusContext.Provider value={focusContextValue}>
+      <DialogPrimitive.Root data-slot="dialog" open={open} {...props} />
+    </DialogReturnFocusContext.Provider>
+  );
 }
 
 function DialogTrigger({
@@ -50,11 +101,27 @@ function DialogOverlay({
 function DialogContent({
   className,
   children,
+  onCloseAutoFocus,
   showCloseButton = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const returnFocus = React.useContext(DialogReturnFocusContext);
+  const isMountedRef = React.useRef(false);
+  const isOpenRef = React.useRef(returnFocus?.isOpen ?? false);
+
+  React.useEffect(() => {
+    isOpenRef.current = returnFocus?.isOpen ?? false;
+  }, [returnFocus?.isOpen]);
+
+  React.useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   return (
     <DialogPortal>
       <DialogOverlay />

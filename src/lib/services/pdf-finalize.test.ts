@@ -644,7 +644,7 @@ test("a sent row names the sender, not the first signer (issue #52)", async () =
     assert.match(text, /Lembrete automático \| sistema/);
     assert.ok(
       text.includes(
-        `viewed | ${SIGNER_NAME} <${redacted ? "signer" : "lukasz@example.com"}>`,
+        `Documento visualizado | ${SIGNER_NAME} <${redacted ? "signatário" : "lukasz@example.com"}>`,
       ),
       text,
     );
@@ -886,7 +886,7 @@ test("spaces inside an answer are kept as they were typed", async () => {
 // Audit rows print "time | event | actor". Returns the events in the order
 // the certificate lists them.
 function certificateEventOrder(text: string): string[] {
-  return [...text.matchAll(/UTC \| ([a-z_]+) \|/g)].map((match) => match[1]);
+  return [...text.matchAll(/UTC \| ([^|]+?) \|/g)].map((match) => match[1]);
 }
 
 async function renderCertificateText(
@@ -926,7 +926,7 @@ test("the last signature is listed before completed in the same second (issue #9
     auditEvents,
   );
 
-  assert.deepEqual(certificateEventOrder(text), ["signed", "completed"], text);
+  assert.deepEqual(certificateEventOrder(text), ["Assinatura registrada", "Envelope concluído"], text);
   assert.ok(text.includes("Assinatura registrada"), text);
   assert.ok(text.includes("Envelope concluído"), text);
 });
@@ -969,7 +969,7 @@ test("a recorded completed row keeps its place in the recorded order (issue #97)
 
   assert.deepEqual(
     certificateEventOrder(text),
-    ["signed", "completed", "email_sent"],
+    ["Assinatura registrada", "Envelope concluído", "Registro de envio de e-mail"],
     text,
   );
 });
@@ -1016,7 +1016,7 @@ test("declined and voided certificates keep same-second events in recorded order
 
     assert.deepEqual(
       certificateEventOrder(text),
-      ["sent", "signed", "email_sent", terminalEvent],
+      ["Convite enviado", "Assinatura registrada", "Registro de envio de e-mail", terminalEvent === "declined" ? "Assinatura recusada" : "Envelope cancelado"],
       text,
     );
   }
