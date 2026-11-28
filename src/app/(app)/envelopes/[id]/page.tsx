@@ -11,8 +11,8 @@ import {
 } from "@/lib/envelope-access";
 import { getScheduledEnvelopeDeletion } from "@/lib/envelope-deletion";
 import { getEnvelopeDetailDataForUser } from "@/lib/envelopes";
-import { listLatestWhatsAppAttemptsForOwner } from "@/lib/whatsapp-invites";
-import type { WhatsAppStatusView } from "@/lib/whatsapp-status-view";
+import { listWhatsAppHistoryForOwner } from "@/lib/whatsapp-invites";
+import type { WhatsAppRecipientHistory } from "@/lib/whatsapp-status-view";
 import { configuredWhatsAppRuntime, readEnvelopeWhatsAppPermissions, whatsappDraftView, type WhatsAppDraftView } from "@/lib/whatsapp-runtime";
 
 type EnvelopeDetailPageProps = {
@@ -33,7 +33,7 @@ export default async function EnvelopeDetailPage({
   let ownerLabel: string | undefined;
   let ownerListView: "all" | "team" = "all";
   let scheduledDeletion: EnvelopeDeletionNotice | undefined;
-  let whatsappStatuses: WhatsAppStatusView[] = [];
+  let whatsappHistory: WhatsAppRecipientHistory[] = [];
   let whatsappPermissions: WhatsAppDraftView | undefined;
 
   try {
@@ -49,10 +49,7 @@ export default async function EnvelopeDetailPage({
     initialState = detailRecord ? undefined : "not-found";
     if (session && access?.viewerIsOwner && detailRecord) {
       whatsappPermissions = whatsappDraftView(await readEnvelopeWhatsAppPermissions(id,getDb()), configuredWhatsAppRuntime(), false);
-      whatsappStatuses = (await listLatestWhatsAppAttemptsForOwner(session.user.id, id, getDb())).map(
-        ({ signerId, status, attemptedAt, sentAt, deliveredAt, readAt, failedAt }) =>
-          ({ signerId, status, attemptedAt, sentAt, deliveredAt, readAt, failedAt }),
-      );
+      whatsappHistory = await listWhatsAppHistoryForOwner(session.user.id,id,getDb());
     }
     ownerLabel =
       access && !access.viewerIsOwner ? formatEnvelopeOwner(access) : undefined;
@@ -91,7 +88,7 @@ export default async function EnvelopeDetailPage({
       ownerListView={ownerListView}
       record={detailRecord ?? undefined}
       scheduledDeletion={scheduledDeletion}
-      whatsappStatuses={whatsappStatuses}
+      whatsappHistory={whatsappHistory}
       whatsappPermissions={whatsappPermissions}
     />
   );

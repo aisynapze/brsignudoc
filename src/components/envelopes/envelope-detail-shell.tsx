@@ -31,7 +31,8 @@ import type {
   EnvelopeDetailTimelineItem,
 } from "@/lib/envelopes";
 import { BR_ENVELOPE_STATUS_LABELS, formatBrCount, formatBrReminderInterval } from "@/lib/locale";
-import { WHATSAPP_STATUS_LABELS, type WhatsAppStatusView } from "@/lib/whatsapp-status-view";
+import type { WhatsAppRecipientHistory, WhatsAppStatusView } from "@/lib/whatsapp-status-view";
+import { WhatsAppDeliveryHistory } from "./whatsapp-delivery-history";
 import type { WhatsAppDraftView } from "@/lib/whatsapp-runtime";
 import type { DraftWhatsAppEdit } from "@/lib/whatsapp-draft-contract";
 import { normalizeBrazilianWhatsAppPhone } from "@/lib/whatsapp-phone";
@@ -68,6 +69,7 @@ type EnvelopeDetailShellProps = {
   record?: EnvelopeDetailData;
   scheduledDeletion?: EnvelopeDeletionNotice;
   whatsappStatuses?: readonly WhatsAppStatusView[];
+  whatsappHistory?: readonly WhatsAppRecipientHistory[];
   whatsappPermissions?: WhatsAppDraftView;
 };
 
@@ -161,6 +163,7 @@ export function EnvelopeDetailShell({
   record,
   scheduledDeletion,
   whatsappStatuses = [],
+  whatsappHistory = [],
   whatsappPermissions,
 }: EnvelopeDetailShellProps) {
   const isOwnEnvelope = ownerLabel === undefined;
@@ -919,8 +922,9 @@ export function EnvelopeDetailShell({
               const StatusIcon = signerStatusIcons[signer.status];
               // A corrected identity must not inherit the previous recipient’s delivery badge.
               const original = record?.signers.find(item => item.id === signer.id);
-              const whatsapp = isOwnEnvelope && original?.email === signer.email && original?.name === signer.name
-                ? whatsappStatuses.find(item => item.signerId === signer.id) : undefined;
+              const canSeeWhatsApp = isOwnEnvelope && original?.email === signer.email && original?.name === signer.name;
+              const whatsapp = canSeeWhatsApp ? whatsappHistory.find(item=>item.signerId===signer.id) : undefined;
+              const legacyStatus = canSeeWhatsApp ? whatsappStatuses.find(item=>item.signerId===signer.id) : undefined;
 
               return (
                 <li className="well p-4" key={signer.id}>
@@ -945,17 +949,7 @@ export function EnvelopeDetailShell({
                           <p className="truncate text-sm text-(--secondary)">
                             {record?.isTemplateDraft ? "Função do modelo" : signer.email}
                           </p>
-                          {whatsapp ? (
-                            <div className="mt-2 space-y-1 text-xs text-(--secondary)">
-                              <p className="font-semibold">WhatsApp: {WHATSAPP_STATUS_LABELS[whatsapp.status]}</p>
-                              <p>Tentativa em <LocalTime timestamp={whatsapp.attemptedAt} /></p>
-                              {whatsapp.sentAt !== null ? <p>Enviado em <LocalTime timestamp={whatsapp.sentAt} /></p> : null}
-                              {whatsapp.deliveredAt !== null ? <p>Entregue em <LocalTime timestamp={whatsapp.deliveredAt} /></p> : null}
-                              {whatsapp.readAt !== null ? <p>Lido em <LocalTime timestamp={whatsapp.readAt} /></p> : null}
-                              {whatsapp.failedAt !== null ? <p>Falha registrada em <LocalTime timestamp={whatsapp.failedAt} /></p> : null}
-                              <p>O status de entrega não comprova identidade ou assinatura. Recarregue para conferir novas atualizações.</p>
-                            </div>
-                          ) : null}
+                          {whatsapp || legacyStatus ? <WhatsAppDeliveryHistory history={whatsapp} legacyStatus={legacyStatus}/> : null}
                         </div>
 
                         <div className="flex items-center gap-2 sm:flex-col sm:items-end sm:gap-1.5">

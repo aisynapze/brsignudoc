@@ -96,3 +96,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Run isolated actual Chromium worker fixture and disabled-recipient payload test; production CSP, live route adapter, official policy and real certificate acceptance remain pending.
 
 - M4 dispatch deduplication, ordering migration, restore sequence repair and receipt validation implemented; targeted DB and migration regression pending.
+
+- M4 owner delivery timeline and refresh source implemented; focused owner isolation/ordering/privacy tests and visual acceptance pending.

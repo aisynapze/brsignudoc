@@ -6,8 +6,9 @@ import {
   type WhatsAppAccount, type WhatsAppOutcome, type WhatsAppReceipt, type WhatsAppReceiptState,
 } from "./services/whatsapp-receipts.ts";
 import type { WhatsAppSendResult } from "./services/whatsapp.ts";
+import { WHATSAPP_HISTORY_LIMIT, type WhatsAppRecipientHistory, type WhatsAppInvitationPurpose } from "./whatsapp-status-view.ts";
 
-export type WhatsAppPurpose = "initial" | "next_step" | "correction" | "manual_reminder";
+export type WhatsAppPurpose = WhatsAppInvitationPurpose;
 export type EarlyReceiptPolicy = { ttlSeconds: number; maxUnmatched: number };
 type Attempt = {
   id: string; signerId: string; purpose: WhatsAppPurpose; attemptedAt: number;
@@ -245,4 +246,37 @@ export async function deleteExpiredWhatsAppReceipts(
     [now],
   );
   return result.rowCount ?? 0;
+}
+
+/** Owner-only, bounded operational history. The SQL projection itself
+ * excludes provider/account IDs, raw phones, dispatch keys and reason codes.
+ * Corrected or opted-out recipient revisions are not visible.
+ */
+export async function listWhatsAppHistoryForOwner(userId:string,envelopeId:string,database:DbExecutor=getDb()):Promise<WhatsAppRecipientHistory[]> {
+  type Row = WhatsAppReceiptState & {
+    signerId:string; purpose:WhatsAppPurpose; attemptedAt:number; outcome:WhatsAppOutcome; finalized:boolean; rank:number;
+  };
+  const rows = await queryMany<Row>(database,`
+    select ranked.* from (
+      select a.signer_id as "signerId", a.purpose, a.attempted_at as "attemptedAt", a.outcome, a.finalized,
+        c.sent_at as "sentAt", c.delivered_at as "deliveredAt", c.read_at as "readAt",
+        c.failed_at as "failedAt", null::text as "failureCode",
+        row_number() over(partition by a.signer_id order by a.attempted_at desc,a.dispatch_order desc) as rank
+      from whatsapp_invitation_attempts a
+      join signers s on s.id=a.signer_id
+      join envelopes e on e.id=s.envelope_id
+      left join whatsapp_receipt_correlations c on c.attempt_id=a.id
+      where e.id=$1 and e.user_id=$2 and a.recipient_revision=s.whatsapp_recipient_revision
+    ) ranked where rank <= $3 order by "signerId",rank
+  `,[envelopeId,userId,WHATSAPP_HISTORY_LIMIT+1]);
+  const history = new Map<string,WhatsAppRecipientHistory>();
+  for(const row of rows){
+    const current=history.get(row.signerId)??{signerId:row.signerId,attempts:[],hasMore:false};
+    history.set(row.signerId,current);
+    if(row.rank>WHATSAPP_HISTORY_LIMIT){current.hasMore=true;continue;}
+    current.attempts.push({signerId:row.signerId,purpose:row.purpose,attemptedAt:row.attemptedAt,
+      status:projectWhatsAppStatus(row.outcome,row),finalized:row.finalized,sentAt:row.sentAt,
+      deliveredAt:row.deliveredAt,readAt:row.readAt,failedAt:row.failedAt});
+  }
+  return [...history.values()];
 }
