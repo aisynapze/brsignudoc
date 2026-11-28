@@ -95,7 +95,13 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
     await expect(consent.getByText(/Li as informações acima/)).toBeVisible();
     await capture(signer,"08-mobile-consent");
     await consent.getByRole("checkbox").check();
+    const acceptedConsent=signer.waitForResponse(response=>new URL(response.url()).pathname.endsWith("/consent")&&response.request().method()==="POST");
     await consent.getByRole("button",{name:"Concordar e continuar"}).click();
+    const consentResponse=await acceptedConsent;
+    expect(consentResponse.status()).toBe(200);
+    const consentPayload=consentResponse.request().postDataJSON();
+    expect(consentPayload.disclosureVersion).toBe("2026-11-28-pt-BR");
+    expect(consentPayload.disclosureDigest).toMatch(/^[a-f0-9]{64}$/);
     await expect(consent).toBeHidden();
     await expect(signer.locator("[data-pdf-render-state=ready]")).toBeVisible({timeout:60000});
     await capture(signer,"09-mobile-signing");

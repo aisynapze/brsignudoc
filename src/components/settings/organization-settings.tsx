@@ -56,6 +56,35 @@ type OrganizationSettingsProps = {
 
 type FormErrors = Partial<Record<OrganizationSettingsField, string>>;
 
+function localizeOrganizationErrors(errors:FormErrors):FormErrors{
+  const localized:FormErrors={};
+  const messages:Record<string,string>={
+    allowedEmailDomains:"Informe um ou mais domínios, como suaempresa.com.",
+    brandColor:"Informe uma cor hexadecimal com seis caracteres, como #1a73e8.",
+    consentDisclosure:"Informe um texto de aceite válido ou deixe o campo em branco.",
+    organizationName:"Informe o nome da organização.",
+    privacyUrl:"Informe um endereço completo que comece com https://.",
+    retentionDays:"Informe um número de dias igual ou superior a 30, ou deixe em branco.",
+    senderAddress:"Informe um e-mail válido ou deixe em branco.",
+    signupMode:"Escolha quem pode criar uma conta.",
+    supportAddress:"Informe um e-mail de suporte válido.",
+    termsUrl:"Informe um endereço completo que comece com https://.",
+  };
+  for(const [field,message] of Object.entries(errors)){
+    if(!Object.hasOwn(messages,field)||typeof message!=="string")continue;
+    let text=messages[field]!;
+    if(field==="consentDisclosure"){
+      if(message.startsWith("Keep this to "))text="O texto de aceite deve ter no máximo 6.000 caracteres.";
+      else if(message.startsWith("Put some words under each heading."))text="Inclua um texto abaixo de cada título iniciado por ##.";
+      else if(message==='Leia o aviso atualizado sobre o texto de aceite e confirme "Concordo" antes de salvar suas próprias palavras.')text=message;
+    }else if(field==="retentionDays"&&message.startsWith("Part 11 mode is on,")){
+      text="O modo Part 11 está ativo. Os envelopes concluídos são mantidos até a exclusão manual. Deixe este campo em branco.";
+    }
+    localized[field as OrganizationSettingsField]=text;
+  }
+  return localized;
+}
+
 type Feedback = {
   message: string;
   tone: "error" | "success";
@@ -211,7 +240,7 @@ export function OrganizationSettings({
         .catch(() => null)) as SettingsResponse;
 
       if (!response.ok || !payload?.settings) {
-        setErrors(payload?.fieldErrors ?? {});
+        setErrors(localizeOrganizationErrors(payload?.fieldErrors ?? {}));
         setFeedback({
           message: payload?.error ?? GENERIC_ERROR_MESSAGE,
           tone: "error",
@@ -906,7 +935,7 @@ function describeEmailStatus(status: EmailStatus): {
                   href: RESEND_MARKETPLACE_URL,
                   label: "Resend no Vercel Marketplace",
                 },
-                text: "Abrir Resend no Vercel Marketplace. Choose Install (or Connect Project if your team already has Resend) and connect it to this project.",
+                text: "Abra o Resend no Vercel Marketplace. Selecione Install (ou Connect Project, se sua equipe já usa o Resend) e conecte-o a este projeto.",
               },
               {
                 text: "No projeto Vercel, abra Settings e Environment Variables e confira se RESEND_API_KEY está definida para Production.",

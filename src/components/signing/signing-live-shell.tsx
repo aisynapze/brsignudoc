@@ -1588,7 +1588,8 @@ export function SigningLiveShell({
           onClose={() => undefined}
           title={isApprover ? "Antes de aprovar" : "Antes de assinar"}
         >
-          <div className="well max-h-[45vh] space-y-4 overflow-y-auto px-4 py-4 text-sm leading-6 text-(--secondary) sm:px-5">
+          {record.disclosure.version==="2026-11-13"?<p className="text-sm text-(--secondary)">Este envelope utiliza o texto de aceite original, em inglês, preservado para manter o registro de sua versão.</p>:null}
+          <div lang={record.disclosure.version==="2026-11-13"?"en":undefined} className="well max-h-[45vh] space-y-4 overflow-y-auto px-4 py-4 text-sm leading-6 text-(--secondary) sm:px-5">
             {record.disclosure.sections.map((section, index) => (
               <section key={`${index}-${section.heading}`}>
                 {section.heading ? (
@@ -1616,7 +1617,7 @@ export function SigningLiveShell({
                 setIsConsentChecked(checked === true)
               }
             />
-            <span>{record.disclosure.statement}</span>
+            <span lang={record.disclosure.version==="2026-11-13"||(record.disclosure.version.startsWith("custom-")&&!record.disclosure.version.startsWith("custom-ptbr-"))?"en":undefined}>{record.disclosure.statement}</span>
           </label>
           {consentError ? (
             <div className="notice notice-danger" role="alert">

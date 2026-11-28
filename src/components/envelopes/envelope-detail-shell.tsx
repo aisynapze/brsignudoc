@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeEnvelopeError } from "@/lib/envelope-error-localization";
+
 import {
   CheckIcon,
   ClockIcon,
@@ -324,7 +326,7 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Não foi possível enviar o lembrete agora.");
+      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível enviar o lembrete agora."));
     } finally {
       setIsSendingReminder(false);
     }
@@ -349,7 +351,7 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Não foi possível alterar o prazo.");
+      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível alterar o prazo."));
     } catch {
       setActionError("Não foi possível alterar o prazo.");
     } finally {
@@ -383,7 +385,7 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Não foi possível corrigir o signatário.");
+      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível corrigir o signatário."));
     } catch {
       setActionError("Não foi possível corrigir o signatário.");
     } finally {
@@ -410,7 +412,7 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Não foi possível alterar os lembretes.");
+      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível alterar os lembretes."));
     } catch {
       setActionError("Não foi possível alterar os lembretes.");
     } finally {
@@ -443,7 +445,7 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Não foi possível copiar o envelope.");
+      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível copiar o envelope."));
     } catch {
       setActionError("Não foi possível copiar o envelope.");
     } finally {
@@ -465,7 +467,7 @@ export function EnvelopeDetailShell({
       } | null;
 
       if (!response.ok) {
-        setActionError(payload?.error ?? "Não foi possível excluir o rascunho.");
+        setActionError(localizeEnvelopeError(payload?.error,"Não foi possível excluir o rascunho."));
         return;
       }
 
@@ -491,7 +493,7 @@ export function EnvelopeDetailShell({
 
       if (!response.ok) {
         setActionError(
-          payload?.error ?? "Não foi possível agendar a exclusão do envelope.",
+          localizeEnvelopeError(payload?.error,"Não foi possível agendar a exclusão do envelope."),
         );
         return;
       }
@@ -521,7 +523,7 @@ export function EnvelopeDetailShell({
       } | null;
 
       if (!response.ok) {
-        setActionError(payload?.error ?? "Não foi possível cancelar a exclusão.");
+        setActionError(localizeEnvelopeError(payload?.error,"Não foi possível cancelar a exclusão."));
         return;
       }
 
@@ -563,7 +565,7 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Não foi possível cancelar o envelope.");
+      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível cancelar o envelope."));
     } finally {
       setIsVoidingEnvelope(false);
     }

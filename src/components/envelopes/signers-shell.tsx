@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeEnvelopeError } from "@/lib/envelope-error-localization";
+
 import { useRef, useState, type ChangeEvent } from "react";
 import { useHydrated } from "@/lib/use-hydrated";
 import { ContactInput } from "@/components/contacts/contact-input";
@@ -42,7 +44,7 @@ function localizeSignerError(message: string): string {
   if (message === duplicateCopyRecipientEmailMessage) {
     return "Este e-mail já pertence a um signatário ou destinatário de cópia.";
   }
-  return message;
+  return localizeEnvelopeError(message,genericSubmitError);
 }
 
 type SignersShellProps = {

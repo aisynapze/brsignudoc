@@ -258,3 +258,8 @@ test("template use accepts only its exact committed review path",()=>{
   assert.equal(resolveTemplateDraftPath({redirectPath:path}),null);
   assert.equal(resolveTemplateDraftPath(null),null);
 });
+
+
+test("unknown upload errors do not leak raw upstream English",()=>{
+  assert.equal(localizeUploadMessage("Unknown upstream transport detail"),"Não foi possível enviar o documento. Confira os dados e tente novamente.");
+});

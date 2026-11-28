@@ -231,7 +231,7 @@ export function localizeUploadMessage(message: string): string {
     case DEFAULT_CREATE_ERROR_MESSAGE.toLowerCase():
       return "Algo deu errado. Tente novamente.";
     default:
-      return message;
+      return "Não foi possível enviar o documento. Confira os dados e tente novamente.";
   }
 }
 

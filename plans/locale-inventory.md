@@ -473,3 +473,5 @@ Source path coverage reconciled through the signer localization batch. Historica
 The strict checker requires complete reviewed inventory and pt-BR fixtures. Inventory-only never emits full acceptance marker.
 
 | `src/lib/signing-error-localization.ts` | Reviewed — explicit pt-BR error projection and safe fallback; technical keys retained |
+
+| `src/lib/envelope-error-localization.ts` | Reviewed — explicit Portuguese sender error mapping; unknown errors use safe fallback |

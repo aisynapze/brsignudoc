@@ -472,6 +472,7 @@ jobs:
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
           src/lib/electronic-records-disclosure.test.ts src/lib/disclosure-snapshot.test.ts
           src/lib/signing-error-localization.test.ts src/lib/organization-settings.test.ts
+          src/lib/envelope-error-localization.test.ts src/lib/upload-validation.test.ts
       - name: Actual MVP sender-to-recipient acceptance and screenshots
         run: |
           rm -rf -- mvp-screenshots

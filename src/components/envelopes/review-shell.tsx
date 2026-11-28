@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeEnvelopeError } from "@/lib/envelope-error-localization";
+
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { DocumentThumbnail } from "@/components/shared/document-thumbnail";
@@ -178,7 +180,7 @@ export function ReviewShell({
       } | null;
 
       if (!response.ok) {
-        setSendError(payload?.error ?? defaultSendErrorMessage);
+        setSendError(localizeEnvelopeError(payload?.error,defaultSendErrorMessage));
         setSendPhase("error");
         sendLock.current=false;
         return;
