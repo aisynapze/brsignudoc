@@ -37,6 +37,7 @@ on:
       - verify/brsignudoc-settings-ui
       - verify/brsignudoc-template-ui
       - verify/brsignudoc-bun-runtime
+      - verify/brsignudoc-p2-production
       - verify/brsignudoc-p2-recovery
       - verify/brsignudoc-brazil-v1
     paths-ignore:
@@ -533,7 +534,7 @@ jobs:
         github.ref_name == 'implement/brsignudoc-brazil-v1' &&
         inputs.suite == 'bun-runtime') ||
        (github.event_name == 'push' &&
-        github.ref_name == 'verify/brsignudoc-bun-runtime'))
+        (github.ref_name == 'verify/brsignudoc-bun-runtime' || github.ref_name == 'verify/brsignudoc-p2-production')))
     runs-on: [self-hosted, Linux, X64, brsigndocu]
     timeout-minutes: 35
     services:
@@ -562,6 +563,9 @@ jobs:
           DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
       - name: Check application runtime version
         run: bun -e 'if (process.versions.bun !== "1.4.5") process.exit(1); console.log("BR_BUN_RUNTIME_OK")'
+      - name: Targeted formatting preflight
+        run: |
+          bun run prettier --check src/components/envelopes/pdf-page-navigator.tsx e2e/mvp-signing.browser.ts
       - name: Production build
         id: production-build
         run: bun run build
@@ -573,6 +577,10 @@ jobs:
       - name: Install Chromium
         id: chromium
         run: bun run playwright install chromium
+      - name: Clear stale synthetic screenshot output
+        run: |
+          rm -rf -- mvp-screenshots p1-screenshots
+          mkdir -p mvp-screenshots p1-screenshots
       - name: Actual signing MVP on Bun production server
         run: bun run playwright test --config=playwright.whatsapp.config.ts mvp-signing.browser.ts br-localization.spec.ts
         env:
@@ -584,7 +592,7 @@ jobs:
           count=$(find mvp-screenshots -maxdepth 1 -name '*.png' -type f | wc -l)
           test "$count" -eq 13
       - name: Upload actual synthetic MVP UI screenshots
-        if: always()
+        if: ${{ !cancelled() && steps.production-traces.outcome == 'success' && steps.chromium.outcome == 'success' }}
         uses: actions/upload-artifact@v6
         with:
           name: brsignudoc-mvp-screenshots
@@ -627,7 +635,7 @@ jobs:
         if: ${{ !cancelled() && steps.p1-browser.outcome == 'success' }}
         run: test "$(find p1-screenshots -maxdepth 1 -name '*.png' -type f | wc -l)" -eq 9
       - name: Upload P1 synthetic screenshots
-        if: always()
+        if: ${{ !cancelled() && steps.production-traces.outcome == 'success' && steps.chromium.outcome == 'success' }}
         uses: actions/upload-artifact@v6
         with:
           name: brsignudoc-p1-screenshots

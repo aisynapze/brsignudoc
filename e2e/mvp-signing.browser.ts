@@ -322,7 +322,10 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
       expect(mismatch.status()).toBe(200);
       expect(await mismatch.json()).toEqual({ match: false });
       const denied = await publicContext.request.get(
-        new URL(`/api/envelopes/${id}/download?type=${type}`, baseURL).toString(),
+        new URL(
+          `/api/envelopes/${id}/download?type=${type}`,
+          baseURL,
+        ).toString(),
         { maxRedirects: 0 },
       );
       expect([401, 403, 404]).toContain(denied.status());

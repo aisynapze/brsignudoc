@@ -84,7 +84,9 @@ function RenderedThumbnail({
     pageNumber: number;
   } | null>(null);
   const ready =
-    rendered?.document === document && rendered.pageNumber === pageNumber;
+    rendered !== null &&
+    rendered.document === document &&
+    rendered.pageNumber === pageNumber;
 
   useEffect(() => {
     const canvas = canvasRef.current;
