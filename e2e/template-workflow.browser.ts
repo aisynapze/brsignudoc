@@ -36,11 +36,16 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   const target=page.getByLabel("Inserir Assinatura na página 2");
   await expect(target).toBeVisible();
   const box=await target.boundingBox();expect(box).not.toBeNull();
+  const firstWrite=page.waitForResponse(response=>/\/api\/envelopes\/[^/]+\/fields$/.test(new URL(response.url()).pathname)&&response.request().method()==="PUT");
   await target.click({position:{x:box!.width*0.3,y:box!.height*0.4}});
   await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toBeVisible();
-  // Verify a real write before the copy/undo sequence, then force one
-  // recoverable failure. No bypass of the authenticated field API.
-  await expect(page.getByRole("status").filter({hasText:"Salvo"})).toBeVisible();
+  // Capture the actual field response before testing UI acknowledgement.
+  const written=await firstWrite;
+  const receipt=await written.json().catch(()=>null);
+  expect(written.status(),"initial field write HTTP status").toBe(200);
+  expect(Number.isInteger(receipt?.fieldsRevision),"initial field revision returned").toBe(true);
+  expect(Array.isArray(receipt?.fields)&&receipt.fields.length===1,"one persisted placement returned").toBe(true);
+  await expect(page.locator("[data-field-save-state]"),"first save acknowledgement").toHaveAttribute("data-field-save-state","saved");
   let failFieldSave=true;
   const fieldStatuses:number[]=[];
   page.on("response",response=>{if(/\/api\/envelopes\/[^/]+\/fields$/.test(new URL(response.url()).pathname)&&response.request().method()==="PUT")fieldStatuses.push(response.status());});

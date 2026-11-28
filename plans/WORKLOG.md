@@ -428,3 +428,8 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Shared PDF page renderer now retries failed loading, uses single task ownership, bounded backing pixels and isolated render targets; thumbnail renderer passes the actual canvas. Preview field index groups by page and role, required-only filter, read-only field highlight; template rename publishes confirmed name immediately with synchronous mutation lock. Added synthetic two-signer cryptographic URI retention check. Run only template browser scenario (composer passed unchanged in #16).
 
 - Finish: guard unsaved builder changes on unintentional page exit; deliberate conflict reload permits discard only after confirmation. Apply hydration gating to template finish, rename, use and bulk input. Explicit private-PDF 503/retry browser coverage, bounded-render unit test, and skip already-passing composer/unchanged unit suites in specialist CI.
+
+
+## Continuation — 2026-11-28
+- CI #17 exact HEAD: 9/9 changed contracts and 1/1 two-signature synthetic cryptographic URI test passed. Template browser failed waiting for first save status; no HTTP receipt captured by prior spec. Added explicit HTTP/revision/field-count checks before UI acknowledgement; no private response text printed.
+- DB schema uses REAL for field geometry; receipt comparison now accepts the equivalent float32 storage representation, while exact identity/metadata and changed geometry remain protected. Malformed successful responses block further writes until explicit reload. Save feedback no longer truncates errors.

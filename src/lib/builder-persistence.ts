@@ -2,6 +2,9 @@ import { replaceFieldsResponseSchema, type FieldPlacement, type ReplaceFieldsRes
 
 type BuilderField=FieldPlacement & {id:string};
 const round=(value:number)=>Math.round(value*1_000_000)/1_000_000;
+// PostgreSQL stores placements as REAL. Compare the actual float32 wire
+// representation, not a decimal rounding boundary after its DB round trip.
+const storedCoordinate=(value:number)=>Math.fround(round(value));
 
 /** Wire data is restricted to draft placement metadata. The server orders
  * fields by page and creation time, so snapshot equality is order-independent. */
@@ -25,7 +28,7 @@ export function readFieldSaveReceipt(value:unknown,envelopeId:string,expectedRev
   if(!parsed.success || parsed.data.envelopeId!==envelopeId ||
     parsed.data.fieldsRevision!==expectedRevision+1 ||
     parsed.data.redirectPath!==`/envelopes/${envelopeId}/review`)return null;
-  if(expectedFields&&serializeFieldRequest(parsed.data.fields)!==serializeFieldRequest(expectedFields))return null;
+  if(expectedFields&&!samePersistedPlacements(expectedFields,parsed.data.fields))return null;
   return parsed.data;
 }
 
@@ -43,4 +46,27 @@ export function builderSaveError(status:number,payload:unknown):string{
   const error=typeof payload==="object"&&payload!==null&&"error" in payload?payload.error:null;
   return typeof error==="string"&&Object.hasOwn(knownErrors,error)?knownErrors[error]!:
     "Não foi possível confirmar o salvamento. Tente novamente.";
+}
+
+
+/** The storage contract is six-decimal input and PostgreSQL REAL output.
+ * Check identity and metadata exactly, allowing only float32 representation
+ * error in coordinates. No arbitrary geometry tolerance. */
+export function samePersistedPlacements(expected:readonly BuilderField[],actual:readonly BuilderField[]):boolean{
+  if(expected.length!==actual.length)return false;
+  const byId=new Map(actual.map(field=>[field.id,field]));
+  if(byId.size!==actual.length)return false;
+  for(const field of buildFieldRequest(expected).fields){
+    const saved=byId.get(field.id);
+    if(!saved)return false;
+    const {x,y,width,height,...metadata}=field;
+    const savedMetadata=Object.fromEntries(Object.entries(buildFieldRequest([saved]).fields[0]!).filter(([key])=>!["x","y","width","height"].includes(key)));
+    if(JSON.stringify(metadata)!==JSON.stringify(savedMetadata))return false;
+    for(const [sent,received] of [[x,saved.x],[y,saved.y],[width,saved.width],[height,saved.height]] as const){
+      // Postgres' text protocol can return a shortest decimal that maps to
+      // the same float32. A server canonical decimal is also accepted.
+      if(Math.fround(received)!==storedCoordinate(sent)&&round(received)!==sent)return false;
+    }
+  }
+  return true;
 }

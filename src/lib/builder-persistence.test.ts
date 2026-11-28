@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {buildFieldRequest,serializeFieldRequest,readFieldSaveReceipt,builderSaveError} from "./builder-persistence.ts";
+import {buildFieldRequest,serializeFieldRequest,readFieldSaveReceipt,builderSaveError,samePersistedPlacements} from "./builder-persistence.ts";
 
 const a={id:"a",signerId:"signer",type:"signature" as const,page:2,x:0.1,y:0.2,width:0.2,height:0.1,required:true};
 const b={...a,id:"b",page:1};
@@ -36,4 +36,14 @@ test("successful receipt cannot acknowledge a different placement snapshot",()=>
   const receipt={envelopeId:"doc",fieldsRevision:3,fields:[a],redirectPath:"/envelopes/doc/review",updatedAt:10};
   assert.ok(readFieldSaveReceipt(receipt,"doc",2,[a]));
   assert.equal(readFieldSaveReceipt(receipt,"doc",2,[b]),null);
+});
+
+
+test("real PostgreSQL float32 field round trip is accepted but changed geometry is rejected",()=>{
+  const field={...a,x:0.543219,y:0.112233,width:0.123456,height:0.078901};
+  const stored={...field,x:Math.fround(field.x),y:Math.fround(field.y),width:Math.fround(field.width),height:Math.fround(field.height)};
+  assert.equal(samePersistedPlacements([field],[stored]),true);
+  assert.equal(samePersistedPlacements([field],[{...stored,x:stored.x+0.000002}]),false);
+  assert.equal(samePersistedPlacements([field],[{...stored,signerId:"other"}]),false);
+  assert.equal(samePersistedPlacements([field,field],[stored,stored]),false);
 });

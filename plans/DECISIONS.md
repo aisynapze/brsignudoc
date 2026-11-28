@@ -76,3 +76,5 @@ For confirmed draft creation, validate the exact envelope-specific navigation pa
 - Builder copies between pages use normalized coordinates (proportional layout on different paper sizes); movement uses physical PDF points and clamps the group as a whole. Incomplete radio groups cannot be copied. Composer rejects indivisible content larger than the printable area rather than knowingly exporting truncated text or images.
 
 - Draft save identity comparison ignores server page ordering, not any field geometry or recipient metadata. For a revision conflict, keep the local snapshot visible and require explicit reload rather than guessing the latest revision. Only an exact committed response authorizes review navigation.
+
+- Compare field receipt geometry with the existing PostgreSQL REAL storage representation and six-decimal wire contract, rather than introducing a migration or broad tolerance. On unconfirmed 2xx keep the editor blocked until explicit reconciliation.

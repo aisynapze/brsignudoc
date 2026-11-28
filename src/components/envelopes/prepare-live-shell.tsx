@@ -916,8 +916,8 @@ function PrepareLiveShellContent({
     const payload:unknown=await response.json().catch(()=>null);
     const receipt=response.ok?readFieldSaveReceipt(payload,envelopeId,revision,nextFields):null;
     if (!receipt) {
-      if (response.status===409) {conflictRef.current=true;setHasConflict(true);}
-      setSaveError(builderSaveError(response.status,payload));
+      if (response.status===409 || response.ok) {conflictRef.current=true;setHasConflict(true);}
+      setSaveError(response.ok?"O servidor respondeu, mas não confirmou os campos salvos. Recarregue antes de continuar.":builderSaveError(response.status,payload));
       setSaveState("error");
       return {ok:false,redirectPath:null};
     }
@@ -1212,6 +1212,7 @@ function PrepareLiveShellContent({
               <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-end">
                 <Button aria-label="Desfazer" title="Desfazer" type="button" variant="outline" size="icon" disabled={!history.past.length || isFieldInteracting || isContinuing || isLeaving} onClick={() => travelHistory("undo")}><Undo2 aria-hidden="true" /></Button>
                 <Button aria-label="Refazer" title="Refazer" type="button" variant="outline" size="icon" disabled={!history.future.length || isFieldInteracting || isContinuing || isLeaving} onClick={() => travelHistory("redo")}><Redo2 aria-hidden="true" /></Button>
+                <Button type="button" variant="outline" size="sm" disabled={!hydrated||isContinuing||isLeaving||isFieldInteracting||hasConflict||saveState==="saving"||saveState==="saved"} onClick={()=>void persistFields(currentFieldsRef.current)}>Salvar campos</Button>
                 <SaveStatusIndicator
                   onRetrySave={() => {
                     if(conflictRef.current){if(window.confirm("Recarregar os campos salvos? As alterações locais não salvas serão descartadas.")){discardRef.current=true;window.location.reload();}}
@@ -1862,6 +1863,7 @@ function SaveStatusIndicator({
       className={`inline-flex min-h-10 items-center gap-2.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] ${
         isError ? "bg-(--danger-soft)" : "bg-(--surface)"
       }`}
+      data-field-save-state={saveState}
       role={isError ? "alert" : "status"}
     >
       <span
@@ -1900,7 +1902,7 @@ function SaveStatusIndicator({
           {isError ? "Falha ao salvar" : isSaving ? "Salvando..." : "Salvo"}
         </p>
         {saveError ? (
-          <p className="truncate text-xs text-(--danger)">{saveError}</p>
+          <p className="break-words text-xs text-(--danger)">{saveError}</p>
         ) : null}
       </div>
       {isError ? (
