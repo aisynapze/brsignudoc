@@ -808,6 +808,9 @@ export async function revokeRestoredCredentials(
   // A restore never makes a new send or resumes an interrupted send.
   await client.query(`DELETE FROM whatsapp_receipt_correlations WHERE attempt_id IS NULL`);
   await client.query(`UPDATE whatsapp_invitation_attempts SET finalized=true, reason_code='restored_unknown' WHERE NOT finalized`);
+  // JSON restore supplies explicit identity values; resume above restored order.
+  await client.query(`SELECT setval(pg_get_serial_sequence('public.whatsapp_invitation_attempts','dispatch_order'),
+    COALESCE(max(dispatch_order),1), count(*) > 0) FROM whatsapp_invitation_attempts`);
 
   const signingLinks = await client.query(
     `

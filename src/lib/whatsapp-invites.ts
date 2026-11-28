@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { getDb, queryOne, queryMany, withTransaction, type DbExecutor, type DbPool } from "./db/connection.ts";
 import {
   emptyReceiptState, isWhatsAppMessageId, mergeWhatsAppReceipt, projectWhatsAppStatus,
+  validateWhatsAppReceipt, MAX_WHATSAPP_RECEIPTS_PER_BATCH,
   type WhatsAppAccount, type WhatsAppOutcome, type WhatsAppReceipt, type WhatsAppReceiptState,
 } from "./services/whatsapp-receipts.ts";
 import type { WhatsAppSendResult } from "./services/whatsapp.ts";
@@ -80,6 +81,22 @@ export async function beginWhatsAppAttempt(
   return id;
 }
 
+/** Claim the exact current link once, before network I/O. Caller holds
+ * the envelope and signer locks; an unknown outcome cannot be retried. */
+export async function claimWhatsAppDispatch(input: {signerId: string; purpose: WhatsAppPurpose; account: WhatsAppAccount; dispatchKey: string}, tx: DbExecutor, now = nowSeconds()): Promise<string | null> {
+  validateAccount(input.account);
+  validateTime(now);
+  if (!/^[a-f0-9]{64}$/.test(input.dispatchKey)) throw new Error("Invalid WhatsApp dispatch key");
+  const id = randomUUID();
+  const inserted = await tx.query(`
+    insert into whatsapp_invitation_attempts
+      (id,signer_id,purpose,waba_id,phone_number_id,attempted_at,updated_at,outcome,recipient_revision,dispatch_key)
+    select $1,id,$3,$4,$5,$6,$6,'unknown',whatsapp_recipient_revision,$7 from signers where id=$2
+    on conflict (signer_id,dispatch_key) where dispatch_key is not null do nothing
+  `,[id,input.signerId,input.purpose,...accountValues(input.account),now,input.dispatchKey]);
+  return inserted.rowCount === 1 ? id : null;
+}
+
 export async function finishWhatsAppAttempt(
   account: WhatsAppAccount,
   attemptId: string,
@@ -89,8 +106,9 @@ export async function finishWhatsAppAttempt(
 ): Promise<void> {
   validateAccount(account);
   validateTime(now);
-  if (result.outcome === "accepted" && !isWhatsAppMessageId(result.messageId)) {
-    throw new Error("Invalid provider message ID");
+  if (result.outcome === "accepted" ? !isWhatsAppMessageId(result.messageId) :
+      (result.outcome !== "failed" && result.outcome !== "unknown") || !/^[a-z0-9_]{1,64}$/.test(result.reasonCode)) {
+    throw new Error("Invalid WhatsApp attempt result");
   }
   await withTransaction(async tx => {
     await lockAccount(account, tx);
@@ -151,6 +169,8 @@ export async function persistWhatsAppReceipts(
   validatePolicy(policy);
   validateTime(now);
   if (receipts.length === 0) return;
+  if (receipts.length > MAX_WHATSAPP_RECEIPTS_PER_BATCH) throw new Error("Receipt batch too large");
+  for (const receipt of receipts) validateWhatsAppReceipt(receipt);
   await withTransaction(async tx => {
     await lockAccount(account, tx);
     await tx.query(`
@@ -158,10 +178,6 @@ export async function persistWhatsAppReceipts(
       where waba_id=$1 and phone_number_id=$2 and attempt_id is null and expires_at <= $3
     `, [...accountValues(account), now]);
     for (const receipt of receipts) {
-      if (!isWhatsAppMessageId(receipt.messageId) ||
-          !Number.isSafeInteger(receipt.timestamp) || receipt.timestamp <= 0) {
-        throw new Error("Invalid verified receipt");
-      }
       const current = await getCorrelation(account, receipt.messageId, tx);
       if (!current) {
         const count = await queryOne<{ count: number }>(tx, `
@@ -215,7 +231,7 @@ export async function listLatestWhatsAppAttemptsForOwner(
     left join whatsapp_receipt_correlations c on c.attempt_id=a.id
     where e.id=$1 and e.user_id=$2
       and a.recipient_revision=s.whatsapp_recipient_revision
-    order by a.signer_id, a.attempted_at desc, a.id desc
+    order by a.signer_id, a.attempted_at desc, a.dispatch_order desc
   `, [envelopeId, userId]);
   return rows.map(row => ({ ...row, status: projectWhatsAppStatus(row.outcome, row) }));
 }

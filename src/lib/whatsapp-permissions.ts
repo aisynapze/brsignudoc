@@ -5,8 +5,10 @@ import { changeWhatsAppPermission, maskBrazilianWhatsAppPhone, type WhatsAppPerm
 // This is not a public endpoint. Only the approved authenticated sender
 // workflow may call it once the permission policy is authorized.
 export class WhatsAppPermissionError extends Error {
-  constructor(message: string, readonly statusCode: 400 | 404 | 409) {
+  readonly statusCode: 400 | 404 | 409;
+  constructor(message: string, statusCode: 400 | 404 | 409) {
     super(message);
+    this.statusCode = statusCode;
   }
 }
 

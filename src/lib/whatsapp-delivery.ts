@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
 import { getDb, queryOne, withTransaction, type DbPool } from "./db/connection.ts";
 import { hashOpaqueToken } from "./services/opaque-tokens.ts";
 import { buildWhatsAppTemplateRequest, sendWhatsAppSigningInvitation, type WhatsAppTransportConfig, type WhatsAppSendResult } from "./services/whatsapp.ts";
-import { beginWhatsAppAttempt, finishWhatsAppAttempt, type WhatsAppPurpose } from "./whatsapp-invites.ts";
+import { claimWhatsAppDispatch, finishWhatsAppAttempt, type WhatsAppPurpose } from "./whatsapp-invites.ts";
 
 /** A narrow bridge for initial/next/correction/manual-reminder call sites.
  * Caller must already have an accepted PRIMARY email, with this exact link.
@@ -41,10 +42,11 @@ export async function deliverWhatsAppAfterEmail(
     const wire = buildWhatsAppTemplateRequest(config, invitation);
     const token = wire.template.components[1]?.parameters[0]?.text;
     if (!token || hashOpaqueToken(token) !== signer.tokenHash) return null;
-    const attemptId = await beginWhatsAppAttempt({
-      signerId: input.signerId, purpose: input.purpose, account: config,
+    const dispatchKey = createHash("sha256").update("brsignudoc:whatsapp:dispatch:v1:").update(signer.tokenHash).digest("hex");
+    const attemptId = await claimWhatsAppDispatch({
+      signerId: input.signerId, purpose: input.purpose, account: config, dispatchKey,
     }, tx, now);
-    return { attemptId, invitation };
+    return attemptId ? { attemptId, invitation } : null;
   }, database);
   if (!selected) return null;
 

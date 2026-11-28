@@ -94,3 +94,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M3 recipient A1 panel and guarded signing payload integration implemented. Actual worker browser bundle and privacy validation pending; public capability always unavailable until approval.
 
 - Run isolated actual Chromium worker fixture and disabled-recipient payload test; production CSP, live route adapter, official policy and real certificate acceptance remain pending.
+
+- M4 dispatch deduplication, ordering migration, restore sequence repair and receipt validation implemented; targeted DB and migration regression pending.

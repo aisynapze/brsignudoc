@@ -10,6 +10,7 @@ export type WhatsAppReceipt = {
   timestamp: number;
   failureCode: string | null;
 };
+export const MAX_WHATSAPP_RECEIPTS_PER_BATCH = 1024;
 export type WhatsAppReceiptState = {
   sentAt: number | null;
   deliveredAt: number | null;
@@ -74,6 +75,13 @@ export function isWhatsAppMessageId(value: unknown): value is string {
   return typeof value === "string" && /^wamid\.[A-Za-z0-9_+=/-]{1,508}$/.test(value);
 }
 
+/** Defence in depth for callers of the durable repository. */
+export function validateWhatsAppReceipt(receipt: WhatsAppReceipt): void {
+  if (!isWhatsAppMessageId(receipt.messageId) || !["sent","delivered","read","failed"].includes(receipt.status) ||
+      !Number.isSafeInteger(receipt.timestamp) || receipt.timestamp <= 0 || receipt.timestamp > 253402300799 ||
+      (receipt.failureCode !== null && (receipt.status !== "failed" || !/^[0-9]{1,9}$/.test(receipt.failureCode)))) throw new WhatsAppReceiptError(400);
+}
+
 function parseReceipt(value: unknown): WhatsAppReceipt | null {
   const item = record(value);
   if (!item) throw new WhatsAppReceiptError(400);
@@ -107,8 +115,13 @@ export async function readVerifiedWhatsAppReceipts(
   if (!config.appSecret || !/^\d{1,32}$/.test(config.wabaId) || !/^\d{1,32}$/.test(config.phoneNumberId)) {
     throw new WhatsAppReceiptError(503);
   }
+  if (request.method !== "POST") throw new WhatsAppReceiptError(400);
+  const length = request.headers.get("content-length");
+  if (length !== null && (!/^\d+$/.test(length) || !Number.isSafeInteger(Number(length)))) throw new WhatsAppReceiptError(400);
+  if (length !== null && Number(length) > 256 * 1024) throw new WhatsAppReceiptError(413);
   const bytes = await readLimitedBody(request, 256 * 1024);
   if (bytes === null) throw new WhatsAppReceiptError(413);
+  if (length !== null && bytes.byteLength !== Number(length)) throw new WhatsAppReceiptError(400);
   verifyWhatsAppSignature(bytes, request.headers.get("x-hub-signature-256"), config.appSecret);
   let payload: Record<string, unknown> | null;
   try {
@@ -136,7 +149,10 @@ export async function readVerifiedWhatsAppReceipts(
       if (!Array.isArray(body.statuses)) throw new WhatsAppReceiptError(400);
       for (const value of body.statuses) {
         const receipt = parseReceipt(value);
-        if (receipt) receipts.push(receipt);
+        if (receipt) {
+          if (receipts.length >= MAX_WHATSAPP_RECEIPTS_PER_BATCH) throw new WhatsAppReceiptError(413);
+          receipts.push(receipt);
+        }
       }
     }
   }
