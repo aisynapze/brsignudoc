@@ -130,6 +130,14 @@ function createMockDetailDb(input: {
         return queryResult(input.fields);
       }
 
+      if (sql.includes("FROM envelope_pages WHERE envelope_id = $1")) {
+        return queryResult([{ id: "page-1", envelopeId, pageNumber: 1, widthPt: 612, heightPt: 792 }]);
+      }
+      if (sql.startsWith('select id,role,whatsapp_phone as phone,whatsapp_opt_in_at as "optedInAt"')) {
+        return queryResult(input.signers.filter(signer => signer.role !== "cc").map(signer => ({
+          id: signer.id, role: signer.role, phone: null, optedInAt: null, source: null,
+        })));
+      }
       if (sql.includes("FROM audit_events")) {
         return queryResult([]);
       }

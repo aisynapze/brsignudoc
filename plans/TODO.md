@@ -197,3 +197,13 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - [ ] Verify mobile template title reading width and capture top of template detail (CI #27 visual defect fixed in source).
 
 - CI #29 functional evidence: P0 production signing 7/7 and P1 browser 7/7 passed at cec70e5. Nine P1 images reviewed; mobile layout and title fixed. Initial dashboard capture requires rendering wait (implemented). Latest localization changes and new save-as-template lost-response scenario await final candidate verification; no claim of full localization or exact-head closure yet.
+
+## P2 — Production deployment
+
+- [ ] P2.01 Production environment and installation readiness (no live environment supplied).
+- [ ] P2.02 HTTPS/public signing links, real external device and origin acceptance.
+- [ ] P2.03 Real email invitation and completion delivery with approved test recipients.
+- [ ] P2.04 Persistent private storage, restart and unauthorized-download checks.
+- [ ] P2.05 Isolated recovery exercise with actual deployment backup, privacy reconciliation and hash evidence.
+- [ ] P2.06 D02 legal-owner approval of exact digest, operator/controller, transfer and retention scope.
+- [ ] P2.07 Final exact-HEAD release regression and independent review.

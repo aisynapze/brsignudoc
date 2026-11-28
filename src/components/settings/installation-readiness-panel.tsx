@@ -18,7 +18,8 @@ const descriptions:Record<ReadinessCheck["id"],{title:string;detail:string;href?
   email:{title:"E-mail principal",detail:"Configuração de envio real, não captura local. Teste a entrega separadamente.",href:"#email-setup"},
   support:{title:"Contato de suporte",detail:"Endereço para solicitações de titulares e usuários.",href:"#organization"},
   retention:{title:"Retenção",detail:"Defina ou documente a política aprovada; um prazo configurado não prova conformidade.",href:"#signer-data"},
-  backup:{title:"Backup",detail:"Configuração do destino de backup. Teste a restauração separadamente."},
+  backup:{title:"Backup",detail:"Destino separado para Blob. Para armazenamento local, documente e teste o backup externo."},
+  scheduler:{title:"Proteção de tarefas agendadas",detail:"Configure CRON_SECRET ou RETENTION_JOB_SECRET forte, sem expor o valor."},
   legal:{title:"Política legal brasileira",detail:"Texto, finalidade e revisão jurídica aprovados para a versão.",href:"#br-legal"},
   psc:{title:"ICP-Brasil — PSC remoto",detail:"Aguardando contrato, política de confiança, identidade e validação real."},
   a1:{title:"ICP-Brasil — certificado A1 local",detail:"Aguardando política, certificado autorizado e validação independente."},
@@ -38,6 +39,7 @@ export function InstallationReadinessPanel({report}:{report:InstallationReadines
       </div>
       <Button variant="outline" type="button" disabled={refreshing} onClick={()=>startTransition(()=>router.refresh())}><RefreshCw aria-hidden="true" className={refreshing?"size-4 motion-safe:animate-spin":"size-4"}/>Atualizar diagnóstico</Button>
     </div>
+    <p className="text-sm font-medium" role="status">{report.configurationReadiness === "configured" ? "Configuração técnica básica preenchida. Testes de implantação e aprovações ainda são necessários." : "Configuração técnica básica requer revisão."}</p>
     <div className="notice notice-warning flex items-start gap-2" role="status"><ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0"/><div><p className="font-semibold">Lançamento brasileiro completo bloqueado</p><p className="text-sm">Configuração não equivale a certificação. Os métodos ICP-Brasil e a entrega WhatsApp ainda não estão habilitados para produção.</p></div></div>
     <div className="divide-y divide-(--border) rounded-xl border border-(--border)">
       {report.checks.map(check=>{

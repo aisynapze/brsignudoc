@@ -40,6 +40,7 @@ const previousEnv = new Map<string, string | undefined>();
 
 type StoredEnvelope = {
   completedAt: number | null;
+  disclosureSnapshot?: unknown;
   createdAt: number;
   declinedAt: number | null;
   evidenceKey: string | null;
@@ -197,6 +198,20 @@ function createFakeAuditDb() {
       ]);
     }
 
+    if (sql === 'SELECT name, email FROM "user" WHERE id = $1') {
+      return queryResult(/^sender-[123]$/.test(String(values[0])) ? [{ name: "Sam Sender", email: "sam@example.test" }] : []);
+    }
+    if (sql.startsWith('select id,role,whatsapp_phone as phone,whatsapp_opt_in_at as "optedInAt"')) {
+      return queryResult(signers.filter(signer => signer.envelopeId === values[0]).map(signer => ({
+        id: signer.id, role: signer.role, phone: null, optedInAt: null, source: null,
+      })));
+    }
+    if (sql === "UPDATE envelopes SET disclosure_snapshot = $1::jsonb WHERE id = $2") {
+      const envelope = envelopes.get(String(values[1]));
+      assert.ok(envelope);
+      envelope.disclosureSnapshot = JSON.parse(String(values[0]));
+      return queryResult([], 1);
+    }
     if (sql.startsWith("INSERT INTO envelopes")) {
       const row: StoredEnvelope = {
         completedAt: (values[12] as number | null) ?? null,
@@ -295,6 +310,7 @@ function createFakeAuditDb() {
 
       if (row && row.userId === values[2] && row.status === "sent") {
         row.status = "draft";
+        row.disclosureSnapshot = null;
         row.sentAt = null;
         row.expiresAt = null;
         row.reminderIntervalDays = null;
@@ -502,13 +518,16 @@ async function extractPdfText(pdfBytes: Uint8Array): Promise<string> {
 function certificateEventEntries(
   text: string,
 ): Array<{ event: string; timestamp: string }> {
-  const section = text.slice(text.indexOf("Audit events"));
+  const marker = text.indexOf("Eventos de auditoria");
+  assert.ok(marker >= 0, "Portuguese certificate audit heading is present");
+  const section = text.slice(marker);
+  const labels: Record<string, string> = { "Envelope criado": "created", "Convite enviado": "sent", "Registro de envio de e-mail": "email_sent", "Envelope cancelado": "voided" };
 
   return [
     ...section.matchAll(
-      /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} UTC) \| (\w+) \|/g,
+      /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2} UTC) \| (Envelope criado|Convite enviado|Registro de envio de e-mail|Envelope cancelado) \|/g,
     ),
-  ].map((match) => ({ event: match[2]!, timestamp: match[1]! }));
+  ].map((match) => ({ event: labels[match[2]!]!, timestamp: match[1]! }));
 }
 
 before(async () => {
@@ -798,6 +817,7 @@ test("same-second failed invitation rolls back the sent audit event while keepin
   const events = await listAuditEventsForEnvelope(envelopeId, db.pool);
 
   assert.equal(storedEnvelope.status, "draft");
+  assert.equal(storedEnvelope.disclosureSnapshot, null);
   assert.equal(storedEnvelope.sentAt, null);
   assert.deepEqual(
     events.map((event) => [event.event, event.createdAt]),

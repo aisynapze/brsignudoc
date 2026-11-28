@@ -297,6 +297,18 @@ function createDraftDb() {
       return queryResult(matches ? [{ id: state.envelope.id }] : []);
     }
 
+    if (sql.startsWith('select id,role,whatsapp_phone as phone,whatsapp_opt_in_at as "optedInAt"')) {
+      return queryResult(state.signers.filter(signer => signer.envelopeId === values[0] && signer.role !== "cc").map(signer => ({
+        id: signer.id, role: signer.role, phone: null, optedInAt: null, source: null,
+      })));
+    }
+    if (sql.startsWith("select ") && sql.includes("from public.app_settings where id")) {
+      return queryResult([]);
+    }
+    if (sql.startsWith("SELECT delivery FROM envelopes WHERE id = $1")) {
+      return queryResult(state.envelope.id === values[0] && (values[1] === null || state.envelope.userId === values[1]) ? [{ delivery: "email" }] : []);
+    }
+
     if (sql.includes("SELECT fields_revision FROM envelopes WHERE id = $1")) {
       return queryResult(
         state.envelope.id === values[0]

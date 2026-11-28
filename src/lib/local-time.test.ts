@@ -9,7 +9,7 @@ test("pt-BR viewer time names the offset and preserves the instant", () => {
   const at = unix("2026-11-18T23:00:23Z");
   assert.match(formatLocalTime(at, "shortDateTime", "America/Sao_Paulo"), /20:00.*GMT-3$/);
   assert.match(formatLocalTime(at, "shortDateTime", "America/Manaus"), /19:00.*GMT-4$/);
-  assert.match(formatLocalTime(at, "shortDateTime", "UTC"), /23:00.*GMT$/);
+  assert.match(formatLocalTime(at, "shortDateTime", "UTC"), /23:00.*GMT(?:\+0)?$/);
 });
 
 test("the reader's calendar date can differ from UTC", () => {

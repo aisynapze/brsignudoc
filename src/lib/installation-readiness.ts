@@ -1,3 +1,4 @@
+import { isAbsolute } from "node:path";
 import { RELEASE_MIGRATIONS } from "./release-migrations.ts";
 import { readEnv, resolveAppUrl, resolveAuthUrl, resolveDatabaseUrl, type EnvSource } from "./utils/env.ts";
 import { resolveStorageDriver, hasBlobCredentials } from "./services/storage/driver.ts";
@@ -5,7 +6,7 @@ import { resolveEmailDriver } from "./services/email.ts";
 
 export type ReadinessStatus = "configured" | "review" | "blocked" | "unverified";
 export type ReadinessCheck = {
-  id: "database"|"migrations"|"setup"|"https"|"auth-secret"|"setup-token"|"storage"|"email"|"support"|"retention"|"backup"|"legal"|"psc"|"a1"|"whatsapp";
+  id: "database"|"migrations"|"setup"|"https"|"auth-secret"|"setup-token"|"storage"|"email"|"support"|"retention"|"backup"|"scheduler"|"legal"|"psc"|"a1"|"whatsapp";
   status: ReadinessStatus;
 };
 export type ReadinessSnapshot = {
@@ -20,6 +21,7 @@ export type ReadinessSnapshot = {
 export type InstallationReadiness = {
   checks: ReadinessCheck[];
   migrationCounts: {expected:number;applied:number;missing:number;unexpected:number}|null;
+  configurationReadiness: "configured" | "review_required";
   fullBrazilianRelease: "blocked";
 };
 
@@ -49,7 +51,7 @@ export function assessInstallation(env:EnvSource,snapshot:ReadinessSnapshot):Ins
   }:null;
   const storage=safely(()=>{
     const driver=resolveStorageDriver(env);
-    return driver==="blob"?hasBlobCredentials(env):env.VERCEL!=="1" && Boolean(readEnv(env,"STORAGE_LOCAL_DIR"));
+    return driver==="blob"?hasBlobCredentials(env):env.VERCEL!=="1" && isAbsolute(readEnv(env,"STORAGE_LOCAL_DIR") ?? "");
   });
   const email=safely(()=>resolveEmailDriver(env)==="resend" && Boolean(readEnv(env,"RESEND_API_KEY")) &&
     (Boolean(readEnv(env,"RESEND_FROM_EMAIL"))||snapshot.senderConfigured===true));
@@ -64,11 +66,14 @@ export function assessInstallation(env:EnvSource,snapshot:ReadinessSnapshot):Ins
     {id:"email",status:config(email)},
     {id:"support",status:observed(snapshot.supportConfigured)},
     {id:"retention",status:snapshot.retentionConfigured===null?"unverified":optional(snapshot.retentionConfigured)},
-    {id:"backup",status:optional(Boolean(readEnv(env,"BACKUP_BLOB_READ_WRITE_TOKEN")))},
+    {id:"backup",status:optional(safely(()=>resolveStorageDriver(env)==="blob" && Boolean(readEnv(env,"BACKUP_BLOB_READ_WRITE_TOKEN")) && readEnv(env,"BACKUP_BLOB_READ_WRITE_TOKEN")!==readEnv(env,"BLOB_READ_WRITE_TOKEN")))},
+    {id:"scheduler",status:config((readEnv(env,"CRON_SECRET")?.length ?? readEnv(env,"RETENTION_JOB_SECRET")?.length ?? 0)>=32)},
     {id:"legal",status:observed(snapshot.legalApproved)},
     {id:"psc",status:"blocked"},
     {id:"a1",status:"blocked"},
     {id:"whatsapp",status:"blocked"},
   ];
-  return {checks,migrationCounts,fullBrazilianRelease:"blocked"};
+  const required = new Set<ReadinessCheck["id"]>(["database","migrations","setup","https","auth-secret","setup-token","storage","email","support","scheduler"]);
+  const configurationReadiness = checks.every(check=>!required.has(check.id)||check.status==="configured") ? "configured" : "review_required";
+  return {checks,migrationCounts,configurationReadiness,fullBrazilianRelease:"blocked"};
 }
