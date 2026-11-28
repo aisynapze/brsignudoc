@@ -532,13 +532,6 @@ jobs:
           persist-credentials: false
       - name: Setup project dependencies
         uses: ./.github/actions/setup-local-node
-      - name: Save migrated lockfile for review
-        uses: actions/upload-artifact@v6
-        with:
-          name: brsignudoc-bun-lock
-          path: bun.lock
-          if-no-files-found: error
-          retention-days: 7
       - name: Verify database migration with Bun
         run: bun run db:migrate
         env:

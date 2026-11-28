@@ -40,7 +40,8 @@ export function SignerDataPanel() {
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
-        throw new Error(settingsErrorMessage(payload?.error));
+        setMessage({tone:"error",text:settingsErrorMessage(payload?.error)});
+        return;
       }
       const url = URL.createObjectURL(await response.blob());
       try {
@@ -53,7 +54,7 @@ export function SignerDataPanel() {
       }
       setIdentityConfirmed(false);
       setMessage({ tone: "success", text: "Exportação preparada. Entregue somente ao solicitante autorizado." });
-    } catch (error) {
+    } catch {
       setMessage({ tone: "error", text: "Não foi possível exportar os dados. Confira a solicitação e tente novamente." });
     } finally {
       setIsExporting(false);

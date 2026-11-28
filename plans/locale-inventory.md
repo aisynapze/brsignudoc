@@ -87,9 +87,9 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/api/envelopes/[id]/thumbnail/route.ts` | Pending source and line review |
 | `src/app/api/envelopes/[id]/void/route.ts` | Pending source and line review |
 | `src/app/api/envelopes/route.ts` | Pending source and line review |
-| `src/app/api/internal/backup/route.ts` | Pending source and line review |
-| `src/app/api/internal/retention/route.ts` | Pending source and line review |
-| `src/app/api/internal/webhooks/route.ts` | Pending source and line review |
+| `src/app/api/internal/backup/route.ts` | Intentional technical exception: scheduler JSON/status and operator diagnostics; not UI text |
+| `src/app/api/internal/retention/route.ts` | Intentional technical exception: scheduler JSON/status and operator diagnostics; not UI text |
+| `src/app/api/internal/webhooks/route.ts` | Intentional technical exception: scheduler JSON/status and operator diagnostics; not UI text |
 | `src/app/api/setup/route.ts` | Pending source and line review |
 | `src/app/api/signing/[token]/approve/route.ts` | Pending source and line review |
 | `src/app/api/signing/[token]/consent/route.ts` | Pending source and line review |
@@ -107,20 +107,20 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/api/templates/[id]/route.ts` | Pending source and line review |
 | `src/app/api/templates/[id]/use/route.ts` | Pending source and line review |
 | `src/app/api/uploads/route.ts` | Pending source and line review |
-| `src/app/api/v1/envelopes/[id]/events/route.ts` | Pending source and line review |
-| `src/app/api/v1/envelopes/[id]/files/[file]/route.ts` | Pending source and line review |
-| `src/app/api/v1/envelopes/[id]/remind/route.ts` | Pending source and line review |
-| `src/app/api/v1/envelopes/[id]/route.ts` | Pending source and line review |
-| `src/app/api/v1/envelopes/[id]/send/route.ts` | Pending source and line review |
-| `src/app/api/v1/envelopes/[id]/signers/[signerId]/embed-link/route.ts` | Pending source and line review |
-| `src/app/api/v1/envelopes/[id]/void/route.ts` | Pending source and line review |
-| `src/app/api/v1/envelopes/route.ts` | Pending source and line review |
-| `src/app/api/v1/me/route.ts` | Pending source and line review |
-| `src/app/api/v1/openapi.json/route.ts` | Pending source and line review |
-| `src/app/api/v1/templates/[id]/envelopes/route.ts` | Pending source and line review |
-| `src/app/api/v1/templates/route.ts` | Pending source and line review |
-| `src/app/api/v1/uploads/route.ts` | Pending source and line review |
-| `src/app/api/v1/webhook-deliveries/route.ts` | Pending source and line review |
+| `src/app/api/v1/envelopes/[id]/events/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/envelopes/[id]/files/[file]/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/envelopes/[id]/remind/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/envelopes/[id]/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/envelopes/[id]/send/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/envelopes/[id]/signers/[signerId]/embed-link/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/envelopes/[id]/void/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/envelopes/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/me/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/openapi.json/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/templates/[id]/envelopes/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/templates/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/uploads/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
+| `src/app/api/v1/webhook-deliveries/route.ts` | Intentional technical exception: versioned integration API JSON/status/error contract; preserve external compatibility |
 | `src/app/api/verify/route.ts` | Pending source and line review |
 | `src/app/contact/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/download/[token]/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
@@ -212,7 +212,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/shared/shell-state.ts` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/components/shared/status-panel.tsx` | Reviewed — Portuguese default error/loading/ready badges |
 | `src/components/shared/step-indicator.tsx` | Portuguese sender UI implemented; runtime evidence pending |
-| `src/components/signing/embed-parent-message.tsx` | Pending source and line review |
+| `src/components/signing/embed-parent-message.tsx` | Intentional technical exception: documented parent-window message protocol |
 | `src/components/signing/local-a1-panel.tsx` | Portuguese recipient A1 states; browser review pending |
 | `src/components/signing/local-a1.worker.ts` | Pending source and line review |
 | `src/components/signing/signer-verification-screen.tsx` | pt-BR verification and error projection implemented; runtime acceptance pending |
@@ -247,14 +247,14 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/activity-display.ts` | Reviewed — Portuguese activity labels and sentences; internal ISO-like grouping key |
 | `src/lib/activity.ts` | Pending source and line review |
 | `src/lib/api-keys.ts` | Pending source and line review |
-| `src/lib/api/body.ts` | Pending source and line review |
+| `src/lib/api/body.ts` | Intentional technical exception: request byte-limit helper, no display text |
 | `src/lib/api/envelope-view.ts` | Pending source and line review |
 | `src/lib/api/envelopes.ts` | Pending source and line review |
-| `src/lib/api/http.ts` | Pending source and line review |
-| `src/lib/api/idempotency.ts` | Pending source and line review |
+| `src/lib/api/http.ts` | Intentional technical exception: versioned API JSON and error code contract |
+| `src/lib/api/idempotency.ts` | Intentional technical exception: database idempotency protocol and state identifiers |
 | `src/lib/api/openapi.ts` | Pending source and line review |
 | `src/lib/api/route.ts` | Pending source and line review |
-| `src/lib/api/uploads.ts` | Pending source and line review |
+| `src/lib/api/uploads.ts` | Intentional technical exception: integration signed-URL contract and internal exception |
 | `src/lib/audit-export.ts` | Intentional technical exception: stable machine-readable CSV contract, raw events and UTC timestamps |
 | `src/lib/auth/admin.ts` | Pending source and line review |
 | `src/lib/auth/api-key.ts` | Pending source and line review |
@@ -280,7 +280,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/bulk-send.ts` | Pending source and line review |
 | `src/lib/certificate-cleanup.ts` | Pending source and line review |
 | `src/lib/certificate-revision.ts` | Pending source and line review |
-| `src/lib/cn.ts` | Pending source and line review |
+| `src/lib/cn.ts` | Intentional technical exception: CSS class composition only |
 | `src/lib/command.ts` | Pending source and line review |
 | `src/lib/composer/doc-styles.ts` | Pending source and line review |
 | `src/lib/composer/docx.ts` | Pending source and line review |
@@ -310,7 +310,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/electronic-records-disclosure.ts` | Localized default and settings template implemented; immutable original English policy retained; custom literal wording preserved |
 | `src/lib/email-status.ts` | Pending source and line review |
 | `src/lib/email-test.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
-| `src/lib/embed-origin.ts` | Pending source and line review |
+| `src/lib/embed-origin.ts` | Intentional technical exception: origin parsing and CSP protocol |
 | `src/lib/embedding.ts` | Pending source and line review |
 | `src/lib/envelope-access.ts` | Pending source and line review |
 | `src/lib/envelope-deadline.ts` | Pending source and line review |
@@ -320,7 +320,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/field-choices.ts` | Pending source and line review |
 | `src/lib/hooks/use-mobile.ts` | Pending source and line review |
 | `src/lib/hosted-pages.ts` | Pending source and line review |
-| `src/lib/initials.ts` | Pending source and line review |
+| `src/lib/initials.ts` | Intentional technical exception: participant name grapheme processing |
 | `src/lib/install.ts` | Pending source and line review |
 | `src/lib/installation-readiness-server.ts` | Intentional technical exception: read-only DB projection of booleans/counts; no exposed errors or human-facing strings. |
 | `src/lib/installation-readiness.ts` | Intentional technical exception: machine status/ID enums and count projection; localized in installation-readiness-panel.tsx. |
@@ -332,7 +332,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/local-a1-signing.ts` | Pending source and line review |
 | `src/lib/local-a1-test-boundary.ts` | Internal synthetic test boundary only |
 | `src/lib/local-time.ts` | Reviewed — pt-BR dates and reader timezone; no evidence changes |
-| `src/lib/locale.ts` | pt-BR presentation implemented; regression evidence pending |
+| `src/lib/locale.ts` | Reviewed — Portuguese human-facing labels; internal identifiers and UTC retained |
 | `src/lib/name-match.ts` | Pending source and line review |
 | `src/lib/organization-settings.ts` | Localized default template wired; remaining validation errors under review |
 | `src/lib/part11.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
@@ -421,7 +421,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/settings.ts` | Pending source and line review |
 | `src/lib/setup-wizard.ts` | Pending source and line review; technical stage mapping |
 | `src/lib/setup.ts` | Pending source and line review |
-| `src/lib/shared-serial-queue.ts` | Pending source and line review |
+| `src/lib/shared-serial-queue.ts` | Intentional technical exception: internal queue exceptions; no authored UI text |
 | `src/lib/sign-in-security.ts` | Pending source and line review |
 | `src/lib/signature-meanings.ts` | Portuguese meaning labels and new PDF manifestations; Part 11 acceptance pending |
 | `src/lib/signature-policy.ts` | Pending source and line review |
@@ -429,7 +429,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/signer-data-scope.ts` | Pending source and line review |
 | `src/lib/signer-data.ts` | Pending source and line review |
 | `src/lib/signer-limit.ts` | Pending source and line review |
-| `src/lib/signing-next-field.ts` | Pending source and line review |
+| `src/lib/signing-next-field.ts` | Reviewed — Portuguese human-facing labels; internal identifiers and UTC retained |
 | `src/lib/signing-receipt.ts` | Pending source and line review; status-only technical contract |
 | `src/lib/signing-route.ts` | Pending source and line review |
 | `src/lib/signing-steps.ts` | Pending source and line review |
@@ -440,7 +440,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/teams.ts` | Pending source and line review |
 | `src/lib/template-preview.ts` | Reviewed — internal read-only geometry and filters; no user-facing English |
 | `src/lib/templates.ts` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
-| `src/lib/text-truncate.ts` | Pending source and line review |
+| `src/lib/text-truncate.ts` | Intentional technical exception: Unicode-safe text truncation |
 | `src/lib/theme.ts` | Pending source and line review |
 | `src/lib/two-factor-view.ts` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/lib/types/domain.ts` | Pending source and line review |
