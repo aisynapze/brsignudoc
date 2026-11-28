@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import { localizeSigningError } from "@/lib/signing-error-localization";
 
 import { DownloadIcon } from "lucide-react";
@@ -481,6 +482,9 @@ export function SigningLiveShell({
   record: SigningPayload;
   signatureProblem?: ProviderSignatureProblem | null;
 }) {
+  const hydrated = useHydrated();
+  const consentLock = useRef(false);
+  const terminalLock = useRef(false);
   const [hasDeclined, setHasDeclined] = useState(false);
   const [activePage, setActivePage] = useState(
     record.currentSignerFields[0]?.page ??
@@ -793,7 +797,7 @@ export function SigningLiveShell({
   function handleSignatureFieldClick(field: SigningCurrentField) {
     const fieldType = getSignatureFieldType(field);
 
-    if (!fieldType) {
+    if (!hydrated || !fieldType || terminalLock.current) {
       return;
     }
 
@@ -822,10 +826,11 @@ export function SigningLiveShell({
   }
 
   async function handleFinishSigning() {
-    if (!canFinish || isSubmitting || !isReauthReady || icpSigning) {
+    if (!hydrated || terminalLock.current || consentLock.current || consentedAt === null || !canFinish || isSubmitting || !isReauthReady || icpSigning) {
       return;
     }
 
+    terminalLock.current = true;
     setIsSubmitting(true);
     setSubmitError(null);
 
@@ -875,6 +880,7 @@ export function SigningLiveShell({
 
         setSubmitError(localizeSigningError(payload?.error,defaultSubmitErrorMessage));
         setReauthPassword("");
+        terminalLock.current = false;
         setIsSubmitting(false);
         return;
       }
@@ -882,6 +888,7 @@ export function SigningLiveShell({
       if (providerSignature && !isApprover) {
         if (!payload?.redirectUrl) {
           setSubmitError(defaultSubmitErrorMessage);
+          terminalLock.current = false;
           setIsSubmitting(false);
           return;
         }
@@ -904,12 +911,15 @@ export function SigningLiveShell({
       leavingOnPurposeRef.current = true;
       window.location.assign(payload?.redirectPath ?? fallbackRedirectPath);
     } catch {
+      terminalLock.current = false;
       setSubmitError(defaultSubmitErrorMessage);
       setIsSubmitting(false);
     }
   }
 
   async function handleConsent() {
+    if (!hydrated || !isConsentChecked || consentedAt !== null || consentLock.current || terminalLock.current) return;
+    consentLock.current = true;
     setIsSavingConsent(true);
     setConsentError(null);
 
@@ -938,15 +948,17 @@ export function SigningLiveShell({
     } catch {
       setConsentError("Não foi possível registrar seu consentimento agora.");
     } finally {
+      consentLock.current = false;
       setIsSavingConsent(false);
     }
   }
 
   async function handleDeclineSigning() {
-    if (isDeclining) {
+    if (!hydrated || terminalLock.current || consentLock.current || isDeclining) {
       return;
     }
 
+    terminalLock.current = true;
     setIsDeclining(true);
     setDeclineError(null);
 
@@ -973,6 +985,7 @@ export function SigningLiveShell({
         }
 
         setDeclineError(localizeSigningError(payload?.error,defaultDeclineErrorMessage));
+        terminalLock.current = false;
         setIsDeclining(false);
         return;
       }
@@ -990,6 +1003,7 @@ export function SigningLiveShell({
       // recorded (issue #55).
       setHasDeclined(true);
     } catch {
+      terminalLock.current = false;
       setDeclineError(defaultDeclineErrorMessage);
       setIsDeclining(false);
     }
@@ -1334,7 +1348,7 @@ export function SigningLiveShell({
               <div className="mt-4" ref={finishRegionRef}>
                 <ShellButton
                   className="w-full"
-                  disabled={!canFinish || isDeclining || isSubmitting}
+                  disabled={!hydrated || consentedAt === null || !canFinish || isDeclining || isSubmitting}
                   onClick={() => {
                     setSubmitError(null);
                     setIsFinishDialogOpen(true);
@@ -1562,7 +1576,7 @@ export function SigningLiveShell({
               Voltar
             </ShellButton>
             {!icpSigning ? <ShellButton
-              disabled={!isReauthReady}
+              disabled={!hydrated || !isReauthReady}
               loading={isSubmitting}
               onClick={handleFinishSigning}
             >
@@ -1612,7 +1626,7 @@ export function SigningLiveShell({
               aria-label="Concordo com o uso de documentos e assinaturas eletrônicas"
               checked={isConsentChecked}
               className="mt-1"
-              disabled={isSavingConsent}
+              disabled={!hydrated || isSavingConsent}
               onCheckedChange={(checked) =>
                 setIsConsentChecked(checked === true)
               }
@@ -1626,7 +1640,7 @@ export function SigningLiveShell({
           ) : null}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <ShellButton
-              disabled={isSavingConsent}
+              disabled={!hydrated || isSavingConsent}
               onClick={() => {
                 setDeclineError(null);
                 setIsDeclineDialogOpen(true);
@@ -1636,7 +1650,7 @@ export function SigningLiveShell({
               {isApprover ? "Rejeitar" : "Recusar"}
             </ShellButton>
             <ShellButton
-              disabled={!isConsentChecked}
+              disabled={!hydrated || !isConsentChecked}
               loading={isSavingConsent}
               onClick={handleConsent}
             >
@@ -1690,6 +1704,7 @@ export function SigningLiveShell({
               Cancelar
             </ShellButton>
             <ShellButton
+              disabled={!hydrated || isSavingConsent || isSubmitting}
               loading={isDeclining}
               onClick={handleDeclineSigning}
               variant="danger"

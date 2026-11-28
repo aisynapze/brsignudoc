@@ -2,6 +2,13 @@
  * API's error contract or display arbitrary provider/exception text.
  * Unknown messages use a fixed Portuguese fallback. */
 const known: Readonly<Record<string,string>> = {
+  "Unauthorized.":"Sua sessão expirou. Entre novamente.",
+  "Unable to update your profile.":"Não foi possível atualizar seu perfil.",
+  "Enter your full name.":"Informe seu nome completo.",
+  "Enter a valid email address.":"Informe um e-mail válido.",
+  "Informe seu nome completo":"Informe seu nome completo",
+  "Informe um e-mail válido":"Informe um e-mail válido",
+  "Informe um e-mail válido.":"Informe um e-mail válido.",
   "Something went wrong. Try again.":"Algo deu errado. Tente novamente.",
   "Send the request as a JSON object.":"Envie os dados no formato esperado.",
   "Check what you entered.":"Confira os dados informados.",

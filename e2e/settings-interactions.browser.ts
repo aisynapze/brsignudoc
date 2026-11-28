@@ -1,3 +1,4 @@
+import { captureP1 } from "./support/p1-screenshots";
 import { expect,test } from "@playwright/test";
 import { fixtureAdminEmail,signInAsFixtureAdmin } from "./support/fixture-admin";
 
@@ -40,6 +41,7 @@ test("admin teams and embedding controls support keyboard, retry, cancellation, 
   await dialog.getByRole("button",{name:"Salvar nome"}).click();
   await expect(dialog).toHaveCount(0);
   await expect(teams.getByRole("button",{name:"Renomear equipe Equipe de operações"})).toBeVisible();
+  await captureP1(page,"01-settings-desktop");
   const memberEmail=teams.getByLabel("E-mail da pessoa a adicionar a Equipe de operações");
   await memberEmail.fill("missing-fixture@example.test");
   const missing=page.waitForResponse(response=>/\/api\/admin\/teams\/[^/]+\/members$/.test(new URL(response.url()).pathname)&&response.request().method()==="POST");
@@ -85,6 +87,7 @@ test("admin teams and embedding controls support keyboard, retry, cancellation, 
   dialog=page.getByRole("dialog",{name:"Encerrar todas as sessões?"});
   await dialog.getByRole("button",{name:"Cancelar"}).click();
   await expect(page).toHaveURL(/\/settings/);
+  await captureP1(page,"02-settings-mobile");
   expect(nativeDialogs).toBe(0);
   await expect(page.getByRole("link",{name:"Pular para o conteúdo"})).toHaveCount(1);
 });

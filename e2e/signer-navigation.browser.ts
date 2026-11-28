@@ -1,3 +1,4 @@
+import { captureP1 } from "./support/p1-screenshots";
 import { expect,test } from "@playwright/test";
 import { createHash,randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -40,6 +41,7 @@ test("current signer field index and mobile next-field navigate across pages wit
       await signer.getByRole("button",{name:"Ir para Número · Página 2"}).click();
       const optional=signer.locator('[data-current-signing-field="'+numberId+'"] input');
       await expect(optional).toBeFocused();
+      await captureP1(signer,"07-signer-desktop");
       await expect(signer.getByRole("button",{name:"Ir para Número · Página 2"})).toContainText("Opcional");
       await optional.fill("invalid");
       await expect(signer.getByRole("button",{name:"Ir para Número · Página 2"})).toContainText("Corrigir");
@@ -52,6 +54,7 @@ test("current signer field index and mobile next-field navigate across pages wit
       await expect(signer.locator('[data-current-signing-field="'+signatureId+'"]')).toBeFocused();
       await expect(signer.getByRole("dialog",{name:"Adicionar assinatura"})).toBeHidden();
       await expect(signer.getByRole("progressbar",{name:"Progresso dos campos obrigatórios"})).toHaveAttribute("aria-valuenow","0");
+      await captureP1(signer,"08-signer-mobile");
       const persisted=await db.query("select status,signed_at from signers where id=$1",[signerId]);
       expect(persisted.rows[0]?.status).toBe("notified");
       expect(persisted.rows[0]?.signed_at).toBeNull();

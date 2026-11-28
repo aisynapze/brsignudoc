@@ -1,3 +1,4 @@
+import { captureP1 } from "./support/p1-screenshots";
 import { expect,test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { signInAsFixtureAdmin } from "./support/fixture-admin";
@@ -83,6 +84,21 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.unroute("**/api/templates/*/document");
   await page.getByRole("button",{name:"Tentar carregar PDF"}).click();
   await expect(page.locator("[data-pdf-render-state=ready]")).toBeVisible();
+  await captureP1(page,"03-template-preview-desktop");
+  await page.getByRole("button",{name:"Renomear modelo"}).click();
+  await page.getByLabel("Nome do modelo",{exact:true}).fill("Modelo de operações revisado");
+  let uncertainRename=0;
+  await page.route("**/api/templates/*",async route=>{
+    if(route.request().method()==="PATCH"){uncertainRename++;await route.fulfill({status:503,json:{error:"fixture unavailable"}});}
+    else await route.continue();
+  });
+  await page.getByRole("button",{name:"Salvar nome"}).click();
+  await expect(page.getByText(/Alteração sem confirmação/)).toBeVisible();
+  await expect(page.getByRole("button",{name:"Salvar nome"})).toBeDisabled();
+  expect(uncertainRename).toBe(1);
+  await page.unroute("**/api/templates/*");
+  await page.getByRole("button",{name:"Atualizar página"}).click();
+  await expect(page.getByRole("heading",{name:"Modelo de operações",exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Renomear modelo"}).click();
   await page.getByLabel("Nome do modelo",{exact:true}).fill("Modelo de operações revisado");
   await page.getByRole("button",{name:"Salvar nome"}).click();
@@ -109,6 +125,7 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.getByRole("button",{name:"Página anterior",exact:true}).click();
   await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  await captureP1(page,"04-template-preview-mobile");
   await page.goto("/templates");
   const search=page.getByRole("searchbox",{name:"Pesquisar modelos"});
   await search.fill("operacoes");await expect(page.getByRole("link",{name:"Modelo de operações"})).toBeVisible();
@@ -154,5 +171,6 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await expect(dialog.getByText(/resultado não foi confirmado/)).toBeVisible();
   await dialog.getByRole("button",{name:"Enviar agora"}).click();
   await expect(page.getByRole("heading",{name:"Resultados",exact:true})).toBeVisible();
+  await captureP1(page,"05-template-bulk-results");
   expect(confirmations.length).toBe(3);expect(confirmations.every(body=>body===confirmations[0])).toBe(true);
 });

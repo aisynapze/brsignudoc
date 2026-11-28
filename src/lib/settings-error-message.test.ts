@@ -17,3 +17,9 @@ test("team and rate-limit failures use fixed Portuguese messages", () => {
   assert.equal(settingsErrorMessage("That change could not be saved."), "Não foi possível salvar a alteração.");
   assert.equal(settingsErrorMessage("Too many requests. Try again shortly."), "Muitas solicitações. Tente novamente em instantes.");
 });
+
+ test("profile failures are localized without exposing raw server details", () => {
+  assert.equal(settingsErrorMessage("Unauthorized."), "Sua sessão expirou. Entre novamente.");
+  assert.equal(settingsErrorMessage("Unable to update your profile."), "Não foi possível atualizar seu perfil.");
+  assert.equal(settingsErrorMessage("Informe seu nome completo"), "Informe seu nome completo");
+});

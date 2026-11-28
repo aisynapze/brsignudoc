@@ -1,3 +1,4 @@
+import { captureP1 } from "./support/p1-screenshots";
 import { expect,test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { signInAsFixtureAdmin } from "./support/fixture-admin";
@@ -39,6 +40,7 @@ test("dashboard confirms exact visible drafts, reports partial outcomes and bloc
   await expect(page.getByText(/1 sem confirmação/)).toBeVisible();
   await page.getByText("Detalhes do resultado",{exact:true}).click();
   await expect(page.getByText("Sem confirmação",{exact:true})).toBeVisible();
+  await captureP1(page,"06-dashboard-bulk-results");
   expect(ambiguous).toBe(1);
   await page.unroute("**/api/envelopes/"+ids.B);
   await page.getByRole("button",{name:"Atualizar documentos"}).click();
