@@ -2,6 +2,8 @@ import { OrganizationSettings } from "@/components/settings/organization-setting
 import { SettingsNavigation } from "@/components/settings/settings-navigation";
 import { SettingsShell } from "@/components/settings/settings-shell";
 import { UpdatesPanel } from "@/components/settings/updates-panel";
+import { InstallationReadinessPanel } from "@/components/settings/installation-readiness-panel";
+import { readInstallationReadiness } from "@/lib/installation-readiness-server";
 import { isAdminUser } from "@/lib/auth/admin";
 import { accountClosureBlock } from "@/lib/account";
 import { getAuthSession } from "@/lib/auth/server";
@@ -25,6 +27,7 @@ export default async function SettingsPage() {
       session ? userHasPassword(session.user.id) : false,
     ]);
   const sso = readSsoConfig();
+  const readiness = isAdmin ? await readInstallationReadiness() : null;
   const organization = isAdmin ? toOrganizationSettingsView(resolveSettings(await readStoredSettings())) : null;
 
   return (
@@ -51,6 +54,7 @@ export default async function SettingsPage() {
           initialSettings={organization}
         />
       ) : null}
+      {readiness ? <InstallationReadinessPanel report={readiness} /> : null}
       {isAdmin ? <UpdatesPanel initialStatus={getUpdateStatus(null)} /> : null}
       </div>
     </div>

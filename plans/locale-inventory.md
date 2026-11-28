@@ -483,3 +483,6 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/lib/services/local-a1-transport.ts` | Portuguese transport failures |
 
 | `src/components/envelopes/whatsapp-delivery-history.tsx` | Localized owner delivery history and refresh; browser visual review pending |
+
+| `src/components/settings/installation-readiness-panel.tsx` | Portuguese read-only diagnostic status, refresh and remediation |
+| `scripts/installation-readiness.ts` | Portuguese generic diagnostic failure |

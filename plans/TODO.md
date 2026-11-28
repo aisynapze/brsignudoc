@@ -108,3 +108,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M4 owner actual-page browser suite authored; verify exact-head CI before promoting any W gates. Production WABA, templates and D06 remain blocked.
 
 - M4 31 targeted tests passed at 4814241; owner browser loading fixed, re-execution pending.
+
+- M5 installation readiness diagnostics (admin panel and CLI) and migration manifest implemented; focused tests, upgrade/rollback and operational docs pending.

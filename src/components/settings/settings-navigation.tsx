@@ -7,7 +7,7 @@ export function SettingsNavigation({ admin, hosted }: { admin: boolean; hosted: 
       { label: "Organização", items: [{id:"organization",label:"Dados e aparência"},{id:"email-setup",label:"E-mail"}] },
       ...(!hosted ? [{ label: "Pessoas e acesso", items: [{id:"settings-people",label:"Pessoas"},{id:"settings-teams",label:"Equipes"},{id:"settings-security",label:"Segurança"},{id:"settings-api-keys",label:"Chaves de API"},{id:"settings-webhooks",label:"Webhooks"},{id:"settings-embedding",label:"Incorporação"}] }] : []),
       { label: "Conformidade", items: [...(!hosted ? [{id:"settings-part11",label:"Part 11"}] : []), {id:"br-legal",label:"Política legal brasileira"},{id:"signer-data",label:"Privacidade e dados"}] },
-      { label: "Sistema", items: [{id:"signudoc",label:"Atualizações"}] },
+      { label: "Sistema", items: [{id:"installation-readiness",label:"Prontidão da instalação"},{id:"signudoc",label:"Atualizações"}] },
     ] : []),
   ];
   return <nav aria-label="Seções de configurações" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-auto lg:self-start">

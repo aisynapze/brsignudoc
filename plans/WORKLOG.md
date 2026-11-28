@@ -359,3 +359,5 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 ## M5 preparatory work — M4 evidence and browser loader repair
 
 - Exact 4814241 run #46091904935: 13/13 WhatsApp/email unit, 13/13 receipt DB, 4/4 actual lifecycle DB, 1/1 restore DB = 31 passing. Browser blocked at Playwright CommonJS transform of db/database-url.mjs via server storage import; no browser assertions executed. Native Node ESM subprocess fixture now handles actual storage/receipt functions with disposable DB guard and stdin-only synthetic inputs; no server route. Browser retest required; no broad gate promotion.
+
+- M5 read-only installation diagnostics: explicit migration manifest, PostgreSQL/settings/legal reads, HTTPS/origin, stable auth secret, setup protection, storage/email/support/retention/backup configuration and blocked PSC/A1/WhatsApp statuses. Admin-only settings section and JSON CLI, no new API or network probes; no raw env values, migration names, exception text or identifiers projected. Configured is not live verification; full Brazilian release remains blocked. Manifest drift and secret/invalid config negative tests authored.
