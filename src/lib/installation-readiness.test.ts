@@ -121,3 +121,22 @@ test("production configuration requires explicit scheduler protection and an abs
     "review",
   );
 });
+
+test("readiness detects a second weak scheduler credential and same-store backup tokens", () => {
+  const report = assessInstallation(
+    {
+      ...env,
+      RETENTION_JOB_SECRET: "short",
+      STORAGE_DRIVER: "blob",
+      BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_fixture_app",
+      BACKUP_BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_FIXTURE_backup",
+    },
+    snapshot,
+  );
+  assert.equal(
+    report.checks.find((c) => c.id === "scheduler")?.status,
+    "blocked",
+  );
+  assert.equal(report.checks.find((c) => c.id === "backup")?.status, "review");
+  assert.equal(report.configurationReadiness, "review_required");
+});

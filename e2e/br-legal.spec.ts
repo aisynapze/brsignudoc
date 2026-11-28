@@ -77,3 +77,24 @@ test("anonymous callers cannot read or change legal drafts or request personal-d
   ])
     expect([401, 403]).toContain(response.status());
 });
+
+test("production public and signing routes enforce browser security headers", async ({
+  request,
+}) => {
+  for (const route of ["/verify", "/sign/invalid-production-probe-link"]) {
+    const response = await request.get(route, { maxRedirects: 0 });
+    expect(response.ok()).toBe(true);
+    const headers = response.headers();
+    expect(headers["strict-transport-security"]).toMatch(/max-age=[1-9][0-9]*/);
+    expect(headers["content-type"]).toContain("text/html");
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["content-security-policy"]).toContain(
+      "frame-ancestors 'none'",
+    );
+    if (route.startsWith("/sign/")) {
+      expect(headers["referrer-policy"]).toBe("no-referrer");
+      expect(headers["cache-control"]).toContain("no-store");
+      expect(headers["x-robots-tag"]).toContain("noindex");
+    }
+  }
+});

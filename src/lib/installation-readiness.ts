@@ -1,4 +1,5 @@
 import { isAbsolute } from "node:path";
+import { isBackupStoreTheAppStore, readBackupSettings } from "./backup.ts";
 import { RELEASE_MIGRATIONS } from "./release-migrations.ts";
 import {
   readEnv,
@@ -123,6 +124,11 @@ export function assessInstallation(
       (Boolean(readEnv(env, "RESEND_FROM_EMAIL")) ||
         snapshot.senderConfigured === true),
   );
+  const schedulerSecrets = [
+    readEnv(env, "CRON_SECRET"),
+    readEnv(env, "RETENTION_JOB_SECRET"),
+  ].filter((secret): secret is string => Boolean(secret));
+  const backupSettings = readBackupSettings(env);
   const checks: ReadinessCheck[] = [
     {
       id: "database",
@@ -173,18 +179,22 @@ export function assessInstallation(
         safely(
           () =>
             resolveStorageDriver(env) === "blob" &&
-            Boolean(readEnv(env, "BACKUP_BLOB_READ_WRITE_TOKEN")) &&
-            readEnv(env, "BACKUP_BLOB_READ_WRITE_TOKEN") !==
-              readEnv(env, "BLOB_READ_WRITE_TOKEN"),
+            backupSettings !== null &&
+            backupSettings.token !== readEnv(env, "BLOB_READ_WRITE_TOKEN") &&
+            !isBackupStoreTheAppStore(backupSettings, env),
         ),
       ),
     },
     {
       id: "scheduler",
       status: config(
-        (readEnv(env, "CRON_SECRET")?.length ??
-          readEnv(env, "RETENTION_JOB_SECRET")?.length ??
-          0) >= 32,
+        schedulerSecrets.length > 0 &&
+          schedulerSecrets.every(
+            (secret) =>
+              secret.length >= 32 &&
+              secret !== readEnv(env, "BETTER_AUTH_SECRET") &&
+              secret !== readEnv(env, "SETUP_TOKEN"),
+          ),
       ),
     },
     { id: "legal", status: observed(snapshot.legalApproved) },

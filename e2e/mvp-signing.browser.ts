@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { signInAsFixtureAdmin } from "./support/fixture-admin";
 import { writeSamplePdf } from "./support/sample-pdf";
@@ -287,15 +288,47 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
     await control.click();
     expect((await download).suggestedFilename()).toMatch(/\.pdf$/i);
   }
-  for (const type of ["signed", "evidence"]) {
-    const response = await page.request.get(
-      `/api/envelopes/${id}/download?type=${type}`,
-    );
-    expect(response.status(), type + " download").toBe(200);
-    expect(response.headers()["content-type"]).toContain("application/pdf");
-    const bytes = await response.body();
-    expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
-    expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(0);
+  const publicContext = await browser.newContext();
+  try {
+    for (const type of ["signed", "evidence"]) {
+      const response = await page.request.get(
+        `/api/envelopes/${id}/download?type=${type}`,
+      );
+      expect(response.status(), type + " download").toBe(200);
+      expect(response.headers()["content-type"]).toContain("application/pdf");
+      const bytes = await response.body();
+      expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+      expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(0);
+      const sha256 = createHash("sha256").update(bytes).digest("hex");
+      const match = await publicContext.request.post(
+        new URL("/api/verify", baseURL).toString(),
+        { data: { sha256 } },
+      );
+      expect(match.status()).toBe(200);
+      expect(await match.json()).toMatchObject({
+        match: true,
+        envelopeDeleted: false,
+        envelopeId: id,
+        fileKind: type === "signed" ? "signed-document" : "certificate",
+      });
+      const changed = createHash("sha256")
+        .update(bytes)
+        .update("synthetic tamper")
+        .digest("hex");
+      const mismatch = await publicContext.request.post(
+        new URL("/api/verify", baseURL).toString(),
+        { data: { sha256: changed } },
+      );
+      expect(mismatch.status()).toBe(200);
+      expect(await mismatch.json()).toEqual({ match: false });
+      const denied = await publicContext.request.get(
+        new URL(`/api/envelopes/${id}/download?type=${type}`, baseURL).toString(),
+        { maxRedirects: 0 },
+      );
+      expect([401, 403, 404]).toContain(denied.status());
+    }
+  } finally {
+    await publicContext.close();
   }
   await page.goto("/dashboard?q=" + encodeURIComponent(title));
   await expect(
