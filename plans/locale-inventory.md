@@ -472,3 +472,5 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/lib/services/icp-chain-preflight.ts` | Portuguese generic trust-chain failure; structural validation only |
 
 | `src/lib/services/icp-revocation-evidence.ts` | Technical offline revocation evidence; no UI strings |
+
+| `src/lib/services/icp-certificate-constraints.ts` | Portuguese generic certificate constraint rejection; technical preflight |

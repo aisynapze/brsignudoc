@@ -44,3 +44,7 @@ Encrypted challenge metadata now binds the immutable persisted session context. 
 ### Offline revocation evidence subset
 
 The staging verifier requires one raw signed CRL or issuer-signed byName OCSP response for every non-anchor chain member, with explicit current nextUpdate. Delegated/byKey OCSP, optional OCSP extensions, SHA-1 signatures, incomplete/expired evidence and unsupported profiles fail closed; this deliberately narrow subset is not a claim of real ICP-Brasil provider compatibility. The existing LTV collector retains its default behavior. The actual approved policy and reviewed PKIX validator must establish certificate constraints, issuer authorization, identity, policy semantics and evidence acquisition before production use.
+
+### Certificate profile constraint preflight
+
+`checkIcpCertificateConstraints` requires independently pinned chain linkage and an explicit certificate-policy OID allowlist, distinct from the PAdES policy OID. It checks basic constraints, path length, critical key usage, duplicate/unknown critical extensions and an intentionally narrow policy subset. Name/policy constraints, mappings, inhibitAnyPolicy and EKU are rejected rather than ignored. The selected certificate-policy OIDs remain unapproved and no defaults are set. This is not RFC 5280 path/policy processing, identity verification or authorization to issue a qualified signature.

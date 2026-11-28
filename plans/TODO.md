@@ -78,3 +78,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M3 structural pinned chain preflight implemented and locally tested. Full reviewed PKIX, identity, certificate-policy and revocation evidence remain required.
 
 - M3 offline strict issuer revocation evidence staging check authored; targeted synthetic PKI execution and full PKIX/policy review remain pending.
+
+- M3 narrow certificate constraints source implemented; run synthetic tests, review actual certificate profile and full PKIX requirements before using result as trusted validation.
