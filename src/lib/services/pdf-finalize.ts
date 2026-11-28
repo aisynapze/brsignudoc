@@ -2721,6 +2721,7 @@ export async function finalizeEnvelope(
   {
     seal,
     signedRevision,
+    exactSignedRevisionSha256,
     storageService = createStorageService(),
   }: SealOption & {
     /**
@@ -2728,6 +2729,8 @@ export async function finalizeEnvelope(
      * certificates: it is the signed document, and gets validation data.
      */
     signedRevision?: Uint8Array;
+    /** Internal validated exact-revision policy; no generic LTV append. */
+    exactSignedRevisionSha256?: string;
     storageService?: StorageService;
   } = {},
 ): Promise<FinalizedEnvelopeArtifacts> {
@@ -2736,8 +2739,13 @@ export async function finalizeEnvelope(
     envelopeId: input.envelope.id,
     userId: input.envelope.userId,
   };
+  const exactRevision = exactSignedRevisionSha256 !== undefined;
+  if (exactRevision && (input.envelope.signaturePolicy !== "icp_brasil_pades_v1" || !signedRevision || sha256Hex(signedRevision) !== exactSignedRevisionSha256)) {
+    throw new PdfFinalizeError("A revisão final não corresponde ao PDF validado.");
+  }
+  if (input.envelope.signaturePolicy === "icp_brasil_pades_v1" && !exactRevision) throw new PdfFinalizeError("A finalização ICP-Brasil ainda não está disponível.");
   const signedPdfBytes = signedRevision
-    ? await finishSignerSignedPdf(signedRevision)
+    ? exactRevision ? new Uint8Array(signedRevision) : await finishSignerSignedPdf(signedRevision)
     : await renderFinalizedEnvelopePdf(
         {
           auditEvents: input.auditEvents,

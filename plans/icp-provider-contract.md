@@ -52,3 +52,7 @@ The staging verifier requires one raw signed CRL or issuer-signed byName OCSP re
 ### Exact final artifact candidate (staging only)
 
 `checkLocalFinalArtifact` checks that the final PDF exactly matches the last signed revision; expected signatures are server-ordered, with distinct signer-binding references and per-signature CMS/digest/certificate checks. Every trusted report must cover the same full final PDF hash and its corresponding signature digest and identity. For the proposed narrow AD-RB subset, no generic installation seal, unsigned append, or timestamp is permitted. No claim that this subset matches a currently approved ITI policy; no production use until reviewed. AD-RT and any approved later append require their own validated contract.
+
+### Transaction implementation boundary
+
+The shared signing transaction now has an internal synthetic-only test entry point (Node test context and disposable e2e database required). Ordinary submission remains disabled for ICP. The final artifact writer requires an exact validated revision hash for ICP and skips generic LTV mutation; separate internal/recipient evidence certificates continue using the install seal. No production adapter, policy approval or route is inferred from the test entry.

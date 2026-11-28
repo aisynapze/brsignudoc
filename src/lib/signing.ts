@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { requireDisposableA1Database } from "./local-a1-test-boundary.ts";
 
 import { type Branding } from "./branding.ts";
 import { removeUnclaimedEnvelopeCertificates } from "./certificate-cleanup.ts";
@@ -271,6 +272,15 @@ export type ProviderSignatureCompletion = {
   sessionId: string;
   /** When the signer submitted, which the revision's dates are from. */
   submittedAt: number;
+};
+
+/** Internal, unmounted A1 transaction proof. Never deserialize from a request. */
+export type LocalA1TransactionProof = {
+  envelopeId: string;
+  signerId: string;
+  audit: { certificateSha256: string; contentDigest: string; signerBindingSha256: string; policyFingerprint: string; revisionSha256: string; validatedAt: number; validUntil: number; rootFingerprint: string; synthetic: true };
+  finalArtifact: { sha256: string; validUntil: number } | null;
+  checkLocked(tx: DbExecutor): Promise<void>;
 };
 
 type SubmitSigningOptions = {
@@ -1052,6 +1062,7 @@ function buildSignedAuditEvent(input: {
   envelopeId: string;
   part11?: Part11SignatureRecord | null;
   providerSignature?: ProviderSignatureEvidence | null;
+  localA1Evidence?: LocalA1TransactionProof["audit"];
   signatureMethods: readonly string[];
   requestMeta: SigningRequestMeta;
   signer: ReturnType<typeof signerRecordSchema.parse>;
@@ -1082,6 +1093,7 @@ function buildSignedAuditEvent(input: {
       timezoneOffsetMinutes: input.timezoneOffsetMinutes,
       ...(input.embedded ? { embedded: input.embedded } : {}),
       ...(input.part11 ? { part11: input.part11 } : {}),
+      ...(input.localA1Evidence ? { localA1Evidence: input.localA1Evidence } : {}),
       ...(input.providerSignature
         ? { providerSignature: input.providerSignature }
         : {}),
@@ -2747,6 +2759,13 @@ export async function approveSigningForToken(
   );
 }
 
+/** Exercises the actual signing transaction with synthetic trust only in a disposable DB. */
+export async function submitLocalA1ForDisposableTest(token: string, input: unknown, options: SubmitSigningOptions & { database: DbPool; providerSignature: ProviderSignatureCompletion }, proof: LocalA1TransactionProof): Promise<SigningSubmitResponse> {
+  await requireDisposableA1Database(options.database);
+  if (proof.audit.synthetic !== true) throw new SigningMutationError("A assinatura A1 ainda não está disponível.", 503);
+  return submitSigningOnce(token, input, options, { approval: false, localA1: proof });
+}
+
 async function submitSigningOnce(
   token: string,
   input: unknown,
@@ -2760,7 +2779,7 @@ async function submitSigningOnce(
     verifiedMethods = [],
     verifyPassword,
   }: SubmitSigningOptions = {},
-  { approval }: { approval: boolean },
+  { approval, localA1 }: { approval: boolean; localA1?: LocalA1TransactionProof },
 ): Promise<SigningSubmitResponse> {
   const parsedInput: SigningSubmission = approval
     ? {
@@ -2805,6 +2824,13 @@ async function submitSigningOnce(
   // No legacy submit path may complete a requested ICP-Brasil signature.
   // A future approved path must validate policy evidence before this guard changes.
   if (context.envelope.signaturePolicy === "icp_brasil_pades_v1") {
+    if (!localA1 || !providerSignature || context.envelope.signatureProvider !== "local_a1" ||
+        context.envelope.id !== localA1.envelopeId || context.signer.id !== localA1.signerId || embedded ||
+        context.envelope.part11 || approval || providerSignature.revision.sha256 !== localA1.audit.revisionSha256 ||
+        createHash("sha256").update(providerSignature.revision.bytes).digest("hex") !== localA1.audit.revisionSha256) {
+      throw new SigningMutationError("A modalidade ICP-Brasil ainda não está disponível.", 503);
+    }
+  } else if (localA1) {
     throw new SigningMutationError("A modalidade ICP-Brasil ainda não está disponível.", 503);
   }
 
@@ -2878,6 +2904,10 @@ async function submitSigningOnce(
     const isLastSignature = context.signers.every(
       (signer) => signer.id === currentSignerId || signer.status === "signed",
     );
+    if (localA1 && (isLastSignature !== Boolean(localA1.finalArtifact) ||
+        (localA1.finalArtifact && localA1.finalArtifact.sha256 !== providerSignature?.revision.sha256))) {
+      throw new SigningMutationError("A revisão final A1 não corresponde ao fluxo atual.", 409);
+    }
     // Each signer of the next step gets a link of their own. When it ends
     // is settled once the envelope is locked, from the deadline then.
     let nextSignerDeliveries: {
@@ -2901,7 +2931,8 @@ async function submitSigningOnce(
       embedded,
       envelopeId: context.envelope.id,
       part11: part11Signature,
-      providerSignature: providerSignature?.evidence ?? null,
+      providerSignature: localA1 ? null : providerSignature?.evidence ?? null,
+      localA1Evidence: localA1?.audit,
       signatureMethods: [
         ...new Set(
           [...fieldUpdates.values()]
@@ -2955,6 +2986,7 @@ async function submitSigningOnce(
 
         nextSignerDeadline = lockedEnvelope.expiresAt;
 
+        if (localA1) await localA1.checkLocked(tx);
         if (providerSignature) {
           replacedRevisionKey = await commitProviderRevision(
             tx,
@@ -3233,6 +3265,8 @@ async function submitSigningOnce(
           tokenHash: presentedTokenHash,
         });
 
+        if (localA1) await localA1.checkLocked(tx);
+
         // The final files are made from the signers, fields and audit trail
         // read before the lock, which hold everyone else's signature: a
         // signature cannot be taken back. Checked again here all the same,
@@ -3285,10 +3319,18 @@ async function submitSigningOnce(
           {
             seal,
             signedRevision: providerSignature?.revision.bytes,
+            exactSignedRevisionSha256: localA1?.finalArtifact?.sha256,
             storageService,
           },
         );
 
+        if (localA1) {
+          await localA1.checkLocked(tx);
+          if (!localA1.finalArtifact || artifacts.signedPdf.sha256 !== localA1.finalArtifact.sha256 ||
+              localA1.finalArtifact.validUntil <= Math.floor(Date.now()/1000)) {
+            throw new SigningMutationError("A validação final A1 expirou ou não corresponde ao PDF.", 409);
+          }
+        }
         if (providerSignature) {
           replacedRevisionKey = await commitProviderRevision(
             tx,
@@ -3432,11 +3474,15 @@ async function submitSigningOnce(
       await deleteReplacedRevision(replacedRevisionKey, storageService);
     } catch (error) {
       if (finalArtifactsStored) {
-        await Promise.all(
-          storedArtifactKeys.map((key) =>
-            storageService.deleteObject(key).catch(() => undefined),
-          ),
-        );
+        const cleanup = () => Promise.all(storedArtifactKeys.map(key => storageService.deleteObject(key).catch(() => undefined)));
+        if (localA1) {
+          // A failed/ambiguous commit must not delete a successful rival\u2019s fixed keys.
+          // Reacquire the envelope lock and leave committed files intact.
+          await withTransaction(async tx => {
+            const row = await queryOne<{ status: string }>(tx, "select status from envelopes where id=$1 for no key update", [context.envelope.id]);
+            if (row?.status === "sent") await cleanup();
+          }, database).catch(() => undefined);
+        } else await cleanup();
       }
 
       throw error;
