@@ -91,6 +91,10 @@ export function EmbeddingPanel() {
       );
       const payload = (await response.json().catch(() => null)) as Payload;
 
+      if (response.status >= 500) {
+        setListError("Alteração sem confirmação. Atualize a lista antes de tentar novamente.");
+        return false;
+      }
       if (!response.ok) {
         setError(settingsErrorMessage(payload?.error));
         return false;
@@ -115,7 +119,7 @@ export function EmbeddingPanel() {
       setNotice(method==="POST"?"Site autorizado.":"Autorização removida.");
       return true;
     } catch {
-      setError(GENERIC_ERROR_MESSAGE);
+      setListError("Alteração sem confirmação. Atualize a lista antes de tentar novamente.");
       return false;
     } finally {
       busy.current=false;

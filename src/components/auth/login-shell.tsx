@@ -125,10 +125,6 @@ function normalizeAuthErrorMessage(
 }
 
 export function LoginShell(props: LoginShellProps) {
-  const hydrated=useHydrated();
-  const signInLock=useRef(false);
-  const resetRequestLock=useRef(false);
-  const resendLock=useRef(false);
   return <LiveLoginShell {...props} />;
 }
 
@@ -139,6 +135,10 @@ function LiveLoginShell({
   sso = null,
   ssoError = null,
 }: LoginShellProps) {
+  const hydrated=useHydrated();
+  const signInLock=useRef(false);
+  const resetRequestLock=useRef(false);
+  const resendLock=useRef(false);
   const router = useRouter();
   const { signupAvailable } = useBranding();
   const [values, setValues] = useState<LoginFormValues>(

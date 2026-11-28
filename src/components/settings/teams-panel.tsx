@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { SearchInput } from "@/components/ui/search-input";
 import { SettingsActionDialog } from "./settings-action-dialog";
 import { Button } from "@/components/ui/button";
@@ -14,11 +15,10 @@ import type { Team } from "@/lib/teams";
 
 import { settingsErrorMessage } from "@/lib/settings-error-message";
 
-const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente novamente.";
-
 type TeamsResponse = { error?: string; teams?: Team[] } | null;
 
 export function TeamsPanel() {
+  const hydrated = useHydrated();
   const [teams, setTeams] = useState<Team[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -73,7 +73,7 @@ export function TeamsPanel() {
     body?: unknown,
     onFailure?: (message: string) => void,
   ): Promise<boolean> {
-    if (busy.current || loading || listError || teams===null) {
+    if (!hydrated || busy.current || loading || listError || teams===null) {
       return false;
     }
 
@@ -96,7 +96,13 @@ export function TeamsPanel() {
         .json()
         .catch(() => null)) as TeamsResponse;
 
-      if (!response.ok || !payload?.teams) {
+      if (response.status >= 500 || (response.ok && !Array.isArray(payload?.teams))) {
+        setListError(true);
+        const message = "Alteração sem confirmação. Atualize a lista antes de tentar novamente.";
+        if (onFailure) onFailure(message); else setError(message);
+        return false;
+      }
+      if (!response.ok || !Array.isArray(payload?.teams)) {
         const message = settingsErrorMessage(payload?.error);
         if (onFailure) onFailure(message); else setError(message);
         return false;
@@ -106,7 +112,9 @@ export function TeamsPanel() {
       setNotice("Alteração salva.");
       return true;
     } catch {
-      if (onFailure) onFailure(GENERIC_ERROR_MESSAGE); else setError(GENERIC_ERROR_MESSAGE);
+      setListError(true);
+      const message = "Alteração sem confirmação. Atualize a lista antes de tentar novamente.";
+      if (onFailure) onFailure(message); else setError(message);
       return false;
     } finally {
       busy.current=false;

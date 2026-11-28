@@ -436,7 +436,13 @@ async function finalArtifactForCommit(
   validator: LocalA1StagingValidator, filled: ReturnType<typeof fillValidatedLocalRevision>,
   current: ExpectedLocalFinalSignature, database: DbPool,
 ) {
-  const ordered = [...prepared.context.signers].sort((a,b) => a.signOrder-b.signOrder);
+  // Never infer a routing order for a qualified-signature revision.
+  const ordered = prepared.context.signers.map(signer => {
+    const signOrder = signer.signOrder;
+    if (signOrder === undefined || !Number.isSafeInteger(signOrder) || signOrder <= 0) unavailable();
+    return { ...signer, signOrder };
+  }).sort((a,b) => a.signOrder-b.signOrder);
+  if (new Set(ordered.map(signer => signer.signOrder)).size !== ordered.length) unavailable();
   const earlier = ordered.filter(signer => signer.status === "signed");
   const signatures = findSignatures(filled.bytes);
   if (signatures.length !== earlier.length + 1 || ordered[earlier.length]?.id !== session.signerId) unavailable();
