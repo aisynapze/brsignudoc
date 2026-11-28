@@ -1,0 +1,33 @@
+name: Import verified Bun lock
+on:
+  push:
+    branches: [verify/brsignudoc-lock-import]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    if: github.repository == 'aisynapze/brsignudoc' && github.ref == 'refs/heads/verify/brsignudoc-lock-import'
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download reviewed lock bytes from CI 26
+        uses: actions/download-artifact@v6
+        with:
+          name: brsignudoc-bun-lock
+          run-id: 46147831099
+          github-token: ${{ github.token }}
+          path: .lock-import
+      - name: Verify exact reviewed bytes and publish lock only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object package-lock.json)" = "6bbe98da07d5ff1a25e98a5edaf5da9c8efb4dfd"
+          printf '%s  %s\n' '2809a45b425c2433b4eaac3f7c7a235ea1c8879805e7398d7f2052dcebf219ab' '.lock-import/bun.lock' | sha256sum -c -
+          test ! -e bun.lock
+          mv .lock-import/bun.lock bun.lock
+          git add -- bun.lock
+          test "$(git diff --cached --name-only)" = bun.lock
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'build: import verified Bun lockfile from CI 26'
+          git push origin HEAD:refs/heads/verify/brsignudoc-lock-import
