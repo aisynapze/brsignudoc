@@ -1,0 +1,43 @@
+name: P2 isolated formatting and static repair
+on:
+  push:
+    branches: [verify/brsignudoc-p2-format-final]
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.repository == 'aisynapze/brsignudoc' && github.ref == 'refs/heads/verify/brsignudoc-p2-format-final'
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-local-node
+      - name: Format tracked sources to a stable result
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pass in 1 2 3; do
+            git ls-files -z | xargs -0 -r bun run prettier --write --ignore-unknown
+            if bun run format:check; then break; fi
+            test "$pass" -lt 3
+          done
+          git diff --check
+          git diff --exit-code -- bun.lock package-lock.json db/migrations plans .github/workflows/p2-format-once.yml
+          git add -u
+          if ! git diff --cached --quiet; then
+            git diff --cached --stat
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'style: normalize existing Prettier formatting debt'
+            git push origin HEAD:refs/heads/verify/brsignudoc-p2-format-final
+          fi
+          git rev-parse HEAD
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: bun run lint
+      - name: Full unit regression after observed main failures
+        if: ${{ !cancelled() }}
+        run: |
+          command -v pdfsig
+          command -v pdftotext
+          bun run test
