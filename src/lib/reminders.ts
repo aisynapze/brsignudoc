@@ -312,6 +312,7 @@ function getAutomaticReminderObstacle(
   signer: ReminderSignerRow,
   now: number,
 ): string | null {
+  if(envelope.delivery==="embedded")return "Envelopes incorporados não enviam lembretes automáticos.";
   if (envelope.reminderIntervalDays === null) {
     return "Automatic reminders are off for this envelope.";
   }

@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   formatReminderInterval,
+  formatReminderAvailableAt,
   getAutomaticReminderDueAt,
   isAutomaticReminderDue,
 } from "./reminders.ts";
@@ -48,4 +49,11 @@ test("an interval is named the way a person would say it", () => {
   assert.equal(formatReminderInterval(1), "Every day");
   assert.equal(formatReminderInterval(3), "Every 3 days");
   assert.equal(formatReminderInterval(7), "Every week");
+});
+
+
+test("cooldown UTC display is independent of server TZ",()=>{
+ const time=Date.UTC(2026,10,28,6,34)/1000;
+ const original=process.env.TZ;
+ try{process.env.TZ="America/Sao_Paulo";const a=formatReminderAvailableAt(time);process.env.TZ="Asia/Tokyo";assert.equal(formatReminderAvailableAt(time),a);assert.match(a,/UTC$/);assert.match(a,/06:34/);}finally{if(original===undefined)delete process.env.TZ;else process.env.TZ=original;}
 });

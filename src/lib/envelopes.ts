@@ -251,6 +251,7 @@ type VoidEnvelopeOptions = {
 };
 
 type EnvelopeRow = {
+  delivery?: "email"|"embedded";
   isTemplateDraft?: boolean;
   completedAt: number | null;
   createdAt: number;
@@ -510,6 +511,7 @@ export type EnvelopeDetailDeadline = {
 };
 
 export type EnvelopeDetailData = {
+  delivery?: "email"|"embedded";
   isTemplateDraft?: boolean;
   pages?: readonly Pick<EnvelopePageRecord, "pageNumber" | "widthPt" | "heightPt">[];
   fieldPlacements?: readonly (Pick<FieldRecord, "id" | "signerId" | "page" | "x" | "y" | "width" | "height" | "type"> & { filled: boolean })[];
@@ -1241,6 +1243,7 @@ async function getEnvelopeByIdForUser(
         user_id AS "userId",
         title,
         status,
+        delivery,
         source_pdf_key AS "sourcePdfKey",
         source_pdf_filename AS "sourcePdfFilename",
         source_pdf_size_bytes AS "sourcePdfSizeBytes",
@@ -2141,6 +2144,7 @@ async function listEnvelopes(
         user_id AS "userId",
         title,
         status,
+        delivery,
         source_pdf_key AS "sourcePdfKey",
         source_pdf_filename AS "sourcePdfFilename",
         source_pdf_size_bytes AS "sourcePdfSizeBytes",
@@ -2338,7 +2342,7 @@ export async function getEnvelopeDetailDataForUser(
   if (envelope.status === "sent" && waitingSigners.length > 0 && expired) {
     // A reminder would carry a link that no longer works.
     manualReminder = { canSend: false, nextAvailableAt: null };
-  } else if (envelope.status === "sent" && waitingSigners.length > 0) {
+  } else if (envelope.status === "sent" && envelope.delivery !== "embedded" && waitingSigners.length > 0) {
     const canSend = waitingSigners.some((signer) =>
       isManualNudgeAvailable(signer.lastNudgedAt, nowUnixTimestamp),
     );
@@ -2373,9 +2377,10 @@ export async function getEnvelopeDetailDataForUser(
             expiresAt: envelope.expiresAt ?? null,
           }
         : null,
+    delivery: envelope.delivery ?? "email",
     envelopeId,
     reminderIntervalDays:
-      envelope.status === "sent"
+      envelope.status === "sent" && envelope.delivery !== "embedded"
         ? (envelope.reminderIntervalDays ?? null)
         : null,
     manualReminder,
@@ -2976,6 +2981,7 @@ export async function sendDraftEnvelope(
       );
     }
 
+    if(input.reminderIntervalDays!=null)throw new EnvelopeMutationError("Envelopes incorporados não enviam lembretes automáticos. Omita reminderIntervalDays ou use null.",400);
     if (!(await hasEmbedOrigins(database))) {
       throw new EnvelopeMutationError(
         "Embedded signing is off: no site is allowed to show signing pages. An administrator can add one under Settings, Organization, Embedded signing.",
@@ -3100,7 +3106,7 @@ export async function sendDraftEnvelope(
           envelopeId,
           userId,
           expiresAt,
-          input.reminderIntervalDays ?? null,
+          delivery==="embedded"?null:(input.reminderIntervalDays ?? null),
         ],
       );
 
@@ -3303,7 +3309,7 @@ export async function sendDraftEnvelope(
             ...(delivery === "embedded" ? { delivery } : {}),
             // The send route refuses a send without this confirmation.
             expiresAt,
-            reminderIntervalDays: input.reminderIntervalDays ?? null,
+            reminderIntervalDays: delivery==="embedded"?null:(input.reminderIntervalDays ?? null),
             permittedUseConfirmed: true,
             permittedUseVersion: activeLegal?.permittedUseVersion ?? input.permittedUseVersion ?? PERMITTED_USE_VERSION,
             ...(activeLegal ? { legalPolicyDigest: activeLegal.digest } : {}),
@@ -4075,7 +4081,7 @@ export async function changeEnvelopeReminders(
     `
       UPDATE envelopes
       SET reminder_interval_days = $1, updated_at = $2
-      WHERE id = $3 AND user_id = $4 AND status = 'sent'
+      WHERE id = $3 AND user_id = $4 AND status = 'sent' AND delivery = 'email'
     `,
     [reminderIntervalDays, nowUnixTimestamp, envelopeId, userId],
   );
@@ -4083,6 +4089,7 @@ export async function changeEnvelopeReminders(
   if (updated.rowCount !== 1) {
     const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
+    if(envelope?.delivery==="embedded"&&envelope.status==="sent")throw new EnvelopeMutationError("Envelopes incorporados não enviam lembretes automáticos.",409);
     throw envelope
       ? new EnvelopeMutationError(
           "Reminders can only be changed while an envelope is out for signature.",

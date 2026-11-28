@@ -1,5 +1,6 @@
 "use client";
 
+import { describeCopyRecipientDelivery,describeDeadlineDialogNote } from "@/lib/envelope-detail-copy";
 import { localizeEnvelopeError } from "@/lib/envelope-error-localization";
 
 import {
@@ -256,22 +257,24 @@ export function EnvelopeDetailShell({
         <LocalTime timestamp={manualReminderState.nextAvailableAt} />.
       </>
     ) : null;
+  const isEmbedded=record.delivery==="embedded";
+  const canChangeReminders=isOwnEnvelope&&!isEmbedded;
   const expiresAt = deadline?.expiresAt ?? null;
   const deadlineText = !deadline ? null : expiresAt === null ? (
-    "Sem prazo definido. Cada link de assinatura dura sete dias."
+    isEmbedded?"Sem prazo definido. Os links incorporados têm validade própria.":"Sem prazo definido. Cada link de assinatura dura sete dias."
   ) : isExpired ? (
     <>
       Expirado em <LocalTime timestamp={expiresAt} />. Ninguém poderá assinar
-      até que você defina um novo prazo.
+      até que você defina um novo prazo.{isEmbedded?" O aplicativo integrador deve solicitar um novo link.":""}
     </>
   ) : (
     <>
       Expira em <LocalTime timestamp={expiresAt} />.
     </>
   );
-  const reminderIntervalDays = record.reminderIntervalDays ?? null;
+  const reminderIntervalDays = isEmbedded?null:record.reminderIntervalDays ?? null;
   const remindersText =
-    reminderIntervalDays === null
+    isEmbedded?"Envelopes incorporados não enviam lembretes automáticos.":reminderIntervalDays === null
       ? "Lembretes automáticos desativados."
       : `Lembretes automáticos: ${formatBrReminderInterval(reminderIntervalDays).toLowerCase()}.`;
   // The document as it was sent, before anyone signed: while it is out for
@@ -840,7 +843,7 @@ export function EnvelopeDetailShell({
             <p className="text-sm leading-6 text-(--secondary)">
               {remindersText}
             </p>
-            {isOwnEnvelope ? (
+            {canChangeReminders ? (
               <button
                 className="btn-quiet shrink-0"
                 onClick={() => {
@@ -1026,9 +1029,7 @@ export function EnvelopeDetailShell({
                 Destinatários de cópia
               </h3>
               <p className="mt-1 text-sm leading-6 text-(--secondary)">
-                {activeRecord.status === "completed"
-                  ? "Recebeu o documento final e o certificado."
-                  : "Receberá o documento final após a conclusão das assinaturas."}
+                {describeCopyRecipientDelivery(activeRecord.status)}
               </p>
               <ul className="mt-3 space-y-2">
                 {record.copyRecipients.map((recipient) => (
@@ -1087,6 +1088,7 @@ export function EnvelopeDetailShell({
 
       {activeModal === "change-deadline" ? (
         <DeadlineDialog
+          delivery={record.delivery}
           errorMessage={actionError}
           expired={isExpired}
           onCancel={() => setActiveModal(null)}
@@ -1095,7 +1097,7 @@ export function EnvelopeDetailShell({
         />
       ) : null}
 
-      {activeModal === "change-reminders" ? (
+      {activeModal === "change-reminders" && canChangeReminders ? (
         <RemindersDialog
           errorMessage={actionError}
           initialIntervalDays={reminderIntervalDays}
@@ -1322,6 +1324,7 @@ function CopyDraftDialog({
 }
 
 type DeadlineDialogProps = {
+  delivery?:"email"|"embedded";
   errorMessage?: string | null;
   expired: boolean;
   onCancel: () => void;
@@ -1330,6 +1333,7 @@ type DeadlineDialogProps = {
 };
 
 function DeadlineDialog({
+  delivery,
   errorMessage,
   expired,
   onCancel,
@@ -1356,10 +1360,7 @@ function DeadlineDialog({
             <DialogDescription asChild>
               <div className="space-y-2 text-sm leading-6 text-(--secondary)">
                 <p>
-                  O novo prazo é contado a partir de agora.{" "}
-                  {expired
-                    ? "O link de assinatura já enviado voltará a funcionar."
-                    : "O link de assinatura já enviado continuará funcionando até essa data."}
+                  {describeDeadlineDialogNote({delivery,expired})}
                 </p>
               </div>
             </DialogDescription>
