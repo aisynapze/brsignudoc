@@ -313,7 +313,7 @@ function signedContentDigest(bytes: Uint8Array): Buffer {
  * to send the signer's browser.
  */
 export function completedProviderReturnPath(sessionId:string):string{
-  return `/sign/completed/done?providerReceipt=${encodeURIComponent(sessionId)}`;
+  return `/sign/${encodeURIComponent(sessionId)}/done`;
 }
 
 export async function resumeProviderSigning(

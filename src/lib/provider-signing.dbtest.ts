@@ -1,3 +1,4 @@
+import { readCompletedProviderReceipt } from "./signing-receipt.ts";
 import assert from "node:assert/strict";
 import { createHash, randomUUID, sign } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -469,16 +470,14 @@ test("two signers sign with qualified signatures, each in a revision of their ow
   );
   assert.equal(findSignatures(firstRevision).length, 1);
 
-  // A second return for the same session does not sign again.
-  await assert.rejects(
-    resumeProviderSigning(riley.query.get("state") ?? "", riley.query, {
-      database,
-      storageService,
-      verifiedMethodsFor: () => [],
-    }),
-    (error: unknown) =>
-      error instanceof ProviderSigningError && error.problem === "expired",
-  );
+  // A repeated callback is read-only, including the cleared-secret state.
+  const repeatedId=riley.query.get("state") ?? "";
+  const auditBefore=await database.query("select count(*)::int as n from audit_events where envelope_id=$1",[draft.envelopeId]);
+  const repeated=await resumeProviderSigning(repeatedId,riley.query,{database,storageService,verifiedMethodsFor:()=>[]});
+  assert.deepEqual(repeated,{redirectPath:`/sign/${repeatedId}/done`});
+  assert.deepEqual(await readCompletedProviderReceipt(repeatedId,database),{approved:false,state:"waiting"});
+  assert.deepEqual((await database.query("select count(*)::int as n from audit_events where envelope_id=$1",[draft.envelopeId])).rows,auditBefore.rows);
+
 
   // Casey signs on top of Riley's revision, and that finishes the envelope.
   const casey = await signAtProvider(
@@ -498,6 +497,8 @@ test("two signers sign with qualified signatures, each in a revision of their ow
   );
 
   assert.equal(finished.rows[0]!.status, "completed");
+  assert.deepEqual(await readCompletedProviderReceipt(repeatedId,database),{approved:false,state:"completed"});
+  assert.equal(await readCompletedProviderReceipt("invalid",database),null);
   assert.deepEqual(await sessionStates(draft.envelopeId), [
     "completed",
     "completed",

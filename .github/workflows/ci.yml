@@ -467,11 +467,14 @@ jobs:
         uses: ./.github/actions/setup-local-node
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Changed legal policy and Portuguese PDF rendering contracts
+      - name: Focused PR 279 contracts and localized PDF regression
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
           src/lib/br-legal-profile.test.ts src/lib/part11.test.ts
-          src/lib/services/pdf-finalize.test.ts
+          src/lib/services/pdf-finalize.test.ts src/lib/schemas/field.test.ts
+          src/lib/api/openapi.test.ts src/lib/dialog-focus.test.ts
+          src/lib/services/reminders.test.ts src/lib/envelope-detail-copy.test.ts
+          src/lib/auth/sso-errors.test.ts src/lib/signer-privacy-deployment.test.ts
       - name: Actual MVP sender-to-recipient acceptance and screenshots
         run: |
           rm -rf -- mvp-screenshots
@@ -479,6 +482,12 @@ jobs:
         env:
           E2E_DEV: "1"
           E2E_MVP_SCREENSHOTS: "1"
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - name: Focused PR 279 database acceptance
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1
+          src/lib/api/route.dbtest.ts src/lib/embedding.dbtest.ts src/lib/part11.dbtest.ts src/lib/provider-signing.dbtest.ts
+        env:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
       - name: Upload actual synthetic MVP UI screenshots
         if: always()

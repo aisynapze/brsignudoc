@@ -10,6 +10,7 @@ import {
   type ResolvedSettings,
 } from "@/lib/settings";
 import { STALE_DRAFT_RETENTION_DAYS } from "@/lib/retention";
+import { describeSignerPrivacyDeployment } from "@/lib/signer-privacy-deployment";
 import { buildPublicSupportLink } from "@/lib/legal";
 import { readActiveBrLegalPolicy } from "@/lib/br-legal-profile";
 import { isHostedMode } from "@/lib/utils/env";
@@ -85,10 +86,7 @@ export default async function SignerPrivacyPage() {
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold text-(--fg)">Serviços e armazenamento</h2>
         <p>
-          A instalação utiliza serviços de hospedagem, banco de dados,
-          armazenamento e e-mail conforme a configuração do operador.
-          Solicite à organização informações sobre fornecedores, compartilhamento,
-          localização dos dados e eventuais transferências internacionais.
+          {describeSignerPrivacyDeployment()}
         </p>
       </section>
       <section className="space-y-3">

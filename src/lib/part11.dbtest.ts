@@ -345,7 +345,7 @@ test("a signature is refused in a name other than the confirmed person's", async
       },
       { database, verifyPassword },
     ),
-    NOT_CONFIRMED,
+    {attemptsLeft:MAX_SIGNING_PASSWORD_ATTEMPTS,signerNameMismatch:true,locked:false,ok:false},
   );
   assert.deepEqual(
     await checkSigningCredentials(

@@ -108,6 +108,12 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
     await expect(signer.locator("[data-pdf-render-state=ready]")).toBeVisible({timeout:60000});
     await capture(signer,"09-mobile-signing");
     await signer.getByRole("button",{name:"Assinatura",exact:true}).click();
+    const signatureDialog=signer.getByRole("dialog",{name:"Adicionar assinatura"});
+    const typedTab=signatureDialog.getByRole("tab",{name:"Digitar"});
+    const drawnTab=signatureDialog.getByRole("tab",{name:"Desenhar"});
+    for(const tab of [typedTab,drawnTab]){const panelId=await tab.getAttribute("aria-controls");expect(panelId).toBeTruthy();await expect(signatureDialog.locator(`[id="${panelId}"]`)).toHaveAttribute("role","tabpanel");}
+    await drawnTab.click();await expect(signatureDialog.getByRole("tabpanel")).toBeVisible();
+    await typedTab.click();await expect(signatureDialog.getByRole("tabpanel")).toBeVisible();
     await expect(signer.getByRole("dialog",{name:"Adicionar assinatura"})).toBeVisible();
     await expect(signer.getByText("Revise sua assinatura eletrônica antes de aplicá-la ao documento.",{exact:false})).toBeVisible();
     await capture(signer,"10-mobile-signature");
