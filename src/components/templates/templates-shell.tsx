@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef,useState } from "react";
+import { SearchInput } from "@/components/ui/search-input";
+import { formatBrCount } from "@/lib/locale";
 
 import { DocumentThumbnail } from "@/components/shared/document-thumbnail";
 import { ShellButton } from "@/components/shared/form-shell";
@@ -31,7 +33,14 @@ export function TemplatesShell({
 }: TemplatesShellProps) {
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const filtered = templates.filter(template => [template.name, ...template.roleNames].some(value => value.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))));
+  const [sort,setSort]=useState<"recent"|"name">("recent");
+  const [deleted,setDeleted]=useState<string[]>([]);
+  const [notice,setNotice]=useState("");
+  const deleting=useRef(false);
+  const available=templates.filter(template=>!deleted.includes(template.id));
+  const normalize=(value:string)=>value.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("pt-BR");
+  const filtered=available.filter(template=>[template.name,...template.roleNames].some(value=>normalize(value).includes(normalize(search.trim()))));
+  if(sort==="name")filtered.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{sensitivity:"base"})||a.id.localeCompare(b.id));
   const [pendingDelete, setPendingDelete] = useState<TemplateListItem | null>(
     null,
   );
@@ -39,10 +48,11 @@ export function TemplatesShell({
   const [isDeleting, setIsDeleting] = useState(false);
 
   async function handleConfirmDelete() {
-    if (!pendingDelete || isDeleting) {
+    if (!pendingDelete || deleting.current) {
       return;
     }
 
+    deleting.current=true;
     setDeleteError(null);
     setIsDeleting(true);
 
@@ -61,11 +71,14 @@ export function TemplatesShell({
         return;
       }
 
+      setDeleted(current=>[...current,pendingDelete.id]);
+      setNotice("Modelo excluído.");
       setPendingDelete(null);
       router.refresh();
     } catch {
       setDeleteError("Não foi possível excluir o modelo.");
     } finally {
+      deleting.current=false;
       setIsDeleting(false);
     }
   }
@@ -87,9 +100,10 @@ export function TemplatesShell({
   return (
     <div className="space-y-5">
       <PageHeader description={pageDescription} title="Modelos" action={<ShellButton href="/templates/new">Novo modelo</ShellButton>} />
-      {templates.length ? <label className="block max-w-md text-sm font-medium">Pesquisar modelos<input type="search" className="field-input mt-1 w-full" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Nome do modelo ou participante" /></label> : null}
+      {notice?<p role="status" className="notice notice-success">{notice}</p>:null}
+      {available.length?<div className="flex flex-wrap items-end gap-3"><label className="grid min-w-0 flex-1 gap-1.5 text-sm font-medium">Pesquisar modelos<SearchInput aria-label="Pesquisar modelos" value={search} onValueChange={setSearch} placeholder="Nome do modelo ou função"/></label><label className="grid gap-1.5 text-sm font-medium">Ordenar<select className="field-input" value={sort} onChange={event=>setSort(event.target.value==="name"?"name":"recent")}><option value="recent">Mais recentes</option><option value="name">Nome (A–Z)</option></select></label><p role="status" className="pb-2 text-xs text-(--secondary)">{formatBrCount(filtered.length,"modelo","modelos")}</p></div>:null}
 
-      {templates.length === 0 ? (
+      {available.length === 0 ? (
         <section
           className="panel px-6 py-14 sm:py-16"
           data-animate="enter"
@@ -108,7 +122,7 @@ export function TemplatesShell({
                 Na próxima vez, basta informar os participantes.
               </p>
             </div>
-            <ShellButton href="/dashboard">Ir para documentos</ShellButton>
+            <ShellButton href="/templates/new">Criar primeiro modelo</ShellButton><Link href="/dashboard" className="text-sm underline underline-offset-4">Usar um documento existente</Link>
           </div>
         </section>
       ) : (
@@ -133,7 +147,7 @@ export function TemplatesShell({
                     Salvo em {template.createdAtLabel}
                   </p>
                   <ul
-                    aria-label={`Signatários em ${template.name}`}
+                    aria-label={`Funções em ${template.name}`}
                     className="flex flex-wrap gap-2"
                   >
                     {template.roleNames.map((roleName, index) => (

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef,useState, type FormEvent } from "react";
+import { ContactInput } from "@/components/contacts/contact-input";
 
 import { getSignerPalette } from "@/components/envelopes/signer-palette";
 import { ShellButton } from "@/components/shared/form-shell";
@@ -69,6 +70,9 @@ export function UseTemplateShell({
   const [showErrors, setShowErrors] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uncertain,setUncertain]=useState(false);
+  const submitting=useRef(false);
+  const locked=isSubmitting||uncertain;
 
   if (!template) {
     return (
@@ -106,10 +110,13 @@ export function UseTemplateShell({
     event.preventDefault();
     setShowErrors(true);
 
-    if (!template || !canSubmit || isSubmitting) {
+    if (!template || submitting.current || uncertain) return;
+    if (!canSubmit) {
+      requestAnimationFrame(()=>document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
 
+    submitting.current=true;
     setSubmitError(null);
     setIsSubmitting(true);
 
@@ -124,18 +131,20 @@ export function UseTemplateShell({
         redirectPath?: string;
       } | null;
 
-      if (!response.ok || !payload?.redirectPath) {
-        setSubmitError(payload?.error ?? genericError);
-        setIsSubmitting(false);
+      if (!response.ok) {
+        if(response.status>=500){setUncertain(true);setSubmitError("Não foi possível confirmar a criação. Confira seus rascunhos antes de tentar novamente.");}
+        else setSubmitError(payload?.error ?? genericError);
         return;
+      }
+      if(!payload?.redirectPath || !/^\/envelopes\/[a-zA-Z0-9_-]+\/review$/.test(payload.redirectPath)){
+        setUncertain(true);setSubmitError("Não foi possível confirmar o rascunho criado. Confira seus documentos.");return;
       }
 
       // The button stays busy until the next page takes over.
       window.location.assign(payload.redirectPath);
     } catch {
-      setSubmitError(genericError);
-      setIsSubmitting(false);
-    }
+      setUncertain(true);setSubmitError("A criação não foi confirmada. Confira seus documentos antes de repetir.");
+    } finally {submitting.current=false;setIsSubmitting(false);}
   }
 
   return (
@@ -159,7 +168,7 @@ export function UseTemplateShell({
           <input
             aria-invalid={showErrors && titleError ? true : undefined}
             className="field-input"
-            disabled={isSubmitting}
+            disabled={locked}
             maxLength={160}
             onChange={(event) => {
               setSubmitError(null);
@@ -226,6 +235,7 @@ export function UseTemplateShell({
                     </p>
                   ) : null}
 
+                  <div className="mt-3"><ContactInput disabled={locked} label={`Buscar contato para ${role.name}`} onSelect={contact=>updatePerson(index,{name:contact.name,email:contact.email})}/></div>
                   <div className="mt-3 grid gap-x-4 gap-y-3 md:grid-cols-2">
                     <label className="grid auto-rows-min gap-1.5">
                       <span className="text-[0.8125rem] font-semibold text-(--secondary)">
@@ -233,9 +243,10 @@ export function UseTemplateShell({
                       </span>
                       <input
                         aria-invalid={nameError ? true : undefined}
+                        aria-describedby={nameError?`role-${index}-name-error`:undefined}
                         aria-label={`Nome: ${role.name}`}
                         className="field-input"
-                        disabled={isSubmitting}
+                        disabled={locked}
                         maxLength={120}
                         onChange={(event) =>
                           updatePerson(index, { name: event.target.value })
@@ -249,7 +260,7 @@ export function UseTemplateShell({
                           className="text-xs font-semibold text-(--danger)"
                           role="alert"
                         >
-                          {nameError}
+                          <span id={`role-${index}-name-error`}>{nameError}</span>
                         </span>
                       ) : null}
                     </label>
@@ -260,9 +271,10 @@ export function UseTemplateShell({
                       </span>
                       <input
                         aria-invalid={emailError ? true : undefined}
+                        aria-describedby={emailError?`role-${index}-email-error`:undefined}
                         aria-label={`E-mail: ${role.name}`}
                         className="field-input"
-                        disabled={isSubmitting}
+                        disabled={locked}
                         maxLength={320}
                         onChange={(event) =>
                           updatePerson(index, { email: event.target.value })
@@ -276,7 +288,7 @@ export function UseTemplateShell({
                           className="text-xs font-semibold text-(--danger)"
                           role="alert"
                         >
-                          {emailError}
+                          <span id={`role-${index}-email-error`}>{emailError}</span>
                         </span>
                       ) : null}
                     </label>
@@ -301,13 +313,14 @@ export function UseTemplateShell({
 
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <ShellButton
-            disabled={isSubmitting}
+            disabled={locked}
             href="/templates"
             variant="secondary"
           >
             Cancelar
           </ShellButton>
-          <ShellButton loading={isSubmitting} type="submit">
+          {uncertain?<ShellButton href="/dashboard" variant="secondary">Conferir meus documentos</ShellButton>:null}
+          <ShellButton disabled={uncertain} loading={isSubmitting} type="submit">
             {isSubmitting ? "Criando..." : "Criar rascunho"}
           </ShellButton>
         </div>
