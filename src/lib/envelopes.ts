@@ -93,6 +93,7 @@ import {
 } from "./services/audit.ts";
 import {
   createEmailService,
+  sendAcceptedEmail,
   EMAIL_NOT_CONNECTED_MESSAGE,
   isEmailNotConnectedError,
   resolveEmailAddresses,
@@ -226,6 +227,7 @@ type ExpectedRecipient = { email: string; name: string };
 
 type SendDraftEnvelopeOptions = {
   database?: DbPool;
+  emailService?: EmailService;
   whatsappRuntime?: WhatsAppRuntime | null;
   /**
    * The people the caller confirmed. When given, the draft is sent only if
@@ -2811,7 +2813,7 @@ export async function sendDraftEnvelope(
   userId: string,
   envelopeId: string,
   input: SendDraftEnvelopeInput,
-  { database = getDb(), expectedRecipients, whatsappRuntime = configuredWhatsAppRuntime() }: SendDraftEnvelopeOptions = {},
+  { database = getDb(), expectedRecipients, emailService: givenEmailService, whatsappRuntime = configuredWhatsAppRuntime() }: SendDraftEnvelopeOptions = {},
 ): Promise<SendDraftEnvelopeResult> {
   const envelope = await getEnvelopeByIdForUser(userId, envelopeId, database);
 
@@ -3051,7 +3053,7 @@ export async function sendDraftEnvelope(
     );
   }
 
-  const emailService = createEmailServiceForSending();
+  const emailService = givenEmailService ?? createEmailServiceForSending();
   const storageService = createStorageService();
   const sourcePdfHead = await storageService.headObject(envelope.sourcePdfKey);
 
@@ -3370,7 +3372,7 @@ export async function sendDraftEnvelope(
     invitationMessageIds.set(
       firstSigner.id,
       (
-        await emailService.send(
+        await sendAcceptedEmail(emailService,
           buildSigningInvitationEmail({
             branding,
             envelopeTitle: envelope.title,
@@ -3477,7 +3479,7 @@ export async function sendDraftEnvelope(
       invitationMessageIds.set(
         signer.id,
         (
-          await emailService.send(
+          await sendAcceptedEmail(emailService,
             buildSigningInvitationEmail({
               branding,
               envelopeTitle: envelope.title,
@@ -3966,7 +3968,7 @@ export async function correctSentEnvelopeSigner(
             : { resolveAddresses: () => Promise.resolve(emailAddresses) },
         );
       const invitationMessageId = (
-        await mailer.send(
+        await sendAcceptedEmail(mailer,
           buildSigningInvitationEmail({
             branding,
             envelopeTitle: envelope.title,

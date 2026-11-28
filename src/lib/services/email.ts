@@ -191,6 +191,18 @@ export interface EmailService {
   ): Promise<EmailDeliveryResult[]>;
 }
 
+/** A successful transport call is not itself recipient acceptance. Keep
+ * primary-email semantics consistent before optional-channel delivery. */
+export async function sendAcceptedEmail(service: EmailService, message: TransactionalEmailMessage): Promise<EmailDeliveryResult> {
+  const result = await service.send(message);
+  const recipient = message.to.trim().toLowerCase();
+  if (!result.accepted.some(value => value.trim().toLowerCase() === recipient) ||
+      result.rejected.some(value => value.trim().toLowerCase() === recipient)) {
+    throw new Error("O serviço de e-mail não aceitou a mensagem para este destinatário.");
+  }
+  return result;
+}
+
 export function resolveEmailDriver(env: EnvSource = process.env): EmailDriver {
   const configuredDriver = env.EMAIL_DRIVER?.trim().toLowerCase();
 

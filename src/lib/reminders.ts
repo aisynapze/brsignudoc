@@ -26,6 +26,7 @@ import {
 } from "./services/audit.ts";
 import {
   createEmailService,
+  sendAcceptedEmail,
   EMAIL_NOT_CONNECTED_MESSAGE,
   isEmailNotConnectedError,
   type EmailService,
@@ -573,7 +574,7 @@ async function deliverReminder(
 
   try {
     reminderMessageId = (
-      await emailService.send(
+      await sendAcceptedEmail(emailService,
         buildReminderEmail({
           branding: await getBranding(),
           envelopeId: persisted.envelopeId,

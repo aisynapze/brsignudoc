@@ -66,6 +66,7 @@ import {
 } from "./services/audit.ts";
 import {
   createEmailService,
+  sendAcceptedEmail,
   createLazyEmailService,
   fitsAsAttachments,
   type EmailAttachment,
@@ -3167,7 +3168,7 @@ async function submitSigningOnce(
 
       for (const nextSignerDelivery of invitations) {
         try {
-          const delivery = await emailService.send(
+          const delivery = await sendAcceptedEmail(emailService,
             buildSigningInvitationEmail({
               branding: await getBranding(),
               envelopeTitle: context.envelope.title,

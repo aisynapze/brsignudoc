@@ -100,3 +100,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M4 owner delivery timeline and refresh source implemented; focused owner isolation/ordering/privacy tests and visual acceptance pending.
 
 - Run focused verify/brsignudoc-whatsapp once after implementation batch. Browser owner detail and real approved WABA delivery/read remain separate gates.
+
+- M4 actual initial/next/correction/reminder delivery now requires explicit recipient email acceptance. Add lifecycle tests using real application services; no live activation.
