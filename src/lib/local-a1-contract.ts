@@ -19,3 +19,30 @@ export const localA1CompleteSchema = z.object({
   signature: base64(1368),
 }).strict();
 export type LocalA1Challenge = z.infer<typeof localA1ChallengeSchema>;
+
+export const localA1CancelSchema = z.object({ sessionId: localA1ChallengeSchema.shape.sessionId }).strict();
+export const localA1CompletionResponseSchema = z.object({
+  envelopeId: z.string().min(1).max(128),
+  redirectPath: z.string().min(1).max(512),
+  submittedAt: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+}).strict();
+export const localA1CancelResponseSchema = z.object({ cancelled: z.literal(true) }).strict();
+export const LOCAL_A1_START_MAX_BYTES = 16 * 1024 * 1024;
+export const LOCAL_A1_COMPLETE_MAX_BYTES = 4096;
+export const LOCAL_A1_CANCEL_MAX_BYTES = 512;
+export const LOCAL_A1_RESPONSE_MAX_BYTES = 64 * 1024;
+export const localA1EndpointsSchema = z.object({
+  startUrl: z.string().max(512),
+  completeUrl: z.string().max(512),
+  cancelUrl: z.string().max(512),
+  donePath: z.string().max(512),
+}).strict().superRefine((paths, ctx) => {
+  const match = /^\/api\/signing\/([A-Za-z0-9_-]{43})\/local-a1\/start$/.exec(paths.startUrl);
+  if (!match || paths.completeUrl !== `/api/signing/${match[1]}/local-a1/complete` ||
+      paths.cancelUrl !== `/api/signing/${match[1]}/local-a1/cancel` ||
+      paths.donePath !== `/sign/${match[1]}/done`) {
+    ctx.addIssue({code:"custom",message:"Endereços da sessão A1 inválidos."});
+  }
+});
+export type LocalA1Endpoints = z.infer<typeof localA1EndpointsSchema>;
+export type LocalA1CompletionResponse = z.infer<typeof localA1CompletionResponseSchema>;

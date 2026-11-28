@@ -247,6 +247,8 @@ jobs:
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
           src/lib/local-a1-binding.test.ts
+          src/lib/local-a1-http.test.ts
+          src/lib/services/local-a1-flow.test.ts
           src/lib/services/icp-chain-preflight.test.ts
           src/lib/services/icp-certificate-constraints.test.ts
           src/lib/services/icp-revocation-evidence.test.ts
