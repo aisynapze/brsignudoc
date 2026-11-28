@@ -88,3 +88,5 @@ For confirmed draft creation, validate the exact envelope-specific navigation pa
 - Urgent MVP is the existing simple electronic signature flow on disposable/local synthetic data, not full Brazilian release. No weakening of legal, provider, consent or tenant guards. Unapproved external services remain inactive.
 
 - Preserve CI #22 verified application snapshot for urgent local MVP demonstration; record evidence in docs only rather than modifying runtime code or triggering another CI. Main remains unchanged. Do not claim approved Brazilian production release, live provider delivery or complete localization.
+
+- New standard envelopes use separately versioned Portuguese legacy disclosure 2026-11-28-pt-BR, custom admin content preserved verbatim with separately versioned Portuguese statement. No rewrite of old snapshot, legacy version or D02 draft activation. Legal approval remains external; neutral signature modal avoids unconditional equivalence claim. Keep API status and raw error contract; localize at presentation boundary.

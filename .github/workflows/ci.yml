@@ -467,6 +467,11 @@ jobs:
         uses: ./.github/actions/setup-local-node
       - name: Install Chromium
         run: npx playwright install chromium
+      - name: Focused disclosure version and signer localization tests
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          src/lib/electronic-records-disclosure.test.ts src/lib/disclosure-snapshot.test.ts
+          src/lib/signing-error-localization.test.ts src/lib/organization-settings.test.ts
       - name: Actual MVP sender-to-recipient acceptance and screenshots
         run: |
           rm -rf -- mvp-screenshots

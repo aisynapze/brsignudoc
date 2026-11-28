@@ -86,7 +86,7 @@ test("an approver approves after the signer, and that finishes the envelope", as
 
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();
@@ -125,7 +125,7 @@ test("an approver approves after the signer, and that finishes the envelope", as
 
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();

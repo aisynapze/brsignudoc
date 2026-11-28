@@ -1,6 +1,6 @@
 # M1 localization inventory
 
-Source path coverage reconciled through template workflow batch. 465 non-test TypeScript source files; 447 remain open for source/line review. No full localization certification. Technical keys, historical records and immutable legal disclosures remain unchanged. Runtime acceptance is separate.
+Source path coverage reconciled through the signer localization batch. Historical legal snapshots, administrator-authored text, technical/API identifiers and provider names are intentional exceptions. Remaining source reviews and runtime acceptance are open; do not claim BR_LOCALIZATION_OK.
 
 | Source file | Review status |
 |---|---|
@@ -204,7 +204,7 @@ Source path coverage reconciled through template workflow batch. 465 non-test Ty
 | `src/components/settings/webhooks-panel.tsx` | pt-BR administration UI implemented; raw server/provider messages, remaining copy and runtime acceptance pending |
 | `src/components/setup/setup-shell.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/components/shared/document-thumbnail.tsx` | Pending source and line review |
-| `src/components/shared/document-viewport.tsx` | Portuguese presentation implemented; runtime acceptance pending |
+| `src/components/shared/document-viewport.tsx` | pt-BR zoom controls implemented; runtime review pending |
 | `src/components/shared/form-shell.tsx` | Pending source and line review |
 | `src/components/shared/interactive-field-shell.tsx` | Reviewed — full component: Portuguese password visibility names; caller text remains caller responsibility; input names and HTML attrs technical. |
 | `src/components/shared/local-time.tsx` | Pending source and line review |
@@ -215,9 +215,9 @@ Source path coverage reconciled through template workflow batch. 465 non-test Ty
 | `src/components/signing/embed-parent-message.tsx` | Pending source and line review |
 | `src/components/signing/local-a1-panel.tsx` | Portuguese recipient A1 states; browser review pending |
 | `src/components/signing/local-a1.worker.ts` | Pending source and line review |
-| `src/components/signing/signer-verification-screen.tsx` | Portuguese presentation implemented; runtime acceptance pending; raw verification errors remain pending |
+| `src/components/signing/signer-verification-screen.tsx` | pt-BR verification and error projection implemented; runtime acceptance pending |
 | `src/components/signing/signing-done-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending |
-| `src/components/signing/signing-live-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending; historical consent/Part 11 statements, drawn signature payload markers and remaining API errors preserved |
+| `src/components/signing/signing-live-shell.tsx` | pt-BR consent controls and signature dialog implemented; historical snapshots preserved; runtime review pending |
 | `src/components/signing/signing-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/signing/signing-state-screen.tsx` | Pending source and line review |
 | `src/components/templates/bulk-send-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
@@ -294,7 +294,7 @@ Source path coverage reconciled through template workflow batch. 465 non-test Ty
 | `src/lib/composer/pdf.ts` | Pending source and line review |
 | `src/lib/composer/sanitize.ts` | Pending source and line review |
 | `src/lib/composer/zip.ts` | Pending source and line review |
-| `src/lib/consent-disclosure-notice.ts` | Pending source and line review |
+| `src/lib/consent-disclosure-notice.ts` | pt-BR versioned administrator notice implemented; runtime pending |
 | `src/lib/contact-words.ts` | Pending source and line review |
 | `src/lib/contact.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/contacts.ts` | Pending source and line review |
@@ -302,12 +302,12 @@ Source path coverage reconciled through template workflow batch. 465 non-test Ty
 | `src/lib/dashboard-groups.ts` | Pending source and line review |
 | `src/lib/db/connection.ts` | Pending source and line review |
 | `src/lib/db/test-database.ts` | Pending source and line review |
-| `src/lib/disclosure-snapshot.ts` | Legacy version frozen at send; proposed Portuguese draft inactive pending D02; exact snapshot evidence |
+| `src/lib/disclosure-snapshot.ts` | New versioned pt-BR legacy snapshot implemented; original historical snapshot and D02 draft preserved; tests pending |
 | `src/lib/download-renewal.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/download-response.ts` | Pending source and line review |
 | `src/lib/downloads.ts` | Pending source and line review |
 | `src/lib/draft-pdf-cache.ts` | Pending source and line review |
-| `src/lib/electronic-records-disclosure.ts` | Historical/versioned content: M2 only |
+| `src/lib/electronic-records-disclosure.ts` | Localized default and settings template implemented; immutable original English policy retained; custom literal wording preserved |
 | `src/lib/email-status.ts` | Pending source and line review |
 | `src/lib/email-test.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/embed-origin.ts` | Pending source and line review |
@@ -334,7 +334,7 @@ Source path coverage reconciled through template workflow batch. 465 non-test Ty
 | `src/lib/local-time.ts` | Pending source and line review |
 | `src/lib/locale.ts` | pt-BR presentation implemented; regression evidence pending |
 | `src/lib/name-match.ts` | Pending source and line review |
-| `src/lib/organization-settings.ts` | Pending source and line review |
+| `src/lib/organization-settings.ts` | Localized default template wired; remaining validation errors under review |
 | `src/lib/part11.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/password-messages.ts` | pt-BR presentation implemented; focused regression evidence pending; existing API messages retained |
 | `src/lib/pdf-preview-error.ts` | Pending source and line review |
@@ -471,3 +471,5 @@ Source path coverage reconciled through template workflow batch. 465 non-test Ty
 | `src/lib/whole-characters.ts` | Pending source and line review |
 
 The strict checker requires complete reviewed inventory and pt-BR fixtures. Inventory-only never emits full acceptance marker.
+
+| `src/lib/signing-error-localization.ts` | Reviewed — explicit pt-BR error projection and safe fallback; technical keys retained |

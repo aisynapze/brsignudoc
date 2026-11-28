@@ -68,7 +68,7 @@ test("closing the signature dialog puts focus back on the field that opened it",
 
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();

@@ -10,7 +10,6 @@ import { PDFDocument } from "pdf-lib";
 import type pg from "pg";
 
 import { afterStatement, openTestDatabase } from "./db/test-database.ts";
-import { ELECTRONIC_RECORDS_DISCLOSURE_VERSION } from "./electronic-records-disclosure.ts";
 import {
   EnvelopeMutationError,
   correctSentEnvelopeSigner,
@@ -181,11 +180,10 @@ async function createSteppedEnvelope(steps: readonly number[]) {
     );
 
     if (link) {
-      await recordSignerConsent(
-        link.token,
-        { disclosureVersion: ELECTRONIC_RECORDS_DISCLOSURE_VERSION },
-        { database },
-      );
+      {
+    const {disclosure}=await getSigningPayloadForToken(link.token,{database});
+    await recordSignerConsent(link.token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
+  }
     }
 
     parties.push({ fieldId, id, name, token: link?.token ?? null });
@@ -212,11 +210,10 @@ async function takeOverLink(party: Party) {
   );
 
   assert.equal(updated.rowCount, 1, `${party.name} is not waiting`);
-  await recordSignerConsent(
-    link.token,
-    { disclosureVersion: ELECTRONIC_RECORDS_DISCLOSURE_VERSION },
-    { database },
-  );
+  {
+    const {disclosure}=await getSigningPayloadForToken(link.token,{database});
+    await recordSignerConsent(link.token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
+  }
   party.token = link.token;
 }
 
@@ -824,7 +821,10 @@ async function lifecycleSubmit(draft:Awaited<ReturnType<typeof createDraft>>,ind
   const signer=draft.saved.signers[index]!;
   const token=fixture.latestToken(signer.email);
   const field=await database.query<{id:string}>("select id from fields where envelope_id=$1 and signer_id=$2",[draft.envelopeId,signer.id]);
-  await recordSignerConsent(token,{disclosureVersion:ELECTRONIC_RECORDS_DISCLOSURE_VERSION},{database});
+  {
+    const {disclosure}=await getSigningPayloadForToken(token,{database});
+    await recordSignerConsent(token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
+  }
   await submitSigningForToken(token,{clientTimezoneOffsetMinutes:0,fields:[{
     fieldId:field.rows[0]!.id,imageDataUrl:DRAWN_SIGNATURE,inputMethod:"drawn",type:"signature",
   }]},{database,storageService,emailService:fixture.emailService,whatsappRuntime:fixture.runtime});

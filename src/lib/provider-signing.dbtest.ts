@@ -12,7 +12,6 @@ import pg from "pg";
 
 import { replaceDbPoolForTests } from "./db/connection.ts";
 import { openTestDatabase, afterStatement } from "./db/test-database.ts";
-import { ELECTRONIC_RECORDS_DISCLOSURE_VERSION } from "./electronic-records-disclosure.ts";
 import {
   EnvelopeMutationError,
   getEnvelopeDetailDataForUser,
@@ -285,11 +284,10 @@ async function linkFor(signerId: string) {
     `,
     [link.tokenHash, link.exp, signerId],
   );
-  await recordSignerConsent(
-    link.token,
-    { disclosureVersion: ELECTRONIC_RECORDS_DISCLOSURE_VERSION },
-    { database },
-  );
+  {
+    const {disclosure}=await getSigningPayloadForToken(link.token,{database});
+    await recordSignerConsent(link.token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
+  }
 
   return link.token;
 }
@@ -1222,7 +1220,10 @@ test("initial and next-step WhatsApp invitations use current links only after pr
   assert.equal(requests.length,1);
   const first = await database.query("select signing_token_hash,status from signers where id=$1",[draft.riley.id]);
   assert.equal(first.rows[0]?.signing_token_hash,createHash("sha256").update(requests[0]!).digest("hex"));
-  await recordSignerConsent(requests[0]!,{disclosureVersion:ELECTRONIC_RECORDS_DISCLOSURE_VERSION},{database});
+  {
+    const {disclosure}=await getSigningPayloadForToken(requests[0]!,{database});
+    await recordSignerConsent(requests[0]!,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
+  }
   await submitSigningForToken(requests[0]!,submissionFor(draft.riley),{database,storageService,whatsappRuntime:runtime});
   assert.equal(requests.length,2);
   const second=await database.query("select signing_token_hash,status from signers where id=$1",[draft.casey.id]);

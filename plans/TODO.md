@@ -163,3 +163,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - [ ] Local operator demonstration on intended machine; confirm setup/storage, use synthetic PDF and capture email.
 - [ ] Brazilian localization review: legacy consent English, signature modal description and Fit label. Preserve exact versioned legal disclosure; approved Portuguese legal version requires D02. No gate promotion.
 - [ ] Production deployment and external service acceptance remain independent; do not repeat green MVP for documentation-only changes.
+
+- M1 signer localization: new sends use distinct pt-BR legacy snapshot version (not D02 activation); consent statement and signature dialog, zoom and verification errors localized; historical/custom literal text preserved. New focused tests and actual MVP screenshot checks pending; full inventory remains open.

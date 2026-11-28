@@ -750,7 +750,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     ).toBeDisabled();
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();
@@ -1260,7 +1260,7 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
 
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();
@@ -1450,7 +1450,7 @@ test("a signer signs with a qualified signature in their own name, through the s
 
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();
@@ -1583,7 +1583,7 @@ test("a signer who declines is told the decline was recorded, not that the link 
 
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();
@@ -1867,7 +1867,7 @@ test("a long Text answer keeps the signing page within the window", async ({
 
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();
@@ -2153,7 +2153,7 @@ test("an administrator makes an API key and a webhook, an app sends and download
 
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();
@@ -2472,7 +2472,7 @@ test("an app shows the signing page in its own site, only on a site an administr
 
     await consent
       .getByRole("checkbox", {
-        name: "I agree to use electronic records and signatures",
+        name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
     await consent.getByRole("button", { name: "Concordar e continuar" }).click();
