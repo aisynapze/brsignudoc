@@ -1,8 +1,11 @@
 import { createHash, X509Certificate } from "node:crypto";
 import { z } from "zod";
 import {
-  buildExplicitPolicyAttributes, checkExplicitPolicySignature,
-  assembleSignedData, CMS_OIDS, type ExplicitSignaturePolicyAttribute,
+  buildExplicitPolicyAttributes,
+  checkExplicitPolicySignature,
+  assembleSignedData,
+  CMS_OIDS,
+  type ExplicitSignaturePolicyAttribute,
 } from "./signer-cms.ts";
 import { algorithm } from "./der.ts";
 
@@ -10,18 +13,21 @@ const hex = z.string().regex(/^[a-f0-9]{64}$/);
 const epoch = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const version = z.string().trim().min(1).max(128);
 const oid = z.string().regex(/^[012](?:\.(?:0|[1-9][0-9]{0,8})){1,31}$/);
-const policySchema = z.object({
-  profile: z.enum(["AD-RB", "AD-RT"]),
-  policyOid: oid,
-  policyVersion: version,
-  policyDigest: hex,
-  trustBundleVersion: version,
-  rootFingerprints: z.array(hex).min(1).max(64),
-  validFrom: epoch,
-  validUntil: epoch,
-  // A digest of the reviewed approval artifact, not a user-provided flag.
-  approvalDigest: hex,
-}).strict().refine(p => p.validUntil > p.validFrom);
+const policySchema = z
+  .object({
+    profile: z.enum(["AD-RB", "AD-RT"]),
+    policyOid: oid,
+    policyVersion: version,
+    policyDigest: hex,
+    trustBundleVersion: version,
+    rootFingerprints: z.array(hex).min(1).max(64),
+    validFrom: epoch,
+    validUntil: epoch,
+    // A digest of the reviewed approval artifact, not a user-provided flag.
+    approvalDigest: hex,
+  })
+  .strict()
+  .refine((p) => p.validUntil > p.validFrom);
 
 export type IcpPolicyPin = z.infer<typeof policySchema>;
 export type IcpMethod = "remote_psc" | "local_a1";
@@ -60,27 +66,40 @@ export class IcpPolicyError extends Error {
     this.code = code;
   }
 }
-const sha256 = (value: Uint8Array) => createHash("sha256").update(value).digest("hex");
+const sha256 = (value: Uint8Array) =>
+  createHash("sha256").update(value).digest("hex");
 
 export function parseIcpPolicyPin(value: unknown, now: number): IcpPolicyPin {
   const result = policySchema.safeParse(value);
-  if (!result.success || !Number.isSafeInteger(now) ||
-      now < result.data.validFrom || now >= result.data.validUntil ||
-      new Set(result.data.rootFingerprints).size !== result.data.rootFingerprints.length) {
+  if (
+    !result.success ||
+    !Number.isSafeInteger(now) ||
+    now < result.data.validFrom ||
+    now >= result.data.validUntil ||
+    new Set(result.data.rootFingerprints).size !==
+      result.data.rootFingerprints.length
+  ) {
     throw new IcpPolicyError("policy_unavailable");
   }
   return result.data;
 }
 
-export function inspectLocalA1CertificateChain(certificates: readonly Uint8Array[], now: number): {
+export function inspectLocalA1CertificateChain(
+  certificates: readonly Uint8Array[],
+  now: number,
+): {
   certificateSha256: string;
   certificates: Buffer[];
 } {
-  if (certificates.length < 1 || certificates.length > 8 || !Number.isSafeInteger(now)) {
+  if (
+    certificates.length < 1 ||
+    certificates.length > 8 ||
+    !Number.isSafeInteger(now)
+  ) {
     throw new IcpPolicyError("invalid_chain");
   }
   try {
-    const bytes = certificates.map(value => {
+    const bytes = certificates.map((value) => {
       if (value.length === 0 || value.length > 32768) throw new Error();
       const cert = new X509Certificate(value);
       // Accept only canonical DER, not PEM, trailing bytes or alternate encoding.
@@ -90,9 +109,14 @@ export function inspectLocalA1CertificateChain(certificates: readonly Uint8Array
     const hashes = bytes.map(sha256);
     if (new Set(hashes).size !== hashes.length) throw new Error();
     const leaf = new X509Certificate(bytes[0]!);
-    if (leaf.ca || leaf.publicKey.asymmetricKeyType !== "rsa" ||
-        (leaf.publicKey.asymmetricKeyDetails?.modulusLength ?? 0) < 2048 ||
-        now * 1000 < Date.parse(leaf.validFrom) || now * 1000 >= Date.parse(leaf.validTo)) throw new Error();
+    if (
+      leaf.ca ||
+      leaf.publicKey.asymmetricKeyType !== "rsa" ||
+      (leaf.publicKey.asymmetricKeyDetails?.modulusLength ?? 0) < 2048 ||
+      now * 1000 < Date.parse(leaf.validFrom) ||
+      now * 1000 >= Date.parse(leaf.validTo)
+    )
+      throw new Error();
     return { certificateSha256: hashes[0]!, certificates: bytes };
   } catch {
     throw new IcpPolicyError("invalid_certificate");
@@ -108,11 +132,16 @@ export function prepareLocalPolicyAttributes(
   const policy = parseIcpPolicyPin(pin, now);
   const chain = inspectLocalA1CertificateChain(certificates, now);
   if (digest.length !== 32) throw new IcpPolicyError("invalid_digest");
-  const explicit: ExplicitSignaturePolicyAttribute = { oid: policy.policyOid, sha256: policy.policyDigest };
+  const explicit: ExplicitSignaturePolicyAttribute = {
+    oid: policy.policyOid,
+    sha256: policy.policyDigest,
+  };
   return {
     ...chain,
     signedAttributesDer: buildExplicitPolicyAttributes({
-      certificate: chain.certificates[0]!, contentDigest: digest, policy: explicit,
+      certificate: chain.certificates[0]!,
+      contentDigest: digest,
+      policy: explicit,
     }),
     algorithm: "RSASSA-PKCS1-v1_5-SHA256" as const,
   };
@@ -129,23 +158,31 @@ export function requireIcpValidation(
   report: IcpValidationReport,
 ) {
   const policy = parseIcpPolicyPin(request.policy, request.now);
-  if (!hex.safeParse(request.certificateSha256).success ||
-      !hex.safeParse(request.contentDigest).success ||
-      !request.signerBindingRef ||
-      report.certificateSha256 !== request.certificateSha256 ||
-      report.contentDigest !== request.contentDigest ||
-      report.signerBindingRef !== request.signerBindingRef ||
-      report.policyOid !== policy.policyOid ||
-      report.policyDigest !== policy.policyDigest ||
-      report.trustBundleVersion !== policy.trustBundleVersion ||
-      !policy.rootFingerprints.includes(report.rootFingerprint) ||
-      report.path !== "valid" || report.certificatePolicy !== "valid" ||
-      report.identity !== "match" || report.revocation !== "good" || report.profile !== "valid" ||
-      !Number.isSafeInteger(report.validatedAt) || report.validatedAt <= 0 ||
-      report.validatedAt > request.now ||
-      !Number.isSafeInteger(report.validUntil) || report.validUntil <= request.now ||
-      (policy.profile === "AD-RT" ? report.timestamp !== "valid_act" :
-        report.timestamp !== "not_present" && report.timestamp !== "valid_act")) {
+  if (
+    !hex.safeParse(request.certificateSha256).success ||
+    !hex.safeParse(request.contentDigest).success ||
+    !request.signerBindingRef ||
+    report.certificateSha256 !== request.certificateSha256 ||
+    report.contentDigest !== request.contentDigest ||
+    report.signerBindingRef !== request.signerBindingRef ||
+    report.policyOid !== policy.policyOid ||
+    report.policyDigest !== policy.policyDigest ||
+    report.trustBundleVersion !== policy.trustBundleVersion ||
+    !policy.rootFingerprints.includes(report.rootFingerprint) ||
+    report.path !== "valid" ||
+    report.certificatePolicy !== "valid" ||
+    report.identity !== "match" ||
+    report.revocation !== "good" ||
+    report.profile !== "valid" ||
+    !Number.isSafeInteger(report.validatedAt) ||
+    report.validatedAt <= 0 ||
+    report.validatedAt > request.now ||
+    !Number.isSafeInteger(report.validUntil) ||
+    report.validUntil <= request.now ||
+    (policy.profile === "AD-RT"
+      ? report.timestamp !== "valid_act"
+      : report.timestamp !== "not_present" && report.timestamp !== "valid_act")
+  ) {
     throw new IcpPolicyError("validation_not_established");
   }
   return {
@@ -173,10 +210,21 @@ export function assembleLocalPolicyCms(input: {
   signature: Uint8Array;
   now: number;
 }): Buffer {
-  if (input.pin.profile !== "AD-RB") throw new IcpPolicyError("act_unavailable");
-  const prepared = prepareLocalPolicyAttributes(input.pin, input.certificates, input.contentDigest, input.now);
-  if (!prepared.signedAttributesDer.equals(Buffer.from(input.signedAttributesDer)) ||
-      input.signature.length < 256 || input.signature.length > 1024) {
+  if (input.pin.profile !== "AD-RB")
+    throw new IcpPolicyError("act_unavailable");
+  const prepared = prepareLocalPolicyAttributes(
+    input.pin,
+    input.certificates,
+    input.contentDigest,
+    input.now,
+  );
+  if (
+    !prepared.signedAttributesDer.equals(
+      Buffer.from(input.signedAttributesDer),
+    ) ||
+    input.signature.length < 256 ||
+    input.signature.length > 1024
+  ) {
     throw new IcpPolicyError("signature_context_mismatch");
   }
   const cms = assembleSignedData({
@@ -185,7 +233,12 @@ export function assembleLocalPolicyCms(input: {
     signatureAlgorithm: algorithm(CMS_OIDS.sha256WithRsa),
     signedAttributes: prepared.signedAttributesDer,
   });
-  checkExplicitPolicySignature(cms, input.contentDigest, prepared.certificates[0]!,
-    { oid: input.pin.policyOid, sha256: input.pin.policyDigest }, new Date(input.now * 1000));
+  checkExplicitPolicySignature(
+    cms,
+    input.contentDigest,
+    prepared.certificates[0]!,
+    { oid: input.pin.policyOid, sha256: input.pin.policyDigest },
+    new Date(input.now * 1000),
+  );
   return cms;
 }

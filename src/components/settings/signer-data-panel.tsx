@@ -35,12 +35,16 @@ export function SignerDataPanel() {
     setMessage(null);
     try {
       const response = await fetch("/api/admin/signer-data", {
-        method: "POST", headers: { "content-type": "application/json" },
+        method: "POST",
+        headers: { "content-type": "application/json" },
         body: JSON.stringify({ email: trimmed, identityConfirmed }),
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
-        setMessage({tone:"error",text:settingsErrorMessage(payload?.error)});
+        setMessage({
+          tone: "error",
+          text: settingsErrorMessage(payload?.error),
+        });
         return;
       }
       const url = URL.createObjectURL(await response.blob());
@@ -53,9 +57,15 @@ export function SignerDataPanel() {
         URL.revokeObjectURL(url);
       }
       setIdentityConfirmed(false);
-      setMessage({ tone: "success", text: "Exportação preparada. Entregue somente ao solicitante autorizado." });
+      setMessage({
+        tone: "success",
+        text: "Exportação preparada. Entregue somente ao solicitante autorizado.",
+      });
     } catch {
-      setMessage({ tone: "error", text: "Não foi possível exportar os dados. Confira a solicitação e tente novamente." });
+      setMessage({
+        tone: "error",
+        text: "Não foi possível exportar os dados. Confira a solicitação e tente novamente.",
+      });
     } finally {
       setIsExporting(false);
     }
@@ -67,7 +77,11 @@ export function SignerDataPanel() {
 
     try {
       const response = await fetch("/api/admin/signer-data", {
-        body: JSON.stringify({ confirmation, email: trimmed, legalReviewConfirmed: legalReview }),
+        body: JSON.stringify({
+          confirmation,
+          email: trimmed,
+          legalReviewConfirmed: legalReview,
+        }),
         headers: { "content-type": "application/json" },
         method: "DELETE",
       });
@@ -115,30 +129,44 @@ export function SignerDataPanel() {
           Solicitações de dados de signatários
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Quando um signatário solicitar seus dados, baixe-os aqui. Uma solicitação
-          de exclusão pode remover envelopes concluídos que ele assinou,
-          arquivos, trilhas de auditoria e entregas de webhook armazenadas.
-          Exclua apenas quando não houver obrigação legal de conservação
-          ou disputa em andamento que exija esses registros.
+          Quando um signatário solicitar seus dados, baixe-os aqui. Uma
+          solicitação de exclusão pode remover envelopes concluídos que ele
+          assinou, arquivos, trilhas de auditoria e entregas de webhook
+          armazenadas. Exclua apenas quando não houver obrigação legal de
+          conservação ou disputa em andamento que exija esses registros.
         </p>
       </div>
       <div className="grid max-w-xl gap-4">
         <FieldShell
           label="E-mail do signatário"
           name="signer-data-email"
-          onChange={(event) => { setEmail(event.target.value); setLegalReview(false); setIdentityConfirmed(false); setConfirmation(""); }}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setLegalReview(false);
+            setIdentityConfirmed(false);
+            setConfirmation("");
+          }}
           placeholder="jane@company.com"
           readOnly={false}
           type="email"
           value={email}
         />
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" checked={identityConfirmed} onChange={event => setIdentityConfirmed(event.target.checked)} />
-          Confirmo que verifiquei a identidade e a autorização do solicitante para receber estes dados.
+          <input
+            type="checkbox"
+            checked={identityConfirmed}
+            onChange={(event) => setIdentityConfirmed(event.target.checked)}
+          />
+          Confirmo que verifiquei a identidade e a autorização do solicitante
+          para receber estes dados.
         </label>
-        <ShellButton className="w-fit" variant="secondary"
+        <ShellButton
+          className="w-fit"
+          variant="secondary"
           disabled={!trimmed || !identityConfirmed || isErasing}
-          loading={isExporting} onClick={() => void downloadData()}>
+          loading={isExporting}
+          onClick={() => void downloadData()}
+        >
           Baixar dados (JSON)
         </ShellButton>
         <FieldShell
@@ -150,13 +178,21 @@ export function SignerDataPanel() {
           value={confirmation}
         />
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" checked={legalReview} onChange={event => setLegalReview(event.target.checked)} />
-          Confirmo que verifiquei a identidade do solicitante, as obrigações de guarda e os direitos dos demais participantes. A exclusão remove envelopes inteiros e não pode ser desfeita.
+          <input
+            type="checkbox"
+            checked={legalReview}
+            onChange={(event) => setLegalReview(event.target.checked)}
+          />
+          Confirmo que verifiquei a identidade do solicitante, as obrigações de
+          guarda e os direitos dos demais participantes. A exclusão remove
+          envelopes inteiros e não pode ser desfeita.
         </label>
         <ShellButton
           className="w-fit border-[rgba(180,35,24,0.35)] text-(--danger) hover:border-(--danger) hover:bg-(--danger-soft) hover:text-(--danger)"
           disabled={
-            isExporting || !legalReview || trimmed.length === 0 ||
+            isExporting ||
+            !legalReview ||
+            trimmed.length === 0 ||
             confirmation.trim().toLowerCase() !== trimmed.toLowerCase()
           }
           loading={isErasing}

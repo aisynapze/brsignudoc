@@ -9,8 +9,16 @@ import { themeInitScript } from "@/lib/theme";
 
 import "./globals.css";
 
-const geist = Geist({ display: "swap", subsets: ["latin"], variable: "--font-ui" });
-const geistMono = Geist_Mono({ display: "swap", subsets: ["latin"], variable: "--font-code" });
+const geist = Geist({
+  display: "swap",
+  subsets: ["latin"],
+  variable: "--font-ui",
+});
+const geistMono = Geist_Mono({
+  display: "swap",
+  subsets: ["latin"],
+  variable: "--font-code",
+});
 
 export const metadata: Metadata = {
   title: BR_PRODUCT_NAME,
@@ -28,7 +36,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang={DEFAULT_LOCALE} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className={`${geist.variable} ${geistMono.variable} antialiased`}>
         <ThemeSync />
         <TooltipProvider>{children}</TooltipProvider>

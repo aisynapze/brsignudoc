@@ -229,7 +229,12 @@ async function drawString(
             : "italic",
       );
       font = fallback.font;
-      if ([...run.text].some(char => !fallback.chars.has(char.codePointAt(0)!))) throw new Error("O documento contém caracteres sem suporte nas fontes disponíveis. Altere a fonte ou importe um PDF.");
+      if (
+        [...run.text].some((char) => !fallback.chars.has(char.codePointAt(0)!))
+      )
+        throw new Error(
+          "O documento contém caracteres sem suporte nas fontes disponíveis. Altere a fonte ou importe um PDF.",
+        );
       value = run.text;
     }
 
@@ -268,7 +273,10 @@ async function drawItem(ctx: DrawContext, item: PagedItem) {
             const converted = await reencode(item.src);
             return converted ? await ctx.pdf.embedPng(converted.bytes) : null;
           } catch (error) {
-            throw new Error("Uma imagem não pôde ser incluída no PDF. Remova ou substitua a imagem.", {cause:error});
+            throw new Error(
+              "Uma imagem não pôde ser incluída no PDF. Remova ou substitua a imagem.",
+              { cause: error },
+            );
           }
         })();
         ctx.images.set(item.src, pending);
@@ -520,17 +528,36 @@ export async function renderDocumentPdf(input: {
   const { height, width } = pageDimensions(input.page);
   const contentHeightPx =
     (height - input.page.margins.top - input.page.margins.bottom) / PX_TO_PT;
-  if (contentHeightPx < 100 || width-input.page.margins.left-input.page.margins.right < 75) throw new Error("Margens inválidas para o tamanho de página.");
+  if (
+    contentHeightPx < 100 ||
+    width - input.page.margins.left - input.page.margins.right < 75
+  )
+    throw new Error("Margens inválidas para o tamanho de página.");
   const { host, root } = await layOut(sanitizeHtml(input.html), input.page);
 
   try {
     const measured = measureDocument(root, { words: true });
     // Refuse an indivisible row/image taller than the printable area rather
     // than silently clipping content out of a legally relevant document.
-    if (measured.atoms.some(atom => atom.bottom-atom.top>contentHeightPx+0.5)) throw new Error("O documento contém uma linha, tabela ou imagem maior que a área imprimível. Reduza o conteúdo ou ajuste a página.");
+    if (
+      measured.atoms.some(
+        (atom) => atom.bottom - atom.top > contentHeightPx + 0.5,
+      )
+    )
+      throw new Error(
+        "O documento contém uma linha, tabela ou imagem maior que a área imprimível. Reduza o conteúdo ou ajuste a página.",
+      );
     const paged = paginate(measured, contentHeightPx);
-    if (paged.items.some(item=>item.y < -0.5 || item.y+item.height > contentHeightPx+0.5)) throw new Error("O documento contém conteúdo fora da área imprimível. Confira as margens e quebras de página.");
-    if (paged.pageCount > MAX_PDF_PAGES) throw new Error("O documento excede o limite de páginas.");
+    if (
+      paged.items.some(
+        (item) => item.y < -0.5 || item.y + item.height > contentHeightPx + 0.5,
+      )
+    )
+      throw new Error(
+        "O documento contém conteúdo fora da área imprimível. Confira as margens e quebras de página.",
+      );
+    if (paged.pageCount > MAX_PDF_PAGES)
+      throw new Error("O documento excede o limite de páginas.");
     const pdf = await lib.PDFDocument.create();
     pdf.registerFontkit(
       fontkit as Parameters<PDFDocument["registerFontkit"]>[0],
@@ -575,12 +602,23 @@ export async function renderDocumentPdf(input: {
         await drawItem(ctx, item);
       }
       for (const box of boxes) drawBox(ctx, box, "borders");
-      appendPdfLinks(lib, pdf, page, collectPdfLinkRegions(items, {width, height, left: ctx.marginLeft, top: ctx.marginTop}));
+      appendPdfLinks(
+        lib,
+        pdf,
+        page,
+        collectPdfLinkRegions(items, {
+          width,
+          height,
+          left: ctx.marginLeft,
+          top: ctx.marginTop,
+        }),
+      );
     }
 
     const bytes = await pdf.save({ useObjectStreams: false });
 
-    if (bytes.byteLength > MAX_UPLOAD_SIZE_BYTES) throw new Error("O PDF excede o limite de 20 MB.");
+    if (bytes.byteLength > MAX_UPLOAD_SIZE_BYTES)
+      throw new Error("O PDF excede o limite de 20 MB.");
     return { bytes, pageCount: paged.pageCount };
   } finally {
     host.remove();

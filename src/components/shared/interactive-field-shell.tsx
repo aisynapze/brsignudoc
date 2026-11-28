@@ -1,9 +1,19 @@
 "use client";
 
-import { useId, useState, type ChangeEventHandler, type HTMLAttributes } from "react";
+import {
+  useId,
+  useState,
+  type ChangeEventHandler,
+  type HTMLAttributes,
+} from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 type FieldShellProps = {
@@ -58,7 +68,8 @@ export function FieldShell({
   const generatedId = useId();
   const inputId = name ?? generatedId;
   const [revealed, setRevealed] = useState(false);
-  const canReveal = type === "password" && revealPassword && !readOnly && !disabled;
+  const canReveal =
+    type === "password" && revealPassword && !readOnly && !disabled;
 
   return (
     <Field className="gap-2 text-sm">
@@ -69,32 +80,48 @@ export function FieldShell({
         {label}
       </FieldLabel>
       <div className="relative">
-      <Input
-        aria-describedby={error || helper ? `${inputId}-description` : undefined}
-        aria-invalid={error ? true : undefined}
-        autoComplete={autoComplete}
-        className={cn(
-          "read-only:text-muted-foreground",
-          error ? "border-(--danger)" : "",
-          canReveal ? "pr-12" : "",
-        )}
-        disabled={disabled}
-        id={inputId}
-        inputMode={inputMode}
-        maxLength={maxLength}
-        minLength={minLength}
-        name={name}
-        onChange={onChange}
-        placeholder={placeholder}
-        readOnly={readOnly}
-        type={canReveal && revealed ? "text" : type}
-        value={value ?? ""}
-        {...(ignorePasswordManagers
-          ? { "data-1p-ignore": "true", "data-lpignore": "true" }
-          : {})}
-        {...(passwordRules ? { passwordrules: passwordRules } : {})}
-      />
-      {canReveal ? <button type="button" aria-label={revealed ? "Ocultar senha" : "Mostrar senha"} aria-pressed={revealed} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-xl text-(--secondary) focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setRevealed(current => !current)}>{revealed ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}</button> : null}
+        <Input
+          aria-describedby={
+            error || helper ? `${inputId}-description` : undefined
+          }
+          aria-invalid={error ? true : undefined}
+          autoComplete={autoComplete}
+          className={cn(
+            "read-only:text-muted-foreground",
+            error ? "border-(--danger)" : "",
+            canReveal ? "pr-12" : "",
+          )}
+          disabled={disabled}
+          id={inputId}
+          inputMode={inputMode}
+          maxLength={maxLength}
+          minLength={minLength}
+          name={name}
+          onChange={onChange}
+          placeholder={placeholder}
+          readOnly={readOnly}
+          type={canReveal && revealed ? "text" : type}
+          value={value ?? ""}
+          {...(ignorePasswordManagers
+            ? { "data-1p-ignore": "true", "data-lpignore": "true" }
+            : {})}
+          {...(passwordRules ? { passwordrules: passwordRules } : {})}
+        />
+        {canReveal ? (
+          <button
+            type="button"
+            aria-label={revealed ? "Ocultar senha" : "Mostrar senha"}
+            aria-pressed={revealed}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-xl text-(--secondary) focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => setRevealed((current) => !current)}
+          >
+            {revealed ? (
+              <EyeOff aria-hidden="true" className="size-4" />
+            ) : (
+              <Eye aria-hidden="true" className="size-4" />
+            )}
+          </button>
+        ) : null}
       </div>
       {error ? (
         <FieldError
@@ -114,4 +141,3 @@ export function FieldShell({
     </Field>
   );
 }
-

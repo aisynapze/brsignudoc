@@ -18,8 +18,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { ReviewEnvelopeData } from "@/lib/envelopes";
-import { BR_ENVELOPE_STEPS, formatBrCount, formatBrReminderInterval } from "@/lib/locale";
-import { PERMITTED_USE_PATH, PT_BR_PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
+import {
+  BR_ENVELOPE_STEPS,
+  formatBrCount,
+  formatBrReminderInterval,
+} from "@/lib/locale";
+import {
+  PERMITTED_USE_PATH,
+  PT_BR_PERMITTED_USE_VERSION,
+} from "@/lib/permitted-uses";
 import { sendEnvelopeResponseSchema } from "@/lib/schemas/envelope";
 
 import {
@@ -37,7 +44,6 @@ const subscribeHydration = () => () => {};
 const clientHydrated = () => true;
 const serverHydrated = () => false;
 const defaultSendErrorMessage = "Não foi possível enviar. Tente novamente.";
-
 
 type ReviewShellProps = {
   envelopeId: string;
@@ -103,7 +109,11 @@ export function ReviewShell({
   initialState,
   record,
 }: ReviewShellProps) {
-  const hydrated = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated);
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    clientHydrated,
+    serverHydrated,
+  );
   const [deadlineDays, setDeadlineDays] = useState<number>(
     DEFAULT_ENVELOPE_DEADLINE_DAYS,
   );
@@ -117,7 +127,7 @@ export function ReviewShell({
   const [sendPhase, setSendPhase] = useState<SendPhase>("idle");
   const [sendError, setSendError] = useState<string | null>(null);
   const sendTimeoutRef = useRef<number | null>(null);
-  const sendLock=useRef(false);
+  const sendLock = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -144,7 +154,12 @@ export function ReviewShell({
   }
 
   async function handleConfirmSend() {
-    if (!hydrated || sendLock.current || sendPhase === "sending" || !record?.canSend) {
+    if (
+      !hydrated ||
+      sendLock.current ||
+      sendPhase === "sending" ||
+      !record?.canSend
+    ) {
       return;
     }
 
@@ -153,7 +168,7 @@ export function ReviewShell({
       sendTimeoutRef.current = null;
     }
 
-    sendLock.current=true;
+    sendLock.current = true;
     setSendError(null);
     setSendPhase("sending");
 
@@ -162,7 +177,8 @@ export function ReviewShell({
         body: JSON.stringify({
           expiresInDays: deadlineDays,
           permittedUseConfirmed: true,
-          permittedUseVersion: record?.legalPolicy?.version ?? PT_BR_PERMITTED_USE_VERSION,
+          permittedUseVersion:
+            record?.legalPolicy?.version ?? PT_BR_PERMITTED_USE_VERSION,
           reminderIntervalDays: reminderDays,
           ...(signatureLevel === "simple"
             ? { signatureLevel, signaturePolicy: "br_simple_v1" }
@@ -180,19 +196,26 @@ export function ReviewShell({
       } | null;
 
       if (!response.ok) {
-        setSendError(localizeEnvelopeError(payload?.error,defaultSendErrorMessage));
+        setSendError(
+          localizeEnvelopeError(payload?.error, defaultSendErrorMessage),
+        );
         setSendPhase("error");
-        sendLock.current=false;
+        sendLock.current = false;
         return;
       }
 
-      const receipt=sendEnvelopeResponseSchema.safeParse(payload);
-      const redirectPath=`/envelopes/${envelopeId}`;
-      if(!receipt.success||receipt.data.envelopeId!==envelopeId||receipt.data.redirectPath!==redirectPath){
+      const receipt = sendEnvelopeResponseSchema.safeParse(payload);
+      const redirectPath = `/envelopes/${envelopeId}`;
+      if (
+        !receipt.success ||
+        receipt.data.envelopeId !== envelopeId ||
+        receipt.data.redirectPath !== redirectPath
+      ) {
         // The send may have committed. Inspect the actual envelope instead of re-sending.
-        window.location.assign(redirectPath);return;
+        window.location.assign(redirectPath);
+        return;
       }
-      const notifiedSignerName=receipt.data.notifiedSignerName;
+      const notifiedSignerName = receipt.data.notifiedSignerName;
 
       setIsConfirmationOpen(false);
       setNotice(buildSuccessMessage(notifiedSignerName));
@@ -275,7 +298,12 @@ export function ReviewShell({
   // those signers cannot sign at the same time.
   const providerLevelBlocked =
     signsAtTheSameTime && signatureLevel !== "simple";
-  const canSend = hydrated && Boolean(record.canSend) && !providerLevelBlocked && !notice && sendPhase!=="sending";
+  const canSend =
+    hydrated &&
+    Boolean(record.canSend) &&
+    !providerLevelBlocked &&
+    !notice &&
+    sendPhase !== "sending";
 
   return (
     <div className="space-y-5">
@@ -289,7 +317,12 @@ export function ReviewShell({
       {notice ? (
         <section className="notice notice-success" role="status">
           <p>{notice}</p>
-          <a className="btn-quiet mt-2 inline-flex" href={`/envelopes/${envelopeId}`}>Abrir envelope →</a>
+          <a
+            className="btn-quiet mt-2 inline-flex"
+            href={`/envelopes/${envelopeId}`}
+          >
+            Abrir envelope →
+          </a>
           <p className="mt-0.5 font-medium text-(--secondary)">
             Abrindo os detalhes do envelope...
           </p>
@@ -315,7 +348,8 @@ export function ReviewShell({
                 {activeRecord.title}
               </h2>
               <p className="text-sm leading-6 text-(--secondary)">
-                {activeRecord.filename} - {formatBrCount(activeRecord.pageCount, "página", "páginas")} -{" "}
+                {activeRecord.filename} -{" "}
+                {formatBrCount(activeRecord.pageCount, "página", "páginas")} -{" "}
                 {activeRecord.sizeLabel}
               </p>
             </div>
@@ -327,7 +361,11 @@ export function ReviewShell({
                 Ordem de assinatura
               </h2>
               <span className="pill pill-neutral">
-                {formatBrCount(activeRecord.signers.length, "participante", "participantes")}
+                {formatBrCount(
+                  activeRecord.signers.length,
+                  "participante",
+                  "participantes",
+                )}
               </span>
             </div>
 
@@ -361,7 +399,10 @@ export function ReviewShell({
                               {signer.email}
                             </p>
                             <p className="mt-1 text-xs text-(--secondary)">
-                              Convite: e-mail{record.whatsapp?.recipients[signer.id]?.optedIn ? ` + WhatsApp (${record.whatsapp.recipients[signer.id]?.maskedPhone ?? "celular não disponível"})` : ""}
+                              Convite: e-mail
+                              {record.whatsapp?.recipients[signer.id]?.optedIn
+                                ? ` + WhatsApp (${record.whatsapp.recipients[signer.id]?.maskedPhone ?? "celular não disponível"})`
+                                : ""}
                             </p>
                           </div>
                           <span
@@ -432,7 +473,9 @@ export function ReviewShell({
                   </span>
                   <select
                     className="field-input"
-                    disabled={!hydrated || sendPhase === "sending" || Boolean(notice)}
+                    disabled={
+                      !hydrated || sendPhase === "sending" || Boolean(notice)
+                    }
                     onChange={(event) =>
                       setDeadlineDays(Number(event.target.value))
                     }
@@ -451,7 +494,9 @@ export function ReviewShell({
                   </span>
                   <select
                     className="field-input"
-                    disabled={!hydrated || sendPhase === "sending" || Boolean(notice)}
+                    disabled={
+                      !hydrated || sendPhase === "sending" || Boolean(notice)
+                    }
                     onChange={(event) =>
                       setReminderDays(
                         event.target.value === "off"
@@ -461,7 +506,9 @@ export function ReviewShell({
                     }
                     value={reminderDays ?? "off"}
                   >
-                    <option value="off">{formatBrReminderInterval(null)}</option>
+                    <option value="off">
+                      {formatBrReminderInterval(null)}
+                    </option>
                     {ENVELOPE_REMINDER_DAY_OPTIONS.map((days) => (
                       <option key={days} value={days}>
                         {formatBrReminderInterval(days)}
@@ -472,8 +519,8 @@ export function ReviewShell({
               </div>
               <p className="mt-3 text-sm leading-6 text-(--secondary)">
                 Os links deixam de funcionar no fim do prazo. Os lembretes são
-                enviados ao participante da etapa atual até a conclusão.
-                Você pode alterar ambos nos detalhes do envelope.
+                enviados ao participante da etapa atual até a conclusão. Você
+                pode alterar ambos nos detalhes do envelope.
               </p>
             </div>
 
@@ -485,7 +532,9 @@ export function ReviewShell({
                   </span>
                   <select
                     className="field-input"
-                    disabled={!hydrated || sendPhase === "sending" || Boolean(notice)}
+                    disabled={
+                      !hydrated || sendPhase === "sending" || Boolean(notice)
+                    }
                     onChange={(event) =>
                       setSignatureLevel(event.target.value as SignatureLevel)
                     }
@@ -511,8 +560,8 @@ export function ReviewShell({
                 {providerLevelBlocked ? (
                   <p className="notice notice-danger mt-3" role="alert">
                     Essas assinaturas são inseridas em sequência. Os signatários
-                    não podem assinar ao mesmo tempo. Defina etapas separadas
-                    ou selecione as assinaturas da plataforma.
+                    não podem assinar ao mesmo tempo. Defina etapas separadas ou
+                    selecione as assinaturas da plataforma.
                   </p>
                 ) : null}
               </div>
@@ -623,7 +672,8 @@ function SendConfirmationDialog({
 }: SendConfirmationDialogProps) {
   const [isPermittedUseConfirmed, setIsPermittedUseConfirmed] = useState(false);
   const peopleCount = signerCount + approverCount;
-  const firstLabel = approverCount > 0 ? "A primeira pessoa" : "O primeiro signatário";
+  const firstLabel =
+    approverCount > 0 ? "A primeira pessoa" : "O primeiro signatário";
 
   return (
     <Dialog
@@ -648,11 +698,13 @@ function SendConfirmationDialog({
                     : firstStepSize > 1
                       ? `${firstSignerName} receberão a notificação imediatamente para ${approverCount > 0 ? "atuar" : "assinar"} ao mesmo tempo.`
                       : `${firstLabel} (${firstSignerName}) receberá a notificação imediatamente.`}{" "}
-                  A solicitação expira em {formatBrCount(deadlineDays, "dia", "dias")}.
+                  A solicitação expira em{" "}
+                  {formatBrCount(deadlineDays, "dia", "dias")}.
                 </p>
                 {signatureType ? (
                   <p>
-                    Tipo de assinatura: {signatureType}. Não pode ser alterado após o envio do envelope.
+                    Tipo de assinatura: {signatureType}. Não pode ser alterado
+                    após o envio do envelope.
                   </p>
                 ) : null}
               </div>
@@ -673,24 +725,27 @@ function SendConfirmationDialog({
               <span className="text-sm leading-6 text-(--secondary)">
                 {legalPolicy ? (
                   <>
-                    <span className="block whitespace-pre-wrap">{legalPolicy.text}</span>
-                    Confirmo que este documento atende aos usos permitidos acima.
+                    <span className="block whitespace-pre-wrap">
+                      {legalPolicy.text}
+                    </span>
+                    Confirmo que este documento atende aos usos permitidos
+                    acima.
                   </>
                 ) : (
-                <>
-                Ao enviar, você confirma que este documento é um acordo comercial
-                comum, não um testamento, ordem judicial, comunicação obrigatória
-                ao consumidor ou outro{" "}
-                <a
-                  className="font-semibold text-(--accent-ink) underline decoration-[rgb(var(--accent-rgb)/0.35)] underline-offset-4"
-                  href={PERMITTED_USE_PATH}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  documento fora dos usos permitidos
-                </a>
-                .
-                </>
+                  <>
+                    Ao enviar, você confirma que este documento é um acordo
+                    comercial comum, não um testamento, ordem judicial,
+                    comunicação obrigatória ao consumidor ou outro{" "}
+                    <a
+                      className="font-semibold text-(--accent-ink) underline decoration-[rgb(var(--accent-rgb)/0.35)] underline-offset-4"
+                      href={PERMITTED_USE_PATH}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      documento fora dos usos permitidos
+                    </a>
+                    .
+                  </>
                 )}
               </span>
             </span>

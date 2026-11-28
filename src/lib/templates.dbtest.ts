@@ -776,37 +776,114 @@ test("a template saved while its account is being deleted leaves no document beh
   );
 });
 
-
 test("template rename and original PDF are owner scoped", async () => {
-  const owner = await createUser(), outsider = await createUser();
+  const owner = await createUser(),
+    outsider = await createUser();
   const { envelopeId } = await createPreparedDraft(owner);
-  const template = await saveEnvelopeAsTemplate(owner, envelopeId, { name: "Original" }, { database, storageService });
-  await assert.rejects(renameTemplate(outsider, template.id, "Foreign", database), assertTemplateError(404));
-  await assert.rejects(getTemplateDocumentForUser(outsider, template.id, {database,storageService}), assertTemplateError(404));
-  await assert.rejects(renameTemplate(owner, template.id, " ", database), assertTemplateError(400));
-  assert.equal((await renameTemplate(owner, template.id, " Renomeado ", database)).name, "Renomeado");
-  assert.equal((await getUseTemplateDataForUser(owner, template.id, database))?.name, "Renomeado");
-  assert.deepEqual((await getTemplateDocumentForUser(owner, template.id, { database, storageService })).body, sourcePdf);
+  const template = await saveEnvelopeAsTemplate(
+    owner,
+    envelopeId,
+    { name: "Original" },
+    { database, storageService },
+  );
+  await assert.rejects(
+    renameTemplate(outsider, template.id, "Foreign", database),
+    assertTemplateError(404),
+  );
+  await assert.rejects(
+    getTemplateDocumentForUser(outsider, template.id, {
+      database,
+      storageService,
+    }),
+    assertTemplateError(404),
+  );
+  await assert.rejects(
+    renameTemplate(owner, template.id, " ", database),
+    assertTemplateError(400),
+  );
+  assert.equal(
+    (await renameTemplate(owner, template.id, " Renomeado ", database)).name,
+    "Renomeado",
+  );
+  assert.equal(
+    (await getUseTemplateDataForUser(owner, template.id, database))?.name,
+    "Renomeado",
+  );
+  assert.deepEqual(
+    (
+      await getTemplateDocumentForUser(owner, template.id, {
+        database,
+        storageService,
+      })
+    ).body,
+    sourcePdf,
+  );
 });
-
 
 test("role-only template draft has no sendable path and retains reusable geometry", async () => {
   const owner = await createUser();
   const outsider = await createUser();
-  const draft = await createDraftEnvelope(owner, {sourcePdf:{body:sourcePdf,filename:"studio.pdf"}, title:"Studio", templateRoleNames:["Cliente"]}, {database,storageService});
-  assert.equal(draft.envelope.isTemplateDraft,true);
-  const record = await getPrepareEnvelopeDataForUser(owner,draft.envelope.id,{database});
+  const draft = await createDraftEnvelope(
+    owner,
+    {
+      sourcePdf: { body: sourcePdf, filename: "studio.pdf" },
+      title: "Studio",
+      templateRoleNames: ["Cliente"],
+    },
+    { database, storageService },
+  );
+  assert.equal(draft.envelope.isTemplateDraft, true);
+  const record = await getPrepareEnvelopeDataForUser(owner, draft.envelope.id, {
+    database,
+  });
   assert.ok(record?.isTemplateDraft);
-  assert.equal(record.signers.length,1);
-  assert.equal(record.signers[0]?.name,"Cliente");
-  assert.match(record.signers[0]!.email,/@template-role\.invalid$/);
-  assert.equal(await getPrepareEnvelopeDataForUser(outsider,draft.envelope.id,{database}),null);
-  await replaceDraftEnvelopeFields(owner,draft.envelope.id,{fields:[field(record.signers[0]!.id,"signature",0.2)]},database);
-  await assert.rejects(sendDraftEnvelope(owner,draft.envelope.id,{senderEmail:"sender@example.test",senderName:"Sender"},{database}), (error:unknown)=>error instanceof EnvelopeMutationError && error.statusCode===409);
-  await assert.rejects(replaceDraftEnvelopeSigners(owner,draft.envelope.id,{signers:[{name:"Real",email:"real@example.test"}]},database), (error:unknown)=>error instanceof EnvelopeMutationError && error.statusCode===409);
-  const template=await saveEnvelopeAsTemplate(owner,draft.envelope.id,{name:"Studio",roleNames:["Cliente"]},{database,storageService});
-  const usable=await getUseTemplateDataForUser(owner,template.id,database);
+  assert.equal(record.signers.length, 1);
+  assert.equal(record.signers[0]?.name, "Cliente");
+  assert.match(record.signers[0]!.email, /@template-role\.invalid$/);
+  assert.equal(
+    await getPrepareEnvelopeDataForUser(outsider, draft.envelope.id, {
+      database,
+    }),
+    null,
+  );
+  await replaceDraftEnvelopeFields(
+    owner,
+    draft.envelope.id,
+    { fields: [field(record.signers[0]!.id, "signature", 0.2)] },
+    database,
+  );
+  await assert.rejects(
+    sendDraftEnvelope(
+      owner,
+      draft.envelope.id,
+      { senderEmail: "sender@example.test", senderName: "Sender" },
+      { database },
+    ),
+    (error: unknown) =>
+      error instanceof EnvelopeMutationError && error.statusCode === 409,
+  );
+  await assert.rejects(
+    replaceDraftEnvelopeSigners(
+      owner,
+      draft.envelope.id,
+      { signers: [{ name: "Real", email: "real@example.test" }] },
+      database,
+    ),
+    (error: unknown) =>
+      error instanceof EnvelopeMutationError && error.statusCode === 409,
+  );
+  const template = await saveEnvelopeAsTemplate(
+    owner,
+    draft.envelope.id,
+    { name: "Studio", roleNames: ["Cliente"] },
+    { database, storageService },
+  );
+  const usable = await getUseTemplateDataForUser(owner, template.id, database);
   assert.ok(usable);
-  assert.equal(usable.roles[0]?.name,"Cliente");
-  assert.equal((await getReviewEnvelopeDataForUser(owner,draft.envelope.id,database))?.canSend,false);
+  assert.equal(usable.roles[0]?.name, "Cliente");
+  assert.equal(
+    (await getReviewEnvelopeDataForUser(owner, draft.envelope.id, database))
+      ?.canSend,
+    false,
+  );
 });

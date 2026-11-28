@@ -30,7 +30,10 @@ export default async function TermsPage() {
       lastUpdated="March 21, 2026"
       title="Terms of Service"
     >
-      <p className="notice">Texto legado do serviço hospedado. Não constitui uma política brasileira aprovada.</p>
+      <p className="notice">
+        Texto legado do serviço hospedado. Não constitui uma política brasileira
+        aprovada.
+      </p>
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
           1. Overview

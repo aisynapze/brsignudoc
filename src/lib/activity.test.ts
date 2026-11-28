@@ -208,5 +208,8 @@ test("the feed is always scoped to the caller's envelopes", async () => {
 
 test("approval and rejection are not misreported as signatures", () => {
   assert.equal(toActivityItem({ ...ROW, event: "approved" })?.kind, "approved");
-  assert.equal(toActivityItem({ ...ROW, event: "rejected", reason: "Revisar" })?.reason, "Revisar");
+  assert.equal(
+    toActivityItem({ ...ROW, event: "rejected", reason: "Revisar" })?.reason,
+    "Revisar",
+  );
 });

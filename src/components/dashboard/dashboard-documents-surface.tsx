@@ -101,7 +101,12 @@ type DashboardDocumentsHeaderProps = {
   views?: readonly DashboardView[];
 };
 
-type DocumentSelection = { ids: readonly string[]; disabled: boolean; blockedIds?:readonly string[]; onToggle: (id: string) => void };
+type DocumentSelection = {
+  ids: readonly string[];
+  disabled: boolean;
+  blockedIds?: readonly string[];
+  onToggle: (id: string) => void;
+};
 
 type DashboardDocumentsPanelProps = {
   selection?: DocumentSelection;
@@ -252,7 +257,13 @@ export function DashboardDocumentsPanel({
         {/* Typing narrows what is shown; Enter searches every envelope,
             not only this page. */}
         <SearchForm interactive={interactive}>
-          {selectedFilter !== "All" ? <input name="status" type="hidden" value={dashboardStatusFilterMap[selectedFilter]} /> : null}
+          {selectedFilter !== "All" ? (
+            <input
+              name="status"
+              type="hidden"
+              value={dashboardStatusFilterMap[selectedFilter]}
+            />
+          ) : null}
           {view && view !== "mine" ? (
             <input name="view" type="hidden" value={view} />
           ) : null}
@@ -273,8 +284,15 @@ export function DashboardDocumentsPanel({
       ) : null}
 
       {filteredEnvelopes.length > 0 ? (
-        <EnvelopeGrid envelopes={filteredEnvelopes} interactive={interactive} selection={selection} />
-      ) : hasSeededEnvelopes || searchValue || selectedFilter !== "All" || pagination?.newerHref ? (
+        <EnvelopeGrid
+          envelopes={filteredEnvelopes}
+          interactive={interactive}
+          selection={selection}
+        />
+      ) : hasSeededEnvelopes ||
+        searchValue ||
+        selectedFilter !== "All" ||
+        pagination?.newerHref ? (
         <NoResultsState interactive={interactive} onReset={onReset} />
       ) : null}
 
@@ -341,29 +359,62 @@ function ErrorBanner({ interactive, onRetry }: ErrorBannerProps) {
           Tentar novamente
         </ShellButton>
       ) : (
-        <StaticShellButton variant="secondary">Tentar novamente</StaticShellButton>
+        <StaticShellButton variant="secondary">
+          Tentar novamente
+        </StaticShellButton>
       )}
     </div>
   );
 }
 
-function EnvelopeGrid({ envelopes, interactive, selection }: EnvelopeGridProps) {
-  if (interactive) return (
-    <div className="space-y-5">
-      {groupDashboardDocuments(envelopes).map(group => (
-        <section key={group.key} aria-label={`Documentos de ${group.label}`}>
-          <h2 className="mb-2 px-1 text-sm font-semibold text-(--secondary)">{group.label}</h2>
-          <ul className="panel divide-y divide-(--border) overflow-hidden">
-            {group.documents.map(envelope => <li key={envelope.id} className="flex min-w-0 items-center">
-              {selection ? <label className="flex min-h-11 w-12 shrink-0 items-center justify-center"><input type="checkbox" aria-label={`Selecionar ${envelope.title}`} checked={selection.ids.includes(envelope.id)} disabled={selection.disabled||selection.blockedIds?.includes(envelope.id)} onChange={() => selection.onToggle(envelope.id)} /></label> : null}
-              <div className="min-w-0 flex-1"><EnvelopeRow envelope={envelope} />{selection?.blockedIds?.includes(envelope.id)?<p className="px-4 pb-3 text-xs text-(--secondary)">Resultado não confirmado. Atualize antes de repetir.</p>:null}</div>
-            </li>)}
-          </ul>
-        </section>
-      ))}
-      <ShellButton href="/envelopes/new" variant="secondary"><PlusIcon aria-hidden="true" className="size-4" /> Enviar PDF</ShellButton>
-    </div>
-  );
+function EnvelopeGrid({
+  envelopes,
+  interactive,
+  selection,
+}: EnvelopeGridProps) {
+  if (interactive)
+    return (
+      <div className="space-y-5">
+        {groupDashboardDocuments(envelopes).map((group) => (
+          <section key={group.key} aria-label={`Documentos de ${group.label}`}>
+            <h2 className="mb-2 px-1 text-sm font-semibold text-(--secondary)">
+              {group.label}
+            </h2>
+            <ul className="panel divide-y divide-(--border) overflow-hidden">
+              {group.documents.map((envelope) => (
+                <li key={envelope.id} className="flex min-w-0 items-center">
+                  {selection ? (
+                    <label className="flex min-h-11 w-12 shrink-0 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        aria-label={`Selecionar ${envelope.title}`}
+                        checked={selection.ids.includes(envelope.id)}
+                        disabled={
+                          selection.disabled ||
+                          selection.blockedIds?.includes(envelope.id)
+                        }
+                        onChange={() => selection.onToggle(envelope.id)}
+                      />
+                    </label>
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <EnvelopeRow envelope={envelope} />
+                    {selection?.blockedIds?.includes(envelope.id) ? (
+                      <p className="px-4 pb-3 text-xs text-(--secondary)">
+                        Resultado não confirmado. Atualize antes de repetir.
+                      </p>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <ShellButton href="/envelopes/new" variant="secondary">
+          <PlusIcon aria-hidden="true" className="size-4" /> Enviar PDF
+        </ShellButton>
+      </div>
+    );
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
       {envelopes.map((envelope) => (
@@ -379,15 +430,42 @@ function EnvelopeGrid({ envelopes, interactive, selection }: EnvelopeGridProps) 
 }
 
 function EnvelopeRow({ envelope }: { envelope: DashboardEnvelopeListItem }) {
-  return <Link href={`/envelopes/${envelope.id}`} className="group flex min-w-0 flex-wrap items-center gap-3 p-4 hover:bg-(--surface) sm:flex-nowrap">
-    <span className="flex h-20 w-16 shrink-0 items-center justify-center rounded-lg bg-(--surface) p-1.5"><DocumentThumbnail envelopeId={envelope.id} title={envelope.title} /></span>
-    <span className="min-w-0 flex-1 space-y-1">
-      <span role="heading" aria-level={2} className="block break-words font-semibold text-(--fg)">{envelope.title}</span>
-      {envelope.senderLabel ? <span className="block break-words text-xs text-(--secondary)">Enviado por {envelope.senderLabel}</span> : null}
-      <span className="block break-words text-sm text-(--secondary)">{envelope.contextLine}</span>
-    </span>
-    <span aria-label={`Status: ${envelope.expired ? "Expirado" : statusLabelMap[envelope.status]}`} className={cn("pill max-w-full shrink-0", envelope.expired ? "pill-danger" : statusPillClasses[envelope.status])}>{envelope.statusLabel}</span>
-  </Link>;
+  return (
+    <Link
+      href={`/envelopes/${envelope.id}`}
+      className="group flex min-w-0 flex-wrap items-center gap-3 p-4 hover:bg-(--surface) sm:flex-nowrap"
+    >
+      <span className="flex h-20 w-16 shrink-0 items-center justify-center rounded-lg bg-(--surface) p-1.5">
+        <DocumentThumbnail envelopeId={envelope.id} title={envelope.title} />
+      </span>
+      <span className="min-w-0 flex-1 space-y-1">
+        <span
+          role="heading"
+          aria-level={2}
+          className="block break-words font-semibold text-(--fg)"
+        >
+          {envelope.title}
+        </span>
+        {envelope.senderLabel ? (
+          <span className="block break-words text-xs text-(--secondary)">
+            Enviado por {envelope.senderLabel}
+          </span>
+        ) : null}
+        <span className="block break-words text-sm text-(--secondary)">
+          {envelope.contextLine}
+        </span>
+      </span>
+      <span
+        aria-label={`Status: ${envelope.expired ? "Expirado" : statusLabelMap[envelope.status]}`}
+        className={cn(
+          "pill max-w-full shrink-0",
+          envelope.expired ? "pill-danger" : statusPillClasses[envelope.status],
+        )}
+      >
+        {envelope.statusLabel}
+      </span>
+    </Link>
+  );
 }
 
 function EnvelopeCard({

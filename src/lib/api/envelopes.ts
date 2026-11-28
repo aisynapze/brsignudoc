@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { signaturePolicySchema, signatureMethodSchema } from "../signature-policy.ts";
+import {
+  signaturePolicySchema,
+  signatureMethodSchema,
+} from "../signature-policy.ts";
 
 import { getDb, type DbExecutor, type DbPool } from "../db/connection.ts";
 import {

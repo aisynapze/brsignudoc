@@ -1,4 +1,8 @@
-import { LocalA1Error, openLocalA1, type OpenLocalA1 } from "../../lib/services/local-a1-crypto.ts";
+import {
+  LocalA1Error,
+  openLocalA1,
+  type OpenLocalA1,
+} from "../../lib/services/local-a1-crypto.ts";
 import { localA1ChallengeSchema } from "../../lib/local-a1-contract.ts";
 
 type WorkerRequest =
@@ -18,7 +22,10 @@ const scope = self as unknown as {
   close(): void;
 };
 let opened: OpenLocalA1 | undefined;
-function clear() { opened?.close(); opened = undefined; }
+function clear() {
+  opened?.close();
+  opened = undefined;
+}
 
 scope.onmessage = ({ data }) => {
   try {
@@ -32,7 +39,10 @@ scope.onmessage = ({ data }) => {
       const bytes = new Uint8Array(data.bundle);
       try {
         opened = openLocalA1(bytes, data.password);
-        scope.postMessage({ kind: "opened", certificates: opened.certificates });
+        scope.postMessage({
+          kind: "opened",
+          certificates: opened.certificates,
+        });
       } finally {
         bytes.fill(0);
         data.password = "";
@@ -41,19 +51,32 @@ scope.onmessage = ({ data }) => {
     }
     if (data.kind === "sign") {
       const challenge = localA1ChallengeSchema.safeParse(data.challenge);
-      if (!opened || !challenge.success || challenge.data.expiresAt <= Date.now() / 1000) {
+      if (
+        !opened ||
+        !challenge.success ||
+        challenge.data.expiresAt <= Date.now() / 1000
+      ) {
         throw new LocalA1Error("invalid_challenge");
       }
-      const signature = opened.signAttributes(challenge.data.signedAttributesDer);
+      const signature = opened.signAttributes(
+        challenge.data.signedAttributesDer,
+      );
       clear();
-      scope.postMessage({ kind: "signed", sessionId: challenge.data.sessionId, signature });
+      scope.postMessage({
+        kind: "signed",
+        sessionId: challenge.data.sessionId,
+        signature,
+      });
       scope.close();
       return;
     }
     throw new LocalA1Error("invalid_challenge");
   } catch (error) {
     clear();
-    scope.postMessage({ kind: "error", code: error instanceof LocalA1Error ? error.code : "invalid_bundle" });
+    scope.postMessage({
+      kind: "error",
+      code: error instanceof LocalA1Error ? error.code : "invalid_bundle",
+    });
     scope.close();
   }
 };

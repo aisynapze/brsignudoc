@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef,useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { bulkMessage } from "@/lib/bulk-send-presentation";
 import { useHydrated } from "@/lib/use-hydrated";
 import { ContactInput } from "@/components/contacts/contact-input";
@@ -48,7 +48,9 @@ function findErrors(people: readonly Person[]): PersonErrors[] {
     const email = person.email.trim().toLowerCase();
 
     if (!nameSchema.safeParse(person.name).success) {
-      errors.name = person.name.trim() ? "O nome deve ter até 120 caracteres" : "Informe o nome";
+      errors.name = person.name.trim()
+        ? "O nome deve ter até 120 caracteres"
+        : "Informe o nome";
     }
 
     if (!emailSchema.safeParse(email).success) {
@@ -66,7 +68,7 @@ export function UseTemplateShell({
   errorMessage,
   template,
 }: UseTemplateShellProps) {
-  const hydrated=useHydrated();
+  const hydrated = useHydrated();
   const [title, setTitle] = useState(template?.name ?? "");
   const [people, setPeople] = useState<Person[]>(() =>
     (template?.roles ?? []).map(() => ({ email: "", name: "" })),
@@ -74,10 +76,10 @@ export function UseTemplateShell({
   const [showErrors, setShowErrors] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uncertain,setUncertain]=useState(false);
-  const [createdPath,setCreatedPath]=useState<string|null>(null);
-  const submitting=useRef(false);
-  const locked=!hydrated||isSubmitting||uncertain||Boolean(createdPath);
+  const [uncertain, setUncertain] = useState(false);
+  const [createdPath, setCreatedPath] = useState<string | null>(null);
+  const submitting = useRef(false);
+  const locked = !hydrated || isSubmitting || uncertain || Boolean(createdPath);
 
   if (!template) {
     return (
@@ -86,8 +88,9 @@ export function UseTemplateShell({
         <StatusPanel
           action={{ href: "/templates", label: "Voltar aos modelos" }}
           description={
-            errorMessage ? bulkMessage(errorMessage) :
-            "Não foi possível carregar o modelo. Tente novamente."
+            errorMessage
+              ? bulkMessage(errorMessage)
+              : "Não foi possível carregar o modelo. Tente novamente."
           }
           title="Este modelo não pode ser utilizado"
           tone="error"
@@ -115,20 +118,35 @@ export function UseTemplateShell({
     event.preventDefault();
     setShowErrors(true);
 
-    if (!hydrated || !template || submitting.current || uncertain || createdPath) return;
+    if (
+      !hydrated ||
+      !template ||
+      submitting.current ||
+      uncertain ||
+      createdPath
+    )
+      return;
     if (!canSubmit) {
-      const form=event.currentTarget;
-      requestAnimationFrame(()=>form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      const form = event.currentTarget;
+      requestAnimationFrame(() =>
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      );
       return;
     }
 
-    submitting.current=true;
+    submitting.current = true;
     setSubmitError(null);
     setIsSubmitting(true);
 
     try {
       const response = await fetch(`/api/templates/${template.id}/use`, {
-        body: JSON.stringify({ signers: people.map(person=>({name:person.name.trim(),email:person.email.trim()})), title:title.trim() }),
+        body: JSON.stringify({
+          signers: people.map((person) => ({
+            name: person.name.trim(),
+            email: person.email.trim(),
+          })),
+          title: title.trim(),
+        }),
         headers: { "content-type": "application/json" },
         method: "POST",
       });
@@ -139,21 +157,38 @@ export function UseTemplateShell({
       } | null;
 
       if (!response.ok) {
-        if(response.status>=500){setUncertain(true);setSubmitError("Não foi possível confirmar a criação. Confira seus rascunhos antes de tentar novamente.");}
-        else setSubmitError(payload?.error ? bulkMessage(payload.error) : genericError);
+        if (response.status >= 500) {
+          setUncertain(true);
+          setSubmitError(
+            "Não foi possível confirmar a criação. Confira seus rascunhos antes de tentar novamente.",
+          );
+        } else
+          setSubmitError(
+            payload?.error ? bulkMessage(payload.error) : genericError,
+          );
         return;
       }
-      const path=resolveTemplateDraftPath(payload);
-      if(!path){
-        setUncertain(true);setSubmitError("Não foi possível confirmar o rascunho criado. Confira seus documentos.");return;
+      const path = resolveTemplateDraftPath(payload);
+      if (!path) {
+        setUncertain(true);
+        setSubmitError(
+          "Não foi possível confirmar o rascunho criado. Confira seus documentos.",
+        );
+        return;
       }
 
       // The button stays busy until the next page takes over.
       setCreatedPath(path);
       window.location.assign(path);
     } catch {
-      setUncertain(true);setSubmitError("A criação não foi confirmada. Confira seus documentos antes de repetir.");
-    } finally {submitting.current=false;setIsSubmitting(false);}
+      setUncertain(true);
+      setSubmitError(
+        "A criação não foi confirmada. Confira seus documentos antes de repetir.",
+      );
+    } finally {
+      submitting.current = false;
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -244,7 +279,18 @@ export function UseTemplateShell({
                     </p>
                   ) : null}
 
-                  <div className="mt-3"><ContactInput disabled={locked} label={`Buscar contato para ${role.name}`} onSelect={contact=>updatePerson(index,{name:contact.name,email:contact.email})}/></div>
+                  <div className="mt-3">
+                    <ContactInput
+                      disabled={locked}
+                      label={`Buscar contato para ${role.name}`}
+                      onSelect={(contact) =>
+                        updatePerson(index, {
+                          name: contact.name,
+                          email: contact.email,
+                        })
+                      }
+                    />
+                  </div>
                   <div className="mt-3 grid gap-x-4 gap-y-3 md:grid-cols-2">
                     <label className="grid auto-rows-min gap-1.5">
                       <span className="text-[0.8125rem] font-semibold text-(--secondary)">
@@ -252,7 +298,9 @@ export function UseTemplateShell({
                       </span>
                       <input
                         aria-invalid={nameError ? true : undefined}
-                        aria-describedby={nameError?`role-${index}-name-error`:undefined}
+                        aria-describedby={
+                          nameError ? `role-${index}-name-error` : undefined
+                        }
                         aria-label={`Nome: ${role.name}`}
                         className="field-input"
                         disabled={locked}
@@ -269,7 +317,9 @@ export function UseTemplateShell({
                           className="text-xs font-semibold text-(--danger)"
                           role="alert"
                         >
-                          <span id={`role-${index}-name-error`}>{nameError}</span>
+                          <span id={`role-${index}-name-error`}>
+                            {nameError}
+                          </span>
                         </span>
                       ) : null}
                     </label>
@@ -280,7 +330,9 @@ export function UseTemplateShell({
                       </span>
                       <input
                         aria-invalid={emailError ? true : undefined}
-                        aria-describedby={emailError?`role-${index}-email-error`:undefined}
+                        aria-describedby={
+                          emailError ? `role-${index}-email-error` : undefined
+                        }
                         aria-label={`E-mail: ${role.name}`}
                         className="field-input"
                         disabled={locked}
@@ -297,7 +349,9 @@ export function UseTemplateShell({
                           className="text-xs font-semibold text-(--danger)"
                           role="alert"
                         >
-                          <span id={`role-${index}-email-error`}>{emailError}</span>
+                          <span id={`role-${index}-email-error`}>
+                            {emailError}
+                          </span>
                         </span>
                       ) : null}
                     </label>
@@ -309,8 +363,8 @@ export function UseTemplateShell({
         </div>
 
         <p className="text-sm leading-6 text-(--secondary)">
-          Nada será enviado agora. Na próxima etapa, você poderá revisar os campos,
-          adicionar destinatários de cópia ou configurar uma verificação
+          Nada será enviado agora. Na próxima etapa, você poderá revisar os
+          campos, adicionar destinatários de cópia ou configurar uma verificação
           adicional antes da assinatura.
         </p>
 
@@ -321,15 +375,19 @@ export function UseTemplateShell({
         ) : null}
 
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <ShellButton
-            disabled={locked}
-            href="/templates"
-            variant="secondary"
-          >
+          <ShellButton disabled={locked} href="/templates" variant="secondary">
             Cancelar
           </ShellButton>
-          {uncertain?<ShellButton href="/dashboard" variant="secondary">Conferir meus documentos</ShellButton>:null}
-          {createdPath ? <ShellButton href={createdPath} variant="secondary">Abrir rascunho criado</ShellButton> : null}
+          {uncertain ? (
+            <ShellButton href="/dashboard" variant="secondary">
+              Conferir meus documentos
+            </ShellButton>
+          ) : null}
+          {createdPath ? (
+            <ShellButton href={createdPath} variant="secondary">
+              Abrir rascunho criado
+            </ShellButton>
+          ) : null}
           <ShellButton disabled={locked} loading={isSubmitting} type="submit">
             {isSubmitting ? "Criando..." : "Criar rascunho"}
           </ShellButton>

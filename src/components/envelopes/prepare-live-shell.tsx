@@ -1,7 +1,10 @@
 "use client";
 
 import {
-  Undo2, Redo2, Copy, X,
+  Undo2,
+  Redo2,
+  Copy,
+  X,
   CalendarIcon,
   CaseSensitiveIcon,
   CircleDotIcon,
@@ -27,11 +30,29 @@ import {
   type SetStateAction,
 } from "react";
 
-import { startHistory, editHistory, undoHistory, redoHistory } from "@/lib/builder-history";
-import { buildFieldRequest, serializeFieldRequest, readFieldSaveReceipt, builderSaveError } from "@/lib/builder-persistence";
+import {
+  startHistory,
+  editHistory,
+  undoHistory,
+  redoHistory,
+} from "@/lib/builder-history";
+import {
+  buildFieldRequest,
+  serializeFieldRequest,
+  readFieldSaveReceipt,
+  builderSaveError,
+} from "@/lib/builder-persistence";
 import { useHydrated } from "@/lib/use-hydrated";
-import { arrangeFields, snapField, type LayoutAction } from "@/lib/builder-layout";
-import { copySelectionToPage, duplicatePageFields, movePageSelection } from "@/lib/builder-precision";
+import {
+  arrangeFields,
+  snapField,
+  type LayoutAction,
+} from "@/lib/builder-layout";
+import {
+  copySelectionToPage,
+  duplicatePageFields,
+  movePageSelection,
+} from "@/lib/builder-precision";
 import { FieldPrecisionEditor } from "./field-precision-editor";
 import { type PrepareEnvelopeData } from "@/lib/envelopes";
 import {
@@ -50,9 +71,7 @@ import {
   shouldDeleteSelectedFieldOnKeydown,
 } from "@/lib/prepare-shortcuts";
 import { toWellFormedText } from "@/lib/whole-characters";
-import {
-  type FieldPlacement,
-} from "@/lib/schemas/field";
+import { type FieldPlacement } from "@/lib/schemas/field";
 import { CanvasShell } from "@/components/layout/canvas-shell";
 import { Button } from "@/components/ui/button";
 import {
@@ -147,7 +166,9 @@ type FieldEditorProps = {
   groupSize: number;
   page: { widthPt: number; heightPt: number };
   disabled: boolean;
-  onGeometry: (rect: Pick<PrepareField, "x" | "y" | "width" | "height">) => void;
+  onGeometry: (
+    rect: Pick<PrepareField, "x" | "y" | "width" | "height">,
+  ) => void;
   onAddRadioButton: () => void;
   onDelete: () => void;
   onSetLabel: (label: string | undefined) => void;
@@ -376,7 +397,8 @@ function PrepareLiveShellNoSigners({ envelopeId }: { envelopeId: string }) {
             Adicione um signatário primeiro
           </h1>
           <p className="mt-2 text-sm leading-6 text-(--secondary)">
-            Este documento contém apenas aprovadores, que não precisam de campos.
+            Este documento contém apenas aprovadores, que não precisam de
+            campos.
           </p>
           <a
             className="mt-7 inline-block text-sm font-semibold text-(--accent)"
@@ -439,9 +461,15 @@ function PrepareLiveShellContent({
   );
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [armedTool, setArmedTool] = useState<PrepareFieldType | null>(null);
-  const toolDragRef = useRef<{ tool: PrepareFieldType; signerId: string; page: number } | null>(null);
+  const toolDragRef = useRef<{
+    tool: PrepareFieldType;
+    signerId: string;
+    page: number;
+  } | null>(null);
   const [draggedTool, setDraggedTool] = useState<PrepareFieldType | null>(null);
-  const [history, setHistory] = useState(() => startHistory<PrepareField[]>(initialFields));
+  const [history, setHistory] = useState(() =>
+    startHistory<PrepareField[]>(initialFields),
+  );
   const fields = history.present;
   const historyRef = useRef(history);
   const gestureStartRef = useRef<PrepareField[] | null>(null);
@@ -449,14 +477,19 @@ function PrepareLiveShellContent({
   const [snapEnabled, setSnapEnabled] = useState(true);
   const [layoutMessage, setLayoutMessage] = useState("");
   const [copyPage, setCopyPage] = useState("");
-  const [snapGuides, setSnapGuides] = useState<Partial<Record<"x" | "y", number>>>({});
-  const [layoutSelection, setLayoutSelection] = useState<{ page: number; ids: string[] }>({ page: 1, ids: [] });
+  const [snapGuides, setSnapGuides] = useState<
+    Partial<Record<"x" | "y", number>>
+  >({});
+  const [layoutSelection, setLayoutSelection] = useState<{
+    page: number;
+    ids: string[];
+  }>({ page: 1, ids: [] });
   const pendingSavesRef = useRef(0);
   const navigationRef = useRef(false);
-  const discardRef=useRef(false);
+  const discardRef = useRef(false);
   const conflictRef = useRef(false);
-  const [hasConflict,setHasConflict] = useState(false);
-  const hydrated=useHydrated();
+  const [hasConflict, setHasConflict] = useState(false);
+  const hydrated = useHydrated();
   const [isMobileToolsOpen, setIsMobileToolsOpen] = useState(false);
   const openMobileToolsRef = useRef<HTMLButtonElement>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
@@ -489,7 +522,8 @@ function PrepareLiveShellContent({
     redirectPath: null,
   }));
 
-  const equalFields = (a: PrepareField[], b: PrepareField[]) => serializeFieldRequest(a) === serializeFieldRequest(b);
+  const equalFields = (a: PrepareField[], b: PrepareField[]) =>
+    serializeFieldRequest(a) === serializeFieldRequest(b);
 
   function publishHistory(next: typeof history) {
     historyRef.current = next;
@@ -497,14 +531,17 @@ function PrepareLiveShellContent({
     setHistory(next);
   }
 
-  const setFields: Dispatch<SetStateAction<PrepareField[]>> = update => {
+  const setFields: Dispatch<SetStateAction<PrepareField[]>> = (update) => {
     if (navigationRef.current || conflictRef.current) return;
     const current = historyRef.current;
-    const next = typeof update === "function" ? update(current.present) : update;
+    const next =
+      typeof update === "function" ? update(current.present) : update;
     if (equalFields(current.present, next)) return;
-    publishHistory(gestureStartRef.current
-      ? { ...current, present: next }
-      : editHistory(current, next, equalFields));
+    publishHistory(
+      gestureStartRef.current
+        ? { ...current, present: next }
+        : editHistory(current, next, equalFields),
+    );
   };
 
   function handleFieldInteraction(active: boolean) {
@@ -517,16 +554,29 @@ function PrepareLiveShellContent({
       gestureStartRef.current = null;
       if (start) {
         const current = historyRef.current;
-        publishHistory(editHistory({ ...current, present: start }, current.present, equalFields));
+        publishHistory(
+          editHistory(
+            { ...current, present: start },
+            current.present,
+            equalFields,
+          ),
+        );
       }
     }
     setIsFieldInteracting(active);
   }
 
   function travelHistory(direction: "undo" | "redo") {
-    if (gestureStartRef.current || navigationRef.current || conflictRef.current || isMobileToolsOpen) return;
+    if (
+      gestureStartRef.current ||
+      navigationRef.current ||
+      conflictRef.current ||
+      isMobileToolsOpen
+    )
+      return;
     const current = historyRef.current;
-    const next = direction === "undo" ? undoHistory(current) : redoHistory(current);
+    const next =
+      direction === "undo" ? undoHistory(current) : redoHistory(current);
     if (next === current) return;
     publishHistory(next);
     setSelectedFieldId(null);
@@ -535,21 +585,39 @@ function PrepareLiveShellContent({
     setArmedTool(null);
   }
 
-  const backHref = record.isTemplateDraft ? `/envelopes/${envelopeId}` : `/envelopes/${envelopeId}/signers`;
+  const backHref = record.isTemplateDraft
+    ? `/envelopes/${envelopeId}`
+    : `/envelopes/${envelopeId}/signers`;
 
   const pageCount = record.pages.length;
   const pageFields = fields.filter((field) => field.page === activePage);
-  const layoutIds = layoutSelection.page === activePage ? layoutSelection.ids.filter(id => pageFields.some(field => field.id === id)) : [];
-  const layoutDisabled = !hydrated || isFieldInteracting || isContinuing || isLeaving || hasConflict;
+  const layoutIds =
+    layoutSelection.page === activePage
+      ? layoutSelection.ids.filter((id) =>
+          pageFields.some((field) => field.id === id),
+        )
+      : [];
+  const layoutDisabled =
+    !hydrated || isFieldInteracting || isContinuing || isLeaving || hasConflict;
 
   function endToolDrag() {
     toolDragRef.current = null;
     setDraggedTool(null);
   }
 
-  function startToolDrag(event: ReactDragEvent<HTMLButtonElement>, tool: PrepareFieldType) {
-    if (layoutDisabled || !selectedSignerId) { event.preventDefault(); return; }
-    toolDragRef.current = { tool, signerId: selectedSignerId, page: activePage };
+  function startToolDrag(
+    event: ReactDragEvent<HTMLButtonElement>,
+    tool: PrepareFieldType,
+  ) {
+    if (layoutDisabled || !selectedSignerId) {
+      event.preventDefault();
+      return;
+    }
+    toolDragRef.current = {
+      tool,
+      signerId: selectedSignerId,
+      page: activePage,
+    };
     event.dataTransfer.effectAllowed = "copy";
     event.dataTransfer.setData("application/x-signudoc-field", tool);
     setArmedTool(null);
@@ -560,8 +628,27 @@ function PrepareLiveShellContent({
     event.preventDefault();
     const source = toolDragRef.current;
     endToolDrag();
-    if (!source || layoutDisabled || source.page !== activePage || event.dataTransfer.getData("application/x-signudoc-field") !== source.tool || !signers.some(signer => signer.id === source.signerId)) return;
-    placeField(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY, activePage, source.tool, fieldCounterRef, source.signerId, setArmedTool, setFields, setSelectedFieldId);
+    if (
+      !source ||
+      layoutDisabled ||
+      source.page !== activePage ||
+      event.dataTransfer.getData("application/x-signudoc-field") !==
+        source.tool ||
+      !signers.some((signer) => signer.id === source.signerId)
+    )
+      return;
+    placeField(
+      event.currentTarget.getBoundingClientRect(),
+      event.clientX,
+      event.clientY,
+      activePage,
+      source.tool,
+      fieldCounterRef,
+      source.signerId,
+      setArmedTool,
+      setFields,
+      setSelectedFieldId,
+    );
     setSelectedSignerId(source.signerId);
     setLayoutSelection({ page: activePage, ids: [] });
   }
@@ -569,7 +656,12 @@ function PrepareLiveShellContent({
   function toggleLayoutField(id: string) {
     if (layoutDisabled) return;
     setLayoutMessage("");
-    setLayoutSelection({ page: activePage, ids: layoutIds.includes(id) ? layoutIds.filter(value => value !== id) : [...layoutIds, id] });
+    setLayoutSelection({
+      page: activePage,
+      ids: layoutIds.includes(id)
+        ? layoutIds.filter((value) => value !== id)
+        : [...layoutIds, id],
+    });
   }
 
   function applyLayout(action: LayoutAction) {
@@ -577,7 +669,11 @@ function PrepareLiveShellContent({
     const current = historyRef.current.present;
     const next = arrangeFields(current, layoutIds, activePage, action);
     if (equalFields(current, next)) {
-      setLayoutMessage(action.startsWith("distribute") ? "Não há espaço suficiente ou os campos já estão distribuídos." : "Os campos já estão alinhados.");
+      setLayoutMessage(
+        action.startsWith("distribute")
+          ? "Não há espaço suficiente ou os campos já estão distribuídos."
+          : "Os campos já estão alinhados.",
+      );
       return;
     }
     setFields(next);
@@ -585,18 +681,37 @@ function PrepareLiveShellContent({
   }
 
   function moveWithSnap(id: string, deltaX: number, deltaY: number) {
-    if (!snapEnabled) { moveField(id, deltaX, deltaY, setFields); return; }
+    if (!snapEnabled) {
+      moveField(id, deltaX, deltaY, setFields);
+      return;
+    }
     const current = historyRef.current.present;
-    const field = current.find(item => item.id === id);
+    const field = current.find((item) => item.id === id);
     if (!field) return;
-    const viewport = paperGridRef.current?.querySelector("[data-field-viewport]")?.getBoundingClientRect();
-    if (!viewport) { moveField(id, deltaX, deltaY, setFields); return; }
+    const viewport = paperGridRef.current
+      ?.querySelector("[data-field-viewport]")
+      ?.getBoundingClientRect();
+    if (!viewport) {
+      moveField(id, deltaX, deltaY, setFields);
+      return;
+    }
     const previous = rawDragRef.current?.id === id ? rawDragRef.current : field;
-    const raw = { ...field, ...moveFieldRect({ rect: { ...field, x: previous.x, y: previous.y }, deltaX, deltaY }) };
+    const raw = {
+      ...field,
+      ...moveFieldRect({
+        rect: { ...field, x: previous.x, y: previous.y },
+        deltaX,
+        deltaY,
+      }),
+    };
     rawDragRef.current = { id, x: raw.x, y: raw.y };
     const result = snapField(raw, field, current, viewport);
     setSnapGuides(result.guides);
-    setFields(items => items.map(item => item.id === id ? { ...item, ...result.rect } : item));
+    setFields((items) =>
+      items.map((item) =>
+        item.id === id ? { ...item, ...result.rect } : item,
+      ),
+    );
   }
   const activePageRecord =
     record.pages.find((page) => page.pageNumber === activePage) ??
@@ -624,37 +739,79 @@ function PrepareLiveShellContent({
       )
     : null;
   const canContinue = missingSignatureSigner == null && choiceProblem == null;
-  const duplicateIds = layoutIds.length ? layoutIds : selectedField ? [selectedField.id] : [];
+  const duplicateIds = layoutIds.length
+    ? layoutIds
+    : selectedField
+      ? [selectedField.id]
+      : [];
   function duplicateSelection() {
     if (layoutDisabled || !duplicateIds.length) return;
     const current = historyRef.current.present;
-    const copies = duplicatePageFields(current, duplicateIds, activePage, activePageRecord, newLocalId);
+    const copies = duplicatePageFields(
+      current,
+      duplicateIds,
+      activePage,
+      activePageRecord,
+      newLocalId,
+    );
     if (!copies) {
-      setLayoutMessage("Selecione o grupo de opções inteiro nesta página e confira se há espaço para duplicar.");
+      setLayoutMessage(
+        "Selecione o grupo de opções inteiro nesta página e confira se há espaço para duplicar.",
+      );
       return;
     }
     setFields([...current, ...copies]);
     setSelectedFieldId(copies.at(-1)!.id);
-    setLayoutSelection({ page: activePage, ids: copies.length > 1 ? copies.map(field => field.id) : [] });
+    setLayoutSelection({
+      page: activePage,
+      ids: copies.length > 1 ? copies.map((field) => field.id) : [],
+    });
     setLayoutMessage(`${copies.length} campo(s) duplicado(s).`);
   }
   function copyToPage() {
     const target = Number(copyPage);
-    if (layoutDisabled || !record.pages.some(page=>page.pageNumber===target)) return;
-    const current=historyRef.current.present;
-    const copies=copySelectionToPage(current,duplicateIds,activePage,target,newLocalId);
-    if (!copies) { setLayoutMessage("Selecione todos os campos do grupo de opções antes de copiar."); return; }
-    setFields([...current,...copies]);
+    if (
+      layoutDisabled ||
+      !record.pages.some((page) => page.pageNumber === target)
+    )
+      return;
+    const current = historyRef.current.present;
+    const copies = copySelectionToPage(
+      current,
+      duplicateIds,
+      activePage,
+      target,
+      newLocalId,
+    );
+    if (!copies) {
+      setLayoutMessage(
+        "Selecione todos os campos do grupo de opções antes de copiar.",
+      );
+      return;
+    }
+    setFields([...current, ...copies]);
     setActivePage(target);
     setSelectedFieldId(copies.at(-1)!.id);
     setArmedTool(null);
-    setLayoutSelection({page:target,ids:copies.length>1?copies.map(field=>field.id):[]});
+    setLayoutSelection({
+      page: target,
+      ids: copies.length > 1 ? copies.map((field) => field.id) : [],
+    });
     setCopyPage("");
-    setLayoutMessage(`${copies.length} campo(s) copiado(s) para a página ${target}.`);
+    setLayoutMessage(
+      `${copies.length} campo(s) copiado(s) para a página ${target}.`,
+    );
   }
-  function nudgeSelection(dx: number,dy: number,ids=duplicateIds) {
+  function nudgeSelection(dx: number, dy: number, ids = duplicateIds) {
     if (layoutDisabled || !ids.length) return;
-    const moved=movePageSelection(historyRef.current.present,ids,activePage,activePageRecord,dx,dy);
+    const moved = movePageSelection(
+      historyRef.current.present,
+      ids,
+      activePage,
+      activePageRecord,
+      dx,
+      dy,
+    );
     if (moved) setFields(moved);
   }
   const selectedGroupSize = selectedField
@@ -662,7 +819,9 @@ function PrepareLiveShellContent({
     : 0;
   const fieldEditorActions = selectedField
     ? {
-        onGeometry: (rect: Pick<PrepareField, "x" | "y" | "width" | "height">) => {
+        onGeometry: (
+          rect: Pick<PrepareField, "x" | "y" | "width" | "height">,
+        ) => {
           if (!layoutDisabled) updateField(selectedField.id, rect, setFields);
         },
         onAddRadioButton: () =>
@@ -721,16 +880,33 @@ function PrepareLiveShellContent({
     };
   }, [envelopeId, record.pdfUrl]);
 
-  useEffect(()=>{
-    function onPageShow(event:PageTransitionEvent){if(event.persisted){discardRef.current=false;navigationRef.current=false;setIsContinuing(false);setIsLeaving(false);}}
-    function warnUnsaved(event:BeforeUnloadEvent){
-      if(discardRef.current||navigationRef.current)return;
-      if(pendingSavesRef.current>0||serializeFieldRequest(currentFieldsRef.current)!==lastSavedSignatureRef.current){event.preventDefault();event.returnValue="";}
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) {
+        discardRef.current = false;
+        navigationRef.current = false;
+        setIsContinuing(false);
+        setIsLeaving(false);
+      }
     }
-    window.addEventListener("beforeunload",warnUnsaved);
-    window.addEventListener("pageshow",onPageShow);
-    return ()=>{window.removeEventListener("pageshow",onPageShow);window.removeEventListener("beforeunload",warnUnsaved);};
-  },[]);
+    function warnUnsaved(event: BeforeUnloadEvent) {
+      if (discardRef.current || navigationRef.current) return;
+      if (
+        pendingSavesRef.current > 0 ||
+        serializeFieldRequest(currentFieldsRef.current) !==
+          lastSavedSignatureRef.current
+      ) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    }
+    window.addEventListener("beforeunload", warnUnsaved);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("beforeunload", warnUnsaved);
+    };
+  }, []);
 
   useEffect(() => {
     // Leaving the page before the autosave ran would drop the last change.
@@ -745,7 +921,10 @@ function PrepareLiveShellContent({
       if (navigationRef.current || conflictRef.current) return;
       const unsaved = currentFieldsRef.current;
 
-      if (pendingSavesRef.current === 0 && serializeFieldRequest(unsaved) === lastSavedSignatureRef.current) {
+      if (
+        pendingSavesRef.current === 0 &&
+        serializeFieldRequest(unsaved) === lastSavedSignatureRef.current
+      ) {
         return;
       }
 
@@ -755,10 +934,10 @@ function PrepareLiveShellContent({
       // saves again, instead of having its next save refused.
       saveChainRef.current = saveChainRef.current.then(async () => {
         if (conflictRef.current || navigationRef.current) return;
-        const snapshot=currentFieldsRef.current;
-        const signature=serializeFieldRequest(snapshot);
-        if(signature===lastSavedSignatureRef.current)return;
-        const revision=fieldsRevisionRef.current;
+        const snapshot = currentFieldsRef.current;
+        const signature = serializeFieldRequest(snapshot);
+        if (signature === lastSavedSignatureRef.current) return;
+        const revision = fieldsRevisionRef.current;
         try {
           const response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
             body: JSON.stringify({
@@ -770,21 +949,34 @@ function PrepareLiveShellContent({
             method: "PUT",
           });
 
-          const payload:unknown=await response.json().catch(()=>null);
+          const payload: unknown = await response.json().catch(() => null);
           if (!response.ok) {
-            if(response.status===409){conflictRef.current=true;setHasConflict(true);setSaveError(builderSaveError(response.status,payload));setSaveState("error");}
+            if (response.status === 409) {
+              conflictRef.current = true;
+              setHasConflict(true);
+              setSaveError(builderSaveError(response.status, payload));
+              setSaveState("error");
+            }
             return;
           }
-          const saved=readFieldSaveReceipt(payload,envelopeId,revision,snapshot);
-          if(!saved)return;
-          fieldsRevisionRef.current=saved.fieldsRevision;
-          lastSavedSignatureRef.current=serializeFieldRequest(saved.fields);
+          const saved = readFieldSaveReceipt(
+            payload,
+            envelopeId,
+            revision,
+            snapshot,
+          );
+          if (!saved) return;
+          fieldsRevisionRef.current = saved.fieldsRevision;
+          lastSavedSignatureRef.current = serializeFieldRequest(saved.fields);
 
           // A page shown again from the browser's cache may have been
           // changed while this save was on its way, even back to the list
           // saved before it, which autosave would have skipped. Save what
           // is on screen so the server does not keep this older list.
-          if (serializeFieldRequest(currentFieldsRef.current) !== lastSavedSignatureRef.current) {
+          if (
+            serializeFieldRequest(currentFieldsRef.current) !==
+            lastSavedSignatureRef.current
+          ) {
             void persistFieldsRef.current(currentFieldsRef.current);
           }
         } catch {
@@ -808,9 +1000,25 @@ function PrepareLiveShellContent({
   // text input, modal, or other keyboard-driven control.
   useEffect(() => {
     function handleHistoryKey(event: KeyboardEvent) {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented || event.isComposing || isMobileToolsOpen || isContinuing || isLeaving || isFieldInteracting) return;
+      if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        isMobileToolsOpen ||
+        isContinuing ||
+        isLeaving ||
+        isFieldInteracting
+      )
+        return;
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest("input,textarea,select,[contenteditable=true],[role=dialog]")) return;
+      if (
+        target instanceof HTMLElement &&
+        target.closest(
+          "input,textarea,select,[contenteditable=true],[role=dialog]",
+        )
+      )
+        return;
       const key = event.key.toLowerCase();
       if (key !== "z" && key !== "y") return;
       event.preventDefault();
@@ -855,7 +1063,13 @@ function PrepareLiveShellContent({
     return () => {
       window.removeEventListener("keydown", handleDeleteFieldKeydown);
     };
-  }, [isFieldInteracting, isMobileToolsOpen, selectedFieldId, isContinuing, isLeaving]);
+  }, [
+    isFieldInteracting,
+    isMobileToolsOpen,
+    selectedFieldId,
+    isContinuing,
+    isLeaving,
+  ]);
 
   useEffect(() => {
     if (zoomLevel > DEFAULT_DOCUMENT_ZOOM_LEVEL) {
@@ -875,7 +1089,11 @@ function PrepareLiveShellContent({
     pendingSavesRef.current += 1;
     // Read the latest visible snapshot only after previous writes settle.
     // An autosave queued before Undo must never restore that older snapshot.
-    const run = saveChainRef.current.then(() => sendFields(currentFieldsRef.current)).finally(() => { pendingSavesRef.current -= 1; });
+    const run = saveChainRef.current
+      .then(() => sendFields(currentFieldsRef.current))
+      .finally(() => {
+        pendingSavesRef.current -= 1;
+      });
 
     saveChainRef.current = run.then(
       () => undefined,
@@ -889,49 +1107,63 @@ function PrepareLiveShellContent({
     nextFields: readonly PrepareField[],
   ): Promise<PersistFieldsResult> {
     const requestedSignature = serializeFieldRequest(nextFields);
-    if (conflictRef.current) return {ok:false,redirectPath:null};
-    if (requestedSignature===lastSavedSignatureRef.current) {
-      setSaveError(null);setSaveState("saved");
-      return {ok:true,redirectPath:`/envelopes/${envelopeId}/review`};
+    if (conflictRef.current) return { ok: false, redirectPath: null };
+    if (requestedSignature === lastSavedSignatureRef.current) {
+      setSaveError(null);
+      setSaveState("saved");
+      return { ok: true, redirectPath: `/envelopes/${envelopeId}/review` };
     }
-    const revision=fieldsRevisionRef.current;
+    const revision = fieldsRevisionRef.current;
     setSaveError(null);
     setSaveState("saving");
 
     let response: Response;
-    try { response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
-      body: JSON.stringify({
-        ...buildFieldRequest(nextFields),
-        expectedRevision: revision,
-      }),
-      headers: {
-        "content-type": "application/json",
-      },
-      method: "PUT",
-    }); } catch {
+    try {
+      response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
+        body: JSON.stringify({
+          ...buildFieldRequest(nextFields),
+          expectedRevision: revision,
+        }),
+        headers: {
+          "content-type": "application/json",
+        },
+        method: "PUT",
+      });
+    } catch {
       setSaveError("Não foi possível salvar as alterações. Tente novamente.");
       setSaveState("error");
       return { ok: false, redirectPath: null };
     }
-    const payload:unknown=await response.json().catch(()=>null);
-    const receipt=response.ok?readFieldSaveReceipt(payload,envelopeId,revision,nextFields):null;
+    const payload: unknown = await response.json().catch(() => null);
+    const receipt = response.ok
+      ? readFieldSaveReceipt(payload, envelopeId, revision, nextFields)
+      : null;
     if (!receipt) {
-      if (response.status===409 || response.ok) {conflictRef.current=true;setHasConflict(true);}
-      setSaveError(response.ok?"O servidor respondeu, mas não confirmou os campos salvos. Recarregue antes de continuar.":builderSaveError(response.status,payload));
+      if (response.status === 409 || response.ok) {
+        conflictRef.current = true;
+        setHasConflict(true);
+      }
+      setSaveError(
+        response.ok
+          ? "O servidor respondeu, mas não confirmou os campos salvos. Recarregue antes de continuar."
+          : builderSaveError(response.status, payload),
+      );
       setSaveState("error");
-      return {ok:false,redirectPath:null};
+      return { ok: false, redirectPath: null };
     }
-    fieldsRevisionRef.current=receipt.fieldsRevision;
-    const savedFields=buildLiveFields(receipt.fields);
-    lastSavedSignatureRef.current=serializeFieldRequest(savedFields);
-    if (serializeFieldRequest(currentFieldsRef.current)!==requestedSignature) {
+    fieldsRevisionRef.current = receipt.fieldsRevision;
+    const savedFields = buildLiveFields(receipt.fields);
+    lastSavedSignatureRef.current = serializeFieldRequest(savedFields);
+    if (
+      serializeFieldRequest(currentFieldsRef.current) !== requestedSignature
+    ) {
       // The server has saved an older edit. Keep the newest local version
       // and let the queued/debounced save persist it against the new revision.
       setSaveState("saving");
-      if (!gestureStartRef.current && pendingSavesRef.current===1) {
+      if (!gestureStartRef.current && pendingSavesRef.current === 1) {
         void persistFieldsRef.current(currentFieldsRef.current);
       }
-      return {ok:false,redirectPath:null};
+      return { ok: false, redirectPath: null };
     }
 
     // Canonical server responses are not user edits.
@@ -951,7 +1183,10 @@ function PrepareLiveShellContent({
     const nextSignature = serializeFieldRequest(fields);
 
     if (nextSignature === lastSavedSignatureRef.current) {
-      if(pendingSavesRef.current===0){setSaveState("saved");setSaveError(null);}
+      if (pendingSavesRef.current === 0) {
+        setSaveState("saved");
+        setSaveError(null);
+      }
       return;
     }
 
@@ -979,20 +1214,32 @@ function PrepareLiveShellContent({
   }, [fields, isFieldInteracting]);
 
   async function handleContinue() {
-    if (!hydrated || !canContinue || navigationRef.current || conflictRef.current || isFieldInteracting) {
+    if (
+      !hydrated ||
+      !canContinue ||
+      navigationRef.current ||
+      conflictRef.current ||
+      isFieldInteracting
+    ) {
       return;
     }
 
-    navigationRef.current=true;
+    navigationRef.current = true;
     setIsContinuing(true);
-    let navigating=false;
+    let navigating = false;
 
     try {
-      if (autosaveTimeoutRef.current) { window.clearTimeout(autosaveTimeoutRef.current); autosaveTimeoutRef.current = null; }
+      if (autosaveTimeoutRef.current) {
+        window.clearTimeout(autosaveTimeoutRef.current);
+        autosaveTimeoutRef.current = null;
+      }
       const currentSignature = serializeFieldRequest(currentFieldsRef.current);
       let redirectPath = `/envelopes/${envelopeId}/review`;
 
-      if (pendingSavesRef.current > 0 || currentSignature !== lastSavedSignatureRef.current) {
+      if (
+        pendingSavesRef.current > 0 ||
+        currentSignature !== lastSavedSignatureRef.current
+      ) {
         const saveResult = await persistFields(currentFieldsRef.current);
 
         if (!saveResult.ok) {
@@ -1002,11 +1249,21 @@ function PrepareLiveShellContent({
         redirectPath = saveResult.redirectPath ?? redirectPath;
       }
 
-      if (serializeFieldRequest(currentFieldsRef.current) === lastSavedSignatureRef.current) {
-        window.location.assign(redirectPath);navigating=true;
-      } else {setSaveError("Há alterações não salvas. Tente novamente.");setSaveState("error");}
+      if (
+        serializeFieldRequest(currentFieldsRef.current) ===
+        lastSavedSignatureRef.current
+      ) {
+        window.location.assign(redirectPath);
+        navigating = true;
+      } else {
+        setSaveError("Há alterações não salvas. Tente novamente.");
+        setSaveState("error");
+      }
     } finally {
-      if(!navigating){navigationRef.current=false;setIsContinuing(false);}
+      if (!navigating) {
+        navigationRef.current = false;
+        setIsContinuing(false);
+      }
     }
   }
 
@@ -1026,10 +1283,14 @@ function PrepareLiveShellContent({
       return;
     }
 
-    if (navigationRef.current) {event.preventDefault();return;}
+    if (navigationRef.current) {
+      event.preventDefault();
+      return;
+    }
     if (
-      pendingSavesRef.current === 0 && serializeFieldRequest(currentFieldsRef.current) ===
-      lastSavedSignatureRef.current
+      pendingSavesRef.current === 0 &&
+      serializeFieldRequest(currentFieldsRef.current) ===
+        lastSavedSignatureRef.current
     ) {
       return;
     }
@@ -1040,9 +1301,9 @@ function PrepareLiveShellContent({
       return;
     }
 
-    navigationRef.current=true;
+    navigationRef.current = true;
     setIsLeaving(true);
-    let navigating=false;
+    let navigating = false;
 
     if (autosaveTimeoutRef.current) {
       window.clearTimeout(autosaveTimeoutRef.current);
@@ -1052,14 +1313,22 @@ function PrepareLiveShellContent({
     try {
       const saveResult = await persistFields(currentFieldsRef.current);
 
-      if (saveResult.ok && serializeFieldRequest(currentFieldsRef.current) === lastSavedSignatureRef.current) {
-        window.location.assign(backHref);navigating=true;
+      if (
+        saveResult.ok &&
+        serializeFieldRequest(currentFieldsRef.current) ===
+          lastSavedSignatureRef.current
+      ) {
+        window.location.assign(backHref);
+        navigating = true;
       }
     } catch {
       setSaveError("Não foi possível salvar as alterações. Tente novamente.");
       setSaveState("error");
     } finally {
-      if(!navigating){navigationRef.current=false;setIsLeaving(false);}
+      if (!navigating) {
+        navigationRef.current = false;
+        setIsLeaving(false);
+      }
     }
   }
 
@@ -1100,7 +1369,13 @@ function PrepareLiveShellContent({
     <CanvasShell
       backHref={backHref}
       backLabel="Voltar"
-      nextDisabled={!hydrated || !canContinue || isLeaving || isFieldInteracting || hasConflict}
+      nextDisabled={
+        !hydrated ||
+        !canContinue ||
+        isLeaving ||
+        isFieldInteracting ||
+        hasConflict
+      }
       nextLabel={record.isTemplateDraft ? "Revisar modelo →" : "Avançar →"}
       nextLoading={isContinuing}
       onBack={(event) => void handleBack(event)}
@@ -1111,8 +1386,6 @@ function PrepareLiveShellContent({
       <div className="grid min-h-[calc(100vh-73px)] lg:grid-cols-[272px_minmax(0,1fr)_304px]">
         <aside className="hidden lg:block">
           <div className="sticky top-[4.5rem] flex max-h-[calc(100vh-4.5rem)] flex-col gap-4 overflow-y-auto py-5 pl-5">
-
-
             <section className="panel space-y-3 rounded-[1.25rem] p-4">
               <div className="flex items-center justify-between px-1">
                 <p className="section-eyebrow">Signatários</p>
@@ -1170,7 +1443,12 @@ function PrepareLiveShellContent({
                 <button
                   aria-label="Página anterior"
                   className="btn-quiet size-10 px-0"
-                  disabled={activePage === 1 || isFieldInteracting || isContinuing || isLeaving}
+                  disabled={
+                    activePage === 1 ||
+                    isFieldInteracting ||
+                    isContinuing ||
+                    isLeaving
+                  }
                   onClick={() =>
                     changePage(
                       activePage - 1,
@@ -1193,7 +1471,12 @@ function PrepareLiveShellContent({
                 <button
                   aria-label="Próxima página"
                   className="btn-quiet size-10 px-0"
-                  disabled={activePage === pageCount || isFieldInteracting || isContinuing || isLeaving}
+                  disabled={
+                    activePage === pageCount ||
+                    isFieldInteracting ||
+                    isContinuing ||
+                    isLeaving
+                  }
                   onClick={() =>
                     changePage(
                       activePage + 1,
@@ -1210,13 +1493,68 @@ function PrepareLiveShellContent({
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-end">
-                <Button aria-label="Desfazer" title="Desfazer" type="button" variant="outline" size="icon" disabled={!history.past.length || isFieldInteracting || isContinuing || isLeaving} onClick={() => travelHistory("undo")}><Undo2 aria-hidden="true" /></Button>
-                <Button aria-label="Refazer" title="Refazer" type="button" variant="outline" size="icon" disabled={!history.future.length || isFieldInteracting || isContinuing || isLeaving} onClick={() => travelHistory("redo")}><Redo2 aria-hidden="true" /></Button>
-                <Button type="button" variant="outline" size="sm" disabled={!hydrated||isContinuing||isLeaving||isFieldInteracting||hasConflict||saveState==="saving"||saveState==="saved"} onClick={()=>void persistFields(currentFieldsRef.current)}>Salvar campos</Button>
+                <Button
+                  aria-label="Desfazer"
+                  title="Desfazer"
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  disabled={
+                    !history.past.length ||
+                    isFieldInteracting ||
+                    isContinuing ||
+                    isLeaving
+                  }
+                  onClick={() => travelHistory("undo")}
+                >
+                  <Undo2 aria-hidden="true" />
+                </Button>
+                <Button
+                  aria-label="Refazer"
+                  title="Refazer"
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  disabled={
+                    !history.future.length ||
+                    isFieldInteracting ||
+                    isContinuing ||
+                    isLeaving
+                  }
+                  onClick={() => travelHistory("redo")}
+                >
+                  <Redo2 aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={
+                    !hydrated ||
+                    isContinuing ||
+                    isLeaving ||
+                    isFieldInteracting ||
+                    hasConflict ||
+                    saveState === "saving" ||
+                    saveState === "saved"
+                  }
+                  onClick={() => void persistFields(currentFieldsRef.current)}
+                >
+                  Salvar campos
+                </Button>
                 <SaveStatusIndicator
                   onRetrySave={() => {
-                    if(conflictRef.current){if(window.confirm("Recarregar os campos salvos? As alterações locais não salvas serão descartadas.")){discardRef.current=true;window.location.reload();}}
-                    else if(!navigationRef.current)void persistFields(currentFieldsRef.current);
+                    if (conflictRef.current) {
+                      if (
+                        window.confirm(
+                          "Recarregar os campos salvos? As alterações locais não salvas serão descartadas.",
+                        )
+                      ) {
+                        discardRef.current = true;
+                        window.location.reload();
+                      }
+                    } else if (!navigationRef.current)
+                      void persistFields(currentFieldsRef.current);
                   }}
                   hasConflict={hasConflict}
                   saveError={saveError}
@@ -1224,20 +1562,121 @@ function PrepareLiveShellContent({
                 />
               </div>
             </div>
-            <div className="mt-3 hidden flex-wrap items-center justify-center gap-1 border-t border-(--border) pt-2 lg:flex" role="group" aria-label="Ferramentas de campos">
-              {fieldTools.map(tool => {
+            <div
+              className="mt-3 hidden flex-wrap items-center justify-center gap-1 border-t border-(--border) pt-2 lg:flex"
+              role="group"
+              aria-label="Ferramentas de campos"
+            >
+              {fieldTools.map((tool) => {
                 const Icon = fieldToolIcons[tool.type];
-                return <Button key={tool.type} type="button" variant={armedTool === tool.type ? "default" : "ghost"} size="icon" aria-label={tool.label} aria-pressed={armedTool === tool.type} title={tool.label} disabled={layoutDisabled} draggable={!layoutDisabled} onDragStart={event => startToolDrag(event, tool.type)} onDragEnd={endToolDrag} onClick={() => { setLayoutSelection({ page: activePage, ids: [] }); handleToolSelect(tool.type, setArmedTool, setSelectedFieldId, setIsMobileToolsOpen); }}><Icon aria-hidden="true" /></Button>;
+                return (
+                  <Button
+                    key={tool.type}
+                    type="button"
+                    variant={armedTool === tool.type ? "default" : "ghost"}
+                    size="icon"
+                    aria-label={tool.label}
+                    aria-pressed={armedTool === tool.type}
+                    title={tool.label}
+                    disabled={layoutDisabled}
+                    draggable={!layoutDisabled}
+                    onDragStart={(event) => startToolDrag(event, tool.type)}
+                    onDragEnd={endToolDrag}
+                    onClick={() => {
+                      setLayoutSelection({ page: activePage, ids: [] });
+                      handleToolSelect(
+                        tool.type,
+                        setArmedTool,
+                        setSelectedFieldId,
+                        setIsMobileToolsOpen,
+                      );
+                    }}
+                  >
+                    <Icon aria-hidden="true" />
+                  </Button>
+                );
               })}
-              <span className="basis-full text-center text-xs text-(--secondary)">Clique ou arraste um campo para o PDF.</span>
+              <span className="basis-full text-center text-xs text-(--secondary)">
+                Clique ou arraste um campo para o PDF.
+              </span>
             </div>
-            {duplicateIds.length ? <div role="group" aria-label="Ações dos campos" className="mt-3 flex flex-wrap items-center gap-2 border-t border-(--border) pt-3">
-              <span className="mr-auto text-xs font-semibold text-(--secondary)">{duplicateIds.length} campo(s) selecionado(s)</span>
-              <Button type="button" variant="outline" size="sm" disabled={layoutDisabled} onClick={duplicateSelection}><Copy aria-hidden="true" /> Duplicar</Button>
-              {pageCount>1 ? <div className="flex flex-wrap items-center gap-2"><label className="text-xs font-medium">Copiar para página<select className="field-input ml-2" value={copyPage} disabled={layoutDisabled} onChange={event=>setCopyPage(event.target.value)}><option value="">Selecionar</option>{record.pages.filter(page=>page.pageNumber!==activePage).map(page=><option key={page.pageNumber} value={page.pageNumber}>{page.pageNumber}</option>)}</select></label><Button type="button" size="sm" variant="outline" disabled={layoutDisabled||!copyPage||Number(copyPage)===activePage} onClick={copyToPage}>Copiar campos</Button></div> : null}
-              <Button type="button" variant="ghost" size="icon" aria-label="Desmarcar campos" disabled={layoutDisabled} onClick={() => { setSelectedFieldId(null); setLayoutSelection({ page: activePage, ids: [] }); setLayoutMessage(""); }}><X aria-hidden="true" /></Button>
-            </div> : null}
-            {layoutMessage ? <p role="status" className="mt-2 text-xs text-(--secondary)">{layoutMessage}</p> : null}
+            {duplicateIds.length ? (
+              <div
+                role="group"
+                aria-label="Ações dos campos"
+                className="mt-3 flex flex-wrap items-center gap-2 border-t border-(--border) pt-3"
+              >
+                <span className="mr-auto text-xs font-semibold text-(--secondary)">
+                  {duplicateIds.length} campo(s) selecionado(s)
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={layoutDisabled}
+                  onClick={duplicateSelection}
+                >
+                  <Copy aria-hidden="true" /> Duplicar
+                </Button>
+                {pageCount > 1 ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="text-xs font-medium">
+                      Copiar para página
+                      <select
+                        className="field-input ml-2"
+                        value={copyPage}
+                        disabled={layoutDisabled}
+                        onChange={(event) => setCopyPage(event.target.value)}
+                      >
+                        <option value="">Selecionar</option>
+                        {record.pages
+                          .filter((page) => page.pageNumber !== activePage)
+                          .map((page) => (
+                            <option
+                              key={page.pageNumber}
+                              value={page.pageNumber}
+                            >
+                              {page.pageNumber}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={
+                        layoutDisabled ||
+                        !copyPage ||
+                        Number(copyPage) === activePage
+                      }
+                      onClick={copyToPage}
+                    >
+                      Copiar campos
+                    </Button>
+                  </div>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Desmarcar campos"
+                  disabled={layoutDisabled}
+                  onClick={() => {
+                    setSelectedFieldId(null);
+                    setLayoutSelection({ page: activePage, ids: [] });
+                    setLayoutMessage("");
+                  }}
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </div>
+            ) : null}
+            {layoutMessage ? (
+              <p role="status" className="mt-2 text-xs text-(--secondary)">
+                {layoutMessage}
+              </p>
+            ) : null}
           </div>
 
           <div className="panel rounded-[1.25rem] p-4 lg:hidden">
@@ -1272,33 +1711,127 @@ function PrepareLiveShellContent({
           </div>
 
           <details className="panel rounded-[1.25rem] p-3">
-            <summary className="cursor-pointer px-2 py-2 text-sm font-semibold text-(--fg)">Alinhamento e distribuição</summary>
+            <summary className="cursor-pointer px-2 py-2 text-sm font-semibold text-(--fg)">
+              Alinhamento e distribuição
+            </summary>
             <div className="space-y-3 px-2 pb-2 pt-3">
               <label className="flex min-h-11 items-center gap-2 text-sm">
-                <input type="checkbox" checked={snapEnabled} disabled={layoutDisabled} onChange={event => setSnapEnabled(event.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={snapEnabled}
+                  disabled={layoutDisabled}
+                  onChange={(event) => setSnapEnabled(event.target.checked)}
+                />
                 Ajustar automaticamente ao arrastar
               </label>
-              <p className="text-xs text-(--secondary)">Selecione campos desta página. O alinhamento mantém o tamanho; a distribuição exige espaço entre três ou mais campos.</p>
+              <p className="text-xs text-(--secondary)">
+                Selecione campos desta página. O alinhamento mantém o tamanho; a
+                distribuição exige espaço entre três ou mais campos.
+              </p>
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" type="button" disabled={layoutDisabled || !pageFields.length} onClick={() => setLayoutSelection({ page: activePage, ids: pageFields.map(field => field.id) })}>Selecionar todos</Button>
-                <Button variant="ghost" type="button" disabled={layoutDisabled || !layoutIds.length} onClick={() => setLayoutSelection({ page: activePage, ids: [] })}>Limpar seleção</Button>
+                <Button
+                  variant="outline"
+                  type="button"
+                  disabled={layoutDisabled || !pageFields.length}
+                  onClick={() =>
+                    setLayoutSelection({
+                      page: activePage,
+                      ids: pageFields.map((field) => field.id),
+                    })
+                  }
+                >
+                  Selecionar todos
+                </Button>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  disabled={layoutDisabled || !layoutIds.length}
+                  onClick={() =>
+                    setLayoutSelection({ page: activePage, ids: [] })
+                  }
+                >
+                  Limpar seleção
+                </Button>
               </div>
               <div className="max-h-40 overflow-y-auto">
                 {pageFields.map((field, index) => (
-                  <label className="flex min-h-11 items-center gap-2 border-b border-(--border) text-sm" key={field.id}>
-                    <input type="checkbox" checked={layoutIds.includes(field.id)} disabled={layoutDisabled} onChange={() => toggleLayoutField(field.id)} />
-                    <span>{index + 1}. {getFieldTool(field.type).label} · {signers.find(signer => signer.id === field.signerId)?.name}</span>
+                  <label
+                    className="flex min-h-11 items-center gap-2 border-b border-(--border) text-sm"
+                    key={field.id}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={layoutIds.includes(field.id)}
+                      disabled={layoutDisabled}
+                      onChange={() => toggleLayoutField(field.id)}
+                    />
+                    <span>
+                      {index + 1}. {getFieldTool(field.type).label} ·{" "}
+                      {
+                        signers.find((signer) => signer.id === field.signerId)
+                          ?.name
+                      }
+                    </span>
                   </label>
                 ))}
               </div>
-              <div role="group" aria-label="Mover campos selecionados" className="flex flex-wrap items-center gap-2"><span className="text-xs text-(--secondary)">Mover 1 pt:</span>{([["←","Mover à esquerda",-1,0],["→","Mover à direita",1,0],["↑","Mover acima",0,-1],["↓","Mover abaixo",0,1]] as const).map(([symbol,label,dx,dy])=><Button key={label} type="button" size="sm" variant="outline" aria-label={label} disabled={layoutDisabled||!duplicateIds.length} onClick={()=>nudgeSelection(dx,dy)}>{symbol}</Button>)}</div>
-              <div role="group" aria-label="Posicionar campos selecionados" className="flex flex-wrap gap-2">
-                {([
-                  ["left", "Esquerda"], ["center", "Centro horizontal"], ["right", "Direita"],
-                  ["top", "Topo"], ["middle", "Centro vertical"], ["bottom", "Base"],
-                  ["distribute-x", "Distribuir horizontalmente"], ["distribute-y", "Distribuir verticalmente"],
-                ] as const).map(([action, label]) => (
-                  <Button key={action} type="button" variant="outline" disabled={layoutDisabled || layoutIds.length < (action.startsWith("distribute") ? 3 : 2)} onClick={() => applyLayout(action)}>{label}</Button>
+              <div
+                role="group"
+                aria-label="Mover campos selecionados"
+                className="flex flex-wrap items-center gap-2"
+              >
+                <span className="text-xs text-(--secondary)">Mover 1 pt:</span>
+                {(
+                  [
+                    ["←", "Mover à esquerda", -1, 0],
+                    ["→", "Mover à direita", 1, 0],
+                    ["↑", "Mover acima", 0, -1],
+                    ["↓", "Mover abaixo", 0, 1],
+                  ] as const
+                ).map(([symbol, label, dx, dy]) => (
+                  <Button
+                    key={label}
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-label={label}
+                    disabled={layoutDisabled || !duplicateIds.length}
+                    onClick={() => nudgeSelection(dx, dy)}
+                  >
+                    {symbol}
+                  </Button>
+                ))}
+              </div>
+              <div
+                role="group"
+                aria-label="Posicionar campos selecionados"
+                className="flex flex-wrap gap-2"
+              >
+                {(
+                  [
+                    ["left", "Esquerda"],
+                    ["center", "Centro horizontal"],
+                    ["right", "Direita"],
+                    ["top", "Topo"],
+                    ["middle", "Centro vertical"],
+                    ["bottom", "Base"],
+                    ["distribute-x", "Distribuir horizontalmente"],
+                    ["distribute-y", "Distribuir verticalmente"],
+                  ] as const
+                ).map(([action, label]) => (
+                  <Button
+                    key={action}
+                    type="button"
+                    variant="outline"
+                    disabled={
+                      layoutDisabled ||
+                      layoutIds.length <
+                        (action.startsWith("distribute") ? 3 : 2)
+                    }
+                    onClick={() => applyLayout(action)}
+                  >
+                    {label}
+                  </Button>
                 ))}
               </div>
             </div>
@@ -1311,7 +1844,9 @@ function PrepareLiveShellContent({
             </p>
           ) : null}
 
-          <div className={`grid min-w-0 gap-3 ${pageCount > 1 ? "xl:grid-cols-[104px_minmax(0,1fr)]" : ""}`}>
+          <div
+            className={`grid min-w-0 gap-3 ${pageCount > 1 ? "xl:grid-cols-[104px_minmax(0,1fr)]" : ""}`}
+          >
             {pageCount > 1 ? (
               <PdfPageNavigator
                 activePage={activePage}
@@ -1319,165 +1854,212 @@ function PrepareLiveShellContent({
                 documentUrl={preferredDocumentUrl}
                 fields={fields}
                 onSelect={(page) =>
-                  changePage(page, pageCount, setActivePage, setSelectedFieldId, setArmedTool)
+                  changePage(
+                    page,
+                    pageCount,
+                    setActivePage,
+                    setSelectedFieldId,
+                    setArmedTool,
+                  )
                 }
                 pages={record.pages}
               />
             ) : null}
-          <div className="panel min-w-0 overflow-hidden rounded-[1.25rem]">
-            <div
-              className={`relative overflow-auto p-3 sm:p-6 ${
-                zoomLevel > DEFAULT_DOCUMENT_ZOOM_LEVEL && !armedTool
-                  ? isDocumentPanning
-                    ? "cursor-grabbing"
-                    : "cursor-grab"
-                  : ""
-              }`}
-              data-paper-grid
-              onPointerCancel={endDocumentPan}
-              onPointerDown={beginDocumentPan}
-              onPointerMove={handleDocumentPanMove}
-              onPointerUp={endDocumentPan}
-              ref={paperGridRef}
-            >
+            <div className="panel min-w-0 overflow-hidden rounded-[1.25rem]">
               <div
-                className={`mx-auto ${zoomLevel > DEFAULT_DOCUMENT_ZOOM_LEVEL ? "w-full" : "flex justify-center"}`}
+                className={`relative overflow-auto p-3 sm:p-6 ${
+                  zoomLevel > DEFAULT_DOCUMENT_ZOOM_LEVEL && !armedTool
+                    ? isDocumentPanning
+                      ? "cursor-grabbing"
+                      : "cursor-grab"
+                    : ""
+                }`}
+                data-paper-grid
+                onPointerCancel={endDocumentPan}
+                onPointerDown={beginDocumentPan}
+                onPointerMove={handleDocumentPanMove}
+                onPointerUp={endDocumentPan}
+                ref={paperGridRef}
               >
                 <div
-                  className="relative overflow-hidden rounded-md bg-white shadow-[0_1px_2px_rgba(28,29,43,0.08),0_12px_32px_rgba(28,29,43,0.12)]"
-                  style={{
-                    width: `${zoomLevel * 100}%`,
-                  }}
+                  className={`mx-auto ${zoomLevel > DEFAULT_DOCUMENT_ZOOM_LEVEL ? "w-full" : "flex justify-center"}`}
                 >
                   <div
-                    className={`relative overflow-hidden ${draggedTool ? "ring-2 ring-inset ring-(--accent)" : ""}`}
-                    data-field-viewport
-                    onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = toolDragRef.current && !layoutDisabled ? "copy" : "none"; }}
-                    onDrop={dropTool}
-                    onPointerDown={(event) =>
-                      clearSelectedFieldFromViewportClick(
-                        event,
-                        armedTool,
-                        setSelectedFieldId,
-                      )
-                    }
+                    className="relative overflow-hidden rounded-md bg-white shadow-[0_1px_2px_rgba(28,29,43,0.08),0_12px_32px_rgba(28,29,43,0.12)]"
                     style={{
-                      aspectRatio: `${activePageRecord.widthPt} / ${activePageRecord.heightPt}`,
+                      width: `${zoomLevel * 100}%`,
                     }}
                   >
-                    <PdfPageCanvas
-                      documentUrl={preferredDocumentUrl}
-                      pageNumber={activePage}
-                    />
+                    <div
+                      className={`relative overflow-hidden ${draggedTool ? "ring-2 ring-inset ring-(--accent)" : ""}`}
+                      data-field-viewport
+                      onDragOver={(event) => {
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect =
+                          toolDragRef.current && !layoutDisabled
+                            ? "copy"
+                            : "none";
+                      }}
+                      onDrop={dropTool}
+                      onPointerDown={(event) =>
+                        clearSelectedFieldFromViewportClick(
+                          event,
+                          armedTool,
+                          setSelectedFieldId,
+                        )
+                      }
+                      style={{
+                        aspectRatio: `${activePageRecord.widthPt} / ${activePageRecord.heightPt}`,
+                      }}
+                    >
+                      <PdfPageCanvas
+                        documentUrl={preferredDocumentUrl}
+                        pageNumber={activePage}
+                      />
 
-                    {armedTool ? (
-                      <button
-                        aria-label={`Inserir ${getFieldTool(armedTool).label} na página ${activePage}`}
-                        className="absolute inset-0 z-10 cursor-copy bg-transparent"
-                        onClick={(event) =>
-                          !layoutDisabled && placeField(
-                            event.currentTarget.getBoundingClientRect(),
-                            event.detail === 0 ? undefined : event.clientX,
-                            event.detail === 0 ? undefined : event.clientY,
-                            activePage,
-                            armedTool,
-                            fieldCounterRef,
-                            selectedSignerId,
-                            setArmedTool,
-                            setFields,
-                            setSelectedFieldId,
-                          )
-                        }
-                        disabled={layoutDisabled}
-                        type="button"
-                      >
-                        <span className="sr-only">
-                          Inserir {getFieldTool(armedTool).label} no documento
-                          PDF
-                        </span>
-                      </button>
-                    ) : null}
-
-                    {fields.length === 0 ? (
-                      <div className="absolute inset-0 z-1 flex items-center justify-center px-6">
-                        <div className="max-w-[300px] rounded-[1.25rem] border-2 border-dashed border-(--border-strong) bg-white/92 px-6 py-7 text-center">
-                          <p className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-                            Nenhum campo inserido ainda
-                          </p>
-                          <p className="mt-2 text-sm leading-6 text-(--secondary)">
-                            Escolha um campo e clique na página para inseri-lo para o signatário selecionado.
-                          </p>
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {pageFields.map((field) => {
-                      const signer =
-                        signers.find((entry) => entry.id === field.signerId) ??
-                        signers[0];
-
-                      return (
-                        <InteractivePlacedField
-                          coordinateScale={1}
-                          field={field}
-                          isSelected={selectedField?.id === field.id}
-                          key={field.id}
-                          label={
-                            field.type === "radio" && field.label
-                              ? `Botão de opção: ${field.label}`
-                              : getFieldTool(field.type).placeholderLabel
-                          }
-                          onInteractionChange={handleFieldInteraction}
-                          onMove={(deltaX, deltaY) => moveWithSnap(field.id, deltaX, deltaY)}
-                          onNudge={(x, y) => nudgeSelection(x,y,layoutIds.includes(field.id)?layoutIds:[field.id])}
-                          disabled={!hydrated || isContinuing || isLeaving || hasConflict}
-                          layoutSelected={layoutIds.includes(field.id)}
-                          onResize={(corner, deltaX, deltaY) =>
-                            resizeField(
-                              field.id,
-                              corner,
-                              deltaX,
-                              deltaY,
+                      {armedTool ? (
+                        <button
+                          aria-label={`Inserir ${getFieldTool(armedTool).label} na página ${activePage}`}
+                          className="absolute inset-0 z-10 cursor-copy bg-transparent"
+                          onClick={(event) =>
+                            !layoutDisabled &&
+                            placeField(
+                              event.currentTarget.getBoundingClientRect(),
+                              event.detail === 0 ? undefined : event.clientX,
+                              event.detail === 0 ? undefined : event.clientY,
+                              activePage,
+                              armedTool,
+                              fieldCounterRef,
+                              selectedSignerId,
+                              setArmedTool,
                               setFields,
+                              setSelectedFieldId,
                             )
                           }
-                          onSelect={() => {
-                            setArmedTool(null);
-                            setSelectedSignerId(field.signerId);
-                            setSelectedFieldId(field.id);
-                          }}
-                          signer={signer}
-                        />
-                      );
-                    })}
-
-                    {snapGuides.x !== undefined ? <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-12 w-px bg-(--accent)" style={{ left: `${snapGuides.x * 100}%` }} /> : null}
-                    {snapGuides.y !== undefined ? <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-12 h-px bg-(--accent)" style={{ top: `${snapGuides.y * 100}%` }} /> : null}
-
-                    {draggedTool ? <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-11 rounded-md border-2 border-dashed border-(--accent)" /> : null}
-                    {armedTool ? (
-                      <div className="pointer-events-none absolute inset-x-4 bottom-4 z-11 rounded-2xl bg-white/95 px-4 py-3 shadow-(--shadow-lift) ring-1 ring-[rgb(var(--accent-rgb)/0.18)] sm:inset-x-6 sm:bottom-6">
-                        <p className="text-[0.8125rem] font-bold text-(--accent-ink)">
-                          Pronto para inserir
-                        </p>
-                        <p className="mt-1 text-sm text-(--secondary)">
-                          Clique na página para inserir{" "}
-                          <span className="font-semibold text-(--fg)">
-                            {getFieldTool(armedTool).label}
-                          </span>{" "}
-                          para{" "}
-                          <span className="font-semibold text-(--fg)">
-                            {selectedSigner.name}
+                          disabled={layoutDisabled}
+                          type="button"
+                        >
+                          <span className="sr-only">
+                            Inserir {getFieldTool(armedTool).label} no documento
+                            PDF
                           </span>
-                          .
-                        </p>
-                      </div>
-                    ) : null}
+                        </button>
+                      ) : null}
+
+                      {fields.length === 0 ? (
+                        <div className="absolute inset-0 z-1 flex items-center justify-center px-6">
+                          <div className="max-w-[300px] rounded-[1.25rem] border-2 border-dashed border-(--border-strong) bg-white/92 px-6 py-7 text-center">
+                            <p className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
+                              Nenhum campo inserido ainda
+                            </p>
+                            <p className="mt-2 text-sm leading-6 text-(--secondary)">
+                              Escolha um campo e clique na página para inseri-lo
+                              para o signatário selecionado.
+                            </p>
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {pageFields.map((field) => {
+                        const signer =
+                          signers.find(
+                            (entry) => entry.id === field.signerId,
+                          ) ?? signers[0];
+
+                        return (
+                          <InteractivePlacedField
+                            coordinateScale={1}
+                            field={field}
+                            isSelected={selectedField?.id === field.id}
+                            key={field.id}
+                            label={
+                              field.type === "radio" && field.label
+                                ? `Botão de opção: ${field.label}`
+                                : getFieldTool(field.type).placeholderLabel
+                            }
+                            onInteractionChange={handleFieldInteraction}
+                            onMove={(deltaX, deltaY) =>
+                              moveWithSnap(field.id, deltaX, deltaY)
+                            }
+                            onNudge={(x, y) =>
+                              nudgeSelection(
+                                x,
+                                y,
+                                layoutIds.includes(field.id)
+                                  ? layoutIds
+                                  : [field.id],
+                              )
+                            }
+                            disabled={
+                              !hydrated ||
+                              isContinuing ||
+                              isLeaving ||
+                              hasConflict
+                            }
+                            layoutSelected={layoutIds.includes(field.id)}
+                            onResize={(corner, deltaX, deltaY) =>
+                              resizeField(
+                                field.id,
+                                corner,
+                                deltaX,
+                                deltaY,
+                                setFields,
+                              )
+                            }
+                            onSelect={() => {
+                              setArmedTool(null);
+                              setSelectedSignerId(field.signerId);
+                              setSelectedFieldId(field.id);
+                            }}
+                            signer={signer}
+                          />
+                        );
+                      })}
+
+                      {snapGuides.x !== undefined ? (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-0 z-12 w-px bg-(--accent)"
+                          style={{ left: `${snapGuides.x * 100}%` }}
+                        />
+                      ) : null}
+                      {snapGuides.y !== undefined ? (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 z-12 h-px bg-(--accent)"
+                          style={{ top: `${snapGuides.y * 100}%` }}
+                        />
+                      ) : null}
+
+                      {draggedTool ? (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 z-11 rounded-md border-2 border-dashed border-(--accent)"
+                        />
+                      ) : null}
+                      {armedTool ? (
+                        <div className="pointer-events-none absolute inset-x-4 bottom-4 z-11 rounded-2xl bg-white/95 px-4 py-3 shadow-(--shadow-lift) ring-1 ring-[rgb(var(--accent-rgb)/0.18)] sm:inset-x-6 sm:bottom-6">
+                          <p className="text-[0.8125rem] font-bold text-(--accent-ink)">
+                            Pronto para inserir
+                          </p>
+                          <p className="mt-1 text-sm text-(--secondary)">
+                            Clique na página para inserir{" "}
+                            <span className="font-semibold text-(--fg)">
+                              {getFieldTool(armedTool).label}
+                            </span>{" "}
+                            para{" "}
+                            <span className="font-semibold text-(--fg)">
+                              {selectedSigner.name}
+                            </span>
+                            .
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
           </div>
 
           {selectedField && fieldEditorActions ? (
@@ -1541,7 +2123,12 @@ function PrepareLiveShellContent({
           onSelectTool={(tool) => {
             if (layoutDisabled) return;
             setLayoutSelection({ page: activePage, ids: [] });
-            handleToolSelect(tool, setArmedTool, setSelectedFieldId, setIsMobileToolsOpen);
+            handleToolSelect(
+              tool,
+              setArmedTool,
+              setSelectedFieldId,
+              setIsMobileToolsOpen,
+            );
           }}
           returnFocusRef={openMobileToolsRef}
         />
@@ -1766,7 +2353,8 @@ function SignerCard({
             {signer.name}
           </p>
           <p className="mt-0.5 text-xs text-(--secondary)">
-            {fieldCount} {fieldCount === 1 ? "campo inserido" : "campos inseridos"}
+            {fieldCount}{" "}
+            {fieldCount === 1 ? "campo inserido" : "campos inseridos"}
           </p>
           <p
             className={`mt-1.5 text-xs font-bold ${
@@ -2080,7 +2668,9 @@ function FieldEditor({
         {isOptionalField ? (
           <div>
             <p className="px-1 text-[0.8125rem] font-semibold text-(--secondary)">
-              {field.type === "radio" ? "Obrigatório (grupo inteiro)" : "Obrigatório"}
+              {field.type === "radio"
+                ? "Obrigatório (grupo inteiro)"
+                : "Obrigatório"}
             </p>
             <div className="segmented mt-2 flex w-full">
               {[
@@ -2107,7 +2697,14 @@ function FieldEditor({
           </div>
         ) : null}
 
-        <FieldPrecisionEditor key={`${field.id}:${field.x}:${field.y}:${field.width}:${field.height}`} field={field} page={page} minimum={{ width: tool.minWidth, height: tool.minHeight }} disabled={disabled} onApply={onGeometry} />
+        <FieldPrecisionEditor
+          key={`${field.id}:${field.x}:${field.y}:${field.width}:${field.height}`}
+          field={field}
+          page={page}
+          minimum={{ width: tool.minWidth, height: tool.minHeight }}
+          disabled={disabled}
+          onApply={onGeometry}
+        />
         <Button
           disabled={disabled}
           className="w-full bg-(--danger-soft) text-(--danger) hover:bg-(--surface-strong)"
@@ -2148,8 +2745,10 @@ function placeField(
   if (pageRect.width <= 0 || pageRect.height <= 0 || !selectedSignerId) return;
   const tool = getFieldTool(armedTool);
   const nextRect = placeFieldAtViewportPoint({
-    clientX: clientX === undefined ? pageRect.width / 2 : clientX - pageRect.left,
-    clientY: clientY === undefined ? pageRect.height / 2 : clientY - pageRect.top,
+    clientX:
+      clientX === undefined ? pageRect.width / 2 : clientX - pageRect.left,
+    clientY:
+      clientY === undefined ? pageRect.height / 2 : clientY - pageRect.top,
     fieldHeight: tool.defaultHeight,
     fieldWidth: tool.defaultWidth,
     viewportHeight: pageRect.height,
@@ -2202,7 +2801,10 @@ function reassignField(
 
 function updateField(
   fieldId: string,
-  patch: Pick<Partial<PrepareField>, "label" | "options" | "x" | "y" | "width" | "height">,
+  patch: Pick<
+    Partial<PrepareField>,
+    "label" | "options" | "x" | "y" | "width" | "height"
+  >,
   setFields: Dispatch<SetStateAction<PrepareField[]>>,
 ) {
   setFields((currentFields) =>

@@ -7,12 +7,19 @@ type EmbedSignDonePageProps = {
   searchParams: Promise<{ origin?: string | string[] }>;
 };
 
-export default async function EmbedSignDonePage({ params, searchParams }: EmbedSignDonePageProps) {
+export default async function EmbedSignDonePage({
+  params,
+  searchParams,
+}: EmbedSignDonePageProps) {
   const { token } = await params;
   const { origin: rawOrigin } = await searchParams;
-  const origin = parseEmbedOrigin(typeof rawOrigin === "string" ? rawOrigin : undefined);
+  const origin = parseEmbedOrigin(
+    typeof rawOrigin === "string" ? rawOrigin : undefined,
+  );
   const receipt = origin
-    ? await readSigningReceipt(token, { kind: "embedded", origin }).catch(() => null)
+    ? await readSigningReceipt(token, { kind: "embedded", origin }).catch(
+        () => null,
+      )
     : null;
   return <SigningDoneShell embedded receipt={receipt} />;
 }

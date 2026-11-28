@@ -176,7 +176,10 @@ test("the overview counts drafts, template drafts and this month", async () => {
     title: "Done",
   });
 
-  await database.query("INSERT INTO signers (id,envelope_id,name,email,sign_order,role) VALUES ($1,$2,'Copy','copy@example.test',501,'cc'),($3,$2,'Approver','approver@example.test',3,'approver')", [randomUUID(),sent,randomUUID()]);
+  await database.query(
+    "INSERT INTO signers (id,envelope_id,name,email,sign_order,role) VALUES ($1,$2,'Copy','copy@example.test',501,'cc'),($3,$2,'Approver','approver@example.test',3,'approver')",
+    [randomUUID(), sent, randomUUID()],
+  );
   const overview = await getDocumentsOverview(userId, now, database);
 
   assert.equal(overview.drafts, 1);
@@ -191,15 +194,29 @@ test("the overview counts drafts, template drafts and this month", async () => {
 
 test("same-second pagination returns all events without duplicates", async () => {
   const owner = await insertUser();
-  const id = await insertEnvelope(owner, { status: "sent", title: "Pagination" });
+  const id = await insertEnvelope(owner, {
+    status: "sent",
+    title: "Pagination",
+  });
   const at = Math.floor(Date.now() / 1000);
-  for (let i = 0; i < 35; i++) await recordAuditEvent({ actorType: "signer", envelopeId: id, event: "viewed", createdAt: at }, database);
+  for (let i = 0; i < 35; i++)
+    await recordAuditEvent(
+      { actorType: "signer", envelopeId: id, event: "viewed", createdAt: at },
+      database,
+    );
   const first = await listActivityForUser(owner, {}, database);
   assert.equal(first.items.length, 30);
   const cursor = first.nextCursor!;
   const dot = cursor.indexOf(".");
-  const second = await listActivityForUser(owner, { cursor: { at: Number(cursor.slice(0,dot)), id: cursor.slice(dot+1) } }, database);
+  const second = await listActivityForUser(
+    owner,
+    { cursor: { at: Number(cursor.slice(0, dot)), id: cursor.slice(dot + 1) } },
+    database,
+  );
   assert.equal(second.items.length, 5);
-  assert.equal(new Set([...first.items,...second.items].map(item => item.id)).size, 35);
+  assert.equal(
+    new Set([...first.items, ...second.items].map((item) => item.id)).size,
+    35,
+  );
   assert.equal(second.nextCursor, null);
 });

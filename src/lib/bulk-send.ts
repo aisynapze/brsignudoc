@@ -38,7 +38,10 @@ import {
   type StorageService,
 } from "./services/storage.ts";
 import { readStoredSettings } from "./settings.ts";
-import { readActiveBrLegalPolicy, permittedUseVersionMatches } from "./br-legal-profile.ts";
+import {
+  readActiveBrLegalPolicy,
+  permittedUseVersionMatches,
+} from "./br-legal-profile.ts";
 import {
   createDraftFromTemplate,
   describeTemplateDropdownProblem,
@@ -233,7 +236,9 @@ function fingerprintBulkSendRequest(
         copyRecipients: input.copyRecipients ?? [],
         csv: input.csv,
         expiresInDays: input.expiresInDays ?? null,
-        ...(input.permittedUseVersion ? { permittedUseVersion: input.permittedUseVersion } : {}),
+        ...(input.permittedUseVersion
+          ? { permittedUseVersion: input.permittedUseVersion }
+          : {}),
         reminderIntervalDays: input.reminderIntervalDays ?? null,
         requireEmailCode: input.requireEmailCode === true,
         signatureMeaning: input.signatureMeaning ?? null,
@@ -791,8 +796,17 @@ export async function bulkSendFromTemplate(
     );
   }
 
-  if (parsedInput.confirm && !permittedUseVersionMatches(parsedInput.permittedUseVersion, await readActiveBrLegalPolicy(database))) {
-    throw new BulkSendError("Confirme a versão atual dos usos permitidos.", 409);
+  if (
+    parsedInput.confirm &&
+    !permittedUseVersionMatches(
+      parsedInput.permittedUseVersion,
+      await readActiveBrLegalPolicy(database),
+    )
+  ) {
+    throw new BulkSendError(
+      "Confirme a versão atual dos usos permitidos.",
+      409,
+    );
   }
 
   if (parsedInput.confirm && !parsedInput.batchKey) {

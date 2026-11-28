@@ -4,7 +4,11 @@ import { after, before, test } from "node:test";
 
 import type pg from "pg";
 
-import { listContactBookForUser, listContactsForUser, resolveContactSelection } from "./contacts.ts";
+import {
+  listContactBookForUser,
+  listContactsForUser,
+  resolveContactSelection,
+} from "./contacts.ts";
 import { openTestDatabase } from "./db/test-database.ts";
 
 // The address book against a real Postgres: one contact per address, the
@@ -149,8 +153,14 @@ test("one contact per address, with the latest name and the mix", async () => {
   assert.equal(riley.name, "Riley Recipient");
   assert.equal(riley.documentCount, 2);
   assert.equal(riley.waitingOnContact, 1);
-  assert.deepEqual(await resolveContactSelection(sender, riley.recipientId, database), { email: riley.email, name: riley.name });
-  assert.equal(await resolveContactSelection(someoneElse, riley.recipientId, database), null);
+  assert.deepEqual(
+    await resolveContactSelection(sender, riley.recipientId, database),
+    { email: riley.email, name: riley.name },
+  );
+  assert.equal(
+    await resolveContactSelection(someoneElse, riley.recipientId, database),
+    null,
+  );
   assert.equal(riley.lastSentAt, NOW - 200);
   assert.deepEqual(riley.statusMix, {
     completed: 1,
@@ -200,13 +210,63 @@ test("one contact per address, with the latest name and the mix", async () => {
 
 test("search reaches beyond the initial bounded list and uses current recipient identity", async () => {
   const owner = await createUser();
-  const old = await createEnvelope(owner, { createdAt: NOW-100, sentAt: NOW-100, people: [{ email: "old@example.test", name: "Antigo" }], status: "sent", title: "Original" });
-  await createEnvelope(owner, { createdAt: NOW, sentAt: NOW, people: [{ email: "newer@example.test", name: "Recent" }], status: "sent", title: "Recent" });
-  assert.equal((await listContactsForUser(owner, { limit: 1, now: NOW }, database))[0]?.email, "newer@example.test");
-  assert.equal((await listContactsForUser(owner, { limit: 1, search: "old@", now: NOW }, database))[0]?.email, "old@example.test");
-  await database.query("UPDATE signers SET email='replacement@example.test',name='Atual' WHERE envelope_id=$1", [old]);
-  assert.equal((await listContactsForUser(owner, { search: "old@", now: NOW }, database)).length, 0);
-  assert.equal((await listContactBookForUser(owner, { search: "replacement@", now: NOW }, database))[0]?.documents[0]?.id, old);
+  const old = await createEnvelope(owner, {
+    createdAt: NOW - 100,
+    sentAt: NOW - 100,
+    people: [{ email: "old@example.test", name: "Antigo" }],
+    status: "sent",
+    title: "Original",
+  });
+  await createEnvelope(owner, {
+    createdAt: NOW,
+    sentAt: NOW,
+    people: [{ email: "newer@example.test", name: "Recent" }],
+    status: "sent",
+    title: "Recent",
+  });
+  assert.equal(
+    (await listContactsForUser(owner, { limit: 1, now: NOW }, database))[0]
+      ?.email,
+    "newer@example.test",
+  );
+  assert.equal(
+    (
+      await listContactsForUser(
+        owner,
+        { limit: 1, search: "old@", now: NOW },
+        database,
+      )
+    )[0]?.email,
+    "old@example.test",
+  );
+  await database.query(
+    "UPDATE signers SET email='replacement@example.test',name='Atual' WHERE envelope_id=$1",
+    [old],
+  );
+  assert.equal(
+    (await listContactsForUser(owner, { search: "old@", now: NOW }, database))
+      .length,
+    0,
+  );
+  assert.equal(
+    (
+      await listContactBookForUser(
+        owner,
+        { search: "replacement@", now: NOW },
+        database,
+      )
+    )[0]?.documents[0]?.id,
+    old,
+  );
   await database.query("DELETE FROM envelopes WHERE id=$1", [old]);
-  assert.equal((await listContactsForUser(owner, { search: "replacement@", now: NOW }, database)).length, 0);
+  assert.equal(
+    (
+      await listContactsForUser(
+        owner,
+        { search: "replacement@", now: NOW },
+        database,
+      )
+    ).length,
+    0,
+  );
 });

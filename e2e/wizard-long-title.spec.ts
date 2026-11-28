@@ -26,7 +26,9 @@ for (const width of [1440, 1024]) {
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
 
     await page.getByLabel("Nome do signatário 1").fill("Wren Wide");
-    await page.getByLabel("E-mail do signatário 1").fill("wren.wide@example.com");
+    await page
+      .getByLabel("E-mail do signatário 1")
+      .fill("wren.wide@example.com");
     await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/prepare$/);
 

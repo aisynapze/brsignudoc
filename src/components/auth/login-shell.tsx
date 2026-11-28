@@ -135,10 +135,10 @@ function LiveLoginShell({
   sso = null,
   ssoError = null,
 }: LoginShellProps) {
-  const hydrated=useHydrated();
-  const signInLock=useRef(false);
-  const resetRequestLock=useRef(false);
-  const resendLock=useRef(false);
+  const hydrated = useHydrated();
+  const signInLock = useRef(false);
+  const resetRequestLock = useRef(false);
+  const resendLock = useRef(false);
   const router = useRouter();
   const { signupAvailable } = useBranding();
   const [values, setValues] = useState<LoginFormValues>(
@@ -149,7 +149,7 @@ function LiveLoginShell({
     resetError === "INVALID_TOKEN"
       ? "Este link de redefinição é inválido ou expirou."
       : ssoError
-        ? describeSsoError(ssoError,{passwordSignIn})
+        ? describeSsoError(ssoError, { passwordSignIn })
         : null,
   );
   // With password sign-in off, the form is only shown on request, for the
@@ -215,7 +215,13 @@ function LiveLoginShell({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!hydrated || signInLock.current || resendLock.current || resetRequestLock.current) return;
+    if (
+      !hydrated ||
+      signInLock.current ||
+      resendLock.current ||
+      resetRequestLock.current
+    )
+      return;
 
     const formData = new FormData(event.currentTarget);
     const trimmedValues = trimLoginValues({
@@ -249,15 +255,21 @@ function LiveLoginShell({
     setErrors({});
     setBannerMessage(null);
     setShowResendVerification(false);
-    signInLock.current=true;setIsSubmitting(true);
+    signInLock.current = true;
+    setIsSubmitting(true);
 
-    const result = await authClient.signIn.email({
-      email: validationResult.data.email,
-      password: validationResult.data.password,
-    }).catch(() => null);
+    const result = await authClient.signIn
+      .email({
+        email: validationResult.data.email,
+        password: validationResult.data.password,
+      })
+      .catch(() => null);
     if (!result) {
-      setBannerMessage("Não foi possível conectar. Confira a conexão e tente novamente.");
-      signInLock.current=false;setIsSubmitting(false);
+      setBannerMessage(
+        "Não foi possível conectar. Confira a conexão e tente novamente.",
+      );
+      signInLock.current = false;
+      setIsSubmitting(false);
       return;
     }
 
@@ -283,7 +295,9 @@ function LiveLoginShell({
       ) {
         // No account has a password this long, so it cannot be right. Say
         // why instead of "Something went wrong" (issue #57).
-        setErrors({ password: localizePasswordMessage(PASSWORD_TOO_LONG_MESSAGE) });
+        setErrors({
+          password: localizePasswordMessage(PASSWORD_TOO_LONG_MESSAGE),
+        });
       } else {
         setBannerMessage(
           normalizedErrorMessage.includes("invalid email or password")
@@ -291,7 +305,8 @@ function LiveLoginShell({
             : "Algo deu errado. Tente novamente.",
         );
       }
-      signInLock.current=false;setIsSubmitting(false);
+      signInLock.current = false;
+      setIsSubmitting(false);
       return;
     }
 
@@ -300,20 +315,27 @@ function LiveLoginShell({
       typeof result.data === "object" &&
       "twoFactorRedirect" in result.data
     ) {
-      setValues(current => ({ ...current, password: "" }));
+      setValues((current) => ({ ...current, password: "" }));
       setNeedsSecondStep(true);
-      signInLock.current=false;setIsSubmitting(false);
+      signInLock.current = false;
+      setIsSubmitting(false);
       return;
     }
 
-    setValues(current=>({...current,password:""}));
+    setValues((current) => ({ ...current, password: "" }));
     window.location.assign("/dashboard");
   }
 
   async function handleForgotPasswordSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!hydrated || resetRequestLock.current || signInLock.current || resendLock.current) return;
+    if (
+      !hydrated ||
+      resetRequestLock.current ||
+      signInLock.current ||
+      resendLock.current
+    )
+      return;
 
     const formData = new FormData(event.currentTarget);
     const trimmedValues = trimForgotPasswordValues({
@@ -336,7 +358,7 @@ function LiveLoginShell({
       return;
     }
 
-    resetRequestLock.current=true;
+    resetRequestLock.current = true;
     setForgotPassword((currentForgotPassword) => ({
       ...currentForgotPassword,
       bannerMessage: null,
@@ -346,33 +368,44 @@ function LiveLoginShell({
       values: validationResult.data,
     }));
 
-    const result = await authClient.requestPasswordReset({
-      email: validationResult.data.email,
-      redirectTo: `${window.location.origin}/login`,
-    }).catch(() => null);
+    const result = await authClient
+      .requestPasswordReset({
+        email: validationResult.data.email,
+        redirectTo: `${window.location.origin}/login`,
+      })
+      .catch(() => null);
 
-    resetRequestLock.current=false;
+    resetRequestLock.current = false;
     setForgotPassword((currentForgotPassword) => ({
       ...currentForgotPassword,
-      bannerMessage: !result || result.error
-        ? "Não foi possível enviar o link de redefinição. Tente novamente."
-        : null,
+      bannerMessage:
+        !result || result.error
+          ? "Não foi possível enviar o link de redefinição. Tente novamente."
+          : null,
       errors: {},
       isSubmitting: false,
-      successMessage: !result || result.error
-        ? null
-        : "Confira seu e-mail para obter o link de redefinição.",
+      successMessage:
+        !result || result.error
+          ? null
+          : "Confira seu e-mail para obter o link de redefinição.",
     }));
   }
 
   async function handleResendVerification() {
     const email = values.email.trim();
 
-    if (!hydrated || !email || resendLock.current || signInLock.current || resetRequestLock.current) {
+    if (
+      !hydrated ||
+      !email ||
+      resendLock.current ||
+      signInLock.current ||
+      resetRequestLock.current
+    ) {
       return;
     }
 
-    resendLock.current=true;setIsResendingVerification(true);
+    resendLock.current = true;
+    setIsResendingVerification(true);
 
     try {
       const response = await fetch("/api/auth/send-verification-email", {
@@ -391,11 +424,14 @@ function LiveLoginShell({
         return;
       }
 
-      setBannerMessage("E-mail de confirmação enviado. Confira sua caixa de entrada.");
+      setBannerMessage(
+        "E-mail de confirmação enviado. Confira sua caixa de entrada.",
+      );
     } catch {
       setBannerMessage("Não foi possível reenviar o e-mail de confirmação.");
     } finally {
-      resendLock.current=false;setIsResendingVerification(false);
+      resendLock.current = false;
+      setIsResendingVerification(false);
     }
   }
 
@@ -416,8 +452,12 @@ function LiveLoginShell({
     );
   }
 
-  const formLocked = !hydrated||isSubmitting||isResendingVerification||forgotPassword.isSubmitting;
-  const forgotPasswordLocked = !hydrated||forgotPassword.isSubmitting;
+  const formLocked =
+    !hydrated ||
+    isSubmitting ||
+    isResendingVerification ||
+    forgotPassword.isSubmitting;
+  const forgotPasswordLocked = !hydrated || forgotPassword.isSubmitting;
 
   return (
     <>
@@ -428,7 +468,9 @@ function LiveLoginShell({
             <h1 className="text-[clamp(1.875rem,4.5vw,2.375rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-(--fg)">
               Boas-vindas
             </h1>
-            <p className="text-sm leading-6 text-(--secondary)">Entre para acompanhar seus documentos e assinaturas.</p>
+            <p className="text-sm leading-6 text-(--secondary)">
+              Entre para acompanhar seus documentos e assinaturas.
+            </p>
           </div>
 
           {bannerMessage ? (
@@ -668,7 +710,8 @@ function ResetPasswordCard({ resetToken }: { resetToken: string }) {
     if (!validationResult.success) {
       setError(
         localizePasswordMessage(
-          newPasswordLengthError(submittedPassword) ?? PASSWORD_TOO_SHORT_MESSAGE,
+          newPasswordLengthError(submittedPassword) ??
+            PASSWORD_TOO_SHORT_MESSAGE,
         ),
       );
       setSuccessMessage(null);
@@ -680,12 +723,16 @@ function ResetPasswordCard({ resetToken }: { resetToken: string }) {
     setSuccessMessage(null);
     setIsSubmitting(true);
 
-    const result = await authClient.resetPassword({
-      newPassword: validationResult.data.newPassword,
-      token: resetToken,
-    }).catch(() => null);
+    const result = await authClient
+      .resetPassword({
+        newPassword: validationResult.data.newPassword,
+        token: resetToken,
+      })
+      .catch(() => null);
     if (!result) {
-      setError("Não foi possível conectar. Confira a conexão e tente novamente.");
+      setError(
+        "Não foi possível conectar. Confira a conexão e tente novamente.",
+      );
       setIsSubmitting(false);
       return;
     }
@@ -706,9 +753,7 @@ function ResetPasswordCard({ resetToken }: { resetToken: string }) {
     }
 
     setPassword("");
-    setSuccessMessage(
-      "Sua senha foi redefinida. Entre com a nova senha.",
-    );
+    setSuccessMessage("Sua senha foi redefinida. Entre com a nova senha.");
     setIsSubmitting(false);
   }
 
@@ -839,7 +884,9 @@ function SecondStepCard({ onRestart, onSignedIn }: SecondStepCardProps) {
           );
           break;
         case "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE":
-          onRestart("Muitas tentativas incorretas. Entre novamente para tentar de novo.");
+          onRestart(
+            "Muitas tentativas incorretas. Entre novamente para tentar de novo.",
+          );
           return;
         case "INVALID_TWO_FACTOR_COOKIE":
           onRestart("O tempo expirou. Entre novamente.");
@@ -881,7 +928,9 @@ function SecondStepCard({ onRestart, onSignedIn }: SecondStepCardProps) {
           <FieldShell
             autoComplete="one-time-code"
             disabled={isSubmitting}
-            label={useBackupCode ? "Código de recuperação" : "Código de 6 dígitos"}
+            label={
+              useBackupCode ? "Código de recuperação" : "Código de 6 dígitos"
+            }
             inputMode={useBackupCode ? "text" : "numeric"}
             name="second-step-code"
             onChange={(event) => {

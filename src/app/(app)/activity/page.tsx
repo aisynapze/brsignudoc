@@ -8,12 +8,18 @@ import { redirect } from "next/navigation";
 export default async function ActivityRoute() {
   const session = await getAuthSession();
   if (!session) redirect("/login");
-  if (await needsTwoFactorSetup(await getSettings(), session.user)) redirect("/two-step-setup");
+  if (await needsTwoFactorSetup(await getSettings(), session.user))
+    redirect("/two-step-setup");
   let page: ActivityPage = { items: [], nextCursor: null };
   let error = false;
   if (session.user.emailVerified) {
-    try { page = await listActivityForUser(session.user.id); }
-    catch { error = true; }
-  } else { error = true; }
+    try {
+      page = await listActivityForUser(session.user.id);
+    } catch {
+      error = true;
+    }
+  } else {
+    error = true;
+  }
   return <ActivityShell initialPage={page} initialError={error} />;
 }

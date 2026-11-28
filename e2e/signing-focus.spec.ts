@@ -64,14 +64,18 @@ test("closing the signature dialog puts focus back on the field that opened it",
 
     await signerPage.goto(extractLink(invitation.text, "/sign/"));
 
-    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
+    const consent = signerPage.getByRole("dialog", {
+      name: "Antes de assinar",
+    });
 
     await consent
       .getByRole("checkbox", {
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
     await expect(consent).toBeHidden();
 
     const field = signerPage.getByRole("button", {
@@ -84,7 +88,10 @@ test("closing the signature dialog puts focus back on the field that opened it",
 
     // Mobile navigation should focus the field without opening its dialog
     // or entering any answer. Keep the existing focus assertions below.
-    const nextField = signerPage.getByRole("button", { name: "Próximo campo", exact: true });
+    const nextField = signerPage.getByRole("button", {
+      name: "Próximo campo",
+      exact: true,
+    });
     await expect(nextField).toBeVisible();
     await nextField.click();
     await expect(field).toBeFocused();
@@ -112,8 +119,13 @@ test("closing the signature dialog puts focus back on the field that opened it",
     await expect(dialog).toBeHidden();
     await expect(field).toBeFocused();
 
-    const finish = signerPage.getByRole("button", { name: "Finalizar", exact: true });
-    await signerPage.getByRole("button", { name: "Ir para finalizar", exact: true }).click();
+    const finish = signerPage.getByRole("button", {
+      name: "Finalizar",
+      exact: true,
+    });
+    await signerPage
+      .getByRole("button", { name: "Ir para finalizar", exact: true })
+      .click();
     await expect(finish).toBeFocused();
     await expect(signerPage.getByRole("dialog")).toBeHidden();
 

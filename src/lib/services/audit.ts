@@ -70,16 +70,30 @@ export function describeSignerCorrectedEvent(
 
 /** Human-readable Portuguese certificate/UI projection only. The CSV
  * compatibility formatter above and stored metadata remain unchanged. */
-export function describeSignerCorrectedEventPtBr(metadata:Record<string,unknown>|null|undefined):string{
-  const previousName=readMetadataString(metadata,"previousName");
-  const previousEmail=readMetadataString(metadata,"previousEmail");
-  const name=readMetadataString(metadata,"signerName");
-  const email=readMetadataString(metadata,"signerEmail");
-  if(previousName!==null&&previousName===name&&previousEmail&&email)return `E-mail do signatário corrigido de ${previousEmail} para ${email}`;
-  if(previousEmail&&email&&previousEmail.toLowerCase()===email.toLowerCase()&&previousName&&name)return `Nome do signatário corrigido de ${previousName} para ${name}`;
-  if(!previousEmail&&!email&&previousName&&name)return previousName===name?"E-mail do signatário corrigido":`Nome do signatário corrigido de ${previousName} para ${name}`;
-  const person=(n:string|null,e:string|null)=>n&&e?`${n} <${e}>`:n??e??"signatário";
-  return `Signatário corrigido de ${person(previousName,previousEmail)} para ${person(name,email)}`;
+export function describeSignerCorrectedEventPtBr(
+  metadata: Record<string, unknown> | null | undefined,
+): string {
+  const previousName = readMetadataString(metadata, "previousName");
+  const previousEmail = readMetadataString(metadata, "previousEmail");
+  const name = readMetadataString(metadata, "signerName");
+  const email = readMetadataString(metadata, "signerEmail");
+  if (previousName !== null && previousName === name && previousEmail && email)
+    return `E-mail do signatário corrigido de ${previousEmail} para ${email}`;
+  if (
+    previousEmail &&
+    email &&
+    previousEmail.toLowerCase() === email.toLowerCase() &&
+    previousName &&
+    name
+  )
+    return `Nome do signatário corrigido de ${previousName} para ${name}`;
+  if (!previousEmail && !email && previousName && name)
+    return previousName === name
+      ? "E-mail do signatário corrigido"
+      : `Nome do signatário corrigido de ${previousName} para ${name}`;
+  const person = (n: string | null, e: string | null) =>
+    n && e ? `${n} <${e}>` : (n ?? e ?? "signatário");
+  return `Signatário corrigido de ${person(previousName, previousEmail)} para ${person(name, email)}`;
 }
 
 export type RecordAuditEventInput = {

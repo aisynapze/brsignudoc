@@ -14,7 +14,8 @@ type Method = SigningVerificationState["required"][number];
 
 const METHOD_COPY: Record<Method, { helper: string; label: string }> = {
   access_code: {
-    helper: "O remetente forneceu este código separadamente, por exemplo, por telefone.",
+    helper:
+      "O remetente forneceu este código separadamente, por exemplo, por telefone.",
     label: "Código de acesso",
   },
   account: {
@@ -23,7 +24,8 @@ const METHOD_COPY: Record<Method, { helper: string; label: string }> = {
     label: "Senha",
   },
   email_code: {
-    helper: "Enviamos um código de 6 dígitos ao e-mail destinatário do documento.",
+    helper:
+      "Enviamos um código de 6 dígitos ao e-mail destinatário do documento.",
     label: "Código recebido por e-mail",
   },
 };
@@ -70,7 +72,12 @@ export function SignerVerificationScreen({
       } | null;
 
       if (!response.ok) {
-        setError(localizeSigningError(payload?.error,"Não foi possível enviar o código agora."));
+        setError(
+          localizeSigningError(
+            payload?.error,
+            "Não foi possível enviar o código agora.",
+          ),
+        );
         return;
       }
 
@@ -119,7 +126,12 @@ export function SignerVerificationScreen({
       } | null;
 
       if (!response.ok) {
-        setError(localizeSigningError(payload?.error,"Não foi possível conferir o código agora."));
+        setError(
+          localizeSigningError(
+            payload?.error,
+            "Não foi possível conferir o código agora.",
+          ),
+        );
         return;
       }
 
@@ -190,7 +202,8 @@ export function SignerVerificationScreen({
             Confirme sua identidade
           </h1>
           <p className="mt-3 text-base leading-7 text-(--secondary)">
-            {state.senderName} solicitou uma verificação antes de você abrir &ldquo;
+            {state.senderName} solicitou uma verificação antes de você abrir
+            &ldquo;
             {state.envelopeTitle}&rdquo;.
             {state.required.length > 1
               ? ` Etapa ${String(step)} de ${String(state.required.length)}.`

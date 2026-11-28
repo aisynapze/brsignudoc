@@ -37,7 +37,9 @@ test("an approver approves after the signer, and that finishes the envelope", as
 
     // Only the signer gets fields; the approver is not offered.
     await expect(
-      page.getByRole("button", { name: /Alex Approver \d+ campos? inseridos?/ }),
+      page.getByRole("button", {
+        name: /Alex Approver \d+ campos? inseridos?/,
+      }),
     ).toHaveCount(0);
     await page
       .getByRole("button", { name: /Sam Signer \d+ campos? inseridos?/ })
@@ -82,14 +84,18 @@ test("an approver approves after the signer, and that finishes the envelope", as
 
     await signerPage.goto(extractLink(invitation.text, "/sign/"));
 
-    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
+    const consent = signerPage.getByRole("dialog", {
+      name: "Antes de assinar",
+    });
 
     await consent
       .getByRole("checkbox", {
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
     await expect(consent).toBeHidden();
     await signerPage
       .getByRole("button", { exact: true, name: "Assinatura" })
@@ -128,7 +134,9 @@ test("an approver approves after the signer, and that finishes the envelope", as
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
     await expect(consent).toBeHidden();
     await approverPage
       .getByRole("button", { exact: true, name: "Aprovar" })

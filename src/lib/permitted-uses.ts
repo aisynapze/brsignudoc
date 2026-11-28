@@ -85,16 +85,16 @@ export const PT_BR_EU_LIMITS: string[] = [
   "Atos que exijam assinatura eletrônica qualificada (QES), salvo quando a instalação tiver provedor de assinatura e o envelope for enviado nessa modalidade, com certificado qualificado de cada signatário.",
 ];
 export const PT_BR_WHAT_IT_IS: UseSection = {
-  heading:"O que é a plataforma",
-  items:[
+  heading: "O que é a plataforma",
+  items: [
     "Ferramenta para acordos comerciais usuais: contratos de venda e prestação de serviços, acordos de confidencialidade, cartas de oferta, pedidos de compra, formulários de consentimento e aprovação e documentos semelhantes.",
     "Nos Estados Unidos, as assinaturas realizadas aqui se enquadram na descrição legada de assinaturas eletrônicas da ESIGN, UETA e ESRA de Nova York.",
     "A política legada descreve as assinaturas simples (SES) no contexto europeu e britânico. Pode ser necessário demonstrar quem assinou; o certificado de auditoria, o PDF selado e os códigos opcionais ajudam a documentar o processo.",
   ],
 };
 export const PT_BR_WHAT_IT_IS_NOT: UseSection = {
-  heading:"O que a plataforma não é",
-  items:[
+  heading: "O que a plataforma não é",
+  items: [
     "A instalação padrão não fornece assinatura eletrônica avançada (AdES) ou qualificada (QES) nos termos da política legada eIDAS. Uma integração de provedor pode permitir assinatura em nome de cada signatário. Sem ela, o selo dos PDFs concluídos pertence à instalação ou à organização, não aos signatários.",
     "Não é um sistema validado segundo FDA 21 CFR Part 11 por padrão. A organização precisa validar a instalação, estabelecer e seguir seus procedimentos e certificar suas assinaturas perante a FDA, mesmo quando o modo Part 11 está ativo.",
     "Não é um serviço coberto pela HIPAA. Não envie informações de saúde protegidas sem os acordos e controles necessários para todos os serviços utilizados.",

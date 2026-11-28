@@ -54,7 +54,10 @@ export const signingVisibleFieldSchema = signingFieldBaseSchema.extend({
 });
 
 export const signingDisclosureSchema = z.object({
-  digest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  digest: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   sections: z.array(
     z.object({
       // Empty when the section is a plain paragraph with no heading.
@@ -104,10 +107,23 @@ export const signingPayloadSchema = z.object({
     .nullable()
     .optional(),
   /** Explicit ICP capability, never inferred from a legacy qualified level. */
-  icpSigning: z.discriminatedUnion("status", [
-    z.object({status:z.literal("unavailable"),method:z.enum(["local_a1","remote_psc"])}).strict(),
-    z.object({status:z.literal("ready"),method:z.literal("local_a1"),endpoints:localA1EndpointsSchema}).strict(),
-  ]).optional(),
+  icpSigning: z
+    .discriminatedUnion("status", [
+      z
+        .object({
+          status: z.literal("unavailable"),
+          method: z.enum(["local_a1", "remote_psc"]),
+        })
+        .strict(),
+      z
+        .object({
+          status: z.literal("ready"),
+          method: z.literal("local_a1"),
+          endpoints: localA1EndpointsSchema,
+        })
+        .strict(),
+    ])
+    .optional(),
   senderName: z.string().trim().min(1).max(320),
   signer: z.object({
     email: emailSchema,
@@ -172,7 +188,10 @@ export const signingFieldFitRequestSchema = z.object({
 });
 
 export const signerConsentRequestSchema = z.object({
-  disclosureDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  disclosureDigest: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   disclosureVersion: z.string().trim().min(1).max(40),
 });
 

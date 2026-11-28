@@ -22,13 +22,13 @@ export default function VerifyPage() {
             Como conferir o selo em um leitor de PDF
           </h2>
           <p>
-            Os documentos finalizados e certificados de auditoria também
-            podem conter um selo digital. Abra o arquivo em um leitor de PDF,
-            como Adobe Acrobat Reader, e consulte o painel de assinaturas para
-            conferir alterações posteriores ao selo. A indicação de confiança
-            do certificado depende da cadeia de certificação. O selo da
-            plataforma não comprova, por si só, a identidade de cada signatário
-            nem uma assinatura qualificada ICP-Brasil.
+            Os documentos finalizados e certificados de auditoria também podem
+            conter um selo digital. Abra o arquivo em um leitor de PDF, como
+            Adobe Acrobat Reader, e consulte o painel de assinaturas para
+            conferir alterações posteriores ao selo. A indicação de confiança do
+            certificado depende da cadeia de certificação. O selo da plataforma
+            não comprova, por si só, a identidade de cada signatário nem uma
+            assinatura qualificada ICP-Brasil.
           </p>
         </section>
         <section className="space-y-3">
@@ -37,14 +37,14 @@ export default function VerifyPage() {
           </h2>
           <p>
             Para documentos assinados com certificado ICP-Brasil ou outra
-            infraestrutura reconhecida pelo ITI, consulte o serviço oficial
-            de validação. Uma correspondência de SHA-256 neste site não
-            indica aprovação pelo ITI. O certificado de auditoria não é o
-            certificado digital do signatário.
+            infraestrutura reconhecida pelo ITI, consulte o serviço oficial de
+            validação. Uma correspondência de SHA-256 neste site não indica
+            aprovação pelo ITI. O certificado de auditoria não é o certificado
+            digital do signatário.
           </p>
           <p>
-            Nenhum arquivo é enviado automaticamente ao ITI. Antes de enviar
-            um documento a outro serviço, confira se você tem autorização.
+            Nenhum arquivo é enviado automaticamente ao ITI. Antes de enviar um
+            documento a outro serviço, confira se você tem autorização.
           </p>
           <a
             className="underline underline-offset-4"

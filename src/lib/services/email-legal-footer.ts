@@ -91,7 +91,10 @@ export function withUserEmailLegalFooter(
 
   if (!branding.hosted) {
     if (branding.supportAddress) {
-      textLines.push("", `Dúvidas? Entre em contato: ${branding.supportAddress}.`);
+      textLines.push(
+        "",
+        `Dúvidas? Entre em contato: ${branding.supportAddress}.`,
+      );
       htmlLines.push(
         `Dúvidas? Entre em contato: <a href="mailto:${escapeHtml(branding.supportAddress)}">${escapeHtml(branding.supportAddress)}</a>.`,
       );
@@ -107,7 +110,10 @@ export function withUserEmailLegalFooter(
 
   if (htmlLines.length === 0) {
     return logoHeader
-      ? { htmlBody: `${logoHeader}${emailFrame(input.htmlBody)}`, textBody: input.textBody }
+      ? {
+          htmlBody: `${logoHeader}${emailFrame(input.htmlBody)}`,
+          textBody: input.textBody,
+        }
       : input;
   }
 

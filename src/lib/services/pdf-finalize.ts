@@ -169,7 +169,14 @@ function redactAuditEventForRecipients(
  */
 export function describeAuditActor(event: AuditEventRecord): string {
   if (event.actorType !== "signer") {
-    return event.actorEmail ?? (event.actorType==="system"?"sistema":event.actorType==="sender"?"remetente":event.actorType);
+    return (
+      event.actorEmail ??
+      (event.actorType === "system"
+        ? "sistema"
+        : event.actorType === "sender"
+          ? "remetente"
+          : event.actorType)
+    );
   }
 
   const actor =
@@ -1958,10 +1965,15 @@ function buildAuditLines(input: {
     }
   }
 
-  pushParagraph("Como conferir este registro", input.fonts.bold, sectionFontSize, {
-    gapAfter: 4,
-    gapBefore: 10,
-  });
+  pushParagraph(
+    "Como conferir este registro",
+    input.fonts.bold,
+    sectionFontSize,
+    {
+      gapAfter: 4,
+      gapBefore: 10,
+    },
+  );
   pushParagraph(
     "Confira o selo digital deste certificado no painel de assinaturas do leitor de PDF. Quando houver documento assinado, confira também o selo ou as assinaturas nele contidas. A consulta de SHA-256 na página de conferência verifica a correspondência com um arquivo emitido pela plataforma. Ela não valida, por si só, identidade, cadeia de confiança ou conformidade ICP-Brasil.",
     input.fonts.regular,
@@ -1971,10 +1983,14 @@ function buildAuditLines(input: {
   return lines;
 }
 
-const EMAIL_TEMPLATE_LABELS:Record<string,string>={
-  signing_invitation:"convite de assinatura",signing_code:"código de assinatura",
-  completion_notification:"notificação de conclusão",decline_notification:"notificação de recusa",
-  void_notification:"notificação de cancelamento",reminder_manual:"lembrete manual",reminder_auto:"lembrete automático",
+const EMAIL_TEMPLATE_LABELS: Record<string, string> = {
+  signing_invitation: "convite de assinatura",
+  signing_code: "código de assinatura",
+  completion_notification: "notificação de conclusão",
+  decline_notification: "notificação de recusa",
+  void_notification: "notificação de cancelamento",
+  reminder_manual: "lembrete manual",
+  reminder_auto: "lembrete automático",
 };
 const AUTHENTICATION_LABELS: Record<string, string> = {
   access_code: "código de acesso fornecido pelo remetente",
@@ -2015,9 +2031,7 @@ function describeProviderSignatureEvidence(
   }
 
   const provider =
-    typeof signature.provider === "string"
-      ? ` via ${signature.provider}`
-      : "";
+    typeof signature.provider === "string" ? ` via ${signature.provider}` : "";
   const method =
     typeof signature.method === "string" ? ` (${signature.method})` : "";
   const details = [
@@ -2203,7 +2217,9 @@ function describeSignerEvidence(
   const methods = readStringArray(signed?.metadata?.signatureMethods);
 
   if (methods.length > 0) {
-    details.push(`Método de assinatura: ${methods.map(method=>method==="typed"?"digitada":method==="drawn"?"desenhada":method).join(", ")}`);
+    details.push(
+      `Método de assinatura: ${methods.map((method) => (method === "typed" ? "digitada" : method === "drawn" ? "desenhada" : method)).join(", ")}`,
+    );
   }
 
   details.push(...describeProviderSignatureEvidence(signed, redacted));
@@ -2268,7 +2284,13 @@ function describeEventEvidence(event: AuditEventRecord): string[] {
   }
 
   if (event.event === "whatsapp_invitation_outcome") {
-    details.push(metadata.outcome === "accepted" ? "Aceito pelo WhatsApp; entrega não confirmada" : metadata.outcome === "failed" ? "Falha no envio por WhatsApp" : "Resultado desconhecido");
+    details.push(
+      metadata.outcome === "accepted"
+        ? "Aceito pelo WhatsApp; entrega não confirmada"
+        : metadata.outcome === "failed"
+          ? "Falha no envio por WhatsApp"
+          : "Resultado desconhecido",
+    );
   }
 
   if (event.event === "signer_corrected") {
@@ -2738,12 +2760,27 @@ export async function finalizeEnvelope(
     userId: input.envelope.userId,
   };
   const exactRevision = exactSignedRevisionSha256 !== undefined;
-  if (exactRevision && (input.envelope.signaturePolicy !== "icp_brasil_pades_v1" || !signedRevision || sha256Hex(signedRevision) !== exactSignedRevisionSha256)) {
-    throw new PdfFinalizeError("A revisão final não corresponde ao PDF validado.");
+  if (
+    exactRevision &&
+    (input.envelope.signaturePolicy !== "icp_brasil_pades_v1" ||
+      !signedRevision ||
+      sha256Hex(signedRevision) !== exactSignedRevisionSha256)
+  ) {
+    throw new PdfFinalizeError(
+      "A revisão final não corresponde ao PDF validado.",
+    );
   }
-  if (input.envelope.signaturePolicy === "icp_brasil_pades_v1" && !exactRevision) throw new PdfFinalizeError("A finalização ICP-Brasil ainda não está disponível.");
+  if (
+    input.envelope.signaturePolicy === "icp_brasil_pades_v1" &&
+    !exactRevision
+  )
+    throw new PdfFinalizeError(
+      "A finalização ICP-Brasil ainda não está disponível.",
+    );
   const signedPdfBytes = signedRevision
-    ? exactRevision ? new Uint8Array(signedRevision) : await finishSignerSignedPdf(signedRevision)
+    ? exactRevision
+      ? new Uint8Array(signedRevision)
+      : await finishSignerSignedPdf(signedRevision)
     : await renderFinalizedEnvelopePdf(
         {
           auditEvents: input.auditEvents,

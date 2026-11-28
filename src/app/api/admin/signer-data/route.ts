@@ -66,14 +66,23 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || body.identityConfirmed !== true) {
-    return NextResponse.json({ error: "Confirme a identidade e a autorização do solicitante antes de exportar." }, {
-      status: 400, headers: { "cache-control": "private, no-store" },
-    });
+    return NextResponse.json(
+      {
+        error:
+          "Confirme a identidade e a autorização do solicitante antes de exportar.",
+      },
+      {
+        status: 400,
+        headers: { "cache-control": "private, no-store" },
+      },
+    );
   }
   try {
     const email: unknown = body.email;
-    const data = await withTransaction(async tx => {
-      await tx.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    const data = await withTransaction(async (tx) => {
+      await tx.query(
+        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY",
+      );
       return exportSignerData(email, tx);
     }, getDb());
 
@@ -104,7 +113,13 @@ export async function DELETE(request: Request) {
   } | null;
 
   if (body?.legalReviewConfirmed !== true) {
-    return NextResponse.json({ error: "Confirme a análise de guarda legal e dos direitos dos demais participantes antes de excluir." }, { status: 400, headers: { "cache-control": "private, no-store" } });
+    return NextResponse.json(
+      {
+        error:
+          "Confirme a análise de guarda legal e dos direitos dos demais participantes antes de excluir.",
+      },
+      { status: 400, headers: { "cache-control": "private, no-store" } },
+    );
   }
   try {
     return NextResponse.json(

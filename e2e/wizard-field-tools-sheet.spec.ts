@@ -20,7 +20,9 @@ test("on a short phone the Field tools sheet keeps Done in view, and Escape clos
   await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
 
   await page.getByLabel("Nome do signatário 1").fill("Robin Phone");
-  await page.getByLabel("E-mail do signatário 1").fill("robin.phone@example.com");
+  await page
+    .getByLabel("E-mail do signatário 1")
+    .fill("robin.phone@example.com");
   await page.getByRole("button", { name: "Avançar →" }).click();
   await expect(page).toHaveURL(/\/prepare$/);
   await expect(
@@ -30,7 +32,9 @@ test("on a short phone the Field tools sheet keeps Done in view, and Escape clos
   // A short, narrow phone screen, as in the report.
   await page.setViewportSize({ height: 500, width: 390 });
 
-  const openTools = page.getByRole("button", { name: "Abrir ferramentas de campos" });
+  const openTools = page.getByRole("button", {
+    name: "Abrir ferramentas de campos",
+  });
   const sheet = page.getByRole("dialog", { name: "Ferramentas de campos" });
   const done = sheet.getByRole("button", { exact: true, name: "Concluir" });
 

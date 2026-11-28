@@ -55,16 +55,18 @@ import {
   type SigningVisibleField,
 } from "@/lib/schemas/signing";
 import { type SigningSubmission } from "@/lib/schemas/field";
-import {
-  countAnswerableFields,
-  isNumberEntry,
-} from "@/lib/field-choices";
+import { countAnswerableFields, isNumberEntry } from "@/lib/field-choices";
 import { getInitials } from "@/lib/initials";
-import { findNextSigningField, orderedSigningFields, signingFieldStatus } from "@/lib/signing-next-field";
+import {
+  findNextSigningField,
+  orderedSigningFields,
+  signingFieldStatus,
+} from "@/lib/signing-next-field";
 import { truncateToWholeCharacters } from "@/lib/text-truncate";
 import { postToEmbedParent } from "./embed-parent-message";
 
-const BR_NUMBER_ENTRY_MESSAGE = "Informe um número, como 1250 ou 12.5 (use ponto decimal).";
+const BR_NUMBER_ENTRY_MESSAGE =
+  "Informe um número, como 1250 ou 12.5 (use ponto decimal).";
 
 const typedSignatureFont =
   '"Snell Roundhand", "Brush Script MT", "Segoe Script", cursive';
@@ -519,7 +521,11 @@ export function SigningLiveShell({
   // signing provider, which signs, then sends the signer back.
   const providerSignature = record.providerSignature ?? null;
   const icpSigning = record.icpSigning;
-  const localA1Ready = icpSigning?.status === "ready" && !embedOrigin && !part11 && record.signer.role !== "approver";
+  const localA1Ready =
+    icpSigning?.status === "ready" &&
+    !embedOrigin &&
+    !part11 &&
+    record.signer.role !== "approver";
   // An approver reviews the document and approves or rejects it. They have
   // no fields, and Finish and Decline become Approve and Reject.
   const isApprover = record.signer.role === "approver";
@@ -561,7 +567,9 @@ export function SigningLiveShell({
   );
   const paperGridRef = useRef<HTMLDivElement | null>(null);
   const finishRegionRef = useRef<HTMLDivElement | null>(null);
-  const pendingFieldFocusRef = useRef<{ id: string; page: number } | null>(null);
+  const pendingFieldFocusRef = useRef<{ id: string; page: number } | null>(
+    null,
+  );
   const [focusRequest, setFocusRequest] = useState(0);
   const documentPanGestureRef = useRef<DocumentPanGesture | null>(null);
 
@@ -622,8 +630,8 @@ export function SigningLiveShell({
     };
   }, [hasUnsubmittedEntries]);
   // List every interactive answer (including optional choices), once per group.
-  const actionSummaryFields=orderedSigningFields(record.currentSignerFields);
-  const [showIncompleteOnly,setShowIncompleteOnly]=useState(false);
+  const actionSummaryFields = orderedSigningFields(record.currentSignerFields);
+  const [showIncompleteOnly, setShowIncompleteOnly] = useState(false);
   const remainingFields = countAnswerableFields(
     record.currentSignerFields,
     (field) =>
@@ -658,7 +666,8 @@ export function SigningLiveShell({
   const isDocumentReady = pdfRenderState === "ready";
   const nextField = findNextSigningField(
     actionSummaryFields,
-    field => isFieldComplete(field, record.currentSignerFields, enteredValues),
+    (field) =>
+      isFieldComplete(field, record.currentSignerFields, enteredValues),
     isInvalidEntry,
   );
 
@@ -666,32 +675,60 @@ export function SigningLiveShell({
   // signer's stamp, submit an answer, or open a signature dialog implicitly.
   useEffect(() => {
     const pending = pendingFieldFocusRef.current;
-    if (!pending || pending.page !== activePage || !isDocumentReady || consentedAt === null) return;
-    const frame = Array.from(paperGridRef.current?.querySelectorAll<HTMLElement>("[data-current-signing-field]") ?? [])
-      .find(element => element.dataset.currentSigningField === pending.id);
+    if (
+      !pending ||
+      pending.page !== activePage ||
+      !isDocumentReady ||
+      consentedAt === null
+    )
+      return;
+    const frame = Array.from(
+      paperGridRef.current?.querySelectorAll<HTMLElement>(
+        "[data-current-signing-field]",
+      ) ?? [],
+    ).find((element) => element.dataset.currentSigningField === pending.id);
     if (!frame) return;
-    const selector="button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [role=radio][tabindex]";
-    const target = frame.matches(selector) ? frame : frame.querySelector<HTMLElement>(selector);
+    const selector =
+      "button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [role=radio][tabindex]";
+    const target = frame.matches(selector)
+      ? frame
+      : frame.querySelector<HTMLElement>(selector);
     if (!target) return;
     pendingFieldFocusRef.current = null;
     target.focus({ preventScroll: true });
-    frame.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    frame.scrollIntoView({
+      block: "center",
+      inline: "nearest",
+      behavior: "instant",
+    });
   }, [activePage, consentedAt, focusRequest, isDocumentReady]);
 
-  function goToField(field:SigningCurrentField){
-    if(consentedAt===null||isSubmitting||isDeclining||!record.currentSignerFields.some(current=>current.id===field.id))return;
-    pendingFieldFocusRef.current={id:field.id,page:field.page};
-    if(field.page!==activePage){setPdfRenderState("loading");setActivePage(field.page);}
-    setFocusRequest(current=>current+1);
+  function goToField(field: SigningCurrentField) {
+    if (
+      consentedAt === null ||
+      isSubmitting ||
+      isDeclining ||
+      !record.currentSignerFields.some((current) => current.id === field.id)
+    )
+      return;
+    pendingFieldFocusRef.current = { id: field.id, page: field.page };
+    if (field.page !== activePage) {
+      setPdfRenderState("loading");
+      setActivePage(field.page);
+    }
+    setFocusRequest((current) => current + 1);
   }
-  function changeSigningPage(page:number){
-    if(page===activePage||page<1||page>record.pageCount)return;
-    pendingFieldFocusRef.current=null;setPdfRenderState("loading");setActivePage(page);
+  function changeSigningPage(page: number) {
+    if (page === activePage || page < 1 || page > record.pageCount) return;
+    pendingFieldFocusRef.current = null;
+    setPdfRenderState("loading");
+    setActivePage(page);
   }
   function goToNextField() {
     if (consentedAt === null || isSubmitting || isDeclining) return;
     if (!nextField) {
-      const button = finishRegionRef.current?.querySelector<HTMLButtonElement>("button");
+      const button =
+        finishRegionRef.current?.querySelector<HTMLButtonElement>("button");
       if (button && !button.disabled) {
         button.focus({ preventScroll: true });
         button.scrollIntoView({ block: "center", behavior: "instant" });
@@ -829,7 +866,17 @@ export function SigningLiveShell({
   }
 
   async function handleFinishSigning() {
-    if (!hydrated || terminalUnknown || terminalLock.current || consentLock.current || consentedAt === null || !canFinish || isSubmitting || !isReauthReady || icpSigning) {
+    if (
+      !hydrated ||
+      terminalUnknown ||
+      terminalLock.current ||
+      consentLock.current ||
+      consentedAt === null ||
+      !canFinish ||
+      isSubmitting ||
+      !isReauthReady ||
+      icpSigning
+    ) {
       return;
     }
 
@@ -883,12 +930,16 @@ export function SigningLiveShell({
 
         if (response.status >= 500) {
           setTerminalUnknown(true);
-          setSubmitError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+          setSubmitError(
+            "Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.",
+          );
           setReauthPassword("");
           setIsSubmitting(false);
           return;
         }
-        setSubmitError(localizeSigningError(payload?.error,defaultSubmitErrorMessage));
+        setSubmitError(
+          localizeSigningError(payload?.error, defaultSubmitErrorMessage),
+        );
         setReauthPassword("");
         terminalLock.current = false;
         setIsSubmitting(false);
@@ -911,9 +962,15 @@ export function SigningLiveShell({
       const fallbackRedirectPath = `${window.location.pathname.replace(/\/$/, "")}/done${embedOrigin ? `?${new URLSearchParams({ origin: embedOrigin })}` : ""}`;
 
       const receipt = signingSubmitResponseSchema.safeParse(payload);
-      if (!receipt.success || receipt.data.envelopeId !== record.envelopeId || receipt.data.redirectPath !== fallbackRedirectPath) {
+      if (
+        !receipt.success ||
+        receipt.data.envelopeId !== record.envelopeId ||
+        receipt.data.redirectPath !== fallbackRedirectPath
+      ) {
         setTerminalUnknown(true);
-        setSubmitError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+        setSubmitError(
+          "Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.",
+        );
         setIsSubmitting(false);
         return;
       }
@@ -929,14 +986,23 @@ export function SigningLiveShell({
       window.location.assign(receipt.data.redirectPath);
     } catch {
       setTerminalUnknown(true);
-      setSubmitError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+      setSubmitError(
+        "Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.",
+      );
       setReauthPassword("");
       setIsSubmitting(false);
     }
   }
 
   async function handleConsent() {
-    if (!hydrated || !isConsentChecked || consentedAt !== null || consentLock.current || terminalLock.current) return;
+    if (
+      !hydrated ||
+      !isConsentChecked ||
+      consentedAt !== null ||
+      consentLock.current ||
+      terminalLock.current
+    )
+      return;
     consentLock.current = true;
     setIsSavingConsent(true);
     setConsentError(null);
@@ -945,7 +1011,9 @@ export function SigningLiveShell({
       const response = await fetch(record.consentUrl, {
         body: JSON.stringify({
           disclosureVersion: record.disclosure.version,
-          ...(record.disclosure.digest ? { disclosureDigest: record.disclosure.digest } : {}),
+          ...(record.disclosure.digest
+            ? { disclosureDigest: record.disclosure.digest }
+            : {}),
         }),
         headers: { "content-type": "application/json" },
         method: "POST",
@@ -957,7 +1025,10 @@ export function SigningLiveShell({
 
       if (!response.ok || typeof payload?.consentedAt !== "number") {
         setConsentError(
-          localizeSigningError(payload?.error,"Não foi possível registrar seu consentimento agora."),
+          localizeSigningError(
+            payload?.error,
+            "Não foi possível registrar seu consentimento agora.",
+          ),
         );
         return;
       }
@@ -972,7 +1043,13 @@ export function SigningLiveShell({
   }
 
   async function handleDeclineSigning() {
-    if (!hydrated || terminalUnknown || terminalLock.current || consentLock.current || isDeclining) {
+    if (
+      !hydrated ||
+      terminalUnknown ||
+      terminalLock.current ||
+      consentLock.current ||
+      isDeclining
+    ) {
       return;
     }
 
@@ -1004,11 +1081,15 @@ export function SigningLiveShell({
 
         if (response.status >= 500) {
           setTerminalUnknown(true);
-          setDeclineError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+          setDeclineError(
+            "Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.",
+          );
           setIsDeclining(false);
           return;
         }
-        setDeclineError(localizeSigningError(payload?.error,defaultDeclineErrorMessage));
+        setDeclineError(
+          localizeSigningError(payload?.error, defaultDeclineErrorMessage),
+        );
         terminalLock.current = false;
         setIsDeclining(false);
         return;
@@ -1017,7 +1098,9 @@ export function SigningLiveShell({
       const receipt = signingDeclineResponseSchema.safeParse(payload);
       if (!receipt.success || receipt.data.envelopeId !== record.envelopeId) {
         setTerminalUnknown(true);
-        setDeclineError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+        setDeclineError(
+          "Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.",
+        );
         setIsDeclining(false);
         return;
       }
@@ -1035,7 +1118,9 @@ export function SigningLiveShell({
       setHasDeclined(true);
     } catch {
       setTerminalUnknown(true);
-      setDeclineError("Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.");
+      setDeclineError(
+        "Não foi possível confirmar o resultado. Atualize a página para conferir a situação antes de tentar novamente.",
+      );
       setIsDeclining(false);
     }
   }
@@ -1167,7 +1252,7 @@ export function SigningLiveShell({
                     aria-label="Página anterior"
                     className="btn-quiet size-10 px-0"
                     disabled={activePage === 1}
-                    onClick={()=>changeSigningPage(activePage-1)}
+                    onClick={() => changeSigningPage(activePage - 1)}
                     type="button"
                   >
                     <ChevronLeftIcon className="size-4" />
@@ -1182,7 +1267,7 @@ export function SigningLiveShell({
                     aria-label="Próxima página"
                     className="btn-quiet size-10 px-0"
                     disabled={activePage === record.pageCount}
-                    onClick={()=>changeSigningPage(activePage+1)}
+                    onClick={() => changeSigningPage(activePage + 1)}
                     type="button"
                   >
                     <ChevronRightIcon className="size-4" />
@@ -1344,8 +1429,8 @@ export function SigningLiveShell({
                     className="mt-1.5 text-[0.8125rem] font-semibold leading-5 text-(--danger)"
                     role="alert"
                   >
-                    Um campo numérico destacado em vermelho contém um valor inválido.{" "}
-                    {BR_NUMBER_ENTRY_MESSAGE}
+                    Um campo numérico destacado em vermelho contém um valor
+                    inválido. {BR_NUMBER_ENTRY_MESSAGE}
                   </p>
                 ) : null}
                 {tooLongFields.map((field) => (
@@ -1354,13 +1439,17 @@ export function SigningLiveShell({
                     key={field.id}
                     role="alert"
                   >
-                    Um campo de texto na página {field.page} está cheio. Reduza a resposta
-                    para até {tooLongAnswers[field.id]} caracteres para que caiba
-                    no documento.
+                    Um campo de texto na página {field.page} está cheio. Reduza
+                    a resposta para até {tooLongAnswers[field.id]} caracteres
+                    para que caiba no documento.
                   </p>
                 ))}
                 <div
-                  role="progressbar" aria-label="Progresso dos campos obrigatórios" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completionPercent}
+                  role="progressbar"
+                  aria-label="Progresso dos campos obrigatórios"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={completionPercent}
                   className="mt-3 h-2 overflow-hidden rounded-full bg-(--surface-strong)"
                 >
                   <div
@@ -1371,15 +1460,22 @@ export function SigningLiveShell({
                   />
                 </div>
                 <p className="mt-3 text-[0.8125rem] leading-5 text-(--secondary)">
-                  Os valores dos signatários anteriores permanecem visíveis, mas bloqueados.
-                  Apenas seus campos podem ser preenchidos.
+                  Os valores dos signatários anteriores permanecem visíveis, mas
+                  bloqueados. Apenas seus campos podem ser preenchidos.
                 </p>
               </div>
 
               <div className="mt-4" ref={finishRegionRef}>
                 <ShellButton
                   className="w-full"
-                  disabled={!hydrated || terminalUnknown || consentedAt === null || !canFinish || isDeclining || isSubmitting}
+                  disabled={
+                    !hydrated ||
+                    terminalUnknown ||
+                    consentedAt === null ||
+                    !canFinish ||
+                    isDeclining ||
+                    isSubmitting
+                  }
                   onClick={() => {
                     setSubmitError(null);
                     setIsFinishDialogOpen(true);
@@ -1400,29 +1496,72 @@ export function SigningLiveShell({
                   {actionSummaryFields.length}
                 </span>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" checked={showIncompleteOnly} onChange={event=>setShowIncompleteOnly(event.target.checked)}/>Somente pendentes</label><ShellButton className="hidden xl:inline-flex" variant="secondary" disabled={isSubmitting||isDeclining||(!nextField&&!canFinish)} onClick={goToNextField}>{nextField?"Próximo campo":"Ir para finalizar"}</ShellButton></div>
-              <div className="mt-3 space-y-2">
-                {actionSummaryFields.filter(field=>!showIncompleteOnly||isInvalidEntry(field)||(field.required&&!isFieldComplete(field,record.currentSignerFields,enteredValues))).map((field) => (
-                  <FieldStatusRow
-                    isComplete={isFieldComplete({...field,required:true},record.currentSignerFields,enteredValues)}
-                    isInvalid={isInvalidEntry(field)}
-                    required={field.required}
-                    disabled={consentedAt===null||isSubmitting||isDeclining}
-                    onNavigate={()=>goToField(field)}
-                    key={field.id}
-                    label={`${getSummaryLabel(field)} · Página ${field.page}`}
-                    value={getCompletionValue(
-                      field,
-                      record.currentSignerFields,
-                      {
-                        ...enteredValues,
-                        localDateLabel,
-                        signerName: record.signer.name,
-                      },
-                    )}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <label className="flex min-h-10 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={showIncompleteOnly}
+                    onChange={(event) =>
+                      setShowIncompleteOnly(event.target.checked)
+                    }
                   />
-                ))}
-                {showIncompleteOnly&&!nextField?<p role="status" className="text-sm text-(--secondary)">Nenhum campo obrigatório pendente ou inválido.</p>:null}
+                  Somente pendentes
+                </label>
+                <ShellButton
+                  className="hidden xl:inline-flex"
+                  variant="secondary"
+                  disabled={
+                    isSubmitting || isDeclining || (!nextField && !canFinish)
+                  }
+                  onClick={goToNextField}
+                >
+                  {nextField ? "Próximo campo" : "Ir para finalizar"}
+                </ShellButton>
+              </div>
+              <div className="mt-3 space-y-2">
+                {actionSummaryFields
+                  .filter(
+                    (field) =>
+                      !showIncompleteOnly ||
+                      isInvalidEntry(field) ||
+                      (field.required &&
+                        !isFieldComplete(
+                          field,
+                          record.currentSignerFields,
+                          enteredValues,
+                        )),
+                  )
+                  .map((field) => (
+                    <FieldStatusRow
+                      isComplete={isFieldComplete(
+                        { ...field, required: true },
+                        record.currentSignerFields,
+                        enteredValues,
+                      )}
+                      isInvalid={isInvalidEntry(field)}
+                      required={field.required}
+                      disabled={
+                        consentedAt === null || isSubmitting || isDeclining
+                      }
+                      onNavigate={() => goToField(field)}
+                      key={field.id}
+                      label={`${getSummaryLabel(field)} · Página ${field.page}`}
+                      value={getCompletionValue(
+                        field,
+                        record.currentSignerFields,
+                        {
+                          ...enteredValues,
+                          localDateLabel,
+                          signerName: record.signer.name,
+                        },
+                      )}
+                    />
+                  ))}
+                {showIncompleteOnly && !nextField ? (
+                  <p role="status" className="text-sm text-(--secondary)">
+                    Nenhum campo obrigatório pendente ou inválido.
+                  </p>
+                ) : null}
               </div>
             </section>
           </aside>
@@ -1431,14 +1570,35 @@ export function SigningLiveShell({
 
       <PublicLegalFooter />
 
-      {!isApprover && consentedAt !== null && !isFinishDialogOpen && !isDeclineDialogOpen && !signatureModal ? (
-        <nav aria-label="Navegação dos campos" className="fixed inset-x-0 bottom-0 z-30 border-t border-(--border) bg-(--paper) px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg xl:hidden">
+      {!isApprover &&
+      consentedAt !== null &&
+      !isFinishDialogOpen &&
+      !isDeclineDialogOpen &&
+      !signatureModal ? (
+        <nav
+          aria-label="Navegação dos campos"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-(--border) bg-(--paper) px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg xl:hidden"
+        >
           <div className="mx-auto flex max-w-xl items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold">{completionPercent}% dos campos obrigatórios</p>
-              <p className="break-words text-xs text-(--secondary)">{nextField ? `${getSummaryLabel(nextField)} · Página ${nextField.page}` : canFinish ? "Revise antes de finalizar" : "Confira as respostas destacadas"}</p>
+              <p className="text-sm font-bold">
+                {completionPercent}% dos campos obrigatórios
+              </p>
+              <p className="break-words text-xs text-(--secondary)">
+                {nextField
+                  ? `${getSummaryLabel(nextField)} · Página ${nextField.page}`
+                  : canFinish
+                    ? "Revise antes de finalizar"
+                    : "Confira as respostas destacadas"}
+              </p>
             </div>
-            <ShellButton className="shrink-0" disabled={isSubmitting || isDeclining || (!nextField && !canFinish)} onClick={goToNextField}>
+            <ShellButton
+              className="shrink-0"
+              disabled={
+                isSubmitting || isDeclining || (!nextField && !canFinish)
+              }
+              onClick={goToNextField}
+            >
               {nextField ? "Próximo campo" : "Ir para finalizar"}
             </ShellButton>
           </div>
@@ -1492,7 +1652,9 @@ export function SigningLiveShell({
               ? `Você está aprovando "${record.envelopeTitle}", de ${record.senderName}.`
               : `Você está assinando "${record.envelopeTitle}", de ${record.senderName}.`
           }
-          title={isApprover ? "Aprovar este documento?" : "Finalizar assinatura?"}
+          title={
+            isApprover ? "Aprovar este documento?" : "Finalizar assinatura?"
+          }
           onClose={() => {
             if (isSubmitting || terminalUnknown) {
               return;
@@ -1504,20 +1666,37 @@ export function SigningLiveShell({
         >
           {isApprover ? (
             <p className="text-sm leading-6 text-(--secondary)">
-              Ao selecionar Aprovar, você confirma que revisou e aprovou o documento.
-              A aprovação será registrada na trilha de auditoria e no certificado.
-              Você não insere uma assinatura no documento.
+              Ao selecionar Aprovar, você confirma que revisou e aprovou o
+              documento. A aprovação será registrada na trilha de auditoria e no
+              certificado. Você não insere uma assinatura no documento.
             </p>
           ) : icpSigning ? (
-            localA1Ready && icpSigning.status === "ready" ? <LocalA1Panel
-              endpoints={icpSigning.endpoints} envelopeId={record.envelopeId}
-              submission={()=>localA1SubmissionSchema.parse(buildSigningSubmissionPayload(record,enteredValues))}
-              onLockChange={setIsSubmitting}
-              onCompleted={result=>{leavingOnPurposeRef.current=true;window.location.assign(result.redirectPath);}}
-              onReload={()=>{leavingOnPurposeRef.current=true;window.location.reload();}}
-            /> : <div className="notice notice-danger" role="alert">
-              A assinatura ICP-Brasil solicitada ainda não está disponível nesta instalação. Nenhum certificado ou senha será solicitado. Entre em contato com o remetente.
-            </div>
+            localA1Ready && icpSigning.status === "ready" ? (
+              <LocalA1Panel
+                endpoints={icpSigning.endpoints}
+                envelopeId={record.envelopeId}
+                submission={() =>
+                  localA1SubmissionSchema.parse(
+                    buildSigningSubmissionPayload(record, enteredValues),
+                  )
+                }
+                onLockChange={setIsSubmitting}
+                onCompleted={(result) => {
+                  leavingOnPurposeRef.current = true;
+                  window.location.assign(result.redirectPath);
+                }}
+                onReload={() => {
+                  leavingOnPurposeRef.current = true;
+                  window.location.reload();
+                }}
+              />
+            ) : (
+              <div className="notice notice-danger" role="alert">
+                A assinatura ICP-Brasil solicitada ainda não está disponível
+                nesta instalação. Nenhum certificado ou senha será solicitado.
+                Entre em contato com o remetente.
+              </div>
+            )
           ) : providerSignature ? (
             <div className="grid gap-3 text-sm leading-6 text-(--secondary)">
               <p>
@@ -1528,16 +1707,16 @@ export function SigningLiveShell({
                 , realizada com certificado em seu nome.
               </p>
               <p>
-                Em seguida, {providerSignature.providerName} solicita a confirmação
-                de sua identidade e a aprovação da assinatura. Você retornará
-                aqui ao concluir. Ao continuar, confirma que pretende se vincular
-                ao documento por meio da assinatura.
+                Em seguida, {providerSignature.providerName} solicita a
+                confirmação de sua identidade e a aprovação da assinatura. Você
+                retornará aqui ao concluir. Ao continuar, confirma que pretende
+                se vincular ao documento por meio da assinatura.
               </p>
             </div>
           ) : (
             <p className="text-sm leading-6 text-(--secondary)">
-              Ao selecionar Finalizar, você confirma que pretende se vincular a este
-              documento por meio da assinatura eletrônica.
+              Ao selecionar Finalizar, você confirma que pretende se vincular a
+              este documento por meio da assinatura eletrônica.
             </p>
           )}
           {part11 && !icpSigning ? (
@@ -1561,8 +1740,8 @@ export function SigningLiveShell({
                   }
                 />
                 <span>
-                  Confirmo este significado. Meu nome, data e hora e este significado
-                  serão impressos junto à minha assinatura.
+                  Confirmo este significado. Meu nome, data e hora e este
+                  significado serão impressos junto à minha assinatura.
                 </span>
               </label>
               <p className="text-sm leading-6 text-(--secondary)">
@@ -1593,7 +1772,17 @@ export function SigningLiveShell({
           {submitError ? (
             <div className="notice notice-danger" role="alert">
               {submitError}
-              {terminalUnknown ? <ShellButton variant="secondary" onClick={()=>{leavingOnPurposeRef.current=true;window.location.reload();}}>Atualizar página</ShellButton> : null}
+              {terminalUnknown ? (
+                <ShellButton
+                  variant="secondary"
+                  onClick={() => {
+                    leavingOnPurposeRef.current = true;
+                    window.location.reload();
+                  }}
+                >
+                  Atualizar página
+                </ShellButton>
+              ) : null}
             </div>
           ) : null}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -1607,23 +1796,25 @@ export function SigningLiveShell({
             >
               Voltar
             </ShellButton>
-            {!icpSigning ? <ShellButton
-              disabled={!hydrated || terminalUnknown || !isReauthReady}
-              loading={isSubmitting}
-              onClick={handleFinishSigning}
-            >
-              {isApprover
-                ? isSubmitting
-                  ? "Aprovando..."
-                  : "Aprovar"
-                : providerSignature
+            {!icpSigning ? (
+              <ShellButton
+                disabled={!hydrated || terminalUnknown || !isReauthReady}
+                loading={isSubmitting}
+                onClick={handleFinishSigning}
+              >
+                {isApprover
                   ? isSubmitting
-                    ? "Preparando..."
-                    : `Continuar para ${providerSignature.providerName}`
-                  : isSubmitting
-                    ? "Finalizando..."
-                    : "Finalizar assinatura"}
-            </ShellButton> : null}
+                    ? "Aprovando..."
+                    : "Aprovar"
+                  : providerSignature
+                    ? isSubmitting
+                      ? "Preparando..."
+                      : `Continuar para ${providerSignature.providerName}`
+                    : isSubmitting
+                      ? "Finalizando..."
+                      : "Finalizar assinatura"}
+              </ShellButton>
+            ) : null}
           </div>
         </DialogFrame>
       ) : null}
@@ -1634,8 +1825,16 @@ export function SigningLiveShell({
           onClose={() => undefined}
           title={isApprover ? "Antes de aprovar" : "Antes de assinar"}
         >
-          {record.disclosure.version==="2026-11-13"?<p className="text-sm text-(--secondary)">Este envelope utiliza o texto de aceite original, em inglês, preservado para manter o registro de sua versão.</p>:null}
-          <div lang={record.disclosure.version==="2026-11-13"?"en":undefined} className="well max-h-[45vh] space-y-4 overflow-y-auto px-4 py-4 text-sm leading-6 text-(--secondary) sm:px-5">
+          {record.disclosure.version === "2026-11-13" ? (
+            <p className="text-sm text-(--secondary)">
+              Este envelope utiliza o texto de aceite original, em inglês,
+              preservado para manter o registro de sua versão.
+            </p>
+          ) : null}
+          <div
+            lang={record.disclosure.version === "2026-11-13" ? "en" : undefined}
+            className="well max-h-[45vh] space-y-4 overflow-y-auto px-4 py-4 text-sm leading-6 text-(--secondary) sm:px-5"
+          >
             {record.disclosure.sections.map((section, index) => (
               <section key={`${index}-${section.heading}`}>
                 {section.heading ? (
@@ -1663,7 +1862,17 @@ export function SigningLiveShell({
                 setIsConsentChecked(checked === true)
               }
             />
-            <span lang={record.disclosure.version==="2026-11-13"||(record.disclosure.version.startsWith("custom-")&&!record.disclosure.version.startsWith("custom-ptbr-"))?"en":undefined}>{record.disclosure.statement}</span>
+            <span
+              lang={
+                record.disclosure.version === "2026-11-13" ||
+                (record.disclosure.version.startsWith("custom-") &&
+                  !record.disclosure.version.startsWith("custom-ptbr-"))
+                  ? "en"
+                  : undefined
+              }
+            >
+              {record.disclosure.statement}
+            </span>
           </label>
           {consentError ? (
             <div className="notice notice-danger" role="alert">
@@ -1695,7 +1904,9 @@ export function SigningLiveShell({
       {isDeclineDialogOpen ? (
         <DialogFrame
           description={`O remetente (${record.senderName}) será notificado de que você ${isApprover ? "rejeitou o documento" : "recusou a assinatura"}. Isso encerra o envelope para todos e não pode ser desfeito.`}
-          title={isApprover ? "Rejeitar este documento?" : "Recusar assinatura?"}
+          title={
+            isApprover ? "Rejeitar este documento?" : "Recusar assinatura?"
+          }
           onClose={() => {
             if (isDeclining || terminalUnknown) {
               return;
@@ -1722,7 +1933,17 @@ export function SigningLiveShell({
           {declineError ? (
             <div className="notice notice-danger" role="alert">
               {declineError}
-              {terminalUnknown ? <ShellButton variant="secondary" onClick={()=>{leavingOnPurposeRef.current=true;window.location.reload();}}>Atualizar página</ShellButton> : null}
+              {terminalUnknown ? (
+                <ShellButton
+                  variant="secondary"
+                  onClick={() => {
+                    leavingOnPurposeRef.current = true;
+                    window.location.reload();
+                  }}
+                >
+                  Atualizar página
+                </ShellButton>
+              ) : null}
             </div>
           ) : null}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -1737,7 +1958,9 @@ export function SigningLiveShell({
               Cancelar
             </ShellButton>
             <ShellButton
-              disabled={!hydrated || terminalUnknown || isSavingConsent || isSubmitting}
+              disabled={
+                !hydrated || terminalUnknown || isSavingConsent || isSubmitting
+              }
               loading={isDeclining}
               onClick={handleDeclineSigning}
               variant="danger"
@@ -2044,7 +2267,7 @@ function CurrentSignerField({
           : "bg-white hover:bg-[rgb(var(--accent-rgb)/0.10)]"
       }`}
       data-signing-field="true"
-        data-current-signing-field={field.id}
+      data-current-signing-field={field.id}
       onClick={() => onCheckboxChange(!checkboxValue)}
       style={frame}
       type="button"
@@ -2246,7 +2469,9 @@ function SignatureModal({
     >
       <Tabs
         className="min-w-0 gap-4"
-        onValueChange={(value) => {if(value==="typed"||value==="drawn")onModeChange(value);}}
+        onValueChange={(value) => {
+          if (value === "typed" || value === "drawn") onModeChange(value);
+        }}
         value={signatureMode}
       >
         <TabsList className="segmented flex h-auto w-full p-1 group-data-horizontal/tabs:h-auto">
@@ -2263,66 +2488,84 @@ function SignatureModal({
             Desenhar
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="typed" forceMount hidden={signatureMode!=="typed"} tabIndex={undefined} className="min-w-0 space-y-4">
-        {signatureMode === "typed" ? <>
-          <label className="grid gap-1.5">
-            <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              {fieldType === "initials" ? "Digitar rubrica" : "Digitar assinatura"}
-            </span>
-            <input
-              autoFocus
-              className="field-input"
-              id={`signature-modal-${fieldType}`}
-              maxLength={fieldType === "initials" ? 4 : 80}
-              name={`signature-modal-${fieldType}`}
-              onChange={(event) =>
-                handleTypedSignatureValueChange(event.target.value)
-              }
-              placeholder={typedPlaceholder}
-              value={typedSignatureValue}
-            />
-          </label>
+        <TabsContent
+          value="typed"
+          forceMount
+          hidden={signatureMode !== "typed"}
+          tabIndex={undefined}
+          className="min-w-0 space-y-4"
+        >
+          {signatureMode === "typed" ? (
+            <>
+              <label className="grid gap-1.5">
+                <span className="text-[0.8125rem] font-semibold text-(--secondary)">
+                  {fieldType === "initials"
+                    ? "Digitar rubrica"
+                    : "Digitar assinatura"}
+                </span>
+                <input
+                  autoFocus
+                  className="field-input"
+                  id={`signature-modal-${fieldType}`}
+                  maxLength={fieldType === "initials" ? 4 : 80}
+                  name={`signature-modal-${fieldType}`}
+                  onChange={(event) =>
+                    handleTypedSignatureValueChange(event.target.value)
+                  }
+                  placeholder={typedPlaceholder}
+                  value={typedSignatureValue}
+                />
+              </label>
 
-          <div className="well px-6 py-8 text-center">
-            <p
-              className={`text-[40px] leading-none sm:text-[52px] ${
-                normalizedTypedSignatureValue
-                  ? "text-(--fg)"
-                  : "text-(--placeholder)"
-              }`}
-              style={{ fontFamily: typedSignatureFont }}
-            >
-              {normalizedTypedSignatureValue || typedPlaceholder}
-            </p>
-            <p className="mt-4 text-xs font-medium text-(--tertiary)">
-              Prévia no estilo de assinatura
-            </p>
-          </div>
-        </> : null}
+              <div className="well px-6 py-8 text-center">
+                <p
+                  className={`text-[40px] leading-none sm:text-[52px] ${
+                    normalizedTypedSignatureValue
+                      ? "text-(--fg)"
+                      : "text-(--placeholder)"
+                  }`}
+                  style={{ fontFamily: typedSignatureFont }}
+                >
+                  {normalizedTypedSignatureValue || typedPlaceholder}
+                </p>
+                <p className="mt-4 text-xs font-medium text-(--tertiary)">
+                  Prévia no estilo de assinatura
+                </p>
+              </div>
+            </>
+          ) : null}
         </TabsContent>
-        <TabsContent value="drawn" forceMount hidden={signatureMode!=="drawn"} tabIndex={undefined} className="well min-w-0 p-3">
-        {signatureMode === "drawn" ? <>
-          <SignatureDrawCanvas
-            emptyMessage={drawPreviewMessage}
-            // The canvas unmounts while the Type tab is shown, so it is seeded
-            // from the drawing that Apply would use, never a stale one.
-            initialDataUrl={drawnSignatureDataUrl}
-            key={drawnSignatureVersion}
-            onChange={setDrawnSignatureDataUrl}
-          />
-          <div className="mt-2 flex justify-end">
-            <ShellButton
-              className="min-h-10 px-4 text-sm"
-              onClick={() => {
-                setDrawnSignatureDataUrl(null);
-                onClearDrawnSignature();
-              }}
-              variant="ghost"
-            >
-              Limpar
-            </ShellButton>
-          </div>
-        </> : null}
+        <TabsContent
+          value="drawn"
+          forceMount
+          hidden={signatureMode !== "drawn"}
+          tabIndex={undefined}
+          className="well min-w-0 p-3"
+        >
+          {signatureMode === "drawn" ? (
+            <>
+              <SignatureDrawCanvas
+                emptyMessage={drawPreviewMessage}
+                // The canvas unmounts while the Type tab is shown, so it is seeded
+                // from the drawing that Apply would use, never a stale one.
+                initialDataUrl={drawnSignatureDataUrl}
+                key={drawnSignatureVersion}
+                onChange={setDrawnSignatureDataUrl}
+              />
+              <div className="mt-2 flex justify-end">
+                <ShellButton
+                  className="min-h-10 px-4 text-sm"
+                  onClick={() => {
+                    setDrawnSignatureDataUrl(null);
+                    onClearDrawnSignature();
+                  }}
+                  variant="ghost"
+                >
+                  Limpar
+                </ShellButton>
+              </div>
+            </>
+          ) : null}
         </TabsContent>
       </Tabs>
 
@@ -2604,9 +2847,9 @@ function FieldStatusRow({
   disabled,
   onNavigate,
 }: {
-  required:boolean;
-  disabled:boolean;
-  onNavigate:()=>void;
+  required: boolean;
+  disabled: boolean;
+  onNavigate: () => void;
   isComplete: boolean;
   /** Filled in, but with something the field cannot take. */
   isInvalid: boolean;
@@ -2614,7 +2857,13 @@ function FieldStatusRow({
   value: string;
 }) {
   return (
-    <button type="button" disabled={disabled} onClick={onNavigate} aria-label={`Ir para ${label}`} className="well flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onNavigate}
+      aria-label={`Ir para ${label}`}
+      className="well flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+    >
       <div className="min-w-0">
         <p className="text-xs font-semibold text-(--tertiary)">{label}</p>
         <p className="mt-0.5 truncate text-sm font-semibold text-(--fg)">
@@ -2627,10 +2876,12 @@ function FieldStatusRow({
             ? "pill-danger"
             : isComplete
               ? "pill-success"
-              : required?"pill-accent":"pill-neutral"
+              : required
+                ? "pill-accent"
+                : "pill-neutral"
         }`}
       >
-        {signingFieldStatus(required,isComplete,isInvalid)}
+        {signingFieldStatus(required, isComplete, isInvalid)}
       </span>
     </button>
   );

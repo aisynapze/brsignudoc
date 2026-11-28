@@ -18,7 +18,13 @@ import {
   runBackup,
 } from "./backup.ts";
 import { openTestDatabase } from "./db/test-database.ts";
-import { beginWhatsAppAttempt, claimWhatsAppDispatch, finishWhatsAppAttempt, persistWhatsAppReceipts, listWhatsAppHistoryForOwner } from "./whatsapp-invites.ts";
+import {
+  beginWhatsAppAttempt,
+  claimWhatsAppDispatch,
+  finishWhatsAppAttempt,
+  persistWhatsAppReceipts,
+  listWhatsAppHistoryForOwner,
+} from "./whatsapp-invites.ts";
 import { enforceSessionLimits } from "./session-controls.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
 import { saveSettings } from "./settings.ts";
@@ -688,95 +694,257 @@ test("privacy-reviewed restore excludes erased envelopes and orphaned or pending
   const source = memoryStore();
   const target = memoryStore();
   for (const id of [keep, erase]) {
-    await database.query(`INSERT INTO envelopes
+    await database.query(
+      `INSERT INTO envelopes
       (id, user_id, title, status, source_pdf_key, source_pdf_filename, source_pdf_size_bytes, page_count, source_pdf_hash)
       VALUES ($1,$2,'Fixture','voided',$3,'fixture.pdf',10,1,$4)`,
-      [id, userId, `test/${id}.pdf`, "a".repeat(64)]);
-    await source.put(`test/${id}.pdf`, Buffer.from("fixture"), { contentType: "application/pdf" });
+      [id, userId, `test/${id}.pdf`, "a".repeat(64)],
+    );
+    await source.put(`test/${id}.pdf`, Buffer.from("fixture"), {
+      contentType: "application/pdf",
+    });
   }
-  await database.query("INSERT INTO pending_file_deletions (storage_key, envelope_id, queued_at) VALUES ($1,$2,1)", [pending, erase]);
-  await source.put(pending, Buffer.from("deleted"), { contentType: "application/pdf" });
-  await source.put("orphan.pdf", Buffer.from("orphan"), { contentType: "application/pdf" });
+  await database.query(
+    "INSERT INTO pending_file_deletions (storage_key, envelope_id, queued_at) VALUES ($1,$2,1)",
+    [pending, erase],
+  );
+  await source.put(pending, Buffer.from("deleted"), {
+    contentType: "application/pdf",
+  });
+  await source.put("orphan.pdf", Buffer.from("orphan"), {
+    contentType: "application/pdf",
+  });
   const summary = await runBackup({ database, keepDays: 30, source, target });
   await clearTables();
-  const review = { backupPath: summary.databaseBackup, reviewedAt: new Date().toISOString(), reference: "PRIV-TEST", excludedEnvelopeIds: [erase], excludedFileKeys: [pending] };
+  const review = {
+    backupPath: summary.databaseBackup,
+    reviewedAt: new Date().toISOString(),
+    reference: "PRIV-TEST",
+    excludedEnvelopeIds: [erase],
+    excludedFileKeys: [pending],
+  };
   try {
-    await restoreDatabase({ backupPath: summary.databaseBackup, database, store: target, privacyReview: review });
-    assert.deepEqual((await database.query("SELECT id FROM envelopes WHERE id = ANY($1::text[])", [[keep, erase]])).rows, [{ id: keep }]);
-    await assert.rejects(listPrivacyRestoreKeys(database, [`test/${keep}.pdf`]), /excluded file/);
+    await restoreDatabase({
+      backupPath: summary.databaseBackup,
+      database,
+      store: target,
+      privacyReview: review,
+    });
+    assert.deepEqual(
+      (
+        await database.query(
+          "SELECT id FROM envelopes WHERE id = ANY($1::text[])",
+          [[keep, erase]],
+        )
+      ).rows,
+      [{ id: keep }],
+    );
+    await assert.rejects(
+      listPrivacyRestoreKeys(database, [`test/${keep}.pdf`]),
+      /excluded file/,
+    );
     const privacy = await listPrivacyRestoreKeys(database, [pending]);
     const restored = memoryStore();
-    const result = await restoreFiles({ source: target, target: restored, privacy });
+    const result = await restoreFiles({
+      source: target,
+      target: restored,
+      privacy,
+    });
     assert.equal(result.copied, 1);
     assert.equal(result.failures.length, 0);
     assert.deepEqual([...restored.objects.keys()], [`test/${keep}.pdf`]);
-    await restored.put("orphan.pdf", Buffer.from("orphan"), { contentType: "application/pdf" });
-    await assert.rejects(restoreFiles({ source: target, target: restored, privacy }), /unreferenced/);
+    await restored.put("orphan.pdf", Buffer.from("orphan"), {
+      contentType: "application/pdf",
+    });
+    await assert.rejects(
+      restoreFiles({ source: target, target: restored, privacy }),
+      /unreferenced/,
+    );
   } finally {
-    await database.query("DELETE FROM pending_file_deletions WHERE storage_key=$1", [pending]);
+    await database.query(
+      "DELETE FROM pending_file_deletions WHERE storage_key=$1",
+      [pending],
+    );
   }
 });
 
 test("privacy review cannot silently delete a protected restored envelope", async () => {
   const userId = await addUser("protected-restore@example.test");
   const id = randomUUID();
-  await database.query(`INSERT INTO envelopes
+  await database.query(
+    `INSERT INTO envelopes
     (id,user_id,title,status,source_pdf_key,source_pdf_filename,source_pdf_size_bytes,page_count,source_pdf_hash,part11)
-    VALUES ($1,$2,'Protected','voided','protected.pdf','fixture.pdf',10,1,$3,true)`, [id,userId,"b".repeat(64)]);
+    VALUES ($1,$2,'Protected','voided','protected.pdf','fixture.pdf',10,1,$3,true)`,
+    [id, userId, "b".repeat(64)],
+  );
   const protectedBackup = memoryStore();
-  const summary = await runBackup({ database, keepDays: 30, source: memoryStore(), target: protectedBackup });
+  const summary = await runBackup({
+    database,
+    keepDays: 30,
+    source: memoryStore(),
+    target: protectedBackup,
+  });
   await clearTables();
-  await assert.rejects(restoreDatabase({
-    backupPath: summary.databaseBackup, database, store: protectedBackup,
-    privacyReview: { backupPath: summary.databaseBackup, reviewedAt: new Date().toISOString(), reference: "PRIV-PROTECTED", excludedEnvelopeIds: [id], excludedFileKeys: [] },
-  }), /active or protected/);
-  assert.equal((await database.query("SELECT id FROM envelopes WHERE id=$1", [id])).rowCount, 0);
+  await assert.rejects(
+    restoreDatabase({
+      backupPath: summary.databaseBackup,
+      database,
+      store: protectedBackup,
+      privacyReview: {
+        backupPath: summary.databaseBackup,
+        reviewedAt: new Date().toISOString(),
+        reference: "PRIV-PROTECTED",
+        excludedEnvelopeIds: [id],
+        excludedFileKeys: [],
+      },
+    }),
+    /active or protected/,
+  );
+  assert.equal(
+    (await database.query("SELECT id FROM envelopes WHERE id=$1", [id]))
+      .rowCount,
+    0,
+  );
 });
 
-test("WhatsApp backup restore preserves dispatch claims and resumes attempt identity order",async()=>{
-  const userId=await addUser("whatsapp-restore@example.test");
-  const envelopeId=randomUUID(),signerId=randomUUID();
-  const now=Math.floor(Date.now()/1000),account={wabaId:"123456",phoneNumberId:"456789"};
-  await database.query(`
+test("WhatsApp backup restore preserves dispatch claims and resumes attempt identity order", async () => {
+  const userId = await addUser("whatsapp-restore@example.test");
+  const envelopeId = randomUUID(),
+    signerId = randomUUID();
+  const now = Math.floor(Date.now() / 1000),
+    account = { wabaId: "123456", phoneNumberId: "456789" };
+  await database.query(
+    `
     insert into envelopes(id,user_id,title,status,source_pdf_key,source_pdf_filename,source_pdf_size_bytes,page_count,source_pdf_hash,sent_at)
     values($1,$2,'WhatsApp restore fixture','sent',$3,'fixture.pdf',10,1,$4,$5)
-  `,[envelopeId,userId,"test/"+envelopeId+".pdf","a".repeat(64),now]);
-  await database.query(`
+  `,
+    [envelopeId, userId, "test/" + envelopeId + ".pdf", "a".repeat(64), now],
+  );
+  await database.query(
+    `
     insert into signers(id,envelope_id,name,email,sign_order,status,whatsapp_phone,whatsapp_opt_in_at,whatsapp_opt_in_source)
     values($1,$2,'Fixture','recipient@example.test',1,'notified','+5516912345678',$3,'sender_attestation')
-  `,[signerId,envelopeId,now]);
-  const claim={signerId,purpose:"initial" as const,account,dispatchKey:"a".repeat(64)};
-  const id=await claimWhatsAppDispatch(claim,database,now);assert.ok(id);
-  await finishWhatsAppAttempt(account,id,{outcome:"accepted",messageId:"wamid.restore"},database,now);
-  await persistWhatsAppReceipts(account,[{messageId:"wamid.restore",status:"read",timestamp:now,failureCode:null},{messageId:"wamid.unmatched",status:"read",timestamp:now,failureCode:null}],{ttlSeconds:60,maxUnmatched:5},database,now);
-  const interrupted=await beginWhatsAppAttempt({signerId,purpose:"manual_reminder",account},database,now);
-  const before=await database.query("select max(dispatch_order) as n from whatsapp_invitation_attempts");
-  const source=memoryStore(),target=memoryStore();
-  const summary=await runBackup({database,keepDays:30,source,target});
+  `,
+    [signerId, envelopeId, now],
+  );
+  const claim = {
+    signerId,
+    purpose: "initial" as const,
+    account,
+    dispatchKey: "a".repeat(64),
+  };
+  const id = await claimWhatsAppDispatch(claim, database, now);
+  assert.ok(id);
+  await finishWhatsAppAttempt(
+    account,
+    id,
+    { outcome: "accepted", messageId: "wamid.restore" },
+    database,
+    now,
+  );
+  await persistWhatsAppReceipts(
+    account,
+    [
+      {
+        messageId: "wamid.restore",
+        status: "read",
+        timestamp: now,
+        failureCode: null,
+      },
+      {
+        messageId: "wamid.unmatched",
+        status: "read",
+        timestamp: now,
+        failureCode: null,
+      },
+    ],
+    { ttlSeconds: 60, maxUnmatched: 5 },
+    database,
+    now,
+  );
+  const interrupted = await beginWhatsAppAttempt(
+    { signerId, purpose: "manual_reminder", account },
+    database,
+    now,
+  );
+  const before = await database.query(
+    "select max(dispatch_order) as n from whatsapp_invitation_attempts",
+  );
+  const source = memoryStore(),
+    target = memoryStore();
+  const summary = await runBackup({ database, keepDays: 30, source, target });
   await clearTables();
   // Force the sequence below the backed-up maximum to exercise reset.
-  await database.query("select setval(pg_get_serial_sequence('public.whatsapp_invitation_attempts','dispatch_order'),1,false)");
-  await restoreDatabase({backupPath:summary.databaseBackup,database,store:target});
-  const restored=await database.query("select id,finalized,reason_code from whatsapp_invitation_attempts where id=$1",[interrupted]);
-  assert.equal(restored.rows[0]?.finalized,true);
-  assert.equal(restored.rows[0]?.reason_code,"restored_unknown");
-  assert.equal(await claimWhatsAppDispatch(claim,database,now),null);
-  assert.equal((await database.query("select 1 from whatsapp_receipt_correlations where provider_message_id='wamid.unmatched'")).rowCount,0);
-  assert.equal((await listWhatsAppHistoryForOwner(userId,envelopeId,database))[0]?.attempts[1]?.status,"read");
-  const newer=await beginWhatsAppAttempt({signerId,purpose:"correction",account},database,now);
-  const order=await database.query("select dispatch_order from whatsapp_invitation_attempts where id=$1",[newer]);
-  assert.ok(Number(order.rows[0]?.dispatch_order)>Number(before.rows[0]?.n));
+  await database.query(
+    "select setval(pg_get_serial_sequence('public.whatsapp_invitation_attempts','dispatch_order'),1,false)",
+  );
+  await restoreDatabase({
+    backupPath: summary.databaseBackup,
+    database,
+    store: target,
+  });
+  const restored = await database.query(
+    "select id,finalized,reason_code from whatsapp_invitation_attempts where id=$1",
+    [interrupted],
+  );
+  assert.equal(restored.rows[0]?.finalized, true);
+  assert.equal(restored.rows[0]?.reason_code, "restored_unknown");
+  assert.equal(await claimWhatsAppDispatch(claim, database, now), null);
+  assert.equal(
+    (
+      await database.query(
+        "select 1 from whatsapp_receipt_correlations where provider_message_id='wamid.unmatched'",
+      )
+    ).rowCount,
+    0,
+  );
+  assert.equal(
+    (await listWhatsAppHistoryForOwner(userId, envelopeId, database))[0]
+      ?.attempts[1]?.status,
+    "read",
+  );
+  const newer = await beginWhatsAppAttempt(
+    { signerId, purpose: "correction", account },
+    database,
+    now,
+  );
+  const order = await database.query(
+    "select dispatch_order from whatsapp_invitation_attempts where id=$1",
+    [newer],
+  );
+  assert.ok(Number(order.rows[0]?.dispatch_order) > Number(before.rows[0]?.n));
 });
 
- test("privacy-reviewed restore verifies same-size retries and refuses a missing backup artifact",async()=>{
-  const backup=memoryStore(),target=memoryStore();
-  const privacy={allowed:new Set(["a.pdf"]),denied:new Set<string>(),required:new Set(["a.pdf"])};
-  await backup.put("files/a.pdf",Buffer.from("abc"),{contentType:"application/pdf"});
-  await target.put("a.pdf",Buffer.from("xyz"),{contentType:"application/pdf"});
-  await assert.rejects(restoreFiles({source:backup,target,privacy}),/differs from backup/);
-  assert.equal(target.objects.get("a.pdf")?.body.toString(),"xyz");
-  await target.put("a.pdf",Buffer.from("abc"),{contentType:"application/pdf"});
-  assert.deepEqual(await restoreFiles({source:backup,target,privacy}),{copied:0,failures:[],skipped:1});
+test("privacy-reviewed restore verifies same-size retries and refuses a missing backup artifact", async () => {
+  const backup = memoryStore(),
+    target = memoryStore();
+  const privacy = {
+    allowed: new Set(["a.pdf"]),
+    denied: new Set<string>(),
+    required: new Set(["a.pdf"]),
+  };
+  await backup.put("files/a.pdf", Buffer.from("abc"), {
+    contentType: "application/pdf",
+  });
+  await target.put("a.pdf", Buffer.from("xyz"), {
+    contentType: "application/pdf",
+  });
+  await assert.rejects(
+    restoreFiles({ source: backup, target, privacy }),
+    /differs from backup/,
+  );
+  assert.equal(target.objects.get("a.pdf")?.body.toString(), "xyz");
+  await target.put("a.pdf", Buffer.from("abc"), {
+    contentType: "application/pdf",
+  });
+  assert.deepEqual(await restoreFiles({ source: backup, target, privacy }), {
+    copied: 0,
+    failures: [],
+    skipped: 1,
+  });
   await backup.delete(["files/a.pdf"]);
-  await assert.rejects(restoreFiles({source:backup,target,privacy}),/Required durable artifacts/);
+  await assert.rejects(
+    restoreFiles({ source: backup, target, privacy }),
+    /Required durable artifacts/,
+  );
 });

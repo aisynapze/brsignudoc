@@ -33,8 +33,8 @@ export function TwoStepSetupRequired({ email }: { email: string }) {
         </h1>
         <p className="text-sm leading-6 text-(--secondary)">
           Sua organização exige a verificação em duas etapas no {productName}.
-          Configure-a para {email} usando um aplicativo autenticador no
-          celular para continuar.
+          Configure-a para {email} usando um aplicativo autenticador no celular
+          para continuar.
         </p>
       </section>
 

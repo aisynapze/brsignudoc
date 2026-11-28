@@ -176,7 +176,8 @@ function safeUrl(raw: string | null, kind: "link" | "image") {
   if (kind === "image") {
     // Only pictures carried inside the document. Linked ones can't be
     // loaded here (the page's security policy) or put in the PDF.
-    return value.length <= 6 * 1024 * 1024 && /^data:image\/(png|jpe?g|gif|webp|bmp);base64,/i.test(value)
+    return value.length <= 6 * 1024 * 1024 &&
+      /^data:image\/(png|jpe?g|gif|webp|bmp);base64,/i.test(value)
       ? value
       : null;
   }
@@ -871,18 +872,22 @@ function normalizeStructure(root: HTMLElement) {
 
 /** Cleans HTML into the composer's dialect. Browser only. */
 function inertBody(html: string) {
-  if (html.length > 20 * 1024 * 1024) throw new Error("Documento muito grande.");
+  if (html.length > 20 * 1024 * 1024)
+    throw new Error("Documento muito grande.");
   const template = document.createElement("template");
   template.innerHTML = html;
   const body = template.content.ownerDocument.createElement("div");
   template.content.append(body);
-  while (template.content.firstChild !== body) body.append(template.content.firstChild!);
+  while (template.content.firstChild !== body)
+    body.append(template.content.firstChild!);
   let count = 0;
-  const queue: {node:Node; depth:number}[] = [{node:body,depth:0}];
-  for (let i=0;i<queue.length;i++) {
-    const {node,depth}=queue[i]!;
-    if (++count > 15000 || depth > 80) throw new Error("Documento complexo demais para importar.");
-    for(const child of Array.from(node.childNodes)) queue.push({node:child,depth:depth+1});
+  const queue: { node: Node; depth: number }[] = [{ node: body, depth: 0 }];
+  for (let i = 0; i < queue.length; i++) {
+    const { node, depth } = queue[i]!;
+    if (++count > 15000 || depth > 80)
+      throw new Error("Documento complexo demais para importar.");
+    for (const child of Array.from(node.childNodes))
+      queue.push({ node: child, depth: depth + 1 });
   }
   return body;
 }
@@ -905,7 +910,7 @@ export function sanitizeHtml(html: string, options: SanitizeOptions = {}) {
 
 /** Plain text from HTML, one line per block. */
 export function htmlToPlainText(html: string) {
-  const parsed = {body: inertBody(sanitizeHtml(html))};
+  const parsed = { body: inertBody(sanitizeHtml(html)) };
 
   for (const block of Array.from(
     parsed.body.querySelectorAll(

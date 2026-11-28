@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { signaturePolicySchema, signatureMethodSchema } from "../signature-policy.ts";
+import {
+  signaturePolicySchema,
+  signatureMethodSchema,
+} from "../signature-policy.ts";
 
 import {
   auditActorTypes,
@@ -139,11 +142,11 @@ export const signatureLevelSchema = z.enum(["simple", "advanced", "qualified"]);
 
 export type EnvelopeSignatureLevel = z.infer<typeof signatureLevelSchema>;
 
-export const envelopeDeliverySchema=z.enum(["email","embedded"]);
-export type EnvelopeDelivery=z.infer<typeof envelopeDeliverySchema>;
+export const envelopeDeliverySchema = z.enum(["email", "embedded"]);
+export type EnvelopeDelivery = z.infer<typeof envelopeDeliverySchema>;
 
 export const envelopeRecordSchema = z.object({
-  delivery:envelopeDeliverySchema.optional(),
+  delivery: envelopeDeliverySchema.optional(),
   id: idSchema,
   userId: idSchema,
   title: envelopeTitleSchema,

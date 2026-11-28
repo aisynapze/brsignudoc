@@ -9,7 +9,7 @@ import { SettingsActionDialog } from "./settings-action-dialog";
 export function SessionsPanel() {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [confirming,setConfirming]=useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   async function signOutEverywhere() {
     setIsBusy(true);
@@ -61,7 +61,17 @@ export function SessionsPanel() {
         >
           {isBusy ? "Saindo..." : "Sair de todos os dispositivos"}
         </ShellButton>
-        {confirming?<SettingsActionDialog title="Encerrar todas as sessões?" description="Você será desconectado neste navegador e nos demais dispositivos. Entre novamente para continuar." danger confirmLabel="Encerrar sessões" pendingLabel="Encerrando…" onClose={()=>setConfirming(false)} onConfirm={signOutEverywhere}/>:null}
+        {confirming ? (
+          <SettingsActionDialog
+            title="Encerrar todas as sessões?"
+            description="Você será desconectado neste navegador e nos demais dispositivos. Entre novamente para continuar."
+            danger
+            confirmLabel="Encerrar sessões"
+            pendingLabel="Encerrando…"
+            onClose={() => setConfirming(false)}
+            onConfirm={signOutEverywhere}
+          />
+        ) : null}
       </div>
     </div>
   );

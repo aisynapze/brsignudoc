@@ -82,7 +82,11 @@ import {
   storeRecipientEnvelopeCertificatePdf,
 } from "./services/pdf-finalize.ts";
 import { buildSigningInvitationEmail } from "./services/signing-invitation-email.ts";
-import { configuredWhatsAppRuntime, optionalWhatsAppAfterEmail, type WhatsAppRuntime } from "./whatsapp-runtime.ts";
+import {
+  configuredWhatsAppRuntime,
+  optionalWhatsAppAfterEmail,
+  type WhatsAppRuntime,
+} from "./whatsapp-runtime.ts";
 import { readEmbedEvidence } from "./embedding.ts";
 import { issueSigningLink } from "./services/signing-links.ts";
 import { signingProviderById } from "./services/signing-providers.ts";
@@ -115,7 +119,10 @@ import {
   getDisclosureVersion,
   normalizeCustomDisclosure,
 } from "./electronic-records-disclosure.ts";
-import { BR_DRAFT_DISCLOSURE_VERSION, parseDisclosureSnapshot } from "./disclosure-snapshot.ts";
+import {
+  BR_DRAFT_DISCLOSURE_VERSION,
+  parseDisclosureSnapshot,
+} from "./disclosure-snapshot.ts";
 import {
   checkAccessCode,
   checkEmailCode,
@@ -279,7 +286,17 @@ export type ProviderSignatureCompletion = {
 export type LocalA1TransactionProof = {
   envelopeId: string;
   signerId: string;
-  audit: { certificateSha256: string; contentDigest: string; signerBindingSha256: string; policyFingerprint: string; revisionSha256: string; validatedAt: number; validUntil: number; rootFingerprint: string; synthetic: true };
+  audit: {
+    certificateSha256: string;
+    contentDigest: string;
+    signerBindingSha256: string;
+    policyFingerprint: string;
+    revisionSha256: string;
+    validatedAt: number;
+    validUntil: number;
+    rootFingerprint: string;
+    synthetic: true;
+  };
   finalArtifact: { sha256: string; validUntil: number } | null;
   checkLocked(tx: DbExecutor): Promise<void>;
 };
@@ -1094,7 +1111,9 @@ function buildSignedAuditEvent(input: {
       timezoneOffsetMinutes: input.timezoneOffsetMinutes,
       ...(input.embedded ? { embedded: input.embedded } : {}),
       ...(input.part11 ? { part11: input.part11 } : {}),
-      ...(input.localA1Evidence ? { localA1Evidence: input.localA1Evidence } : {}),
+      ...(input.localA1Evidence
+        ? { localA1Evidence: input.localA1Evidence }
+        : {}),
       ...(input.providerSignature
         ? { providerSignature: input.providerSignature }
         : {}),
@@ -1610,7 +1629,8 @@ function describeCredentialFailure(result: {
     return "Your account cannot sign this document right now: an administrator has to confirm your identity, and your email address must be confirmed. Ask the sender or an administrator.";
   }
 
-  if(result.signerNameMismatch)return "This signing link was sent under a different name than your confirmed account. Ask the sender to void the envelope with a reason and send a new invitation.";
+  if (result.signerNameMismatch)
+    return "This signing link was sent under a different name than your confirmed account. Ask the sender to void the envelope with a reason and send a new invitation.";
   if (result.locked) {
     return `This account is locked for signing after ${MAX_SIGNING_PASSWORD_ATTEMPTS} wrong passwords. Ask an administrator to unlock it.`;
   }
@@ -1827,7 +1847,8 @@ async function readSignerDisclosure(
   context: SigningContext,
   database: DbExecutor,
 ) {
-  const row = await queryOne<{ snapshot: unknown }>(database,
+  const row = await queryOne<{ snapshot: unknown }>(
+    database,
     "SELECT disclosure_snapshot AS snapshot FROM envelopes WHERE id = $1",
     [context.envelope.id],
   );
@@ -1894,9 +1915,11 @@ export async function recordSignerConsent(
   // version-only compatibility for their existing policies.
   if (
     parsed.disclosureVersion !== disclosureVersion ||
-    (parsed.disclosureDigest !== undefined && parsed.disclosureDigest !== disclosure.digest) ||
+    (parsed.disclosureDigest !== undefined &&
+      parsed.disclosureDigest !== disclosure.digest) ||
     (disclosureVersion === BR_DRAFT_DISCLOSURE_VERSION &&
-      (disclosure.digest === null || parsed.disclosureDigest !== disclosure.digest))
+      (disclosure.digest === null ||
+        parsed.disclosureDigest !== disclosure.digest))
   ) {
     throw new SigningMutationError(
       "The disclosure has changed. Reload the page to read the current one.",
@@ -1940,7 +1963,11 @@ export async function recordSignerConsent(
         [context.signer.id],
       );
 
-      if (!current || current.signingTokenHash !== presentedTokenHash || current.consentedAt === null) {
+      if (
+        !current ||
+        current.signingTokenHash !== presentedTokenHash ||
+        current.consentedAt === null
+      ) {
         throw new SigningMutationError(
           "This signing link is no longer active.",
           409,
@@ -1971,10 +1998,12 @@ export async function recordSignerConsent(
                 disclosureText: disclosureSectionsAsText(disclosure.sections),
               }),
           statement: disclosure.statement,
-          ...(disclosure.digest === null ? {} : {
-            disclosureDigest: disclosure.digest,
-            documentSha256: context.envelope.sourcePdfHash,
-          }),
+          ...(disclosure.digest === null
+            ? {}
+            : {
+                disclosureDigest: disclosure.digest,
+                documentSha256: context.envelope.sourcePdfHash,
+              }),
         },
         userAgent: requestMeta.userAgent ?? null,
       },
@@ -2221,12 +2250,21 @@ export async function getSigningPayloadForToken(
                 .statement,
           }
         : null,
-    ...(context.envelope.signaturePolicy === "icp_brasil_pades_v1" ? {
-      icpSigning: { status: "unavailable", method: context.envelope.signatureProvider === "local_a1" ? "local_a1" : "remote_psc" },
-    } : {}),
+    ...(context.envelope.signaturePolicy === "icp_brasil_pades_v1"
+      ? {
+          icpSigning: {
+            status: "unavailable",
+            method:
+              context.envelope.signatureProvider === "local_a1"
+                ? "local_a1"
+                : "remote_psc",
+          },
+        }
+      : {}),
     providerSignature:
       context.envelope.signaturePolicy !== "icp_brasil_pades_v1" &&
-      (context.envelope.signatureLevel === "advanced" || context.envelope.signatureLevel === "qualified")
+      (context.envelope.signatureLevel === "advanced" ||
+        context.envelope.signatureLevel === "qualified")
         ? {
             level: context.envelope.signatureLevel,
             providerName:
@@ -2766,10 +2804,25 @@ export async function approveSigningForToken(
 }
 
 /** Exercises the actual signing transaction with synthetic trust only in a disposable DB. */
-export async function submitLocalA1ForDisposableTest(token: string, input: unknown, options: SubmitSigningOptions & { database: DbPool; providerSignature: ProviderSignatureCompletion }, proof: LocalA1TransactionProof): Promise<SigningSubmitResponse> {
+export async function submitLocalA1ForDisposableTest(
+  token: string,
+  input: unknown,
+  options: SubmitSigningOptions & {
+    database: DbPool;
+    providerSignature: ProviderSignatureCompletion;
+  },
+  proof: LocalA1TransactionProof,
+): Promise<SigningSubmitResponse> {
   await requireDisposableA1Database(options.database);
-  if (proof.audit.synthetic !== true) throw new SigningMutationError("A assinatura A1 ainda não está disponível.", 503);
-  return submitSigningOnce(token, input, options, { approval: false, localA1: proof });
+  if (proof.audit.synthetic !== true)
+    throw new SigningMutationError(
+      "A assinatura A1 ainda não está disponível.",
+      503,
+    );
+  return submitSigningOnce(token, input, options, {
+    approval: false,
+    localA1: proof,
+  });
 }
 
 async function submitSigningOnce(
@@ -2785,7 +2838,10 @@ async function submitSigningOnce(
     verifiedMethods = [],
     verifyPassword,
   }: SubmitSigningOptions = {},
-  { approval, localA1 }: { approval: boolean; localA1?: LocalA1TransactionProof },
+  {
+    approval,
+    localA1,
+  }: { approval: boolean; localA1?: LocalA1TransactionProof },
 ): Promise<SigningSubmitResponse> {
   const parsedInput: SigningSubmission = approval
     ? {
@@ -2830,14 +2886,30 @@ async function submitSigningOnce(
   // No legacy or public submit path may complete an ICP-Brasil signature.
   // The only internal exception is the disposable synthetic transaction harness.
   if (context.envelope.signaturePolicy === "icp_brasil_pades_v1") {
-    if (!localA1 || !providerSignature || context.envelope.signatureProvider !== "local_a1" ||
-        context.envelope.id !== localA1.envelopeId || context.signer.id !== localA1.signerId || embedded ||
-        context.envelope.part11 || approval || providerSignature.revision.sha256 !== localA1.audit.revisionSha256 ||
-        createHash("sha256").update(providerSignature.revision.bytes).digest("hex") !== localA1.audit.revisionSha256) {
-      throw new SigningMutationError("A modalidade ICP-Brasil ainda não está disponível.", 503);
+    if (
+      !localA1 ||
+      !providerSignature ||
+      context.envelope.signatureProvider !== "local_a1" ||
+      context.envelope.id !== localA1.envelopeId ||
+      context.signer.id !== localA1.signerId ||
+      embedded ||
+      context.envelope.part11 ||
+      approval ||
+      providerSignature.revision.sha256 !== localA1.audit.revisionSha256 ||
+      createHash("sha256")
+        .update(providerSignature.revision.bytes)
+        .digest("hex") !== localA1.audit.revisionSha256
+    ) {
+      throw new SigningMutationError(
+        "A modalidade ICP-Brasil ainda não está disponível.",
+        503,
+      );
     }
   } else if (localA1) {
-    throw new SigningMutationError("A modalidade ICP-Brasil ainda não está disponível.", 503);
+    throw new SigningMutationError(
+      "A modalidade ICP-Brasil ainda não está disponível.",
+      503,
+    );
   }
 
   // A document sent for advanced or qualified signatures is signed by each
@@ -2910,9 +2982,16 @@ async function submitSigningOnce(
     const isLastSignature = context.signers.every(
       (signer) => signer.id === currentSignerId || signer.status === "signed",
     );
-    if (localA1 && (isLastSignature !== Boolean(localA1.finalArtifact) ||
-        (localA1.finalArtifact && localA1.finalArtifact.sha256 !== providerSignature?.revision.sha256))) {
-      throw new SigningMutationError("A revisão final A1 não corresponde ao fluxo atual.", 409);
+    if (
+      localA1 &&
+      (isLastSignature !== Boolean(localA1.finalArtifact) ||
+        (localA1.finalArtifact &&
+          localA1.finalArtifact.sha256 !== providerSignature?.revision.sha256))
+    ) {
+      throw new SigningMutationError(
+        "A revisão final A1 não corresponde ao fluxo atual.",
+        409,
+      );
     }
     // Each signer of the next step gets a link of their own. When it ends
     // is settled once the envelope is locked, from the deadline then.
@@ -2937,7 +3016,7 @@ async function submitSigningOnce(
       embedded,
       envelopeId: context.envelope.id,
       part11: part11Signature,
-      providerSignature: localA1 ? null : providerSignature?.evidence ?? null,
+      providerSignature: localA1 ? null : (providerSignature?.evidence ?? null),
       localA1Evidence: localA1?.audit,
       signatureMethods: [
         ...new Set(
@@ -3170,7 +3249,8 @@ async function submitSigningOnce(
 
       for (const nextSignerDelivery of invitations) {
         try {
-          const delivery = await sendAcceptedEmail(emailService,
+          const delivery = await sendAcceptedEmail(
+            emailService,
             buildSigningInvitationEmail({
               branding: await getBranding(),
               envelopeTitle: context.envelope.title,
@@ -3193,11 +3273,18 @@ async function submitSigningOnce(
             },
             database,
           );
-          await optionalWhatsAppAfterEmail(whatsappRuntime, {
-            envelopeId: context.envelope.id, signerId: nextSignerDelivery.id,
-            email: nextSignerDelivery.email, senderName: normalizeSenderName(context.sender),
-            signingUrl: nextSignerDelivery.url, purpose: "next_step",
-          }, database);
+          await optionalWhatsAppAfterEmail(
+            whatsappRuntime,
+            {
+              envelopeId: context.envelope.id,
+              signerId: nextSignerDelivery.id,
+              email: nextSignerDelivery.email,
+              senderName: normalizeSenderName(context.sender),
+              signingUrl: nextSignerDelivery.url,
+              purpose: "next_step",
+            },
+            database,
+          );
         } catch (error) {
           console.error(
             `Failed to send next signer invitation for envelope ${context.envelope.id} to ${nextSignerDelivery.email}:`,
@@ -3332,9 +3419,15 @@ async function submitSigningOnce(
 
         if (localA1) {
           await localA1.checkLocked(tx);
-          if (!localA1.finalArtifact || artifacts.signedPdf.sha256 !== localA1.finalArtifact.sha256 ||
-              localA1.finalArtifact.validUntil <= Math.floor(Date.now()/1000)) {
-            throw new SigningMutationError("A validação final A1 expirou ou não corresponde ao PDF.", 409);
+          if (
+            !localA1.finalArtifact ||
+            artifacts.signedPdf.sha256 !== localA1.finalArtifact.sha256 ||
+            localA1.finalArtifact.validUntil <= Math.floor(Date.now() / 1000)
+          ) {
+            throw new SigningMutationError(
+              "A validação final A1 expirou ou não corresponde ao PDF.",
+              409,
+            );
           }
         }
         if (providerSignature) {
@@ -3480,12 +3573,21 @@ async function submitSigningOnce(
       await deleteReplacedRevision(replacedRevisionKey, storageService);
     } catch (error) {
       if (finalArtifactsStored) {
-        const cleanup = () => Promise.all(storedArtifactKeys.map(key => storageService.deleteObject(key).catch(() => undefined)));
+        const cleanup = () =>
+          Promise.all(
+            storedArtifactKeys.map((key) =>
+              storageService.deleteObject(key).catch(() => undefined),
+            ),
+          );
         if (localA1) {
           // A failed/ambiguous commit must not delete a successful rival\u2019s fixed keys.
           // Reacquire the envelope lock and leave committed files intact.
-          await withTransaction(async tx => {
-            const row = await queryOne<{ status: string }>(tx, "select status from envelopes where id=$1 for no key update", [context.envelope.id]);
+          await withTransaction(async (tx) => {
+            const row = await queryOne<{ status: string }>(
+              tx,
+              "select status from envelopes where id=$1 for no key update",
+              [context.envelope.id],
+            );
             if (row?.status === "sent") await cleanup();
           }, database).catch(() => undefined);
         } else await cleanup();

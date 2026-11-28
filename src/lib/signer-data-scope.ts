@@ -2,7 +2,8 @@
 type Row = Record<string, unknown>;
 function record(value: unknown): Row {
   return value !== null && typeof value === "object" && !Array.isArray(value)
-    ? value as Row : {};
+    ? (value as Row)
+    : {};
 }
 function own(value: unknown, email: string) {
   return typeof value === "string" && value.trim().toLowerCase() === email;
@@ -15,11 +16,17 @@ export function scopeSignerAuditEvent(row: Row, rawEmail: string): Row | null {
   const metadata = record(row.metadata);
   const actor = row.actorType === "signer" && own(row.actorEmail, email);
   const subject = own(metadata.signerEmail, email);
-  const recipient = row.event === "email_sent" && own(metadata.recipient, email);
-  const previous = row.event === "signer_corrected" && own(metadata.previousEmail, email);
+  const recipient =
+    row.event === "email_sent" && own(metadata.recipient, email);
+  const previous =
+    row.event === "signer_corrected" && own(metadata.previousEmail, email);
   if (!actor && !subject && !recipient && !previous) return null;
   // Conflicting signer identities are ambiguous, not evidence of ownership.
-  if (row.actorType === "signer" && (!actor || (typeof metadata.signerEmail === "string" && !subject))) return null;
+  if (
+    row.actorType === "signer" &&
+    (!actor || (typeof metadata.signerEmail === "string" && !subject))
+  )
+    return null;
   const result: Row = {
     envelopeId: row.envelopeId,
     event: row.event,
@@ -34,26 +41,40 @@ export function scopeSignerAuditEvent(row: Row, rawEmail: string): Row | null {
   if (row.event === "signer_corrected") {
     if (previous) {
       scoped.previousEmail = metadata.previousEmail;
-      if (typeof metadata.previousName === "string") scoped.previousName = metadata.previousName;
+      if (typeof metadata.previousName === "string")
+        scoped.previousName = metadata.previousName;
     }
     if (subject) {
       scoped.signerEmail = metadata.signerEmail;
-      if (typeof metadata.signerName === "string") scoped.signerName = metadata.signerName;
+      if (typeof metadata.signerName === "string")
+        scoped.signerName = metadata.signerName;
     }
   } else {
     if (subject) {
       scoped.signerEmail = metadata.signerEmail;
-      if (typeof metadata.signerName === "string") scoped.signerName = metadata.signerName;
+      if (typeof metadata.signerName === "string")
+        scoped.signerName = metadata.signerName;
     }
     if (recipient) {
       scoped.recipient = metadata.recipient;
-      if (typeof metadata.template === "string") scoped.template = metadata.template;
+      if (typeof metadata.template === "string")
+        scoped.template = metadata.template;
     }
     if (actor) {
       // Explicitly enumerated signer evidence, not arbitrary nested metadata.
-      for (const key of ["method", "locked", "disclosureVersion", "disclosureDigest", "documentSha256", "statement", "disclosureText", "signatureMeaning"]) {
+      for (const key of [
+        "method",
+        "locked",
+        "disclosureVersion",
+        "disclosureDigest",
+        "documentSha256",
+        "statement",
+        "disclosureText",
+        "signatureMeaning",
+      ]) {
         const value = metadata[key];
-        if (typeof value === "string" || typeof value === "boolean") scoped[key] = value;
+        if (typeof value === "string" || typeof value === "boolean")
+          scoped[key] = value;
       }
     }
   }
@@ -67,11 +88,26 @@ export function scopeSignerAuditEvent(row: Row, rawEmail: string): Row | null {
 export function scopeWebhookParticipant(row: Row): Row {
   const scoped: Row = {};
   for (const key of [
-    "id", "name", "email", "role", "status", "order", "step", "ref",
-    "signedAt", "declinedAt", "viewedAt", "declineReason",
+    "id",
+    "name",
+    "email",
+    "role",
+    "status",
+    "order",
+    "step",
+    "ref",
+    "signedAt",
+    "declinedAt",
+    "viewedAt",
+    "declineReason",
   ]) {
     const value = row[key];
-    if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    if (
+      value === null ||
+      typeof value === "string" ||
+      typeof value === "number" ||
+      typeof value === "boolean"
+    ) {
       scoped[key] = value;
     }
   }

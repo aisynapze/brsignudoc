@@ -58,31 +58,45 @@ type OrganizationSettingsProps = {
 
 type FormErrors = Partial<Record<OrganizationSettingsField, string>>;
 
-function localizeOrganizationErrors(errors:FormErrors):FormErrors{
-  const localized:FormErrors={};
-  const messages:Record<string,string>={
-    allowedEmailDomains:"Informe um ou mais domínios, como suaempresa.com.",
-    brandColor:"Informe uma cor hexadecimal com seis caracteres, como #1a73e8.",
-    consentDisclosure:"Informe um texto de aceite válido ou deixe o campo em branco.",
-    organizationName:"Informe o nome da organização.",
-    privacyUrl:"Informe um endereço completo que comece com https://.",
-    retentionDays:"Informe um número de dias igual ou superior a 30, ou deixe em branco.",
-    senderAddress:"Informe um e-mail válido ou deixe em branco.",
-    signupMode:"Escolha quem pode criar uma conta.",
-    supportAddress:"Informe um e-mail de suporte válido.",
-    termsUrl:"Informe um endereço completo que comece com https://.",
+function localizeOrganizationErrors(errors: FormErrors): FormErrors {
+  const localized: FormErrors = {};
+  const messages: Record<string, string> = {
+    allowedEmailDomains: "Informe um ou mais domínios, como suaempresa.com.",
+    brandColor:
+      "Informe uma cor hexadecimal com seis caracteres, como #1a73e8.",
+    consentDisclosure:
+      "Informe um texto de aceite válido ou deixe o campo em branco.",
+    organizationName: "Informe o nome da organização.",
+    privacyUrl: "Informe um endereço completo que comece com https://.",
+    retentionDays:
+      "Informe um número de dias igual ou superior a 30, ou deixe em branco.",
+    senderAddress: "Informe um e-mail válido ou deixe em branco.",
+    signupMode: "Escolha quem pode criar uma conta.",
+    supportAddress: "Informe um e-mail de suporte válido.",
+    termsUrl: "Informe um endereço completo que comece com https://.",
   };
-  for(const [field,message] of Object.entries(errors)){
-    if(!Object.hasOwn(messages,field)||typeof message!=="string")continue;
-    let text=messages[field]!;
-    if(field==="consentDisclosure"){
-      if(message.startsWith("Keep this to "))text="O texto de aceite deve ter no máximo 6.000 caracteres.";
-      else if(message.startsWith("Put some words under each heading."))text="Inclua um texto abaixo de cada título iniciado por ##.";
-      else if(message==='Leia o aviso atualizado sobre o texto de aceite e confirme "Concordo" antes de salvar suas próprias palavras.')text=message;
-    }else if(field==="retentionDays"&&message.startsWith("Part 11 mode is on,")){
-      text="O modo Part 11 está ativo. Os envelopes concluídos são mantidos até a exclusão manual. Deixe este campo em branco.";
+  for (const [field, message] of Object.entries(errors)) {
+    if (!Object.hasOwn(messages, field) || typeof message !== "string")
+      continue;
+    let text = messages[field]!;
+    if (field === "consentDisclosure") {
+      if (message.startsWith("Keep this to "))
+        text = "O texto de aceite deve ter no máximo 6.000 caracteres.";
+      else if (message.startsWith("Put some words under each heading."))
+        text = "Inclua um texto abaixo de cada título iniciado por ##.";
+      else if (
+        message ===
+        'Leia o aviso atualizado sobre o texto de aceite e confirme "Concordo" antes de salvar suas próprias palavras.'
+      )
+        text = message;
+    } else if (
+      field === "retentionDays" &&
+      message.startsWith("Part 11 mode is on,")
+    ) {
+      text =
+        "O modo Part 11 está ativo. Os envelopes concluídos são mantidos até a exclusão manual. Deixe este campo em branco.";
     }
-    localized[field as OrganizationSettingsField]=text;
+    localized[field as OrganizationSettingsField] = text;
   }
   return localized;
 }
@@ -253,7 +267,10 @@ export function OrganizationSettings({
       setValues(payload.settings);
       setSavedConsentDisclosure(payload.settings.consentDisclosure);
       setEmailRevision((revision) => revision + 1);
-      setFeedback({ message: "Configurações da organização salvas.", tone: "success" });
+      setFeedback({
+        message: "Configurações da organização salvas.",
+        tone: "success",
+      });
       // The header and the accent color come from the layout around this
       // page, which only looks them up again when asked to.
       router.refresh();
@@ -469,9 +486,9 @@ export function OrganizationSettings({
                 </h3>
                 <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
                   Opcional. Os signatários leem e confirmam o uso de registros e
-                  assinaturas eletrônicas antes de assinar. Deixe em branco
-                  para usar o texto padrão ou escolha editá-lo a partir do padrão.
-                  O texto apresentado a cada signatário é preservado no registro.
+                  assinaturas eletrônicas antes de assinar. Deixe em branco para
+                  usar o texto padrão ou escolha editá-lo a partir do padrão. O
+                  texto apresentado a cada signatário é preservado no registro.
                 </p>
               </div>
               <Field className="gap-2 text-sm">
@@ -509,9 +526,10 @@ export function OrganizationSettings({
                     className="text-xs leading-5 text-(--tertiary)"
                     id="consent-disclosure-description"
                   >
-                    Separe parágrafos com uma linha em branco. Use ## e um espaço
-                    para criar um título. Use {"{sender}"} no lugar do nome
-                    do remetente e {"{contact}"} no lugar do endereço de contato.
+                    Separe parágrafos com uma linha em branco. Use ## e um
+                    espaço para criar um título. Use {"{sender}"} no lugar do
+                    nome do remetente e {"{contact}"} no lugar do endereço de
+                    contato.
                   </FieldDescription>
                 )}
                 <p className="text-xs leading-5 text-(--secondary)">
@@ -548,10 +566,10 @@ export function OrganizationSettings({
               </h3>
               <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
                 Opcional. Após esse prazo, envelopes concluídos, recusados ou
-                cancelados são excluídos com suas trilhas de auditoria. O remetente
-                recebe um e-mail 30 dias antes. Deixe em branco para manter até
-                exclusão manual. Muitos registros exigem guarda por anos;
-                confira as obrigações aplicáveis antes de definir o prazo.
+                cancelados são excluídos com suas trilhas de auditoria. O
+                remetente recebe um e-mail 30 dias antes. Deixe em branco para
+                manter até exclusão manual. Muitos registros exigem guarda por
+                anos; confira as obrigações aplicáveis antes de definir o prazo.
               </p>
             </div>
             <div className="max-w-xs">
@@ -627,30 +645,61 @@ export function OrganizationSettings({
 
         {/* The hosted service's accounts are strangers to each other, not
             one organization, so it has no list of them here. */}
-        {!values.hosted ? <div id="settings-people" className="scroll-mt-28"><div className="space-y-4"><PeoplePanel part11Mode={values.part11Mode} /><RegistrationInvitationsPanel /></div></div> : null}
-
-        {!values.hosted ? <div id="settings-teams" className="scroll-mt-28"><TeamsPanel /></div> : null}
-
         {!values.hosted ? (
-          <div id="settings-security" className="scroll-mt-28"><SecurityPanel
-            initialRequireTwoFactor={values.requireTwoFactor}
-            initialSessionIdleMinutes={values.sessionIdleMinutes}
-            initialSessionMaxHours={values.sessionMaxHours}
-          /></div>
+          <div id="settings-people" className="scroll-mt-28">
+            <div className="space-y-4">
+              <PeoplePanel part11Mode={values.part11Mode} />
+              <RegistrationInvitationsPanel />
+            </div>
+          </div>
         ) : null}
 
         {!values.hosted ? (
-          <div id="settings-part11" className="scroll-mt-28"><Part11Panel initialEnabled={values.part11Mode} /></div>
+          <div id="settings-teams" className="scroll-mt-28">
+            <TeamsPanel />
+          </div>
         ) : null}
 
-        {!values.hosted ? <div id="settings-api-keys" className="scroll-mt-28"><ApiKeysPanel /></div> : null}
+        {!values.hosted ? (
+          <div id="settings-security" className="scroll-mt-28">
+            <SecurityPanel
+              initialRequireTwoFactor={values.requireTwoFactor}
+              initialSessionIdleMinutes={values.sessionIdleMinutes}
+              initialSessionMaxHours={values.sessionMaxHours}
+            />
+          </div>
+        ) : null}
 
-        {!values.hosted ? <div id="settings-webhooks" className="scroll-mt-28"><WebhooksPanel /></div> : null}
+        {!values.hosted ? (
+          <div id="settings-part11" className="scroll-mt-28">
+            <Part11Panel initialEnabled={values.part11Mode} />
+          </div>
+        ) : null}
 
-        {!values.hosted ? <div id="settings-embedding" className="scroll-mt-28"><EmbeddingPanel /></div> : null}
+        {!values.hosted ? (
+          <div id="settings-api-keys" className="scroll-mt-28">
+            <ApiKeysPanel />
+          </div>
+        ) : null}
 
-        <div id="br-legal" className="scroll-mt-28"><BrLegalPanel /></div>
-        <div id="signer-data" className="scroll-mt-28"><SignerDataPanel /></div>
+        {!values.hosted ? (
+          <div id="settings-webhooks" className="scroll-mt-28">
+            <WebhooksPanel />
+          </div>
+        ) : null}
+
+        {!values.hosted ? (
+          <div id="settings-embedding" className="scroll-mt-28">
+            <EmbeddingPanel />
+          </div>
+        ) : null}
+
+        <div id="br-legal" className="scroll-mt-28">
+          <BrLegalPanel />
+        </div>
+        <div id="signer-data" className="scroll-mt-28">
+          <SignerDataPanel />
+        </div>
       </div>
     </section>
   );
@@ -727,7 +776,10 @@ function EmailSetupPanel() {
                 message: `E-mail de teste enviado para ${payload.test.to}. Confira a caixa de entrada.`,
                 tone: "success",
               }
-            : { message: settingsErrorMessage(payload.test.message), tone: "error" },
+            : {
+                message: settingsErrorMessage(payload.test.message),
+                tone: "error",
+              },
         );
       } else if (!response.ok) {
         setLoadError(settingsErrorMessage(payload?.error));
@@ -822,7 +874,9 @@ function EmailSetupPanel() {
             loading={pendingAction === "recheck"}
             onClick={() => void runAction("recheck")}
           >
-            {pendingAction === "recheck" ? "Conferindo..." : "Conferir registros DNS"}
+            {pendingAction === "recheck"
+              ? "Conferindo..."
+              : "Conferir registros DNS"}
           </ShellButton>
         ) : null}
         {canSendTest ? (
@@ -1039,7 +1093,8 @@ function DnsRecordsTable({
   if (records.length === 0) {
     return (
       <p className="text-sm leading-6 text-(--secondary)">
-        O Resend não retornou registros de {domain}. Abra o Resend para consultá-los.
+        O Resend não retornou registros de {domain}. Abra o Resend para
+        consultá-los.
       </p>
     );
   }
@@ -1047,7 +1102,9 @@ function DnsRecordsTable({
   return (
     <div className="overflow-x-auto rounded-2xl border border-(--border)">
       <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-        <caption className="sr-only">Registros DNS para adicionar a {domain}</caption>
+        <caption className="sr-only">
+          Registros DNS para adicionar a {domain}
+        </caption>
         <thead>
           <tr className="border-b border-(--border) bg-(--surface) text-xs text-(--tertiary)">
             <th className="px-4 py-3 font-semibold" scope="col">
@@ -1085,7 +1142,9 @@ function DnsRecordsTable({
                 {record.value}
               </td>
               <td className="px-4 py-3 text-(--secondary)">
-                {record.status === "verified" ? "Encontrado" : "Ainda não encontrado"}
+                {record.status === "verified"
+                  ? "Encontrado"
+                  : "Ainda não encontrado"}
               </td>
             </tr>
           ))}

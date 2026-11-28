@@ -101,7 +101,6 @@ or invalid where they apply.
 - Status that changes on its own is announced (`aria-live="polite"`).
 - Targets are at least 40px, and 44px on touch screens.
 
-
 ## BRSignuDoc adaptation
 
 Keep Brazilian Portuguese and operator branding. The shared palette and Geist typography apply without rewriting the legal pages, consent evidence or signing flows. The workspace offers light/dark/system; public signing, legal and PDF canvas routes stay light until their dedicated redesign. Preserve page scrolling, Next.js reset callbacks, accessible names and existing components' contracts. Prefer the existing Radix and Lucide primitives; add new libraries only when their required behavior cannot be implemented with them. Never persist command search results or document titles in browser history or storage. Theme preference alone is device-local. Upstream #135–#138 are separate feature changes and not imported by this foundation port.

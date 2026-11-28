@@ -142,7 +142,13 @@ async function createAdmin(): Promise<ApiActor> {
   };
 }
 
-function request(options: { accessCode?: string; delivery?: string; reminderIntervalDays?:number } = {}) {
+function request(
+  options: {
+    accessCode?: string;
+    delivery?: string;
+    reminderIntervalDays?: number;
+  } = {},
+) {
   const tag = randomUUID().slice(0, 8);
 
   return apiCreateEnvelopeSchema.parse({
@@ -168,7 +174,9 @@ function request(options: { accessCode?: string; delivery?: string; reminderInte
     ],
     send: {
       delivery: options.delivery ?? "embedded",
-      ...(options.reminderIntervalDays!==undefined?{reminderIntervalDays:options.reminderIntervalDays}:{}),
+      ...(options.reminderIntervalDays !== undefined
+        ? { reminderIntervalDays: options.reminderIntervalDays }
+        : {}),
       permittedUseConfirmed: true,
     },
     signers: [
@@ -475,8 +483,17 @@ test("signers of an embedded envelope who share a step each get a link, and the 
       ok: true,
     });
     {
-      const {disclosure}=await getSigningPayloadForToken(token,{database});
-      await recordSignerConsent(token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
+      const { disclosure } = await getSigningPayloadForToken(token, {
+        database,
+      });
+      await recordSignerConsent(
+        token,
+        {
+          disclosureVersion: disclosure.version,
+          ...(disclosure.digest ? { disclosureDigest: disclosure.digest } : {}),
+        },
+        { database },
+      );
     }
     await submitSigningForToken(
       token,
@@ -561,12 +578,28 @@ test("an emailed envelope gets no embed links, and an embedded one no reminders 
       error instanceof EmbeddingError && error.statusCode === 409,
   );
 
-  await assert.rejects(create(admin,{reminderIntervalDays:3}),(error:unknown)=>error instanceof EnvelopeMutationError&&error.statusCode===400);
+  await assert.rejects(
+    create(admin, { reminderIntervalDays: 3 }),
+    (error: unknown) =>
+      error instanceof EnvelopeMutationError && error.statusCode === 400,
+  );
   const embedded = await create(admin);
-  await assert.rejects(changeEnvelopeReminders(admin.userId,embedded.id,3,{database}),(error:unknown)=>error instanceof EnvelopeMutationError&&error.statusCode===409);
-  await database.query("update envelopes set reminder_interval_days=3 where id=$1",[embedded.id]);
-  const detail=await getEnvelopeDetailDataForUser(admin.userId,embedded.id,database);
-  assert.equal(detail?.delivery,"embedded");assert.equal(detail?.reminderIntervalDays,null);
+  await assert.rejects(
+    changeEnvelopeReminders(admin.userId, embedded.id, 3, { database }),
+    (error: unknown) =>
+      error instanceof EnvelopeMutationError && error.statusCode === 409,
+  );
+  await database.query(
+    "update envelopes set reminder_interval_days=3 where id=$1",
+    [embedded.id],
+  );
+  const detail = await getEnvelopeDetailDataForUser(
+    admin.userId,
+    embedded.id,
+    database,
+  );
+  assert.equal(detail?.delivery, "embedded");
+  assert.equal(detail?.reminderIntervalDays, null);
   const sender = { senderEmail: admin.email, senderName: admin.name };
 
   await assert.rejects(
@@ -774,9 +807,16 @@ test("a finished embedded link opened again in its site says what happened, not 
 
   await openEmbedLink(token, ORIGIN, database);
   {
-      const {disclosure}=await getSigningPayloadForToken(token,{database});
-      await recordSignerConsent(token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
-    }
+    const { disclosure } = await getSigningPayloadForToken(token, { database });
+    await recordSignerConsent(
+      token,
+      {
+        disclosureVersion: disclosure.version,
+        ...(disclosure.digest ? { disclosureDigest: disclosure.digest } : {}),
+      },
+      { database },
+    );
+  }
   await submitSigningForToken(
     token,
     {
@@ -828,9 +868,16 @@ test("a signing already under way when its site is removed does not finish", asy
 
   await openEmbedLink(token, ORIGIN, database);
   {
-      const {disclosure}=await getSigningPayloadForToken(token,{database});
-      await recordSignerConsent(token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
-    }
+    const { disclosure } = await getSigningPayloadForToken(token, { database });
+    await recordSignerConsent(
+      token,
+      {
+        disclosureVersion: disclosure.version,
+        ...(disclosure.digest ? { disclosureDigest: disclosure.digest } : {}),
+      },
+      { database },
+    );
+  }
 
   // The removal holds the signer's row while the submission starts, and
   // expires the link (as removeEmbedOrigin does) once the submission waits.

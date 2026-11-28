@@ -80,7 +80,13 @@ API keys and recipient download tokens are invalidated; restored webhook endpoin
 Restore only into a network-isolated database and private file store, with application ingress, scheduled jobs, mail and integrations disabled. The restore CLI requires an independent privacy/retention review manifest; keep the authoritative register outside the backup failure domain. Do not fabricate an empty manifest. Example shape (synthetic identifiers only):
 
 ```json
-{"backupPath":"database/<exact-name>.ndjson.gz","reviewedAt":"2026-11-27T00:00:00Z","reference":"PRIV-REVIEW-001","excludedEnvelopeIds":[],"excludedFileKeys":[]}
+{
+  "backupPath": "database/<exact-name>.ndjson.gz",
+  "reviewedAt": "2026-11-27T00:00:00Z",
+  "reference": "PRIV-REVIEW-001",
+  "excludedEnvelopeIds": [],
+  "excludedFileKeys": []
+}
 ```
 
 Use the exact selected backup path. The reference points to the restricted review register, not a person or email. Compare the register from snapshot time through recovery, including erased accounts, corrected recipients, withdrawn channel permissions, retention decisions, deleted files and webhook payloads. Whole-envelope exclusions are applied only to non-Part-11 terminal envelopes; a protected or active version aborts restore and requires a reviewed offline decision. Do not edit historical audit chains. Draft participant corrections, historical webhook payloads, account erasures, legal holds, backup expiry and post-backup retention decisions require manual reconciliation against the independent register; this manifest is not a complete automatic replay engine.

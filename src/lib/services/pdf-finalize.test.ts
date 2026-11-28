@@ -54,8 +54,11 @@ async function extractText(pdfBytes: Uint8Array): Promise<string> {
 async function makeFixture(withLink = false) {
   const sourceDocument = await PDFDocument.create();
 
-  const sourcePage=sourceDocument.addPage([612, 792]);
-  if (withLink) appendPdfLinks(pdfLib,sourceDocument,sourcePage,[{uri:"https://example.test/contrato",rect:[72,640,180,660]}]);
+  const sourcePage = sourceDocument.addPage([612, 792]);
+  if (withLink)
+    appendPdfLinks(pdfLib, sourceDocument, sourcePage, [
+      { uri: "https://example.test/contrato", rect: [72, 640, 180, 660] },
+    ]);
 
   const sourcePdf = await sourceDocument.save();
   const now = 1_800_000_000;
@@ -926,7 +929,11 @@ test("the last signature is listed before completed in the same second (issue #9
     auditEvents,
   );
 
-  assert.deepEqual(certificateEventOrder(text), ["Assinatura registrada", "Envelope concluído"], text);
+  assert.deepEqual(
+    certificateEventOrder(text),
+    ["Assinatura registrada", "Envelope concluído"],
+    text,
+  );
   assert.ok(text.includes("Assinatura registrada"), text);
   assert.ok(text.includes("Envelope concluído"), text);
 });
@@ -969,7 +976,11 @@ test("a recorded completed row keeps its place in the recorded order (issue #97)
 
   assert.deepEqual(
     certificateEventOrder(text),
-    ["Assinatura registrada", "Envelope concluído", "Registro de envio de e-mail"],
+    [
+      "Assinatura registrada",
+      "Envelope concluído",
+      "Registro de envio de e-mail",
+    ],
     text,
   );
 });
@@ -1016,7 +1027,14 @@ test("declined and voided certificates keep same-second events in recorded order
 
     assert.deepEqual(
       certificateEventOrder(text),
-      ["Convite enviado", "Assinatura registrada", "Registro de envio de e-mail", terminalEvent === "declined" ? "Assinatura recusada" : "Envelope cancelado"],
+      [
+        "Convite enviado",
+        "Assinatura registrada",
+        "Registro de envio de e-mail",
+        terminalEvent === "declined"
+          ? "Assinatura recusada"
+          : "Envelope cancelado",
+      ],
       text,
     );
   }
@@ -1364,12 +1382,16 @@ test("three narrow side-by-side Part 11 signatures wrap cleanly without overlapp
   assert.ok(joinText(col1).includes("2026-11-22 14:30:00 UTC"));
   assert.ok(joinText(col1).includes("Significado: Autoria"));
 
-  assert.ok(joinText(col2).includes("Assinado por Bob Bartholomew Example-Jones"));
+  assert.ok(
+    joinText(col2).includes("Assinado por Bob Bartholomew Example-Jones"),
+  );
   assert.ok(joinText(col2).includes("2026-11-22 14:30:00 UTC"));
   assert.ok(joinText(col2).includes("Significado: Revisão"));
 
   assert.ok(
-    joinText(col3).includes("Assinado por Charlotte Christina Example-Montgomery"),
+    joinText(col3).includes(
+      "Assinado por Charlotte Christina Example-Montgomery",
+    ),
   );
   assert.ok(joinText(col3).includes("2026-11-22 14:30:00 UTC"));
   assert.ok(joinText(col3).includes("Significado: Aprovação"));
@@ -2013,19 +2035,31 @@ test("a Part 11 signature touched directly above and below places its manifestat
   assert.ok(joined.includes("Significado: Revisão"), joined);
 });
 
-test("finalized stamped PDF retains composer URI annotations",async()=>{
-  const fixture=await makeFixture(true);
-  const bytes=await renderFinalizedEnvelopePdf({
-    auditEvents:fixture.auditEvents,completedAt:fixture.envelope.completedAt!,
-    envelope:fixture.envelope,fields:fixture.fields,signers:fixture.signers,
-    pages:[],sourcePdfKey:fixture.envelope.sourcePdfKey,
-  },{seal:saveUnsealed,storageService:fixture.storageService});
-  const output=await PDFDocument.load(bytes);
-  const annots=output.getPage(0).node.Annots();
+test("finalized stamped PDF retains composer URI annotations", async () => {
+  const fixture = await makeFixture(true);
+  const bytes = await renderFinalizedEnvelopePdf(
+    {
+      auditEvents: fixture.auditEvents,
+      completedAt: fixture.envelope.completedAt!,
+      envelope: fixture.envelope,
+      fields: fixture.fields,
+      signers: fixture.signers,
+      pages: [],
+      sourcePdfKey: fixture.envelope.sourcePdfKey,
+    },
+    { seal: saveUnsealed, storageService: fixture.storageService },
+  );
+  const output = await PDFDocument.load(bytes);
+  const annots = output.getPage(0).node.Annots();
   assert.ok(annots?.size());
-  const link=annots!.lookup(0,PDFDict);
-  assert.equal(link.lookup(PDFName.of("Subtype"),PDFName).asString(),"/Link");
-  const action=link.lookup(PDFName.of("A"),PDFDict);
-  assert.equal(action.lookup(PDFName.of("S"),PDFName).asString(),"/URI");
-  assert.equal(new TextDecoder().decode(action.lookup(PDFName.of("URI"),PDFHexString).asBytes()),"https://example.test/contrato");
+  const link = annots!.lookup(0, PDFDict);
+  assert.equal(link.lookup(PDFName.of("Subtype"), PDFName).asString(), "/Link");
+  const action = link.lookup(PDFName.of("A"), PDFDict);
+  assert.equal(action.lookup(PDFName.of("S"), PDFName).asString(), "/URI");
+  assert.equal(
+    new TextDecoder().decode(
+      action.lookup(PDFName.of("URI"), PDFHexString).asBytes(),
+    ),
+    "https://example.test/contrato",
+  );
 });

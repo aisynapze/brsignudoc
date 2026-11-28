@@ -25,7 +25,9 @@ test("Back from Place fields keeps a field placed just before it", async ({
     /\/envelopes\/([^/]+)\/signers$/.exec(page.url())?.[1] ?? "";
 
   await page.getByLabel("Nome do signatário 1").fill("Bailey Back");
-  await page.getByLabel("E-mail do signatário 1").fill("bailey.back@example.com");
+  await page
+    .getByLabel("E-mail do signatário 1")
+    .fill("bailey.back@example.com");
   await page.getByRole("button", { name: "Avançar →" }).click();
   await expect(page).toHaveURL(/\/prepare$/);
   await expect(

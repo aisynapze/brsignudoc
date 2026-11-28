@@ -55,7 +55,7 @@ type ScheduleRun = {
 };
 
 export type ExpiredEnvelopeRow = {
-  delivery:"email"|"embedded";
+  delivery: "email" | "embedded";
   expiresAt: number;
   id: string;
   ownerEmail: string;
@@ -185,7 +185,9 @@ export function buildExpiryNotice(envelope: ExpiredEnvelopeRow) {
       "",
       `O prazo de "${envelope.title}" terminou em ${formatBrUtcTimestamp(envelope.expiresAt)}.${waitingOn} Não é mais possível assinar.`,
       "",
-      envelope.delivery==="embedded"?"Para dar mais tempo aos signatários, defina um novo prazo. Os links incorporados expirados não voltarão a funcionar; solicite um novo link pelo aplicativo integrador. Se o documento não for mais necessário, cancele-o.":"Para dar mais tempo aos signatários, abra o envelope e defina um novo prazo. O link já enviado voltará a funcionar. Se o documento não for mais necessário, cancele-o.",
+      envelope.delivery === "embedded"
+        ? "Para dar mais tempo aos signatários, defina um novo prazo. Os links incorporados expirados não voltarão a funcionar; solicite um novo link pelo aplicativo integrador. Se o documento não for mais necessário, cancele-o."
+        : "Para dar mais tempo aos signatários, abra o envelope e defina um novo prazo. O link já enviado voltará a funcionar. Se o documento não for mais necessário, cancele-o.",
       ...(link ? ["", link] : []),
     ].join("\n"),
     to: envelope.ownerEmail,

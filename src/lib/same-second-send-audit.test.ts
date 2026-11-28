@@ -199,14 +199,33 @@ function createFakeAuditDb() {
     }
 
     if (sql === 'SELECT name, email FROM "user" WHERE id = $1') {
-      return queryResult(/^sender-[123]$/.test(String(values[0])) ? [{ name: "Sam Sender", email: "sam@example.test" }] : []);
+      return queryResult(
+        /^sender-[123]$/.test(String(values[0]))
+          ? [{ name: "Sam Sender", email: "sam@example.test" }]
+          : [],
+      );
     }
-    if (sql.startsWith('select id,role,whatsapp_phone as phone,whatsapp_opt_in_at as "optedInAt"')) {
-      return queryResult(signers.filter(signer => signer.envelopeId === values[0]).map(signer => ({
-        id: signer.id, role: signer.role, phone: null, optedInAt: null, source: null,
-      })));
+    if (
+      sql.startsWith(
+        'select id,role,whatsapp_phone as phone,whatsapp_opt_in_at as "optedInAt"',
+      )
+    ) {
+      return queryResult(
+        signers
+          .filter((signer) => signer.envelopeId === values[0])
+          .map((signer) => ({
+            id: signer.id,
+            role: signer.role,
+            phone: null,
+            optedInAt: null,
+            source: null,
+          })),
+      );
     }
-    if (sql === "UPDATE envelopes SET disclosure_snapshot = $1::jsonb WHERE id = $2") {
+    if (
+      sql ===
+      "UPDATE envelopes SET disclosure_snapshot = $1::jsonb WHERE id = $2"
+    ) {
       const envelope = envelopes.get(String(values[1]));
       assert.ok(envelope);
       envelope.disclosureSnapshot = JSON.parse(String(values[0]));
@@ -521,7 +540,12 @@ function certificateEventEntries(
   const marker = text.indexOf("Eventos de auditoria");
   assert.ok(marker >= 0, "Portuguese certificate audit heading is present");
   const section = text.slice(marker);
-  const labels: Record<string, string> = { "Envelope criado": "created", "Convite enviado": "sent", "Registro de envio de e-mail": "email_sent", "Envelope cancelado": "voided" };
+  const labels: Record<string, string> = {
+    "Envelope criado": "created",
+    "Convite enviado": "sent",
+    "Registro de envio de e-mail": "email_sent",
+    "Envelope cancelado": "voided",
+  };
 
   return [
     ...section.matchAll(

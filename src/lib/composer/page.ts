@@ -40,7 +40,9 @@ export const MARGIN_PRESET_LABELS: Record<MarginPreset, string> = {
 };
 
 /** Letter in the US and Canada, A4 everywhere else. */
-export function defaultPageSize(): PageSizeId { return "a4"; }
+export function defaultPageSize(): PageSizeId {
+  return "a4";
+}
 
 export function defaultPageSetup(): PageSetup {
   return {

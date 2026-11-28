@@ -38,7 +38,12 @@ export function formatBrCount(
 }
 
 // Display labels for the existing four-step sender workflow.
-export const BR_ENVELOPE_STEPS = ["Enviar", "Signatários", "Inserir campos", "Revisar"];
+export const BR_ENVELOPE_STEPS = [
+  "Enviar",
+  "Signatários",
+  "Inserir campos",
+  "Revisar",
+];
 
 /** Display-only reminder label; API intervals remain numeric or null. */
 export function formatBrReminderInterval(days: number | null): string {

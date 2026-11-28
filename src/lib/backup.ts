@@ -6,8 +6,15 @@ import { createGunzip, createGzip } from "node:zlib";
 import { del, get, list, put } from "@vercel/blob";
 
 import { type DbPool, getDb } from "./db/connection.ts";
-import { buildEnvelopeThumbnailKey, getRecipientCertificateKey } from "./services/storage-keys.ts";
-import { mayRestoreFile, parseRestorePrivacyReview, type RestorePrivacyReview } from "./restore-privacy.ts";
+import {
+  buildEnvelopeThumbnailKey,
+  getRecipientCertificateKey,
+} from "./services/storage-keys.ts";
+import {
+  mayRestoreFile,
+  parseRestorePrivacyReview,
+  type RestorePrivacyReview,
+} from "./restore-privacy.ts";
 import { readEnv, type EnvSource } from "./utils/env.ts";
 
 // A daily copy of the install to a second Vercel Blob store, kept by the
@@ -626,7 +633,9 @@ export async function restoreDatabase({
   database: DbPool;
   store: BackupStore;
 }): Promise<{ revoked: RevokedCredentials; rows: Record<string, number> }> {
-  const review = privacyReview ? parseRestorePrivacyReview(privacyReview, backupPath) : null;
+  const review = privacyReview
+    ? parseRestorePrivacyReview(privacyReview, backupPath)
+    : null;
   const found = await store.get(backupPath);
 
   if (!found) {
@@ -718,7 +727,8 @@ export async function restoreDatabase({
     // Reapply reviewed whole-envelope removals before committing. An older
     // backup may contain an active or protected version: refuse rather than
     // guessing whether that evidence can be destroyed.
-    if (review) await reconcileRestoredEnvelopes(client, review.excludedEnvelopeIds);
+    if (review)
+      await reconcileRestoredEnvelopes(client, review.excludedEnvelopeIds);
     const revoked = await revokeRestoredCredentials(client);
 
     await client.query("COMMIT");
@@ -800,15 +810,25 @@ export async function revokeRestoredCredentials(
 
   await client.query(`DELETE FROM rate_limits`);
   // Revocations and outbound consent changes after the backup cannot be inferred.
-  await client.query(`UPDATE api_keys SET revoked_at = extract(epoch from now())::bigint WHERE revoked_at IS NULL`);
+  await client.query(
+    `UPDATE api_keys SET revoked_at = extract(epoch from now())::bigint WHERE revoked_at IS NULL`,
+  );
   await client.query(`DELETE FROM recipient_download_tokens`);
-  await client.query(`UPDATE webhook_endpoints SET enabled = false WHERE enabled`);
-  await client.query(`UPDATE webhook_deliveries SET status = 'failed', next_attempt_at = NULL, locked_until = NULL WHERE status = 'pending'`);
+  await client.query(
+    `UPDATE webhook_endpoints SET enabled = false WHERE enabled`,
+  );
+  await client.query(
+    `UPDATE webhook_deliveries SET status = 'failed', next_attempt_at = NULL, locked_until = NULL WHERE status = 'pending'`,
+  );
 
   // Unmatched receipts are operational staging, not signature evidence.
   // A restore never makes a new send or resumes an interrupted send.
-  await client.query(`DELETE FROM whatsapp_receipt_correlations WHERE attempt_id IS NULL`);
-  await client.query(`UPDATE whatsapp_invitation_attempts SET finalized=true, reason_code='restored_unknown' WHERE NOT finalized`);
+  await client.query(
+    `DELETE FROM whatsapp_receipt_correlations WHERE attempt_id IS NULL`,
+  );
+  await client.query(
+    `UPDATE whatsapp_invitation_attempts SET finalized=true, reason_code='restored_unknown' WHERE NOT finalized`,
+  );
   // JSON restore supplies explicit identity values; resume above restored order.
   await client.query(`SELECT setval(pg_get_serial_sequence('public.whatsapp_invitation_attempts','dispatch_order'),
     COALESCE(max(dispatch_order),1), count(*) > 0) FROM whatsapp_invitation_attempts`);
@@ -848,24 +868,43 @@ export async function revokeRestoredCredentials(
 
 /** Offline only: the operator has confirmed these whole-envelope removals
  * in an independent rights/retention register. No individual audit edits. */
-export async function reconcileRestoredEnvelopes(client: Pick<DbPool, "query">, ids: readonly string[]) {
+export async function reconcileRestoredEnvelopes(
+  client: Pick<DbPool, "query">,
+  ids: readonly string[],
+) {
   if (!ids.length) return;
   const protectedRows = await client.query(
     "SELECT id FROM envelopes WHERE id = ANY($1::text[]) AND (part11 OR status NOT IN ('completed','declined','voided'))",
     [ids],
   );
-  if (protectedRows.rowCount) throw new RestoreError("Privacy review contains an active or protected restored envelope. Reconcile offline before release.");
-  await client.query("DELETE FROM webhook_deliveries WHERE envelope_id = ANY($1::text[])", [ids]);
-  await client.query("UPDATE bulk_send_batch_rows SET reason = NULL WHERE envelope_id = ANY($1::text[])", [ids]);
+  if (protectedRows.rowCount)
+    throw new RestoreError(
+      "Privacy review contains an active or protected restored envelope. Reconcile offline before release.",
+    );
+  await client.query(
+    "DELETE FROM webhook_deliveries WHERE envelope_id = ANY($1::text[])",
+    [ids],
+  );
+  await client.query(
+    "UPDATE bulk_send_batch_rows SET reason = NULL WHERE envelope_id = ANY($1::text[])",
+    [ids],
+  );
   await client.query("DELETE FROM envelopes WHERE id = ANY($1::text[])", [ids]);
 }
 
 /** Only current referenced durable artifacts. Pending uploads and abandoned
  * provider revisions do not belong in the restored production store. */
-export async function listPrivacyRestoreKeys(database: Pick<DbPool, "query">, excludedKeys: readonly string[]) {
+export async function listPrivacyRestoreKeys(
+  database: Pick<DbPool, "query">,
+  excludedKeys: readonly string[],
+) {
   const rows = await database.query<{
-    id: string; userId: string; sourcePdfKey: string; signedPdfKey: string | null;
-    evidenceKey: string | null; revisionKey: string | null;
+    id: string;
+    userId: string;
+    sourcePdfKey: string;
+    signedPdfKey: string | null;
+    evidenceKey: string | null;
+    revisionKey: string | null;
   }>(`SELECT id, user_id AS "userId", source_pdf_key AS "sourcePdfKey",
     signed_pdf_key AS "signedPdfKey", evidence_key AS "evidenceKey", revision_key AS "revisionKey" FROM envelopes`);
   const allowed = new Set<string>();
@@ -873,9 +912,21 @@ export async function listPrivacyRestoreKeys(database: Pick<DbPool, "query">, ex
   for (const row of rows.rows) {
     allowed.add(row.sourcePdfKey);
     required.add(row.sourcePdfKey);
-    allowed.add(buildEnvelopeThumbnailKey({ envelopeId: row.id, userId: row.userId, sourcePdfKey: row.sourcePdfKey }));
-    if (row.signedPdfKey) { allowed.add(row.signedPdfKey); required.add(row.signedPdfKey); }
-    if (row.revisionKey) { allowed.add(row.revisionKey); required.add(row.revisionKey); }
+    allowed.add(
+      buildEnvelopeThumbnailKey({
+        envelopeId: row.id,
+        userId: row.userId,
+        sourcePdfKey: row.sourcePdfKey,
+      }),
+    );
+    if (row.signedPdfKey) {
+      allowed.add(row.signedPdfKey);
+      required.add(row.signedPdfKey);
+    }
+    if (row.revisionKey) {
+      allowed.add(row.revisionKey);
+      required.add(row.revisionKey);
+    }
     if (row.evidenceKey) {
       allowed.add(row.evidenceKey);
       required.add(row.evidenceKey);
@@ -885,19 +936,33 @@ export async function listPrivacyRestoreKeys(database: Pick<DbPool, "query">, ex
   const other = await database.query<{ key: string }>(
     "SELECT source_pdf_key AS key FROM templates UNION SELECT image_key AS key FROM fields WHERE image_key IS NOT NULL",
   );
-  for (const row of other.rows) { allowed.add(row.key); required.add(row.key); }
-  const pending = await database.query<{ key: string }>("SELECT storage_key AS key FROM pending_file_deletions");
-  const denied = new Set([...excludedKeys, ...pending.rows.map(row => row.key)]);
+  for (const row of other.rows) {
+    allowed.add(row.key);
+    required.add(row.key);
+  }
+  const pending = await database.query<{ key: string }>(
+    "SELECT storage_key AS key FROM pending_file_deletions",
+  );
+  const denied = new Set([
+    ...excludedKeys,
+    ...pending.rows.map((row) => row.key),
+  ]);
   // An exclusion that still has a live reference needs a manual decision;
   // do not silently create a broken envelope or template.
   for (const key of denied) {
-    if (allowed.has(key)) throw new RestoreError("A restored record still references an excluded file. Reconcile offline before copying.");
+    if (allowed.has(key))
+      throw new RestoreError(
+        "A restored record still references an excluded file. Reconcile offline before copying.",
+      );
   }
   return { allowed, denied, required };
 }
 
 /** Compare streamed bytes and metadata, not only listing size, for reviewed restores. */
-async function restoreObjectDigest(store: BackupStore, key: string): Promise<{ sha256: string; contentType: string } | null> {
+async function restoreObjectDigest(
+  store: BackupStore,
+  key: string,
+): Promise<{ sha256: string; contentType: string } | null> {
   const object = await store.get(key);
   if (!object) return null;
   const hash = createHash("sha256");
@@ -923,7 +988,11 @@ export async function restoreFiles({
 }: {
   source: BackupStore;
   target: BackupStore;
-  privacy?: { allowed: ReadonlySet<string>; denied: ReadonlySet<string>; required?: ReadonlySet<string> };
+  privacy?: {
+    allowed: ReadonlySet<string>;
+    denied: ReadonlySet<string>;
+    required?: ReadonlySet<string>;
+  };
 }): Promise<{ copied: number; failures: string[]; skipped: number }> {
   const copies = await listAll(source, FILES_PREFIX);
   // A file already there at the same size was copied by an earlier run that
@@ -936,25 +1005,51 @@ export async function restoreFiles({
   let skipped = 0;
   if (privacy) {
     // Existing orphans in a retry target are not silently accepted.
-    if ([...present.keys()].some(key => !mayRestoreFile(key, privacy.allowed, privacy.denied))) {
-      throw new RestoreError("Restore target contains an unreferenced or excluded object; reconcile the isolated store first.");
+    if (
+      [...present.keys()].some(
+        (key) => !mayRestoreFile(key, privacy.allowed, privacy.denied),
+      )
+    ) {
+      throw new RestoreError(
+        "Restore target contains an unreferenced or excluded object; reconcile the isolated store first.",
+      );
     }
-    const available = new Set(copies.map(copy => copy.pathname.slice(FILES_PREFIX.length)));
-    if ([...(privacy.required ?? [])].some(key => !mayRestoreFile(key, privacy.allowed, privacy.denied) || !available.has(key))) {
-      throw new RestoreError("Required durable artifacts are missing or excluded; reconcile before release.");
+    const available = new Set(
+      copies.map((copy) => copy.pathname.slice(FILES_PREFIX.length)),
+    );
+    if (
+      [...(privacy.required ?? [])].some(
+        (key) =>
+          !mayRestoreFile(key, privacy.allowed, privacy.denied) ||
+          !available.has(key),
+      )
+    ) {
+      throw new RestoreError(
+        "Required durable artifacts are missing or excluded; reconcile before release.",
+      );
     }
   }
 
   for (const copy of copies) {
     const key = copy.pathname.slice(FILES_PREFIX.length);
-    if (privacy && !mayRestoreFile(key, privacy.allowed, privacy.denied)) { skipped += 1; continue; }
+    if (privacy && !mayRestoreFile(key, privacy.allowed, privacy.denied)) {
+      skipped += 1;
+      continue;
+    }
     if (present.has(key) && privacy) {
       // A reviewed target may contain a same-size stale/corrupt artifact.
       // Do not overwrite or silently accept it; require offline reconciliation.
       const expected = await restoreObjectDigest(source, copy.pathname);
       const actual = await restoreObjectDigest(target, key);
-      if (!expected || !actual || expected.sha256 !== actual.sha256 || expected.contentType !== actual.contentType) {
-        throw new RestoreError("Existing restore artifact differs from backup; reconcile the isolated store first.");
+      if (
+        !expected ||
+        !actual ||
+        expected.sha256 !== actual.sha256 ||
+        expected.contentType !== actual.contentType
+      ) {
+        throw new RestoreError(
+          "Existing restore artifact differs from backup; reconcile the isolated store first.",
+        );
       }
       skipped += 1;
       continue;
@@ -980,7 +1075,12 @@ export async function restoreFiles({
       if (privacy) {
         const expected = await restoreObjectDigest(source, copy.pathname);
         const actual = await restoreObjectDigest(target, key);
-        if (!expected || !actual || expected.sha256 !== actual.sha256 || expected.contentType !== actual.contentType) {
+        if (
+          !expected ||
+          !actual ||
+          expected.sha256 !== actual.sha256 ||
+          expected.contentType !== actual.contentType
+        ) {
           failures.push(copy.pathname);
           continue;
         }

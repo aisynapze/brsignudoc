@@ -58,7 +58,8 @@ const EVENT_LABELS: Record<SystemAuditEvent["event"], string> = {
   two_factor_backup_codes_regenerated: "Novos códigos de recuperação gerados",
   two_factor_disabled: "Verificação em duas etapas desativada",
   two_factor_enabled: "Verificação em duas etapas ativada",
-  two_factor_requirement_changed: "Exigência de verificação em duas etapas alterada",
+  two_factor_requirement_changed:
+    "Exigência de verificação em duas etapas alterada",
   two_factor_reset: "Verificação em duas etapas redefinida por administrador",
   webhook_endpoint_changed: "Endpoint de webhook alterado",
   webhook_endpoint_created: "Endpoint de webhook adicionado",
@@ -71,7 +72,8 @@ const SIGN_IN_FAILURE_REASONS: Record<string, string> = {
   INVALID_BACKUP_CODE: "código de recuperação incorreto",
   INVALID_CODE: "código do autenticador incorreto",
   INVALID_EMAIL_OR_PASSWORD: "e-mail ou senha incorretos",
-  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "muitos códigos incorretos, sessão encerrada",
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE:
+    "muitos códigos incorretos, sessão encerrada",
 };
 
 function describeEvent(event: SystemAuditEvent): string {
@@ -346,11 +348,12 @@ export function SecurityPanel({
           Segurança de acesso
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          A verificação em duas etapas solicita um código de aplicativo autenticador
-          (como 1Password, Google Authenticator ou Microsoft Authenticator) após a
-          senha. Quando exigida, quem usa senha deve configurá-la antes de continuar.
-          Contas exclusivamente SSO são gerenciadas pelo provedor de identidade.
-          Dez senhas incorretas para um e-mail bloqueiam o acesso por 15 minutos.
+          A verificação em duas etapas solicita um código de aplicativo
+          autenticador (como 1Password, Google Authenticator ou Microsoft
+          Authenticator) após a senha. Quando exigida, quem usa senha deve
+          configurá-la antes de continuar. Contas exclusivamente SSO são
+          gerenciadas pelo provedor de identidade. Dez senhas incorretas para um
+          e-mail bloqueiam o acesso por 15 minutos.
         </p>
       </div>
 
@@ -386,8 +389,8 @@ export function SecurityPanel({
         <h4 className="text-[0.9375rem] font-bold text-(--fg)">Sessões</h4>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
           Defina a duração das sessões. Alterações valem para todas as sessões
-          atuais a partir da próxima interação. Cada pessoa também pode
-          encerrar todas as sessões nas próprias configurações.
+          atuais a partir da próxima interação. Cada pessoa também pode encerrar
+          todas as sessões nas próprias configurações.
         </p>
         <div className="grid max-w-xl gap-4 sm:grid-cols-2">
           <label className="grid gap-1.5">
@@ -483,9 +486,10 @@ export function SecurityPanel({
           </div>
         </div>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Acessos e falhas de autenticação, mudanças na autenticação, configurações,
-          funções, logotipo, confirmações de identidade e bloqueios de assinatura.
-          Cada envelope possui sua própria trilha, exportável pelo remetente.
+          Acessos e falhas de autenticação, mudanças na autenticação,
+          configurações, funções, logotipo, confirmações de identidade e
+          bloqueios de assinatura. Cada envelope possui sua própria trilha,
+          exportável pelo remetente.
         </p>
 
         {audit?.error ? (
@@ -507,9 +511,14 @@ export function SecurityPanel({
 
         {audit?.events ? (
           audit.events.length === 0 ? (
-            <p className="text-sm text-(--secondary)">Nenhum evento registrado.</p>
+            <p className="text-sm text-(--secondary)">
+              Nenhum evento registrado.
+            </p>
           ) : (
-            <ul aria-label="Trilha de auditoria da instalação" className="space-y-2">
+            <ul
+              aria-label="Trilha de auditoria da instalação"
+              className="space-y-2"
+            >
               {audit.events.map((event) => (
                 <li className="well p-3 text-sm" key={event.id}>
                   <p className="font-semibold text-(--fg)">

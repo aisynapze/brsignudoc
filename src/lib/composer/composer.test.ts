@@ -147,22 +147,28 @@ test("the zip reader refuses what isn't a zip", () => {
   );
 });
 
-
 test("ZIP rejects untrusted paths and oversized declared expansion", () => {
-  assert.throws(()=>readZip(buildZip({"../document.xml":"x"},false)), /not a valid/);
-  const zip=buildZip({"word/document.xml":"x"},true);
-  const view=new DataView(zip.buffer,zip.byteOffset,zip.byteLength);
-  const central=view.getUint32(zip.length-22+16,true);
-  view.setUint32(central+24,0xffffffff,true);
-  assert.throws(()=>readZip(zip), /not a valid/);
+  assert.throws(
+    () => readZip(buildZip({ "../document.xml": "x" }, false)),
+    /not a valid/,
+  );
+  const zip = buildZip({ "word/document.xml": "x" }, true);
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  const central = view.getUint32(zip.length - 22 + 16, true);
+  view.setUint32(central + 24, 0xffffffff, true);
+  assert.throws(() => readZip(zip), /not a valid/);
 });
 test("ZIP refuses corrupted data and false expansion size", async () => {
-  const zip=buildZip({"word/document.xml":"abc"},false);
-  zip[30+"word/document.xml".length]^=1;
+  const zip = buildZip({ "word/document.xml": "abc" }, false);
+  zip[30 + "word/document.xml".length] ^= 1;
   await assert.rejects(readZip(zip).get("word/document.xml")!(), /not a valid/);
-  const deflated=buildZip({"word/document.xml":"x".repeat(10000)},true);
-  const view=new DataView(deflated.buffer,deflated.byteOffset,deflated.byteLength);
-  const central=view.getUint32(deflated.length-22+16,true);
-  view.setUint32(central+24,1,true);
+  const deflated = buildZip({ "word/document.xml": "x".repeat(10000) }, true);
+  const view = new DataView(
+    deflated.buffer,
+    deflated.byteOffset,
+    deflated.byteLength,
+  );
+  const central = view.getUint32(deflated.length - 22 + 16, true);
+  view.setUint32(central + 24, 1, true);
   await assert.rejects(readZip(deflated).get("word/document.xml")!());
 });

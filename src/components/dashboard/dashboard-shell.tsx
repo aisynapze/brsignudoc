@@ -5,7 +5,11 @@ import type { DocumentsOverview } from "@/lib/activity";
 import { PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useHydrated } from "@/lib/use-hydrated";
-import { selectableDashboardIds, type BulkOutcome, type BulkAction } from "@/lib/dashboard-bulk";
+import {
+  selectableDashboardIds,
+  type BulkOutcome,
+  type BulkAction,
+} from "@/lib/dashboard-bulk";
 import { DashboardBulkBar } from "./dashboard-bulk-bar";
 import { Button } from "@/components/ui/button";
 
@@ -47,32 +51,43 @@ export function DashboardShell({
   view,
   views,
 }: DashboardShellProps) {
-  const hydrated=useHydrated();
-  const [removed,setRemoved]=useState<string[]>([]);
-  const [uncertain,setUncertain]=useState<string[]>([]);
+  const hydrated = useHydrated();
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [uncertain, setUncertain] = useState<string[]>([]);
   const [searchValue, setSearchValue] = useState(initialSearch);
-  const [selectedFilter, setSelectedFilter] = useState<DashboardFilter>(initialFilter);
+  const [selectedFilter, setSelectedFilter] =
+    useState<DashboardFilter>(initialFilter);
   const [selecting, setSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
   useEffect(() => {
     function escape(event: KeyboardEvent) {
-      if (event.key === "Escape" && !bulkBusy && !document.querySelector('[role="dialog"]')) { setSelectedIds([]); setSelecting(false); }
+      if (
+        event.key === "Escape" &&
+        !bulkBusy &&
+        !document.querySelector('[role="dialog"]')
+      ) {
+        setSelectedIds([]);
+        setSelecting(false);
+      }
     }
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, [bulkBusy]);
-  useEffect(()=>{
-    if(!bulkBusy)return;
-    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue="";};
-    window.addEventListener("beforeunload",warn);
-    return ()=>window.removeEventListener("beforeunload",warn);
-  },[bulkBusy]);
+  useEffect(() => {
+    if (!bulkBusy) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [bulkBusy]);
 
   const envelopes =
     initialState === "empty"
       ? ([] as readonly DashboardEnvelopeListItem[])
-      : (providedEnvelopes ?? []).filter(row=>!removed.includes(row.id));
+      : (providedEnvelopes ?? []).filter((row) => !removed.includes(row.id));
   const normalizedSearchValue = searchValue.trim().toLowerCase();
   const filteredEnvelopes = envelopes.filter((envelope) => {
     const matchesFilter =
@@ -91,14 +106,38 @@ export function DashboardShell({
     return matchesFilter && matchesSearch;
   });
   const isError = initialState === "error";
-  const eligibleIds=selectableDashboardIds(filteredEnvelopes,uncertain);
-  const visibleIds = selectedIds.filter(id => eligibleIds.includes(id));
-  const allSelected=eligibleIds.length>0&&eligibleIds.every(id=>visibleIds.includes(id));
-  function onProcessed(outcomes:readonly BulkOutcome[],action:Exclude<BulkAction,"download">){
-    const settled=outcomes.filter(item=>item.state==="ok"||item.state==="unknown");
-    setSelectedIds(current=>current.filter(id=>!settled.some(item=>item.id===id)));
-    setUncertain(current=>[...new Set([...current,...outcomes.filter(item=>item.state==="unknown").map(item=>item.id)])]);
-    if(action==="delete")setRemoved(current=>[...new Set([...current,...outcomes.filter(item=>item.state==="ok").map(item=>item.id)])]);
+  const eligibleIds = selectableDashboardIds(filteredEnvelopes, uncertain);
+  const visibleIds = selectedIds.filter((id) => eligibleIds.includes(id));
+  const allSelected =
+    eligibleIds.length > 0 &&
+    eligibleIds.every((id) => visibleIds.includes(id));
+  function onProcessed(
+    outcomes: readonly BulkOutcome[],
+    action: Exclude<BulkAction, "download">,
+  ) {
+    const settled = outcomes.filter(
+      (item) => item.state === "ok" || item.state === "unknown",
+    );
+    setSelectedIds((current) =>
+      current.filter((id) => !settled.some((item) => item.id === id)),
+    );
+    setUncertain((current) => [
+      ...new Set([
+        ...current,
+        ...outcomes
+          .filter((item) => item.state === "unknown")
+          .map((item) => item.id),
+      ]),
+    ]);
+    if (action === "delete")
+      setRemoved((current) => [
+        ...new Set([
+          ...current,
+          ...outcomes
+            .filter((item) => item.state === "ok")
+            .map((item) => item.id),
+        ]),
+      ]);
   }
 
   function handleSearchChange(value: string) {
@@ -114,8 +153,11 @@ export function DashboardShell({
       const params = new URLSearchParams();
       if (view && view !== "mine") params.set("view", view);
       if (searchValue.trim()) params.set("q", searchValue.trim());
-      if (filter !== "All") params.set("status", dashboardStatusFilterMap[filter]);
-      window.location.assign(params.size ? `/dashboard?${params}` : "/dashboard");
+      if (filter !== "All")
+        params.set("status", dashboardStatusFilterMap[filter]);
+      window.location.assign(
+        params.size ? `/dashboard?${params}` : "/dashboard",
+      );
       return;
     }
     setSelectedFilter(filter);
@@ -139,9 +181,27 @@ export function DashboardShell({
   }
 
   return (
-    <div className="space-y-5" onClickCapture={event=>{if(bulkBusy&&event.target instanceof Element&&event.target.closest("a"))event.preventDefault();}} onSubmitCapture={event=>{if(bulkBusy)event.preventDefault();}}>
+    <div
+      className="space-y-5"
+      onClickCapture={(event) => {
+        if (
+          bulkBusy &&
+          event.target instanceof Element &&
+          event.target.closest("a")
+        )
+          event.preventDefault();
+      }}
+      onSubmitCapture={(event) => {
+        if (bulkBusy) event.preventDefault();
+      }}
+    >
       <DashboardDocumentsHeader view={view} views={views} />
-      {overview && !isError ? <><OverviewCards overview={overview} /><NeedsYou overview={overview} /></> : null}
+      {overview && !isError ? (
+        <>
+          <OverviewCards overview={overview} />
+          <NeedsYou overview={overview} />
+        </>
+      ) : null}
 
       {initialState === "empty" ? (
         view === "all" ? (
@@ -151,27 +211,77 @@ export function DashboardShell({
         )
       ) : (
         <>
-        {!isError && filteredEnvelopes.length ? <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button type="button" variant="outline" disabled={!hydrated||bulkBusy} aria-pressed={selecting} onClick={() => { setSelecting(!selecting); setSelectedIds([]); }}>{selecting ? "Sair da seleção" : "Selecionar documentos"}</Button>
-          {selecting ? <Button type="button" variant="ghost" disabled={!hydrated||bulkBusy||!eligibleIds.length} onClick={() => setSelectedIds(allSelected?[]:eligibleIds)}>{allSelected?"Desmarcar esta página":"Selecionar esta página"}</Button> : null}
-        </div> : null}
-        <DashboardDocumentsPanel
-          envelopes={envelopes}
-          filteredEnvelopes={filteredEnvelopes}
-          isError={isError}
-          onFilterChange={handleFilterChange}
-          onReset={handleResetFilters}
-          onRetry={handleRetry}
-          onSearchChange={handleSearchChange}
-          pagination={pagination}
-          searchValue={searchValue}
-          view={view}
-          selectedFilter={selectedFilter}
-          selection={selecting ? { ids: visibleIds, disabled: !hydrated||bulkBusy, blockedIds:uncertain, onToggle: id => {if(!eligibleIds.includes(id)||bulkBusy)return;setSelectedIds(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id]);} } : undefined}
-        />
+          {!isError && filteredEnvelopes.length ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!hydrated || bulkBusy}
+                aria-pressed={selecting}
+                onClick={() => {
+                  setSelecting(!selecting);
+                  setSelectedIds([]);
+                }}
+              >
+                {selecting ? "Sair da seleção" : "Selecionar documentos"}
+              </Button>
+              {selecting ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={!hydrated || bulkBusy || !eligibleIds.length}
+                  onClick={() => setSelectedIds(allSelected ? [] : eligibleIds)}
+                >
+                  {allSelected
+                    ? "Desmarcar esta página"
+                    : "Selecionar esta página"}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+          <DashboardDocumentsPanel
+            envelopes={envelopes}
+            filteredEnvelopes={filteredEnvelopes}
+            isError={isError}
+            onFilterChange={handleFilterChange}
+            onReset={handleResetFilters}
+            onRetry={handleRetry}
+            onSearchChange={handleSearchChange}
+            pagination={pagination}
+            searchValue={searchValue}
+            view={view}
+            selectedFilter={selectedFilter}
+            selection={
+              selecting
+                ? {
+                    ids: visibleIds,
+                    disabled: !hydrated || bulkBusy,
+                    blockedIds: uncertain,
+                    onToggle: (id) => {
+                      if (!eligibleIds.includes(id) || bulkBusy) return;
+                      setSelectedIds((current) =>
+                        current.includes(id)
+                          ? current.filter((value) => value !== id)
+                          : [...current, id],
+                      );
+                    },
+                  }
+                : undefined
+            }
+          />
         </>
       )}
-        <DashboardBulkBar rows={filteredEnvelopes} selected={visibleIds} ownerView={!view || view === "mine"} onClear={() => { setSelectedIds([]); setSelecting(false); }} onProcessed={onProcessed} onBusy={setBulkBusy} />
+      <DashboardBulkBar
+        rows={filteredEnvelopes}
+        selected={visibleIds}
+        ownerView={!view || view === "mine"}
+        onClear={() => {
+          setSelectedIds([]);
+          setSelecting(false);
+        }}
+        onProcessed={onProcessed}
+        onBusy={setBulkBusy}
+      />
     </div>
   );
 }
@@ -227,28 +337,101 @@ function EmptyDashboardState() {
 
 function OverviewCards({ overview }: { overview: DocumentsOverview }) {
   const cards = [
-    { label: "Rascunhos", count: overview.drafts + overview.templateDrafts, status: "draft", detail: overview.templateDrafts ? `${overview.templateDrafts} de modelo` : "Aguardando preparação" },
-    { label: "Enviados", count: overview.waiting + overview.expired, status: "sent", detail: `${overview.waiting} em andamento · ${overview.expired} expirados` },
-    { label: "Concluídos", count: overview.completedTotal, status: "completed", detail: `${overview.completedThisMonth} neste mês (UTC)` },
+    {
+      label: "Rascunhos",
+      count: overview.drafts + overview.templateDrafts,
+      status: "draft",
+      detail: overview.templateDrafts
+        ? `${overview.templateDrafts} de modelo`
+        : "Aguardando preparação",
+    },
+    {
+      label: "Enviados",
+      count: overview.waiting + overview.expired,
+      status: "sent",
+      detail: `${overview.waiting} em andamento · ${overview.expired} expirados`,
+    },
+    {
+      label: "Concluídos",
+      count: overview.completedTotal,
+      status: "completed",
+      detail: `${overview.completedThisMonth} neste mês (UTC)`,
+    },
   ];
-  return <section aria-label="Visão geral dos meus documentos" className="grid gap-3 sm:grid-cols-3">
-    {cards.map(card => <Link key={card.status} href={`/dashboard?status=${card.status}`} className="panel block p-5 hover:ring-1 hover:ring-(--border-strong)">
-      <p className="text-sm font-semibold text-(--secondary)">{card.label}</p>
-      <p className="my-2 text-3xl font-extrabold tabular-nums">{card.count.toLocaleString("pt-BR")}</p>
-      <p className="text-xs text-(--secondary)">{card.detail}</p>
-      {card.status === "sent" ? <p className="mt-2 text-xs text-(--secondary)">{overview.signaturesIn} de {overview.signaturesNeeded} assinaturas nos envelopes em andamento</p> : null}
-      {card.status === "completed" ? <div aria-label="Conclusões nas últimas oito semanas" className="mt-3 flex h-8 items-end gap-1" role="img">{overview.completedByWeek.map((count, i) => <span key={i} title={`Semana ${i+1}: ${count}`} className="flex-1 rounded-sm bg-(--accent)" style={{height: `${count === 0 ? 4 : Math.max(12, count / Math.max(1, ...overview.completedByWeek) * 100)}%`}} />)}</div> : null}
-    </Link>)}
-  </section>;
+  return (
+    <section
+      aria-label="Visão geral dos meus documentos"
+      className="grid gap-3 sm:grid-cols-3"
+    >
+      {cards.map((card) => (
+        <Link
+          key={card.status}
+          href={`/dashboard?status=${card.status}`}
+          className="panel block p-5 hover:ring-1 hover:ring-(--border-strong)"
+        >
+          <p className="text-sm font-semibold text-(--secondary)">
+            {card.label}
+          </p>
+          <p className="my-2 text-3xl font-extrabold tabular-nums">
+            {card.count.toLocaleString("pt-BR")}
+          </p>
+          <p className="text-xs text-(--secondary)">{card.detail}</p>
+          {card.status === "sent" ? (
+            <p className="mt-2 text-xs text-(--secondary)">
+              {overview.signaturesIn} de {overview.signaturesNeeded} assinaturas
+              nos envelopes em andamento
+            </p>
+          ) : null}
+          {card.status === "completed" ? (
+            <div
+              aria-label="Conclusões nas últimas oito semanas"
+              className="mt-3 flex h-8 items-end gap-1"
+              role="img"
+            >
+              {overview.completedByWeek.map((count, i) => (
+                <span
+                  key={i}
+                  title={`Semana ${i + 1}: ${count}`}
+                  className="flex-1 rounded-sm bg-(--accent)"
+                  style={{
+                    height: `${count === 0 ? 4 : Math.max(12, (count / Math.max(1, ...overview.completedByWeek)) * 100)}%`,
+                  }}
+                />
+              ))}
+            </div>
+          ) : null}
+        </Link>
+      ))}
+    </section>
+  );
 }
 
 function NeedsYou({ overview }: { overview: DocumentsOverview }) {
-  if (overview.drafts + overview.templateDrafts + overview.expired === 0) return null;
-  return <section aria-label="Precisa da sua atenção" className="panel flex flex-wrap items-center justify-between gap-3 p-4">
-    <div><h2 className="font-semibold">Precisa da sua atenção</h2><p className="mt-1 text-sm text-(--secondary)">Conclua a preparação ou revise os prazos vencidos.</p></div>
-    <div className="flex flex-wrap gap-2">
-      {overview.drafts + overview.templateDrafts > 0 ? <ShellButton href="/dashboard?status=draft" variant="secondary">{overview.drafts + overview.templateDrafts} rascunhos</ShellButton> : null}
-      {overview.expired > 0 ? <ShellButton href="/dashboard?status=sent" variant="secondary">{overview.expired} expirados · revisar enviados</ShellButton> : null}
-    </div>
-  </section>;
+  if (overview.drafts + overview.templateDrafts + overview.expired === 0)
+    return null;
+  return (
+    <section
+      aria-label="Precisa da sua atenção"
+      className="panel flex flex-wrap items-center justify-between gap-3 p-4"
+    >
+      <div>
+        <h2 className="font-semibold">Precisa da sua atenção</h2>
+        <p className="mt-1 text-sm text-(--secondary)">
+          Conclua a preparação ou revise os prazos vencidos.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {overview.drafts + overview.templateDrafts > 0 ? (
+          <ShellButton href="/dashboard?status=draft" variant="secondary">
+            {overview.drafts + overview.templateDrafts} rascunhos
+          </ShellButton>
+        ) : null}
+        {overview.expired > 0 ? (
+          <ShellButton href="/dashboard?status=sent" variant="secondary">
+            {overview.expired} expirados · revisar enviados
+          </ShellButton>
+        ) : null}
+      </div>
+    </section>
+  );
 }

@@ -79,7 +79,11 @@ export async function POST(request: Request) {
       status: 201,
     });
   } catch (error) {
-    if (error instanceof EnvelopeMutationError) return NextResponse.json({error: error.message}, {status: error.statusCode});
+    if (error instanceof EnvelopeMutationError)
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.statusCode },
+      );
     if (
       error instanceof DocumentImportError ||
       error instanceof PendingUploadError
@@ -156,8 +160,15 @@ async function readFormRequest(
     return invalidRequest("A PDF file is required.");
   }
 
-  const roleNames = templateDraftRoleNamesSchema.optional().safeParse(formData.has("templateRoleNames") ? formData.getAll("templateRoleNames") : undefined);
-  if (!roleNames.success) return invalidRequest("Informe funções válidas e distintas.");
+  const roleNames = templateDraftRoleNamesSchema
+    .optional()
+    .safeParse(
+      formData.has("templateRoleNames")
+        ? formData.getAll("templateRoleNames")
+        : undefined,
+    );
+  if (!roleNames.success)
+    return invalidRequest("Informe funções válidas e distintas.");
 
   return {
     templateRoleNames: roleNames.data,

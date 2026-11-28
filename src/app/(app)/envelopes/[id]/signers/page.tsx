@@ -13,7 +13,10 @@ type SignersPageProps = {
   }>;
 };
 
-export default async function SignersPage({ params, searchParams }: SignersPageProps) {
+export default async function SignersPage({
+  params,
+  searchParams,
+}: SignersPageProps) {
   const { id } = await params;
   let record: Awaited<ReturnType<typeof getDraftSignerStepDataForUser>> = null;
   let initialState: "error" | undefined;
@@ -25,8 +28,16 @@ export default async function SignersPage({ params, searchParams }: SignersPageP
       ? await getDraftSignerStepDataForUser(session.user.id, id, getDb())
       : null;
     const { recipient } = await searchParams;
-    if (session?.user.emailVerified && record?.status === "draft" && record.signers.length === 0 && record.copyRecipients.length === 0) {
-      selectedContact = await resolveContactSelection(session.user.id, recipient);
+    if (
+      session?.user.emailVerified &&
+      record?.status === "draft" &&
+      record.signers.length === 0 &&
+      record.copyRecipients.length === 0
+    ) {
+      selectedContact = await resolveContactSelection(
+        session.user.id,
+        recipient,
+      );
     }
   } catch {
     initialState = "error";

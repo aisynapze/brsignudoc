@@ -121,8 +121,8 @@ function BackupCodes({
     <div className="space-y-3">
       <p className="text-sm leading-6 text-(--secondary)">
         Guarde estes códigos em um local seguro, como seu gerenciador de senhas.
-        Cada um funciona uma única vez caso você perca o celular. Eles não
-        serão exibidos novamente.
+        Cada um funciona uma única vez caso você perca o celular. Eles não serão
+        exibidos novamente.
       </p>
       <ul
         aria-label="Códigos de recuperação"
@@ -450,7 +450,8 @@ export function TwoFactorPanel({
             {step.kind === "new-codes" ? (
               <div className="space-y-4">
                 <p className="notice notice-success" role="status">
-                  Novos códigos de recuperação gerados. Os anteriores não funcionam mais.
+                  Novos códigos de recuperação gerados. Os anteriores não
+                  funcionam mais.
                 </p>
                 <BackupCodes
                   codes={step.backupCodes}

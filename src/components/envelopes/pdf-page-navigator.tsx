@@ -85,7 +85,11 @@ function PageThumbnail({
         target.height = Math.max(1, Math.ceil(viewport.height));
         const context = target.getContext("2d");
         if (!context) return;
-        task = pdfPage.render({ canvas:target, canvasContext: context, viewport });
+        task = pdfPage.render({
+          canvas: target,
+          canvasContext: context,
+          viewport,
+        });
         await task.promise;
         if (!cancelled) setReady(true);
       } catch {
@@ -98,7 +102,9 @@ function PageThumbnail({
       cancelled = true;
       task?.cancel();
       if (task) {
-        void task.promise.catch(() => undefined).finally(() => pdfPage?.cleanup());
+        void task.promise
+          .catch(() => undefined)
+          .finally(() => pdfPage?.cleanup());
       } else {
         pdfPage?.cleanup();
       }
@@ -128,7 +134,10 @@ export function PdfPageNavigator({
   onSelect,
   pages,
 }: PageNavigatorProps) {
-  const [loaded, setLoaded] = useState<{ url: string; document: PdfDocument } | null>(null);
+  const [loaded, setLoaded] = useState<{
+    url: string;
+    document: PdfDocument;
+  } | null>(null);
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -165,10 +174,12 @@ export function PdfPageNavigator({
     if (inner.left < outer.left) nav.scrollLeft += inner.left - outer.left;
     if (inner.right > outer.right) nav.scrollLeft += inner.right - outer.right;
     if (inner.top < outer.top) nav.scrollTop += inner.top - outer.top;
-    if (inner.bottom > outer.bottom) nav.scrollTop += inner.bottom - outer.bottom;
+    if (inner.bottom > outer.bottom)
+      nav.scrollTop += inner.bottom - outer.bottom;
   }, [activePage]);
 
-  const document = loaded && loaded.url === documentUrl ? loaded.document : null;
+  const document =
+    loaded && loaded.url === documentUrl ? loaded.document : null;
   const byPage = new Map<number, PageField[]>();
   for (const field of fields) {
     const items = byPage.get(field.page) ?? [];
@@ -196,12 +207,22 @@ export function PdfPageNavigator({
             onClick={() => onSelect(page.pageNumber)}
             type="button"
           >
-            <span aria-hidden="true" className="flex h-[84px] w-16 items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="flex h-[84px] w-16 items-center justify-center"
+            >
               <span
                 className="relative block overflow-hidden rounded-sm bg-white shadow-sm"
-                style={{ width: page.widthPt * scale, height: page.heightPt * scale }}
+                style={{
+                  width: page.widthPt * scale,
+                  height: page.heightPt * scale,
+                }}
               >
-                <PageThumbnail active={active} document={document} page={page} />
+                <PageThumbnail
+                  active={active}
+                  document={document}
+                  page={page}
+                />
                 {pageFields.map((field) => (
                   <span
                     className="pointer-events-none absolute border border-(--accent) bg-(--accent-soft)"

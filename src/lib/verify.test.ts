@@ -342,7 +342,10 @@ test("formatVerifyVerdict formats live matches with signer and approver counts",
     verdict.detail,
     /^O envelope foi concluído em .+ UTC\. Participantes: 1 signatário e 2 aprovadores\. ID do envelope: env-1\./,
   );
-  assert.match(verdict.detail, /não valida assinaturas digitais, certificados ICP-Brasil/);
+  assert.match(
+    verdict.detail,
+    /não valida assinaturas digitais, certificados ICP-Brasil/,
+  );
 });
 
 test("formatVerifyVerdict confirms origin and notes deletion for deleted envelopes without false claims", () => {
@@ -400,10 +403,7 @@ test("formatVerifyVerdict gives an accurate no-match message without a false neg
 
   assert.equal(verdict.tone, "danger");
   assert.equal(verdict.heading, "Nenhuma correspondência.");
-  assert.doesNotMatch(
-    verdict.detail,
-    /Este site não emitiu este arquivo/i,
-  );
+  assert.doesNotMatch(verdict.detail, /Este site não emitiu este arquivo/i);
   assert.doesNotMatch(verdict.detail, /cópia mantida neste site/i);
   assert.match(verdict.detail, /não possui registro deste arquivo exato/i);
   assert.match(verdict.detail, /cópia não assinada/i);

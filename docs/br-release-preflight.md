@@ -6,14 +6,14 @@ of LGPD compliance or ICP-Brasil certification.
 
 ## 1. Current capability boundaries
 
-| Capability | Current implementation | Production boundary |
-| --- | --- | --- |
-| Existing email/simple signing | Existing application behavior retained | Use only for approved document categories and legal scope |
-| Existing eIDAS advanced/qualified and Part 11 | Legacy contracts retained | Do not present these as ICP-Brasil |
-| Brazilian legal profile | Versioned draft, disclosure snapshots and approval digest | Legal owner must approve the actual version and scope |
-| Accredited remote PSC | Explicit policy/method boundary | Actual provider contract and approved trust/identity validation missing |
-| Local A1 | Browser worker, synthetic transaction/receipt and validation fixtures | No production A1 API mounted; full trust and official validation missing |
-| WhatsApp invitations and receipts | Optional secondary channel, durable correlation, synthetic tests | No configured production runtime or webhook route; D06 approval missing |
+| Capability                                    | Current implementation                                                | Production boundary                                                      |
+| --------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Existing email/simple signing                 | Existing application behavior retained                                | Use only for approved document categories and legal scope                |
+| Existing eIDAS advanced/qualified and Part 11 | Legacy contracts retained                                             | Do not present these as ICP-Brasil                                       |
+| Brazilian legal profile                       | Versioned draft, disclosure snapshots and approval digest             | Legal owner must approve the actual version and scope                    |
+| Accredited remote PSC                         | Explicit policy/method boundary                                       | Actual provider contract and approved trust/identity validation missing  |
+| Local A1                                      | Browser worker, synthetic transaction/receipt and validation fixtures | No production A1 API mounted; full trust and official validation missing |
+| WhatsApp invitations and receipts             | Optional secondary channel, durable correlation, synthetic tests      | No configured production runtime or webhook route; D06 approval missing  |
 
 An HTTP 2xx provider response means acceptance, not actual delivery.
 Delivery/read receipts do not establish recipient identity, consent or signing.
@@ -110,9 +110,10 @@ For PSC and A1, record the official policy version/OID/digest, approved trust
 bundle/version, identity-binding rules, certificate types, timestamp
 requirements and approved document scope. Use authorized synthetic documents
 and authorized certificates. Verify the final PDF with ITI VALIDAR, including
->1 sequential signature and tampered negative. Never upload customer PDFs
-or retain real P12 files/passwords in CI or logs. Confirm actual supported
-browser/device matrix, HTTPS, worker/CSP and telemetry boundary.
+
+> 1 sequential signature and tampered negative. Never upload customer PDFs
+> or retain real P12 files/passwords in CI or logs. Confirm actual supported
+> browser/device matrix, HTTPS, worker/CSP and telemetry boundary.
 
 For WhatsApp, obtain D06 privacy/provider approval, approved pt_BR templates,
 approved sender attestations and opt-out procedure, authorized WABA/number,

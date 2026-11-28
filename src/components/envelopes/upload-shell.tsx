@@ -42,7 +42,10 @@ import {
   validateEnvelopeTitle,
 } from "@/lib/upload-validation";
 
-const DocumentComposer = dynamic(() => import("@/components/composer/document-composer"), { ssr: false });
+const DocumentComposer = dynamic(
+  () => import("@/components/composer/document-composer"),
+  { ssr: false },
+);
 const envelopeSteps = BR_ENVELOPE_STEPS;
 const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
 
@@ -130,7 +133,11 @@ function UploadShellLayout({
             {templateMode ? "Voltar aos modelos" : "Usar um modelo"}
           </Link>
         }
-        description={templateMode ? "Defina o documento e as funções; nenhum convite será enviado." : "Etapa 1 de 4 — Enviar documento"}
+        description={
+          templateMode
+            ? "Defina o documento e as funções; nenhum convite será enviado."
+            : "Etapa 1 de 4 — Enviar documento"
+        }
         title={templateMode ? "Novo modelo" : "Novo envelope"}
       />
 
@@ -186,7 +193,9 @@ function UploadShellLayout({
                       Enviando...
                     </p>
                     <p className="text-sm leading-6 text-(--secondary)">
-                      {templateMode ? "Validando o PDF antes de posicionar os campos do modelo." : "Validando o PDF antes de configurar os signatários."}
+                      {templateMode
+                        ? "Validando o PDF antes de posicionar os campos do modelo."
+                        : "Validando o PDF antes de configurar os signatários."}
                     </p>
                   </div>
                 </>
@@ -310,12 +319,17 @@ async function createDraftFromDirectUpload(input: {
   });
 }
 
-async function createDraftFromForm(input: { file: File; title: string; templateRoleNames?: string[] }) {
+async function createDraftFromForm(input: {
+  file: File;
+  title: string;
+  templateRoleNames?: string[];
+}) {
   const formData = new FormData();
 
   formData.append("file", input.file);
   formData.append("title", input.title);
-  for (const name of input.templateRoleNames ?? []) formData.append("templateRoleNames", name);
+  for (const name of input.templateRoleNames ?? [])
+    formData.append("templateRoleNames", name);
 
   return fetch("/api/envelopes", {
     body: formData,
@@ -333,12 +347,21 @@ type UploadShellProps = {
   templateMode?: boolean;
 };
 
-export function UploadShell({ directUploadPrefix = null, contactRecipientId, templateMode = false }: UploadShellProps) {
+export function UploadShell({
+  directUploadPrefix = null,
+  contactRecipientId,
+  templateMode = false,
+}: UploadShellProps) {
   const hydrated = useHydrated();
   const creatingRef = useRef(false);
   const [title, setTitle] = useState("");
   const [roles, setRoles] = useState("Cliente\nEmpresa");
-  const roleNames = templateDraftRoleNamesSchema.safeParse(roles.split("\n").map(name=>name.trim()).filter(Boolean));
+  const roleNames = templateDraftRoleNamesSchema.safeParse(
+    roles
+      .split("\n")
+      .map((name) => name.trim())
+      .filter(Boolean),
+  );
   const [composerOpen, setComposerOpen] = useState(false);
   const [summary, setSummary] = useState<UploadSummary | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -500,7 +523,12 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
   }
 
   async function handleContinue() {
-    if (!hydrated || creatingRef.current || !summary || (templateMode && !roleNames.success)) {
+    if (
+      !hydrated ||
+      creatingRef.current ||
+      !summary ||
+      (templateMode && !roleNames.success)
+    ) {
       return;
     }
 
@@ -520,22 +548,30 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
     // until creation succeeds or fails.
     const thumbnailForDraft = thumbnailRef.current;
     let committed = false;
-    let requestStarted=false;
+    let requestStarted = false;
 
     try {
       try {
         // A successful thumbnail already rendered page one of this exact file.
         // Reuse it instead of launching two concurrent PDF.js document tasks.
-        if (!(await thumbnailForDraft)) await assertPdfPreviewRenderable(summary.file);
+        if (!(await thumbnailForDraft))
+          await assertPdfPreviewRenderable(summary.file);
       } catch (error) {
-        setErrorMessage(localizeUploadMessage(describePdfPreviewFailure(error)));
+        setErrorMessage(
+          localizeUploadMessage(describePdfPreviewFailure(error)),
+        );
         creatingRef.current = false;
         setIsCreatingDraft(false);
         return;
       }
 
-      const draftInput = { file: summary.file, title: title.trim(), templateRoleNames: templateMode && roleNames.success ? roleNames.data : undefined };
-      requestStarted=true;
+      const draftInput = {
+        file: summary.file,
+        title: title.trim(),
+        templateRoleNames:
+          templateMode && roleNames.success ? roleNames.data : undefined,
+      };
+      requestStarted = true;
       const response = directUploadPrefix
         ? await createDraftFromDirectUpload({
             ...draftInput,
@@ -545,7 +581,9 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
       committed = response.ok;
       const payload = await parseResponse<CreateEnvelopeResponse>(response);
       if (committed && (!payload.data || payload.error)) {
-        setErrorMessage("O rascunho pode ter sido criado. Confira seus documentos antes de tentar novamente.");
+        setErrorMessage(
+          "O rascunho pode ter sido criado. Confira seus documentos antes de tentar novamente.",
+        );
         setCreatedPath("/dashboard");
         return;
       }
@@ -572,16 +610,24 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
         return;
       }
 
-      const redirectPath = resolveCreatedDraftPath(payload.data, templateMode, contactRecipientId);
+      const redirectPath = resolveCreatedDraftPath(
+        payload.data,
+        templateMode,
+        contactRecipientId,
+      );
       if (!redirectPath) {
         // A 2xx response may already have committed a draft. Never blindly
         // submit again when the response cannot be used for navigation.
-        setErrorMessage("O rascunho pode ter sido criado. Confira seus documentos antes de tentar novamente.");
+        setErrorMessage(
+          "O rascunho pode ter sido criado. Confira seus documentos antes de tentar novamente.",
+        );
         setCreatedPath("/dashboard");
         return;
       }
       // Local caching is an optimization, not a prerequisite for a committed draft.
-      void cacheDraftPdfBlob(payload.data.envelopeId, summary.file).catch(() => undefined);
+      void cacheDraftPdfBlob(payload.data.envelopeId, summary.file).catch(
+        () => undefined,
+      );
 
       // Not waited for: the dashboard draws one later if this is lost.
       const createdEnvelopeId = payload.data.envelopeId;
@@ -598,8 +644,10 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
       window.location.assign(redirectPath);
     } catch {
       if (committed || requestStarted) {
-        setErrorMessage("Não foi possível confirmar o envio. Confira seus documentos antes de repetir.");
-        setCreatedPath(current => current ?? "/dashboard");
+        setErrorMessage(
+          "Não foi possível confirmar o envio. Confira seus documentos antes de repetir.",
+        );
+        setCreatedPath((current) => current ?? "/dashboard");
         return;
       }
       setErrorMessage("Algo deu errado. Tente novamente.");
@@ -617,9 +665,11 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
       ? localizeUploadMessage(ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE)
       : null;
   const canContinue =
-    hydrated && !isCreatingDraft &&
+    hydrated &&
+    !isCreatingDraft &&
     summary != null &&
-    validateEnvelopeTitle(title) === null && (!templateMode || roleNames.success);
+    validateEnvelopeTitle(title) === null &&
+    (!templateMode || roleNames.success);
 
   return (
     <div
@@ -649,10 +699,70 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
         ref={fileInputRef}
         type="file"
       />
-      <div className="mb-3 flex justify-end"><Button type="button" variant="outline" disabled={!hydrated || isCreatingDraft} onClick={()=>setComposerOpen(true)}>Escrever ou importar documento</Button></div>
-      {composerOpen ? <DocumentComposer initialTitle={title} onCancel={()=>setComposerOpen(false)} onPdf={(file,documentTitle)=>{beginUpload(file);setTitle(documentTitle);setAutoFilledTitle(null);setServerTitleError(null);setComposerOpen(false);}} /> : null}
-      {templateMode && <section className="panel mb-4 p-5"><label className="block text-sm font-semibold" htmlFor="template-role-names">Funções de assinatura (uma por linha)</label><textarea id="template-role-names" rows={3} maxLength={6100} className="field-input mt-2 w-full" value={roles} disabled={!hydrated || isCreatingDraft} onChange={event=>setRoles(event.target.value)} /><p className="mt-2 text-xs text-(--secondary)">Ex.: Cliente, Empresa. Os nomes e e-mails reais serão informados somente ao usar o modelo.</p>{!roleNames.success && <p role="alert" className="text-sm text-(--danger)">Informe funções válidas e distintas.</p>}</section>}
-      {createdPath ? <div className="notice flex flex-wrap items-center justify-between gap-2" role="status"><span>O envio foi processado. Continue para conferir o rascunho.</span><a className="btn-quiet" href={createdPath}>Abrir rascunho ou documentos →</a></div> : null}
+      <div className="mb-3 flex justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!hydrated || isCreatingDraft}
+          onClick={() => setComposerOpen(true)}
+        >
+          Escrever ou importar documento
+        </Button>
+      </div>
+      {composerOpen ? (
+        <DocumentComposer
+          initialTitle={title}
+          onCancel={() => setComposerOpen(false)}
+          onPdf={(file, documentTitle) => {
+            beginUpload(file);
+            setTitle(documentTitle);
+            setAutoFilledTitle(null);
+            setServerTitleError(null);
+            setComposerOpen(false);
+          }}
+        />
+      ) : null}
+      {templateMode && (
+        <section className="panel mb-4 p-5">
+          <label
+            className="block text-sm font-semibold"
+            htmlFor="template-role-names"
+          >
+            Funções de assinatura (uma por linha)
+          </label>
+          <textarea
+            id="template-role-names"
+            rows={3}
+            maxLength={6100}
+            className="field-input mt-2 w-full"
+            value={roles}
+            disabled={!hydrated || isCreatingDraft}
+            onChange={(event) => setRoles(event.target.value)}
+          />
+          <p className="mt-2 text-xs text-(--secondary)">
+            Ex.: Cliente, Empresa. Os nomes e e-mails reais serão informados
+            somente ao usar o modelo.
+          </p>
+          {!roleNames.success && (
+            <p role="alert" className="text-sm text-(--danger)">
+              Informe funções válidas e distintas.
+            </p>
+          )}
+        </section>
+      )}
+      {createdPath ? (
+        <div
+          className="notice flex flex-wrap items-center justify-between gap-2"
+          role="status"
+        >
+          <span>
+            O envio foi processado. Continue para conferir o rascunho.
+          </span>
+          <a className="btn-quiet" href={createdPath}>
+            Abrir rascunho ou documentos →
+          </a>
+        </div>
+      ) : null}
       <UploadShellLayout
         templateMode={templateMode}
         canContinue={canContinue}

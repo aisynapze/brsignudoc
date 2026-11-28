@@ -31,7 +31,7 @@ export function PublicSessionMenu({
 }: PublicSessionMenuProps) {
   const { data: session } = authClient.useSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [signOutError,setSignOutError]=useState(false);
+  const [signOutError, setSignOutError] = useState(false);
 
   if (!session) {
     return <>{children}</>;
@@ -53,8 +53,11 @@ export function PublicSessionMenu({
     try {
       const result = await authClient.signOut();
       if (result.error) setSignOutError(true);
-    } catch {setSignOutError(true);}
-    finally {setIsSigningOut(false);}
+    } catch {
+      setSignOutError(true);
+    } finally {
+      setIsSigningOut(false);
+    }
   }
 
   return (
@@ -84,7 +87,11 @@ export function PublicSessionMenu({
           </p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {signOutError?<p className="px-3 py-2 text-xs text-(--danger)" role="alert">Não foi possível sair da conta. Tente novamente.</p>:null}
+        {signOutError ? (
+          <p className="px-3 py-2 text-xs text-(--danger)" role="alert">
+            Não foi possível sair da conta. Tente novamente.
+          </p>
+        ) : null}
         <DropdownMenuItem asChild>
           <Link href="/dashboard" prefetch>
             <LayoutDashboard className="size-4" />

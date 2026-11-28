@@ -287,7 +287,11 @@ export async function listContactDocumentsForUser(
       WHERE position <= $3
       ORDER BY "emailKey" ASC, position ASC
     `,
-    [userId, keys, Math.min(MAX_CONTACT_DOCUMENTS, Math.max(1, Math.trunc(perContact)))],
+    [
+      userId,
+      keys,
+      Math.min(MAX_CONTACT_DOCUMENTS, Math.max(1, Math.trunc(perContact))),
+    ],
   );
 
   for (const row of rows) {
@@ -296,9 +300,17 @@ export async function listContactDocumentsForUser(
     list.push({
       createdAt: row.createdAt,
       id: row.id,
-      role: row.role === "cc" ? "cc" : row.role === "approver" ? "approver" : "signer",
-      waitingOnContact: row.status === "sent" && (row.expiresAt === null || row.expiresAt > now) &&
-        (row.role === "signer" || row.role === "approver") && (row.signerStatus === "pending" || row.signerStatus === "notified"),
+      role:
+        row.role === "cc"
+          ? "cc"
+          : row.role === "approver"
+            ? "approver"
+            : "signer",
+      waitingOnContact:
+        row.status === "sent" &&
+        (row.expiresAt === null || row.expiresAt > now) &&
+        (row.role === "signer" || row.role === "approver") &&
+        (row.signerStatus === "pending" || row.signerStatus === "notified"),
       sentAt: row.sentAt ?? null,
       status: toContactDocumentStatus(row.status, row.expiresAt, now),
       title: row.title,
@@ -331,12 +343,24 @@ export async function listContactBookForUser(
 
 /** Resolve the explicit selection against current owned recipients. No copied
  * authentication, signature policy or channel permissions. */
-export async function resolveContactSelection(userId: string, recipientId: unknown, database: DbExecutor = getDb()): Promise<{ name: string; email: string } | null> {
-  if (typeof recipientId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(recipientId)) return null;
-  const rows = await queryMany<{ name: string; email: string }>(database, `
+export async function resolveContactSelection(
+  userId: string,
+  recipientId: unknown,
+  database: DbExecutor = getDb(),
+): Promise<{ name: string; email: string } | null> {
+  if (
+    typeof recipientId !== "string" ||
+    !/^[a-zA-Z0-9_-]{1,128}$/.test(recipientId)
+  )
+    return null;
+  const rows = await queryMany<{ name: string; email: string }>(
+    database,
+    `
     SELECT s.name, s.email FROM signers s JOIN envelopes e ON e.id = s.envelope_id
     WHERE e.user_id = $1 AND s.id = $2 AND lower(s.email) NOT LIKE '%@template-role.invalid'
     LIMIT 1
-  `, [userId, recipientId]);
+  `,
+    [userId, recipientId],
+  );
   return rows[0] ?? null;
 }

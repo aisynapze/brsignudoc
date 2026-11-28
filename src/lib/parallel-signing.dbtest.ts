@@ -17,11 +17,23 @@ import {
   replaceDraftEnvelopeSigners,
   sendDraftEnvelope,
 } from "./envelopes.ts";
-import { sendAutomaticEnvelopeReminder, sendManualEnvelopeNudge } from "./reminders.ts";
+import {
+  sendAutomaticEnvelopeReminder,
+  sendManualEnvelopeNudge,
+} from "./reminders.ts";
 import { saveDraftWhatsAppPermission } from "./whatsapp-permissions.ts";
-import { listWhatsAppHistoryForOwner, persistWhatsAppReceipts } from "./whatsapp-invites.ts";
-import { configuredWhatsAppRuntime, type WhatsAppRuntime } from "./whatsapp-runtime.ts";
-import type { EmailService, TransactionalEmailMessage } from "./services/email.ts";
+import {
+  listWhatsAppHistoryForOwner,
+  persistWhatsAppReceipts,
+} from "./whatsapp-invites.ts";
+import {
+  configuredWhatsAppRuntime,
+  type WhatsAppRuntime,
+} from "./whatsapp-runtime.ts";
+import type {
+  EmailService,
+  TransactionalEmailMessage,
+} from "./services/email.ts";
 import { hashOpaqueToken } from "./services/opaque-tokens.ts";
 import { verifyAuditChain } from "./services/audit.ts";
 import { issueSigningLink } from "./services/signing-links.ts";
@@ -181,9 +193,20 @@ async function createSteppedEnvelope(steps: readonly number[]) {
 
     if (link) {
       {
-    const {disclosure}=await getSigningPayloadForToken(link.token,{database});
-    await recordSignerConsent(link.token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
-  }
+        const { disclosure } = await getSigningPayloadForToken(link.token, {
+          database,
+        });
+        await recordSignerConsent(
+          link.token,
+          {
+            disclosureVersion: disclosure.version,
+            ...(disclosure.digest
+              ? { disclosureDigest: disclosure.digest }
+              : {}),
+          },
+          { database },
+        );
+      }
     }
 
     parties.push({ fieldId, id, name, token: link?.token ?? null });
@@ -211,8 +234,17 @@ async function takeOverLink(party: Party) {
 
   assert.equal(updated.rowCount, 1, `${party.name} is not waiting`);
   {
-    const {disclosure}=await getSigningPayloadForToken(link.token,{database});
-    await recordSignerConsent(link.token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
+    const { disclosure } = await getSigningPayloadForToken(link.token, {
+      database,
+    });
+    await recordSignerConsent(
+      link.token,
+      {
+        disclosureVersion: disclosure.version,
+        ...(disclosure.digest ? { disclosureDigest: disclosure.digest } : {}),
+      },
+      { database },
+    );
   }
   party.token = link.token;
 }
@@ -769,174 +801,421 @@ test("Part 11 envelopes are not sent to signers at the same time", async () => {
   assert.equal(await envelopeStatusOf(draft.envelopeId), "draft");
 });
 
-
 // Actual application services, synthetic mail and Meta only. The stand-in
 // verifies that the exact link was accepted by the primary mail service
 // before its token suffix is ever sent to the secondary channel.
 function whatsappLifecycleFixture() {
-  const accepted: TransactionalEmailMessage[]=[];
+  const accepted: TransactionalEmailMessage[] = [];
   const rejected = new Set<string>();
-  const requests: {recipient:string;token:string;messageId:string;template:string}[]=[];
-  const account={wabaId:"123456789",phoneNumberId:"987654321"};
-  const sender={senderEmail:"sam@example.test",senderName:"Sam Sender"};
-  let outcome:"accepted"|"failed"|"unknown"="accepted";
-  const emailService:EmailService={
-    async send(message){
-      if(rejected.has(message.to)) return {accepted:[],rejected:[message.to]};
+  const requests: {
+    recipient: string;
+    token: string;
+    messageId: string;
+    template: string;
+  }[] = [];
+  const account = { wabaId: "123456789", phoneNumberId: "987654321" };
+  const sender = { senderEmail: "sam@example.test", senderName: "Sam Sender" };
+  let outcome: "accepted" | "failed" | "unknown" = "accepted";
+  const emailService: EmailService = {
+    async send(message) {
+      if (rejected.has(message.to))
+        return { accepted: [], rejected: [message.to] };
       accepted.push(message);
-      return {accepted:[message.to],rejected:[],messageId:"mail-"+accepted.length};
+      return {
+        accepted: [message.to],
+        rejected: [],
+        messageId: "mail-" + accepted.length,
+      };
     },
-    async sendBatch(messages){return Promise.all(messages.map(message=>this.send(message)));},
+    async sendBatch(messages) {
+      return Promise.all(messages.map((message) => this.send(message)));
+    },
   };
-  const transport:WhatsAppRuntime["transport"]={...account,graphVersion:"v27.0",accessToken:"fixture-only",
-    appUrl:"https://sign.example.test",inviteTemplate:"fixture_sign",approvalTemplate:"fixture_approve"};
-  const runtime:WhatsAppRuntime={transport,fetcher:async(url,init)=>{
-    assert.equal(url,"https://graph.facebook.com/v27.0/987654321/messages");
-    const body=JSON.parse(String(init?.body));
-    const token=body.template.components[1].parameters[0].text;
-    assert.ok(accepted.some(message=>message.textBody.includes(transport.appUrl+"/sign/"+token)));
-    const messageId="wamid."+randomUUID();
-    requests.push({recipient:body.to,token,messageId,template:body.template.name});
-    if(outcome==="failed")return new Response("fixture",{status:400});
-    if(outcome==="unknown")return new Response("fixture",{status:503});
-    return Response.json({messaging_product:"whatsapp",messages:[{id:messageId}]});
-  }};
-  const latestToken=(email:string)=>{
-    const mail=accepted.filter(message=>message.to===email).at(-1);
+  const transport: WhatsAppRuntime["transport"] = {
+    ...account,
+    graphVersion: "v27.0",
+    accessToken: "fixture-only",
+    appUrl: "https://sign.example.test",
+    inviteTemplate: "fixture_sign",
+    approvalTemplate: "fixture_approve",
+  };
+  const runtime: WhatsAppRuntime = {
+    transport,
+    fetcher: async (url, init) => {
+      assert.equal(url, "https://graph.facebook.com/v27.0/987654321/messages");
+      const body = JSON.parse(String(init?.body));
+      const token = body.template.components[1].parameters[0].text;
+      assert.ok(
+        accepted.some((message) =>
+          message.textBody.includes(transport.appUrl + "/sign/" + token),
+        ),
+      );
+      const messageId = "wamid." + randomUUID();
+      requests.push({
+        recipient: body.to,
+        token,
+        messageId,
+        template: body.template.name,
+      });
+      if (outcome === "failed") return new Response("fixture", { status: 400 });
+      if (outcome === "unknown")
+        return new Response("fixture", { status: 503 });
+      return Response.json({
+        messaging_product: "whatsapp",
+        messages: [{ id: messageId }],
+      });
+    },
+  };
+  const latestToken = (email: string) => {
+    const mail = accepted.filter((message) => message.to === email).at(-1);
     assert.ok(mail);
-    const link=/https:\/\/sign\.example\.test\/sign\/([A-Za-z0-9_-]+)/.exec(mail.textBody);
-    assert.ok(link?.[1]);return link[1];
+    const link = /https:\/\/sign\.example\.test\/sign\/([A-Za-z0-9_-]+)/.exec(
+      mail.textBody,
+    );
+    assert.ok(link?.[1]);
+    return link[1];
   };
-  return {accepted,rejected,requests,runtime,emailService,sender,account,latestToken,
-    setOutcome:(value:typeof outcome)=>{outcome=value;}};
+  return {
+    accepted,
+    rejected,
+    requests,
+    runtime,
+    emailService,
+    sender,
+    account,
+    latestToken,
+    setOutcome: (value: typeof outcome) => {
+      outcome = value;
+    },
+  };
 }
 
-async function permitWhatsApp(draft:Awaited<ReturnType<typeof createDraft>>,index:number,phone:string) {
-  const signer=draft.saved.signers[index]!;
-  await saveDraftWhatsAppPermission({userId:draft.userId,envelopeId:draft.envelopeId,
-    signerId:signer.id,expectedEmail:signer.email,phone,confirmed:true},database);
+async function permitWhatsApp(
+  draft: Awaited<ReturnType<typeof createDraft>>,
+  index: number,
+  phone: string,
+) {
+  const signer = draft.saved.signers[index]!;
+  await saveDraftWhatsAppPermission(
+    {
+      userId: draft.userId,
+      envelopeId: draft.envelopeId,
+      signerId: signer.id,
+      expectedEmail: signer.email,
+      phone,
+      confirmed: true,
+    },
+    database,
+  );
 }
 
-async function lifecycleSubmit(draft:Awaited<ReturnType<typeof createDraft>>,index:number,fixture:ReturnType<typeof whatsappLifecycleFixture>) {
-  const signer=draft.saved.signers[index]!;
-  const token=fixture.latestToken(signer.email);
-  const field=await database.query<{id:string}>("select id from fields where envelope_id=$1 and signer_id=$2",[draft.envelopeId,signer.id]);
+async function lifecycleSubmit(
+  draft: Awaited<ReturnType<typeof createDraft>>,
+  index: number,
+  fixture: ReturnType<typeof whatsappLifecycleFixture>,
+) {
+  const signer = draft.saved.signers[index]!;
+  const token = fixture.latestToken(signer.email);
+  const field = await database.query<{ id: string }>(
+    "select id from fields where envelope_id=$1 and signer_id=$2",
+    [draft.envelopeId, signer.id],
+  );
   {
-    const {disclosure}=await getSigningPayloadForToken(token,{database});
-    await recordSignerConsent(token,{disclosureVersion:disclosure.version,...(disclosure.digest?{disclosureDigest:disclosure.digest}:{})},{database});
+    const { disclosure } = await getSigningPayloadForToken(token, { database });
+    await recordSignerConsent(
+      token,
+      {
+        disclosureVersion: disclosure.version,
+        ...(disclosure.digest ? { disclosureDigest: disclosure.digest } : {}),
+      },
+      { database },
+    );
   }
-  await submitSigningForToken(token,{clientTimezoneOffsetMinutes:0,fields:[{
-    fieldId:field.rows[0]!.id,imageDataUrl:DRAWN_SIGNATURE,inputMethod:"drawn",type:"signature",
-  }]},{database,storageService,emailService:fixture.emailService,whatsappRuntime:fixture.runtime});
+  await submitSigningForToken(
+    token,
+    {
+      clientTimezoneOffsetMinutes: 0,
+      fields: [
+        {
+          fieldId: field.rows[0]!.id,
+          imageDataUrl: DRAWN_SIGNATURE,
+          inputMethod: "drawn",
+          type: "signature",
+        },
+      ],
+    },
+    {
+      database,
+      storageService,
+      emailService: fixture.emailService,
+      whatsappRuntime: fixture.runtime,
+    },
+  );
 }
 
-test("WhatsApp lifecycle initial parallel invitations and next step use accepted email links only",async()=>{
-  const draft=await createDraft([1,1,2]),fixture=whatsappLifecycleFixture();
-  const [first,second,third]=draft.saved.signers;
-  await permitWhatsApp(draft,0,"+5516912345678");
-  await permitWhatsApp(draft,2,"+5516998765432");
-  assert.equal(configuredWhatsAppRuntime(),null);
-  await sendDraftEnvelope(draft.userId,draft.envelopeId,fixture.sender,{database,emailService:fixture.emailService,whatsappRuntime:fixture.runtime});
-  assert.deepEqual(await statusesOf(draft.envelopeId),["notified","notified","pending"]);
-  assert.equal(fixture.accepted.length,2);
-  assert.equal(fixture.requests.length,1);
-  assert.equal(fixture.requests[0]?.token,fixture.latestToken(first!.email));
-  assert.equal(fixture.requests[0]?.recipient,"5516912345678");
-  await lifecycleSubmit(draft,0,fixture);
-  assert.equal(fixture.requests.length,1);
-  await lifecycleSubmit(draft,1,fixture);
-  assert.deepEqual(await statusesOf(draft.envelopeId),["signed","signed","notified"]);
-  assert.equal(fixture.requests.length,2);
-  assert.equal(fixture.requests[1]?.token,fixture.latestToken(third!.email));
-  const history=await listWhatsAppHistoryForOwner(draft.userId,draft.envelopeId,database);
-  assert.equal(history.find(row=>row.signerId===first!.id)?.attempts[0]?.purpose,"initial");
-  assert.equal(history.find(row=>row.signerId===second!.id),undefined);
-  assert.equal(history.find(row=>row.signerId===third!.id)?.attempts[0]?.purpose,"next_step");
-  const before=await statusesOf(draft.envelopeId);
-  await persistWhatsAppReceipts(fixture.account,[{messageId:fixture.requests[1]!.messageId,status:"read",timestamp:Math.floor(Date.now()/1000),failureCode:null}],{ttlSeconds:60,maxUnmatched:5},database);
-  assert.deepEqual(await statusesOf(draft.envelopeId),before);
-  const payload=await getSigningPayloadForToken(fixture.latestToken(third!.email),{database});
+test("WhatsApp lifecycle initial parallel invitations and next step use accepted email links only", async () => {
+  const draft = await createDraft([1, 1, 2]),
+    fixture = whatsappLifecycleFixture();
+  const [first, second, third] = draft.saved.signers;
+  await permitWhatsApp(draft, 0, "+5516912345678");
+  await permitWhatsApp(draft, 2, "+5516998765432");
+  assert.equal(configuredWhatsAppRuntime(), null);
+  await sendDraftEnvelope(draft.userId, draft.envelopeId, fixture.sender, {
+    database,
+    emailService: fixture.emailService,
+    whatsappRuntime: fixture.runtime,
+  });
+  assert.deepEqual(await statusesOf(draft.envelopeId), [
+    "notified",
+    "notified",
+    "pending",
+  ]);
+  assert.equal(fixture.accepted.length, 2);
+  assert.equal(fixture.requests.length, 1);
+  assert.equal(fixture.requests[0]?.token, fixture.latestToken(first!.email));
+  assert.equal(fixture.requests[0]?.recipient, "5516912345678");
+  await lifecycleSubmit(draft, 0, fixture);
+  assert.equal(fixture.requests.length, 1);
+  await lifecycleSubmit(draft, 1, fixture);
+  assert.deepEqual(await statusesOf(draft.envelopeId), [
+    "signed",
+    "signed",
+    "notified",
+  ]);
+  assert.equal(fixture.requests.length, 2);
+  assert.equal(fixture.requests[1]?.token, fixture.latestToken(third!.email));
+  const history = await listWhatsAppHistoryForOwner(
+    draft.userId,
+    draft.envelopeId,
+    database,
+  );
+  assert.equal(
+    history.find((row) => row.signerId === first!.id)?.attempts[0]?.purpose,
+    "initial",
+  );
+  assert.equal(
+    history.find((row) => row.signerId === second!.id),
+    undefined,
+  );
+  assert.equal(
+    history.find((row) => row.signerId === third!.id)?.attempts[0]?.purpose,
+    "next_step",
+  );
+  const before = await statusesOf(draft.envelopeId);
+  await persistWhatsAppReceipts(
+    fixture.account,
+    [
+      {
+        messageId: fixture.requests[1]!.messageId,
+        status: "read",
+        timestamp: Math.floor(Date.now() / 1000),
+        failureCode: null,
+      },
+    ],
+    { ttlSeconds: 60, maxUnmatched: 5 },
+    database,
+  );
+  assert.deepEqual(await statusesOf(draft.envelopeId), before);
+  const payload = await getSigningPayloadForToken(
+    fixture.latestToken(third!.email),
+    { database },
+  );
   assert.ok(!JSON.stringify(payload).includes("wamid."));
   assert.ok(!JSON.stringify(payload).includes("5516998765432"));
-  assert.equal((await verifyAuditChain(draft.envelopeId,database)).ok,true);
+  assert.equal((await verifyAuditChain(draft.envelopeId, database)).ok, true);
 });
 
-test("WhatsApp lifecycle first primary email rejection rolls back; later parallel rejection cannot dispatch",async()=>{
-  const draft=await createDraft([1,1,2]),fixture=whatsappLifecycleFixture();
-  await permitWhatsApp(draft,0,"+5516912345678");
-  await permitWhatsApp(draft,1,"+5516998765432");
+test("WhatsApp lifecycle first primary email rejection rolls back; later parallel rejection cannot dispatch", async () => {
+  const draft = await createDraft([1, 1, 2]),
+    fixture = whatsappLifecycleFixture();
+  await permitWhatsApp(draft, 0, "+5516912345678");
+  await permitWhatsApp(draft, 1, "+5516998765432");
   fixture.rejected.add(draft.saved.signers[0]!.email);
-  const send=()=>sendDraftEnvelope(draft.userId,draft.envelopeId,fixture.sender,{database,emailService:fixture.emailService,whatsappRuntime:fixture.runtime});
-  await assert.rejects(send(),/não aceitou/);
-  assert.equal(await envelopeStatusOf(draft.envelopeId),"draft");
-  assert.deepEqual(await statusesOf(draft.envelopeId),["pending","pending","pending"]);
-  assert.equal(fixture.requests.length,0);
-  assert.deepEqual(await listWhatsAppHistoryForOwner(draft.userId,draft.envelopeId,database),[]);
-  fixture.rejected.clear();fixture.rejected.add(draft.saved.signers[1]!.email);
+  const send = () =>
+    sendDraftEnvelope(draft.userId, draft.envelopeId, fixture.sender, {
+      database,
+      emailService: fixture.emailService,
+      whatsappRuntime: fixture.runtime,
+    });
+  await assert.rejects(send(), /não aceitou/);
+  assert.equal(await envelopeStatusOf(draft.envelopeId), "draft");
+  assert.deepEqual(await statusesOf(draft.envelopeId), [
+    "pending",
+    "pending",
+    "pending",
+  ]);
+  assert.equal(fixture.requests.length, 0);
+  assert.deepEqual(
+    await listWhatsAppHistoryForOwner(draft.userId, draft.envelopeId, database),
+    [],
+  );
+  fixture.rejected.clear();
+  fixture.rejected.add(draft.saved.signers[1]!.email);
   fixture.setOutcome("unknown");
   await send();
-  assert.equal(await envelopeStatusOf(draft.envelopeId),"sent");
-  assert.equal(fixture.requests.length,1);
-  assert.equal(fixture.requests[0]?.token,fixture.latestToken(draft.saved.signers[0]!.email));
-  const history=await listWhatsAppHistoryForOwner(draft.userId,draft.envelopeId,database);
-  assert.equal(history.length,1);assert.equal(history[0]?.attempts[0]?.status,"unknown");
-  await lifecycleSubmit(draft,0,fixture);
-  assert.deepEqual(await statusesOf(draft.envelopeId),["signed","notified","pending"]);
+  assert.equal(await envelopeStatusOf(draft.envelopeId), "sent");
+  assert.equal(fixture.requests.length, 1);
+  assert.equal(
+    fixture.requests[0]?.token,
+    fixture.latestToken(draft.saved.signers[0]!.email),
+  );
+  const history = await listWhatsAppHistoryForOwner(
+    draft.userId,
+    draft.envelopeId,
+    database,
+  );
+  assert.equal(history.length, 1);
+  assert.equal(history[0]?.attempts[0]?.status, "unknown");
+  await lifecycleSubmit(draft, 0, fixture);
+  assert.deepEqual(await statusesOf(draft.envelopeId), [
+    "signed",
+    "notified",
+    "pending",
+  ]);
 });
 
-test("WhatsApp lifecycle disabled runtime refuses selected recipients but email-only opt-out works",async()=>{
-  const draft=await createDraft([1,2,3]),fixture=whatsappLifecycleFixture();
-  await permitWhatsApp(draft,0,"+5516912345678");
-  await assert.rejects(sendDraftEnvelope(draft.userId,draft.envelopeId,fixture.sender,{database,emailService:fixture.emailService,whatsappRuntime:null}),{statusCode:503});
-  assert.equal(await envelopeStatusOf(draft.envelopeId),"draft");
-  assert.equal(fixture.accepted.length,0);
-  const signer=draft.saved.signers[0]!;
-  await saveDraftWhatsAppPermission({userId:draft.userId,envelopeId:draft.envelopeId,signerId:signer.id,expectedEmail:signer.email,phone:null,confirmed:false},database);
-  await sendDraftEnvelope(draft.userId,draft.envelopeId,fixture.sender,{database,emailService:fixture.emailService,whatsappRuntime:null});
-  assert.equal(fixture.accepted.length,1);
-  assert.equal(fixture.requests.length,0);
+test("WhatsApp lifecycle disabled runtime refuses selected recipients but email-only opt-out works", async () => {
+  const draft = await createDraft([1, 2, 3]),
+    fixture = whatsappLifecycleFixture();
+  await permitWhatsApp(draft, 0, "+5516912345678");
+  await assert.rejects(
+    sendDraftEnvelope(draft.userId, draft.envelopeId, fixture.sender, {
+      database,
+      emailService: fixture.emailService,
+      whatsappRuntime: null,
+    }),
+    { statusCode: 503 },
+  );
+  assert.equal(await envelopeStatusOf(draft.envelopeId), "draft");
+  assert.equal(fixture.accepted.length, 0);
+  const signer = draft.saved.signers[0]!;
+  await saveDraftWhatsAppPermission(
+    {
+      userId: draft.userId,
+      envelopeId: draft.envelopeId,
+      signerId: signer.id,
+      expectedEmail: signer.email,
+      phone: null,
+      confirmed: false,
+    },
+    database,
+  );
+  await sendDraftEnvelope(draft.userId, draft.envelopeId, fixture.sender, {
+    database,
+    emailService: fixture.emailService,
+    whatsappRuntime: null,
+  });
+  assert.equal(fixture.accepted.length, 1);
+  assert.equal(fixture.requests.length, 0);
 });
 
-test("WhatsApp lifecycle manual reminder rotates link, automatic remains email-only, correction revokes permission",async()=>{
-  const draft=await createDraft([1,2,3]),fixture=whatsappLifecycleFixture();
-  const signer=draft.saved.signers[0]!;
-  await permitWhatsApp(draft,0,"+5516912345678");
-  await sendDraftEnvelope(draft.userId,draft.envelopeId,fixture.sender,{database,emailService:fixture.emailService,whatsappRuntime:fixture.runtime});
-  const oldToken=fixture.latestToken(signer.email);
-  const nudge=()=>sendManualEnvelopeNudge(draft.userId,draft.envelopeId,fixture.sender,{database,emailService:fixture.emailService,whatsappRuntime:fixture.runtime});
+test("WhatsApp lifecycle manual reminder rotates link, automatic remains email-only, correction revokes permission", async () => {
+  const draft = await createDraft([1, 2, 3]),
+    fixture = whatsappLifecycleFixture();
+  const signer = draft.saved.signers[0]!;
+  await permitWhatsApp(draft, 0, "+5516912345678");
+  await sendDraftEnvelope(draft.userId, draft.envelopeId, fixture.sender, {
+    database,
+    emailService: fixture.emailService,
+    whatsappRuntime: fixture.runtime,
+  });
+  const oldToken = fixture.latestToken(signer.email);
+  const nudge = () =>
+    sendManualEnvelopeNudge(draft.userId, draft.envelopeId, fixture.sender, {
+      database,
+      emailService: fixture.emailService,
+      whatsappRuntime: fixture.runtime,
+    });
   await nudge();
-  assert.equal(fixture.requests.length,2);
-  const reminded=fixture.latestToken(signer.email);
-  assert.notEqual(oldToken,reminded);
-  await assert.rejects(getSigningPayloadForToken(oldToken,{database}));
+  assert.equal(fixture.requests.length, 2);
+  const reminded = fixture.latestToken(signer.email);
+  assert.notEqual(oldToken, reminded);
+  await assert.rejects(getSigningPayloadForToken(oldToken, { database }));
   await assert.rejects(nudge());
-  assert.equal(fixture.requests.length,2);
-  await database.query("update envelopes set reminder_interval_days=1 where id=$1",[draft.envelopeId]);
-  await database.query("update signers set last_notified_at=$2,last_nudged_at=$2 where id=$1",[signer.id,Math.floor(Date.now()/1000)-2*DAY]);
-  assert.equal(await sendAutomaticEnvelopeReminder(draft.envelopeId,{database,emailService:fixture.emailService,whatsappRuntime:fixture.runtime}),true);
-  assert.equal(fixture.requests.length,2);
-  const automatic=fixture.latestToken(signer.email);assert.notEqual(automatic,reminded);
-  await assert.rejects(getSigningPayloadForToken(reminded,{database}));
-  const correct=(input:unknown,runtime:WhatsAppRuntime|null=fixture.runtime)=>correctSentEnvelopeSigner(
-    draft.userId,draft.envelopeId,signer.id,input,fixture.sender,{database,emailService:fixture.emailService,uiWhatsApp:true,whatsappRuntime:runtime});
-  const correctedEmail="corrected-"+randomUUID()+"@example.test";
-  await correct({name:signer.name,email:correctedEmail});
-  assert.equal(fixture.requests.length,2);
-  assert.deepEqual(await listWhatsAppHistoryForOwner(draft.userId,draft.envelopeId,database),[]);
-  await assert.rejects(getSigningPayloadForToken(automatic,{database}));
-  await correct({name:signer.name,email:correctedEmail,whatsappPhone:"+5516998765432",whatsappOptIn:{confirmed:true,source:"sender_attestation"}});
-  assert.equal(fixture.requests.length,3);
-  const current=fixture.latestToken(correctedEmail);
-  assert.equal(fixture.requests[2]?.token,current);
-  assert.equal(fixture.requests[2]?.recipient,"5516998765432");
-  const history=await listWhatsAppHistoryForOwner(draft.userId,draft.envelopeId,database);
-  assert.equal(history[0]?.attempts[0]?.purpose,"correction");
-  const emailCount=fixture.accepted.length;
-  await correct({name:signer.name,email:correctedEmail,whatsappPhone:null,whatsappOptIn:null},null);
-  assert.equal(fixture.accepted.length,emailCount);assert.equal(fixture.requests.length,3);
-  assert.deepEqual(await listWhatsAppHistoryForOwner(draft.userId,draft.envelopeId,database),[]);
-  const row=await database.query("select signing_token_hash,whatsapp_phone,whatsapp_opt_in_at from signers where id=$1",[signer.id]);
-  assert.equal(row.rows[0]?.signing_token_hash,hashOpaqueToken(current));
-  assert.equal(row.rows[0]?.whatsapp_phone,null);assert.equal(row.rows[0]?.whatsapp_opt_in_at,null);
-  assert.equal((await verifyAuditChain(draft.envelopeId,database)).ok,true);
+  assert.equal(fixture.requests.length, 2);
+  await database.query(
+    "update envelopes set reminder_interval_days=1 where id=$1",
+    [draft.envelopeId],
+  );
+  await database.query(
+    "update signers set last_notified_at=$2,last_nudged_at=$2 where id=$1",
+    [signer.id, Math.floor(Date.now() / 1000) - 2 * DAY],
+  );
+  assert.equal(
+    await sendAutomaticEnvelopeReminder(draft.envelopeId, {
+      database,
+      emailService: fixture.emailService,
+      whatsappRuntime: fixture.runtime,
+    }),
+    true,
+  );
+  assert.equal(fixture.requests.length, 2);
+  const automatic = fixture.latestToken(signer.email);
+  assert.notEqual(automatic, reminded);
+  await assert.rejects(getSigningPayloadForToken(reminded, { database }));
+  const correct = (
+    input: unknown,
+    runtime: WhatsAppRuntime | null = fixture.runtime,
+  ) =>
+    correctSentEnvelopeSigner(
+      draft.userId,
+      draft.envelopeId,
+      signer.id,
+      input,
+      fixture.sender,
+      {
+        database,
+        emailService: fixture.emailService,
+        uiWhatsApp: true,
+        whatsappRuntime: runtime,
+      },
+    );
+  const correctedEmail = "corrected-" + randomUUID() + "@example.test";
+  await correct({ name: signer.name, email: correctedEmail });
+  assert.equal(fixture.requests.length, 2);
+  assert.deepEqual(
+    await listWhatsAppHistoryForOwner(draft.userId, draft.envelopeId, database),
+    [],
+  );
+  await assert.rejects(getSigningPayloadForToken(automatic, { database }));
+  await correct({
+    name: signer.name,
+    email: correctedEmail,
+    whatsappPhone: "+5516998765432",
+    whatsappOptIn: { confirmed: true, source: "sender_attestation" },
+  });
+  assert.equal(fixture.requests.length, 3);
+  const current = fixture.latestToken(correctedEmail);
+  assert.equal(fixture.requests[2]?.token, current);
+  assert.equal(fixture.requests[2]?.recipient, "5516998765432");
+  const history = await listWhatsAppHistoryForOwner(
+    draft.userId,
+    draft.envelopeId,
+    database,
+  );
+  assert.equal(history[0]?.attempts[0]?.purpose, "correction");
+  const emailCount = fixture.accepted.length;
+  await correct(
+    {
+      name: signer.name,
+      email: correctedEmail,
+      whatsappPhone: null,
+      whatsappOptIn: null,
+    },
+    null,
+  );
+  assert.equal(fixture.accepted.length, emailCount);
+  assert.equal(fixture.requests.length, 3);
+  assert.deepEqual(
+    await listWhatsAppHistoryForOwner(draft.userId, draft.envelopeId, database),
+    [],
+  );
+  const row = await database.query(
+    "select signing_token_hash,whatsapp_phone,whatsapp_opt_in_at from signers where id=$1",
+    [signer.id],
+  );
+  assert.equal(row.rows[0]?.signing_token_hash, hashOpaqueToken(current));
+  assert.equal(row.rows[0]?.whatsapp_phone, null);
+  assert.equal(row.rows[0]?.whatsapp_opt_in_at, null);
+  assert.equal((await verifyAuditChain(draft.envelopeId, database)).ok, true);
 });

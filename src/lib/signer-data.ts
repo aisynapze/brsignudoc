@@ -5,9 +5,16 @@ import {
   queryMany,
   withTransaction,
 } from "./db/connection.ts";
-import { deletePendingFile, listEnvelopeStorageKeys, queueFileDeletions } from "./retention.ts";
+import {
+  deletePendingFile,
+  listEnvelopeStorageKeys,
+  queueFileDeletions,
+} from "./retention.ts";
 import { createStorageService } from "./services/storage.ts";
-import { scopeSignerAuditEvent, scopeWebhookParticipant } from "./signer-data-scope.ts";
+import {
+  scopeSignerAuditEvent,
+  scopeWebhookParticipant,
+} from "./signer-data-scope.ts";
 import { emailSchema } from "./schemas/common.ts";
 import { isMissingSchemaError } from "./settings.ts";
 
@@ -180,7 +187,9 @@ export function extractSignerWebhookPayload(
   }
 
   if (matchingCopyRecipients.length > 0) {
-    payload.copyRecipients = matchingCopyRecipients.map(scopeWebhookParticipant);
+    payload.copyRecipients = matchingCopyRecipients.map(
+      scopeWebhookParticipant,
+    );
   }
 
   if (matchingSigner) {
@@ -231,7 +240,9 @@ async function listSignerEnvelopes(
         e.status AS "envelopeStatus",
         e.part11,
         e.created_at AS "envelopeCreatedAt"
-        ${includeWhatsApp ? `,
+        ${
+          includeWhatsApp
+            ? `,
         CASE WHEN s.whatsapp_phone IS NOT NULL OR EXISTS (
           SELECT 1 FROM whatsapp_invitation_attempts a
           WHERE a.signer_id = s.id AND a.recipient_revision = s.whatsapp_recipient_revision
@@ -256,7 +267,9 @@ async function listSignerEnvelopes(
             WHERE a.signer_id = s.id AND a.recipient_revision = s.whatsapp_recipient_revision
           ), '[]'::jsonb)
         ) ELSE NULL END AS whatsapp
-        ` : ""}
+        `
+            : ""
+        }
       FROM signers s
       JOIN envelopes e ON e.id = s.envelope_id
       WHERE lower(s.email) = $1
@@ -462,7 +475,8 @@ export async function exportSignerData(
 ): Promise<SignerDataExport> {
   const email = parseEmail(rawEmail);
   const envelopes = (await listSignerEnvelopes(email, database, true)).map(
-    ({ whatsapp, ...envelope }) => whatsapp ? { ...envelope, whatsapp } : envelope,
+    ({ whatsapp, ...envelope }) =>
+      whatsapp ? { ...envelope, whatsapp } : envelope,
   );
   const signerIds = envelopes.map((row) => row.signerId);
   const envelopeIds = envelopes.map((row) => row.envelopeId);
@@ -510,7 +524,7 @@ export async function exportSignerData(
   ]);
 
   return {
-    auditEvents: auditEvents.flatMap(row => {
+    auditEvents: auditEvents.flatMap((row) => {
       const scoped = scopeSignerAuditEvent(row, email);
       return scoped ? [scoped] : [];
     }),
@@ -606,7 +620,10 @@ export async function eraseSignerData(
             signerIds,
           ]);
           if (signerIds.length) {
-            await tx.query("UPDATE bulk_send_batch_rows SET reason = NULL WHERE reason IS NOT NULL AND envelope_id = ANY($1::text[])", [draftIds]);
+            await tx.query(
+              "UPDATE bulk_send_batch_rows SET reason = NULL WHERE reason IS NOT NULL AND envelope_id = ANY($1::text[])",
+              [draftIds],
+            );
           }
 
           return { removed: signerIds.length, stillDrafts: new Set(draftIds) };
@@ -618,42 +635,70 @@ export async function eraseSignerData(
   const finishedEnvelopeIds = [
     ...new Set(finished.map((row) => row.envelopeId)),
   ];
-  const result = await withTransaction(async tx => {
+  const result = await withTransaction(async (tx) => {
     // Revalidate status, retention protection and the current recipient under
     // the same envelope lock used by correction and scheduled deletion.
-    const eligible = await queryMany<{ id: string }>(tx, `
+    const eligible = await queryMany<{ id: string }>(
+      tx,
+      `
       SELECT e.id FROM envelopes e
       WHERE e.id = ANY($1::text[]) AND e.status IN ('completed','declined','voided')
         AND NOT e.part11
         AND EXISTS (SELECT 1 FROM signers s WHERE s.envelope_id=e.id AND lower(s.email)=$2)
       ORDER BY e.id FOR UPDATE OF e
-    `, [finishedEnvelopeIds, email]);
-    const ids = eligible.map(row => row.id);
+    `,
+      [finishedEnvelopeIds, email],
+    );
+    const ids = eligible.map((row) => row.id);
     const keys: string[] = [];
     for (const id of ids) {
       const envelopeKeys = await listEnvelopeStorageKeys(id, tx);
-      await queueFileDeletions(id, envelopeKeys, Math.floor(Date.now() / 1000), tx);
+      await queueFileDeletions(
+        id,
+        envelopeKeys,
+        Math.floor(Date.now() / 1000),
+        tx,
+      );
       keys.push(...envelopeKeys);
     }
     if (ids.length) {
-      await tx.query("UPDATE bulk_send_batch_rows SET reason = NULL WHERE reason IS NOT NULL AND envelope_id = ANY($1::text[])", [ids]);
+      await tx.query(
+        "UPDATE bulk_send_batch_rows SET reason = NULL WHERE reason IS NOT NULL AND envelope_id = ANY($1::text[])",
+        [ids],
+      );
     }
-    const removed = ids.length ? await tx.query(
-      "DELETE FROM envelopes WHERE id = ANY($1::text[])", [ids],
-    ) : { rowCount: 0 };
-    const deletedWebhookDeliveries = await deleteSignerWebhookDeliveries(email, ids, tx, { inTransaction: true });
-    return { deletedEnvelopes: removed.rowCount ?? 0, deletedWebhookDeliveries, keys };
+    const removed = ids.length
+      ? await tx.query("DELETE FROM envelopes WHERE id = ANY($1::text[])", [
+          ids,
+        ])
+      : { rowCount: 0 };
+    const deletedWebhookDeliveries = await deleteSignerWebhookDeliveries(
+      email,
+      ids,
+      tx,
+      { inTransaction: true },
+    );
+    return {
+      deletedEnvelopes: removed.rowCount ?? 0,
+      deletedWebhookDeliveries,
+      keys,
+    };
   }, database);
   let pendingFileDeletions = 0;
   if (result.keys.length) {
     const keys = new Set(result.keys);
     let storage: ReturnType<typeof createStorageService> | null = null;
-    try { storage = createStorageService(); } catch { /* The committed cleanup queue remains durable. */ }
+    try {
+      storage = createStorageService();
+    } catch {
+      /* The committed cleanup queue remains durable. */
+    }
     if (!storage) {
       pendingFileDeletions = keys.size;
     } else {
       for (const key of keys) {
-        if (!(await deletePendingFile(key, database, storage))) pendingFileDeletions++;
+        if (!(await deletePendingFile(key, database, storage)))
+          pendingFileDeletions++;
       }
     }
   }

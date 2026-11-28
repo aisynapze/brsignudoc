@@ -614,8 +614,7 @@
     min-height: 100vh;
     background: var(--page);
     color: var(--fg);
-    font-family:
-      var(--font-ui), "Geist", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-ui), "Geist", ui-sans-serif, system-ui, sans-serif;
     letter-spacing: -0.005em;
     text-rendering: optimizeLegibility;
   }
@@ -957,15 +956,23 @@
 
 /* Compatibility layer for existing workspace components. The canvas and
    public signing routes keep their light, document-oriented appearance. */
-:root.dark .workspace-shell .bg-white { background-color: var(--paper); }
-:root.dark .workspace-shell .text-black { color: var(--fg); }
+:root.dark .workspace-shell .bg-white {
+  background-color: var(--paper);
+}
+:root.dark .workspace-shell .text-black {
+  color: var(--fg);
+}
 @media (prefers-reduced-motion: reduce) {
-  .workspace-shell *, .workspace-shell *::before, .workspace-shell *::after {
+  .workspace-shell *,
+  .workspace-shell *::before,
+  .workspace-shell *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
 @media (pointer: coarse) {
-  .field-input { font-size: 16px; }
+  .field-input {
+    font-size: 16px;
+  }
 }

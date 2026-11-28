@@ -38,7 +38,9 @@ test("the envelope page gives its times in the reader's own time zone", async ({
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
 
     await page.getByLabel("Nome do signatário 1").fill("Zadie Zone");
-    await page.getByLabel("E-mail do signatário 1").fill("zadie.zone@example.com");
+    await page
+      .getByLabel("E-mail do signatário 1")
+      .fill("zadie.zone@example.com");
     await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/prepare$/);
 
@@ -124,9 +126,9 @@ test("the envelope page gives its times in the reader's own time zone", async ({
 
     expect(times.length).toBeGreaterThan(0);
     // The deadline and each timeline entry give a time of day.
-    expect(times.filter((time) => /\d{2}:\d{2}/.test(time)).length).toBeGreaterThan(
-      1,
-    );
+    expect(
+      times.filter((time) => /\d{2}:\d{2}/.test(time)).length,
+    ).toBeGreaterThan(1);
 
     for (const time of times) {
       if (/\d{2}:\d{2}/.test(time)) {

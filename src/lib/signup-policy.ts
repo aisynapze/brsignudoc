@@ -178,9 +178,9 @@ export function describeSignupPolicyBr(policy: SignupPolicy): string {
     policy.signupMode === "domains" &&
     policy.allowedEmailDomains.length > 0
   ) {
-    const domains = new Intl.ListFormat("pt-BR", { type: "disjunction" }).format(
-      policy.allowedEmailDomains.map((domain) => `@${domain}`),
-    );
+    const domains = new Intl.ListFormat("pt-BR", {
+      type: "disjunction",
+    }).format(policy.allowedEmailDomains.map((domain) => `@${domain}`));
     return `É possível criar uma conta com um e-mail de ${domains}.`;
   }
 

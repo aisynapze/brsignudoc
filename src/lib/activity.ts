@@ -158,7 +158,8 @@ export function parseActivityQuery(
 ): { error: string; ok: false } | { ok: true; query: ActivityQuery } {
   const filterText = params.get("filter") ?? "all";
   for (const key of ["filter", "cursor", "since", "limit"]) {
-    if (params.getAll(key).length > 1) return { ok: false, error: "Parâmetro de atividade duplicado." };
+    if (params.getAll(key).length > 1)
+      return { ok: false, error: "Parâmetro de atividade duplicado." };
   }
 
   if (!(ACTIVITY_FILTERS as readonly string[]).includes(filterText)) {
@@ -246,7 +247,9 @@ export function toActivityItem(row: ActivityRow): ActivityItem | null {
     kind === "rejected" ||
     kind === "reminded";
   const reason =
-    kind === "declined" || kind === "rejected" || kind === "voided" ? cleanText(row.reason) : null;
+    kind === "declined" || kind === "rejected" || kind === "voided"
+      ? cleanText(row.reason)
+      : null;
 
   return {
     actorEmail: hasPerson ? signerEmail : null,

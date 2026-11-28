@@ -72,7 +72,8 @@ export function VerifyForm() {
           Selecione um PDF assinado ou certificado de auditoria
         </span>
         <span className="mt-1 block text-sm text-(--secondary)">
-          O arquivo permanece no seu dispositivo. Apenas seu resumo SHA-256 é enviado.
+          O arquivo permanece no seu dispositivo. Apenas seu resumo SHA-256 é
+          enviado.
         </span>
         <input
           accept="application/pdf,.pdf"
