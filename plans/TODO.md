@@ -106,3 +106,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M4 application lifecycle synthetic integration cases authored against real PG and actual envelope/signing/reminder/correction services; execution pending.
 
 - M4 owner actual-page browser suite authored; verify exact-head CI before promoting any W gates. Production WABA, templates and D06 remain blocked.
+
+- M4 31 targeted tests passed at 4814241; owner browser loading fixed, re-execution pending.
