@@ -326,7 +326,9 @@ export function measureDocument(
 
   const linkOf = (element: Element): string | undefined => {
     const anchor = element.closest("a[href]");
-    return anchor && root.contains(anchor) ? composerLink(anchor.getAttribute("href") ?? "") ?? undefined : undefined;
+    return anchor && root.contains(anchor)
+      ? (composerLink(anchor.getAttribute("href") ?? "") ?? undefined)
+      : undefined;
   };
 
   const addText = (

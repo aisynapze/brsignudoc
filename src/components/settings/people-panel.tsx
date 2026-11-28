@@ -259,11 +259,11 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
           Pessoas
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Todas as pessoas com conta nesta instalação. Administradores podem alterar
-          estas configurações, responder a solicitações de dados e receber
-          documentos concluídos de contas encerradas. Quando alguém deixa de
-          ser administrador, esses documentos passam a outro administrador.
-          Mantenha pelo menos dois para evitar perda de acesso.
+          Todas as pessoas com conta nesta instalação. Administradores podem
+          alterar estas configurações, responder a solicitações de dados e
+          receber documentos concluídos de contas encerradas. Quando alguém
+          deixa de ser administrador, esses documentos passam a outro
+          administrador. Mantenha pelo menos dois para evitar perda de acesso.
         </p>
       </div>
 
@@ -279,10 +279,18 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
 
       {canSearch ? (
         <div className="grid max-w-sm gap-1.5">
-          <label htmlFor="people-search" className="text-[0.8125rem] font-semibold text-(--secondary)">
+          <label
+            htmlFor="people-search"
+            className="text-[0.8125rem] font-semibold text-(--secondary)"
+          >
             Buscar pessoa
           </label>
-          <SearchInput id="people-search" onValueChange={setFilter} placeholder="Nome ou e-mail" value={filter} />
+          <SearchInput
+            id="people-search"
+            onValueChange={setFilter}
+            placeholder="Nome ou e-mail"
+            value={filter}
+          />
         </div>
       ) : null}
 
@@ -337,10 +345,14 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
                       )
                     ) : null}
                     {person.signingLockedAt !== null ? (
-                      <span className="pill pill-danger">Assinatura bloqueada</span>
+                      <span className="pill pill-danger">
+                        Assinatura bloqueada
+                      </span>
                     ) : null}
                     {person.twoFactorEnabled ? (
-                      <span className="pill pill-success">Verificação em duas etapas ativa</span>
+                      <span className="pill pill-success">
+                        Verificação em duas etapas ativa
+                      </span>
                     ) : null}
                   </div>
                   {person.twoFactorEnabled && !isYou ? (
@@ -348,8 +360,8 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
                       {resettingId === person.id ? (
                         <>
                           <span className="text-sm text-(--secondary)">
-                            Desativar a verificação em duas etapas e encerrar todas
-                            as sessões desta pessoa?
+                            Desativar a verificação em duas etapas e encerrar
+                            todas as sessões desta pessoa?
                           </span>
                           <button
                             className="btn-quiet btn-quiet-danger"
@@ -357,7 +369,9 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
                             onClick={() => void resetTwoFactorFor(person)}
                             type="button"
                           >
-                            {pendingId === person.id ? "Redefinindo..." : "Redefinir"}
+                            {pendingId === person.id
+                              ? "Redefinindo..."
+                              : "Redefinir"}
                           </button>
                           <button
                             className="btn-quiet"
@@ -517,8 +531,8 @@ export function PeoplePanel({ part11Mode = false }: { part11Mode?: boolean }) {
 
       {list && list.total > list.people.length ? (
         <p className="text-sm text-(--secondary)">
-          Exibindo {list.people.length} de {list.total}. Digite parte do nome
-          ou e-mail acima para encontrar as demais pessoas.
+          Exibindo {list.people.length} de {list.total}. Digite parte do nome ou
+          e-mail acima para encontrar as demais pessoas.
         </p>
       ) : null}
     </div>

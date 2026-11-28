@@ -78,12 +78,25 @@ async function main() {
     process.exit(1);
   }
 
-  const backupPath = readArgument("--backup") ?? (await findLatestDatabaseBackup(backupStore));
+  const backupPath =
+    readArgument("--backup") ?? (await findLatestDatabaseBackup(backupStore));
   const reviewPath = readArgument("--privacy-review");
-  if (!backupPath || !reviewPath) throw new Error("Select a backup and provide --privacy-review <local JSON file> from the independent privacy register.");
-  const review = parseRestorePrivacyReview(JSON.parse(await readFile(reviewPath, "utf8")), backupPath);
+  if (!backupPath || !reviewPath)
+    throw new Error(
+      "Select a backup and provide --privacy-review <local JSON file> from the independent privacy register.",
+    );
+  const review = parseRestorePrivacyReview(
+    JSON.parse(await readFile(reviewPath, "utf8")),
+    backupPath,
+  );
   const connectionString = requireVariable("DATABASE_URL");
-  if (!skipFiles && isBackupStoreTheAppStore({ token: requireVariable("BACKUP_BLOB_READ_WRITE_TOKEN"), keepDays: 30 })) {
+  if (
+    !skipFiles &&
+    isBackupStoreTheAppStore({
+      token: requireVariable("BACKUP_BLOB_READ_WRITE_TOKEN"),
+      keepDays: 30,
+    })
+  ) {
     throw new Error("Restore target must not be the backup store.");
   }
   const appStore = skipFiles
@@ -131,10 +144,18 @@ async function main() {
     let privacy: Awaited<ReturnType<typeof listPrivacyRestoreKeys>>;
     try {
       // File-only retry must use the reconciled database, never the blob list alone.
-      const excluded = await database.query("SELECT id FROM envelopes WHERE id = ANY($1::text[])", [review.excludedEnvelopeIds]);
-      if (excluded.rowCount) throw new Error("Excluded envelopes remain in the restore target. Reconcile offline first.");
+      const excluded = await database.query(
+        "SELECT id FROM envelopes WHERE id = ANY($1::text[])",
+        [review.excludedEnvelopeIds],
+      );
+      if (excluded.rowCount)
+        throw new Error(
+          "Excluded envelopes remain in the restore target. Reconcile offline first.",
+        );
       privacy = await listPrivacyRestoreKeys(database, review.excludedFileKeys);
-    } finally { await database.end(); }
+    } finally {
+      await database.end();
+    }
     const { copied, failures, skipped } = await restoreFiles({
       source: backupStore,
       target: appStore,
@@ -155,7 +176,9 @@ async function main() {
     }
   }
 
-  console.log("Restore copy finished. Keep the target isolated until privacy reconciliation, credential rotation and integrity checks are approved. Do not deploy automatically.");
+  console.log(
+    "Restore copy finished. Keep the target isolated until privacy reconciliation, credential rotation and integrity checks are approved. Do not deploy automatically.",
+  );
 }
 
 main().catch((error: unknown) => {

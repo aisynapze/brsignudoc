@@ -23,10 +23,44 @@ export default async function ContactPage() {
 
   if (!isHostedMode()) {
     return (
-      <PublicDocumentShell title="Contato" description="Canais de atendimento desta instalação.">
-        {support ? <p>Suporte: <a className="underline" href={support.href}>{support.address}</a>.</p> : <p>Procure o remetente para obter o canal de suporte.</p>}
-        {privacy ? <p>Solicitações de privacidade: <a className="underline" href={privacy.href}>{privacy.address}</a>.</p> : <p>Para exercer direitos relacionados aos seus dados, solicite o canal apropriado ao responsável pelo tratamento.</p>}
-        {incident ? <p>Incidentes de segurança: <a className="underline" href={incident.href}>{incident.address}</a>.</p> : null}
+      <PublicDocumentShell
+        title="Contato"
+        description="Canais de atendimento desta instalação."
+      >
+        {support ? (
+          <p>
+            Suporte:{" "}
+            <a className="underline" href={support.href}>
+              {support.address}
+            </a>
+            .
+          </p>
+        ) : (
+          <p>Procure o remetente para obter o canal de suporte.</p>
+        )}
+        {privacy ? (
+          <p>
+            Solicitações de privacidade:{" "}
+            <a className="underline" href={privacy.href}>
+              {privacy.address}
+            </a>
+            .
+          </p>
+        ) : (
+          <p>
+            Para exercer direitos relacionados aos seus dados, solicite o canal
+            apropriado ao responsável pelo tratamento.
+          </p>
+        )}
+        {incident ? (
+          <p>
+            Incidentes de segurança:{" "}
+            <a className="underline" href={incident.href}>
+              {incident.address}
+            </a>
+            .
+          </p>
+        ) : null}
         <p>Não envie senhas, chaves privadas ou documentos desnecessários.</p>
       </PublicDocumentShell>
     );
@@ -39,8 +73,24 @@ export default async function ContactPage() {
       title="Contato"
     >
       <div className="mx-auto w-full max-w-[52rem]">
-        {privacy ? <p className="mb-4">Solicitações de privacidade: <a className="underline" href={privacy.href}>{privacy.address}</a>.</p> : null}
-        {incident ? <p className="mb-4">Incidentes de segurança: <a className="underline" href={incident.href}>{incident.address}</a>.</p> : null}
+        {privacy ? (
+          <p className="mb-4">
+            Solicitações de privacidade:{" "}
+            <a className="underline" href={privacy.href}>
+              {privacy.address}
+            </a>
+            .
+          </p>
+        ) : null}
+        {incident ? (
+          <p className="mb-4">
+            Incidentes de segurança:{" "}
+            <a className="underline" href={incident.href}>
+              {incident.address}
+            </a>
+            .
+          </p>
+        ) : null}
         <ContactForm />
       </div>
     </PublicDocumentShell>

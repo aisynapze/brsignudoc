@@ -1396,7 +1396,10 @@ test("a failed invitation restores consent and keeps it on the certificate", asy
   );
   const compactSigners = signersSection.replaceAll(" ", "");
 
-  assert.ok(compactSigners.includes("consentimentokept-version"), signersSection);
+  assert.ok(
+    compactSigners.includes("consentimentokept-version"),
+    signersSection,
+  );
 });
 
 test("a missing email configuration rolls the correction back", async () => {

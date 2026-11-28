@@ -133,21 +133,32 @@ export function buildExplicitPolicyAttributes({
   policy: ExplicitSignaturePolicyAttribute;
 }): Buffer {
   const arcs = policy.oid.split(".");
-  if (arcs.length < 2 || arcs.length > 32 ||
-      arcs.some(arc => !/^(0|[1-9][0-9]{0,8})$/.test(arc)) ||
-      !/^[012]$/.test(arcs[0]!) ||
-      (arcs[0] !== "2" && Number(arcs[1]) > 39) ||
-      !/^[a-f0-9]{64}$/.test(policy.sha256) || contentDigest.length !== 32 ||
-      certificate.length === 0 || certificate.length > 32768) {
+  if (
+    arcs.length < 2 ||
+    arcs.length > 32 ||
+    arcs.some((arc) => !/^(0|[1-9][0-9]{0,8})$/.test(arc)) ||
+    !/^[012]$/.test(arcs[0]!) ||
+    (arcs[0] !== "2" && Number(arcs[1]) > 39) ||
+    !/^[a-f0-9]{64}$/.test(policy.sha256) ||
+    contentDigest.length !== 32 ||
+    certificate.length === 0 ||
+    certificate.length > 32768
+  ) {
     throw new SignerSignatureError("Invalid explicit signature policy input.");
   }
   const basic = buildSignedAttributes({ certificate, contentDigest });
   return sortedSet([
-    ...children(basic, readTlv(basic)).map(tlv => elementBytes(basic, tlv)),
-    attribute(SIGNATURE_POLICY_IDENTIFIER_OID, der.sequence(
-      der.oid(policy.oid),
-      der.sequence(algorithm(CMS_OIDS.sha256), der.octets(Buffer.from(policy.sha256, "hex"))),
-    )),
+    ...children(basic, readTlv(basic)).map((tlv) => elementBytes(basic, tlv)),
+    attribute(
+      SIGNATURE_POLICY_IDENTIFIER_OID,
+      der.sequence(
+        der.oid(policy.oid),
+        der.sequence(
+          algorithm(CMS_OIDS.sha256),
+          der.octets(Buffer.from(policy.sha256, "hex")),
+        ),
+      ),
+    ),
   ]);
 }
 
@@ -879,21 +890,41 @@ export function checkExplicitPolicySignature(
   policy: ExplicitSignaturePolicyAttribute,
   now = new Date(),
 ): { checked: CheckedSignerSignature; signedAttributes: Buffer } {
-  if (cms.length === 0 || cms.length > 131072 || !Number.isFinite(now.getTime())) {
+  if (
+    cms.length === 0 ||
+    cms.length > 131072 ||
+    !Number.isFinite(now.getTime())
+  ) {
     throw new SignerSignatureError("Invalid signature or validation clock.");
   }
   const info = readSignerInfo(Buffer.from(cms));
-  const expected = buildExplicitPolicyAttributes({ certificate, contentDigest, policy });
-  if (!info.signedAttributes.equals(expected) ||
-      info.digestAlgorithm !== CMS_OIDS.sha256 ||
-      info.signatureAlgorithm.oid !== CMS_OIDS.sha256WithRsa) {
-    throw new SignerSignatureError("Signature policy or canonical attributes do not match.");
+  const expected = buildExplicitPolicyAttributes({
+    certificate,
+    contentDigest,
+    policy,
+  });
+  if (
+    !info.signedAttributes.equals(expected) ||
+    info.digestAlgorithm !== CMS_OIDS.sha256 ||
+    info.signatureAlgorithm.oid !== CMS_OIDS.sha256WithRsa
+  ) {
+    throw new SignerSignatureError(
+      "Signature policy or canonical attributes do not match.",
+    );
   }
-  const checked = checkSignerSignature(cms, contentDigest, { level: "advanced", now });
-  if (!checked.certificate.der.equals(Buffer.from(certificate)) ||
-      checked.certificate.x509.publicKey.asymmetricKeyType !== "rsa" ||
-      (checked.certificate.x509.publicKey.asymmetricKeyDetails?.modulusLength ?? 0) < 2048) {
-    throw new SignerSignatureError("Unexpected signer certificate or key algorithm.");
+  const checked = checkSignerSignature(cms, contentDigest, {
+    level: "advanced",
+    now,
+  });
+  if (
+    !checked.certificate.der.equals(Buffer.from(certificate)) ||
+    checked.certificate.x509.publicKey.asymmetricKeyType !== "rsa" ||
+    (checked.certificate.x509.publicKey.asymmetricKeyDetails?.modulusLength ??
+      0) < 2048
+  ) {
+    throw new SignerSignatureError(
+      "Unexpected signer certificate or key algorithm.",
+    );
   }
   return { checked, signedAttributes: expected };
 }

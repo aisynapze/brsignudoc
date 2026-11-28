@@ -108,8 +108,8 @@ export function UpdatesPanel({
             check.updateAvailable ? (
               <div className="space-y-4" role="status">
                 <p className="notice notice-accent">
-                  <strong>{check.latest.name}</strong> está disponível. Esta instalação usa{" "}
-                  {check.current}.
+                  <strong>{check.latest.name}</strong> está disponível. Esta
+                  instalação usa {check.current}.
                 </p>
                 {check.latest.notes ? (
                   <div className="space-y-2">
@@ -132,7 +132,8 @@ export function UpdatesPanel({
               </div>
             ) : (
               <p className="notice notice-success" role="status">
-                Você está atualizado. {check.latest.version} é a versão mais recente.
+                Você está atualizado. {check.latest.version} é a versão mais
+                recente.
               </p>
             )
           ) : (
@@ -214,7 +215,8 @@ function HowToUpdate({ status }: { status: UpdateStatus }) {
                 {repository.owner}/{repository.slug}
               </a>
               , abra o workflow Update SignuDoc e selecione{" "}
-              <strong className="text-(--fg)">Run workflow</strong>. Ele também é executado automaticamente uma vez por semana.
+              <strong className="text-(--fg)">Run workflow</strong>. Ele também
+              é executado automaticamente uma vez por semana.
             </li>
             <li>
               O workflow abre um pull request com a nova versão e a Vercel gera
@@ -222,8 +224,8 @@ function HowToUpdate({ status }: { status: UpdateStatus }) {
               com os respectivos arquivos.
             </li>
             <li>
-              Revise e faça o merge do pull request. A Vercel implanta a versão e
-              o build aplica as alterações de banco necessárias.
+              Revise e faça o merge do pull request. A Vercel implanta a versão
+              e o build aplica as alterações de banco necessárias.
             </li>
           </ol>
           <a
@@ -253,7 +255,7 @@ function HowToUpdate({ status }: { status: UpdateStatus }) {
             >
               seu conteúdo
             </a>
-            . O {" "}
+            . O{" "}
             <a
               className={linkClassName}
               href={status.docsUrl}
@@ -267,8 +269,7 @@ function HowToUpdate({ status }: { status: UpdateStatus }) {
         </>
       ) : (
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Integre a nova versão ao repositório desta instalação e implante-a.
-          O {" "}
+          Integre a nova versão ao repositório desta instalação e implante-a. O{" "}
           <a
             className={linkClassName}
             href={status.docsUrl}

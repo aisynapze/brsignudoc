@@ -24,13 +24,16 @@ function createRenderCanvas(width: number, height: number) {
 }
 
 export async function loadPdfJsModule(): Promise<PdfJsModule> {
-  pdfJsModulePromise ??= import("pdfjs-dist/legacy/build/pdf.mjs").then(
-    (pdfjs) => {
+  pdfJsModulePromise ??= import("pdfjs-dist/legacy/build/pdf.mjs")
+    .then((pdfjs) => {
       pdfjs.GlobalWorkerOptions.workerSrc = PDF_JS_WORKER_SRC;
 
       return pdfjs;
-    },
-  ).catch(error=>{pdfJsModulePromise=null;throw error;});
+    })
+    .catch((error) => {
+      pdfJsModulePromise = null;
+      throw error;
+    });
 
   return pdfJsModulePromise;
 }
@@ -78,10 +81,24 @@ export async function assertPdfPreviewRenderable(
   }
 }
 
-
 /** Cap backing pixels while preserving CSS size and page aspect ratio. */
-export function boundedPdfOutputScale(width:number,height:number,deviceScale:number):number{
-  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw new Error("Invalid PDF viewport");
-  const desired=Number.isFinite(deviceScale)&&deviceScale>0?deviceScale:1;
-  return Math.min(desired,4096/Math.max(width,height),Math.sqrt(8_000_000/(width*height)));
+export function boundedPdfOutputScale(
+  width: number,
+  height: number,
+  deviceScale: number,
+): number {
+  if (
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  )
+    throw new Error("Invalid PDF viewport");
+  const desired =
+    Number.isFinite(deviceScale) && deviceScale > 0 ? deviceScale : 1;
+  return Math.min(
+    desired,
+    4096 / Math.max(width, height),
+    Math.sqrt(8_000_000 / (width * height)),
+  );
 }

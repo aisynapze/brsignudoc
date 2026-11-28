@@ -256,12 +256,20 @@ function createFakePool(state: FakeDbState): pg.Pool {
 
     if (normalized.includes("FROM audit_events")) {
       const email = String(values[0]).toLowerCase();
-      const rows = state.auditEvents.filter(event =>
-        (event.actorType === "signer" && event.actorEmail?.toLowerCase() === email) ||
-        String(event.metadata?.signerEmail ?? "").toLowerCase() === email ||
-        (event.event === "email_sent" && String(event.metadata?.recipient ?? "").toLowerCase() === email) ||
-        (event.event === "signer_corrected" && String(event.metadata?.previousEmail ?? "").toLowerCase() === email)
-      ).map(event => ({ ...event }));
+      const rows = state.auditEvents
+        .filter(
+          (event) =>
+            (event.actorType === "signer" &&
+              event.actorEmail?.toLowerCase() === email) ||
+            String(event.metadata?.signerEmail ?? "").toLowerCase() === email ||
+            (event.event === "email_sent" &&
+              String(event.metadata?.recipient ?? "").toLowerCase() ===
+                email) ||
+            (event.event === "signer_corrected" &&
+              String(event.metadata?.previousEmail ?? "").toLowerCase() ===
+                email),
+        )
+        .map((event) => ({ ...event }));
       return { rowCount: rows.length, rows };
     }
 
@@ -347,7 +355,8 @@ function createFakePool(state: FakeDbState): pg.Pool {
           !envelope;
         const matchesPayload =
           matchingPayloadIds.has(delivery.id) &&
-          !envelope?.part11 && envelope?.status !== "sent" &&
+          !envelope?.part11 &&
+          envelope?.status !== "sent" &&
           !(
             envelope &&
             state.signers.some(
@@ -420,18 +429,30 @@ function createFakePool(state: FakeDbState): pg.Pool {
       return { rowCount: beforeCount - state.signers.length, rows: [] };
     }
 
-    if (normalized.startsWith("SELECT e.id FROM envelopes e") && normalized.includes("FOR UPDATE OF e")) {
+    if (
+      normalized.startsWith("SELECT e.id FROM envelopes e") &&
+      normalized.includes("FOR UPDATE OF e")
+    ) {
       const ids = new Set(values[0] as string[]);
       const email = String(values[1]).toLowerCase();
-      const rows = state.envelopes.filter(e => ids.has(e.id) && !e.part11 &&
-        ["completed", "declined", "voided"].includes(e.status) &&
-        state.signers.some(s => s.envelopeId === e.id && s.email.toLowerCase() === email)
-      ).map(e => ({ id: e.id }));
+      const rows = state.envelopes
+        .filter(
+          (e) =>
+            ids.has(e.id) &&
+            !e.part11 &&
+            ["completed", "declined", "voided"].includes(e.status) &&
+            state.signers.some(
+              (s) => s.envelopeId === e.id && s.email.toLowerCase() === email,
+            ),
+        )
+        .map((e) => ({ id: e.id }));
       return { rowCount: rows.length, rows };
     }
-    if (normalized.startsWith("INSERT INTO pending_file_deletions") ||
-        normalized.startsWith("DELETE FROM pending_file_deletions") ||
-        normalized.startsWith("UPDATE pending_file_deletions")) {
+    if (
+      normalized.startsWith("INSERT INTO pending_file_deletions") ||
+      normalized.startsWith("DELETE FROM pending_file_deletions") ||
+      normalized.startsWith("UPDATE pending_file_deletions")
+    ) {
       return { rowCount: 1, rows: [] };
     }
     if (normalized.startsWith("UPDATE bulk_send_batch_rows")) {

@@ -1,4 +1,5 @@
-export type WhatsAppStatus = "accepted" | "sent" | "delivered" | "read" | "failed" | "unknown";
+export type WhatsAppStatus =
+  "accepted" | "sent" | "delivered" | "read" | "failed" | "unknown";
 export type WhatsAppStatusView = {
   signerId: string;
   status: WhatsAppStatus;
@@ -17,13 +18,24 @@ export const WHATSAPP_STATUS_LABELS: Record<WhatsAppStatus, string> = {
   unknown: "Status desconhecido",
 };
 
-export type WhatsAppInvitationPurpose = "initial" | "next_step" | "correction" | "manual_reminder";
-export const WHATSAPP_PURPOSE_LABELS: Record<WhatsAppInvitationPurpose,string> = {
+export type WhatsAppInvitationPurpose =
+  "initial" | "next_step" | "correction" | "manual_reminder";
+export const WHATSAPP_PURPOSE_LABELS: Record<
+  WhatsAppInvitationPurpose,
+  string
+> = {
   initial: "Convite inicial",
   next_step: "Convite da próxima etapa",
   correction: "Convite após correção",
   manual_reminder: "Lembrete manual",
 };
-export type WhatsAppHistoryAttempt = WhatsAppStatusView & { purpose: WhatsAppInvitationPurpose; finalized: boolean };
-export type WhatsAppRecipientHistory = { signerId: string; attempts: WhatsAppHistoryAttempt[]; hasMore: boolean };
+export type WhatsAppHistoryAttempt = WhatsAppStatusView & {
+  purpose: WhatsAppInvitationPurpose;
+  finalized: boolean;
+};
+export type WhatsAppRecipientHistory = {
+  signerId: string;
+  attempts: WhatsAppHistoryAttempt[];
+  hasMore: boolean;
+};
 export const WHATSAPP_HISTORY_LIMIT = 10;

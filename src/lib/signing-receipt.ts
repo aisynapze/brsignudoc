@@ -30,7 +30,11 @@ export async function readSigningReceipt(
         ))
       LIMIT 1
     `,
-    [hashOpaqueToken(token), channel.kind, channel.kind === "embedded" ? channel.origin : null],
+    [
+      hashOpaqueToken(token),
+      channel.kind,
+      channel.kind === "embedded" ? channel.origin : null,
+    ],
   );
   if (!row || (row.role !== "signer" && row.role !== "approver")) return null;
   switch (row.status) {
@@ -47,11 +51,23 @@ export async function readSigningReceipt(
 
 /** The existing high-entropy provider session capability exposes only a
  * committed receipt, never document/title/identity or an active signing token. */
-export async function readCompletedProviderReceipt(sessionId:string,database:DbExecutor=getDb()):Promise<SigningReceipt|null>{
- if(!/^[A-Za-z0-9_-]{32}$/.test(sessionId))return null;
- const row=await queryOne<{status:string}>(database,`SELECT e.status FROM provider_signing_sessions p JOIN envelopes e ON e.id=p.envelope_id JOIN signers s ON s.id=p.signer_id AND s.envelope_id=e.id WHERE p.id=$1 AND p.state='completed' AND p.signature_policy IS NULL AND e.delivery='email' AND s.status='signed' AND s.signed_at IS NOT NULL LIMIT 1`,[sessionId]);
- if(!row)return null;
- if(row.status==="sent")return {approved:false,state:"waiting"};
- if(row.status==="completed"||row.status==="declined"||row.status==="voided")return {approved:false,state:row.status};
- return null;
+export async function readCompletedProviderReceipt(
+  sessionId: string,
+  database: DbExecutor = getDb(),
+): Promise<SigningReceipt | null> {
+  if (!/^[A-Za-z0-9_-]{32}$/.test(sessionId)) return null;
+  const row = await queryOne<{ status: string }>(
+    database,
+    `SELECT e.status FROM provider_signing_sessions p JOIN envelopes e ON e.id=p.envelope_id JOIN signers s ON s.id=p.signer_id AND s.envelope_id=e.id WHERE p.id=$1 AND p.state='completed' AND p.signature_policy IS NULL AND e.delivery='email' AND s.status='signed' AND s.signed_at IS NOT NULL LIMIT 1`,
+    [sessionId],
+  );
+  if (!row) return null;
+  if (row.status === "sent") return { approved: false, state: "waiting" };
+  if (
+    row.status === "completed" ||
+    row.status === "declined" ||
+    row.status === "voided"
+  )
+    return { approved: false, state: row.status };
+  return null;
 }

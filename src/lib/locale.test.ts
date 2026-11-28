@@ -20,7 +20,10 @@ test("Brazilian Portuguese is the default locale", () => {
 test("localized UTC dates retain the original instant and calendar day", () => {
   const timestamp = Date.UTC(2026, 0, 1, 1, 30) / 1000;
   assert.equal(formatBrUtcDate(timestamp), "01/01/2026");
-  assert.match(formatBrUtcTimestamp(timestamp), /1 de janeiro de 2026.*01:30 UTC$/);
+  assert.match(
+    formatBrUtcTimestamp(timestamp),
+    /1 de janeiro de 2026.*01:30 UTC$/,
+  );
 });
 
 test("Portuguese counts support explicit singular and plural forms", () => {

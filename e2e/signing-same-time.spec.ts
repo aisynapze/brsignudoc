@@ -65,7 +65,9 @@ test("two signers of one step sign in any order, then the next step is invited",
     const pdfPath = await writeSamplePdf(testInfo.outputPath("together.pdf"));
 
     await page.goto("/envelopes/new");
-    await page.getByLabel("Título do envelope").fill("Signing at the same time");
+    await page
+      .getByLabel("Título do envelope")
+      .fill("Signing at the same time");
     await page.getByLabel("Enviar PDF").setInputFiles(pdfPath);
     await page.getByRole("button", { name: "Avançar →" }).click();
     await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);

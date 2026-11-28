@@ -7,5 +7,14 @@ import { buildPendingUploadPrefix } from "@/lib/services/storage-keys";
 export default async function NewTemplatePage() {
   const session = await getAuthSession();
   if (!session?.user.emailVerified) redirect("/login");
-  return <UploadShell templateMode directUploadPrefix={supportsDirectUploads() ? buildPendingUploadPrefix(session.user.id) : null} />;
+  return (
+    <UploadShell
+      templateMode
+      directUploadPrefix={
+        supportsDirectUploads()
+          ? buildPendingUploadPrefix(session.user.id)
+          : null
+      }
+    />
+  );
 }

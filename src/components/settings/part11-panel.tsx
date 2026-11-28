@@ -52,17 +52,18 @@ export function Part11Panel({ initialEnabled }: { initialEnabled: boolean }) {
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
           Para registros regulamentados. Quando ativo, os envelopes são enviados
           somente a pessoas com conta e identidade confirmada por administrador
-          em Pessoas. Cada signatário informa e-mail e senha ao abrir o documento
-          e novamente ao assinar, e confirma o significado da assinatura,
-          impresso ao lado dela com nome e horário. Cinco senhas incorretas
-          bloqueiam a assinatura e notificam administradores por e-mail.
-          Envelopes concluídos não são excluídos por retenção ou solicitação
-          de dados; o cancelamento exige motivo.
+          em Pessoas. Cada signatário informa e-mail e senha ao abrir o
+          documento e novamente ao assinar, e confirma o significado da
+          assinatura, impresso ao lado dela com nome e horário. Cinco senhas
+          incorretas bloqueiam a assinatura e notificam administradores por
+          e-mail. Envelopes concluídos não são excluídos por retenção ou
+          solicitação de dados; o cancelamento exige motivo.
         </p>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Ativar o modo não torna a instalação automaticamente conforme. A organização
-          ainda deve validar o sistema, elaborar e seguir procedimentos,
-          capacitar as pessoas e certificar suas assinaturas eletrônicas à FDA.
+          Ativar o modo não torna a instalação automaticamente conforme. A
+          organização ainda deve validar o sistema, elaborar e seguir
+          procedimentos, capacitar as pessoas e certificar suas assinaturas
+          eletrônicas à FDA.
         </p>
       </div>
 

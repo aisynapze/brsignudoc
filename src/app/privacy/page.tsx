@@ -30,7 +30,10 @@ export default async function PrivacyPage() {
       lastUpdated="March 25, 2026"
       title="Privacy Policy"
     >
-      <p className="notice">Texto legado do serviço hospedado. Não constitui uma política brasileira aprovada.</p>
+      <p className="notice">
+        Texto legado do serviço hospedado. Não constitui uma política brasileira
+        aprovada.
+      </p>
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
           1. Scope and service design

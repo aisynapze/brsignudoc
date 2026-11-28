@@ -1,6 +1,9 @@
 "use client";
 
-import { describeCopyRecipientDelivery,describeDeadlineDialogNote } from "@/lib/envelope-detail-copy";
+import {
+  describeCopyRecipientDelivery,
+  describeDeadlineDialogNote,
+} from "@/lib/envelope-detail-copy";
 import { localizeEnvelopeError } from "@/lib/envelope-error-localization";
 
 import {
@@ -34,8 +37,15 @@ import type {
   EnvelopeDetailData,
   EnvelopeDetailTimelineItem,
 } from "@/lib/envelopes";
-import { BR_ENVELOPE_STATUS_LABELS, formatBrCount, formatBrReminderInterval } from "@/lib/locale";
-import type { WhatsAppRecipientHistory, WhatsAppStatusView } from "@/lib/whatsapp-status-view";
+import {
+  BR_ENVELOPE_STATUS_LABELS,
+  formatBrCount,
+  formatBrReminderInterval,
+} from "@/lib/locale";
+import type {
+  WhatsAppRecipientHistory,
+  WhatsAppStatusView,
+} from "@/lib/whatsapp-status-view";
 import { WhatsAppDeliveryHistory } from "./whatsapp-delivery-history";
 import type { WhatsAppDraftView } from "@/lib/whatsapp-runtime";
 import type { DraftWhatsAppEdit } from "@/lib/whatsapp-draft-contract";
@@ -261,24 +271,34 @@ export function EnvelopeDetailShell({
         <LocalTime timestamp={manualReminderState.nextAvailableAt} />.
       </>
     ) : null;
-  const isEmbedded=record.delivery==="embedded";
-  const canChangeReminders=isOwnEnvelope&&!isEmbedded;
+  const isEmbedded = record.delivery === "embedded";
+  const canChangeReminders = isOwnEnvelope && !isEmbedded;
   const expiresAt = deadline?.expiresAt ?? null;
   const deadlineText = !deadline ? null : expiresAt === null ? (
-    isEmbedded?"Sem prazo definido. Os links incorporados têm validade própria.":"Sem prazo definido. Cada link de assinatura dura sete dias."
+    isEmbedded ? (
+      "Sem prazo definido. Os links incorporados têm validade própria."
+    ) : (
+      "Sem prazo definido. Cada link de assinatura dura sete dias."
+    )
   ) : isExpired ? (
     <>
       Expirado em <LocalTime timestamp={expiresAt} />. Ninguém poderá assinar
-      até que você defina um novo prazo.{isEmbedded?" O aplicativo integrador deve solicitar um novo link.":""}
+      até que você defina um novo prazo.
+      {isEmbedded
+        ? " O aplicativo integrador deve solicitar um novo link."
+        : ""}
     </>
   ) : (
     <>
       Expira em <LocalTime timestamp={expiresAt} />.
     </>
   );
-  const reminderIntervalDays = isEmbedded?null:record.reminderIntervalDays ?? null;
-  const remindersText =
-    isEmbedded?"Envelopes incorporados não enviam lembretes automáticos.":reminderIntervalDays === null
+  const reminderIntervalDays = isEmbedded
+    ? null
+    : (record.reminderIntervalDays ?? null);
+  const remindersText = isEmbedded
+    ? "Envelopes incorporados não enviam lembretes automáticos."
+    : reminderIntervalDays === null
       ? "Lembretes automáticos desativados."
       : `Lembretes automáticos: ${formatBrReminderInterval(reminderIntervalDays).toLowerCase()}.`;
   // The document as it was sent, before anyone signed: while it is out for
@@ -333,7 +353,12 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível enviar o lembrete agora."));
+      setActionError(
+        localizeEnvelopeError(
+          payload?.error,
+          "Não foi possível enviar o lembrete agora.",
+        ),
+      );
     } finally {
       setIsSendingReminder(false);
     }
@@ -358,7 +383,12 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível alterar o prazo."));
+      setActionError(
+        localizeEnvelopeError(
+          payload?.error,
+          "Não foi possível alterar o prazo.",
+        ),
+      );
     } catch {
       setActionError("Não foi possível alterar o prazo.");
     } finally {
@@ -366,7 +396,9 @@ export function EnvelopeDetailShell({
     }
   }
 
-  async function handleConfirmCorrectSigner(next: { email: string; name: string } & DraftWhatsAppEdit) {
+  async function handleConfirmCorrectSigner(
+    next: { email: string; name: string } & DraftWhatsAppEdit,
+  ) {
     if (!correctingSigner) {
       return;
     }
@@ -392,7 +424,12 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível corrigir o signatário."));
+      setActionError(
+        localizeEnvelopeError(
+          payload?.error,
+          "Não foi possível corrigir o signatário.",
+        ),
+      );
     } catch {
       setActionError("Não foi possível corrigir o signatário.");
     } finally {
@@ -419,7 +456,12 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível alterar os lembretes."));
+      setActionError(
+        localizeEnvelopeError(
+          payload?.error,
+          "Não foi possível alterar os lembretes.",
+        ),
+      );
     } catch {
       setActionError("Não foi possível alterar os lembretes.");
     } finally {
@@ -452,7 +494,12 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível copiar o envelope."));
+      setActionError(
+        localizeEnvelopeError(
+          payload?.error,
+          "Não foi possível copiar o envelope.",
+        ),
+      );
     } catch {
       setActionError("Não foi possível copiar o envelope.");
     } finally {
@@ -474,7 +521,12 @@ export function EnvelopeDetailShell({
       } | null;
 
       if (!response.ok) {
-        setActionError(localizeEnvelopeError(payload?.error,"Não foi possível excluir o rascunho."));
+        setActionError(
+          localizeEnvelopeError(
+            payload?.error,
+            "Não foi possível excluir o rascunho.",
+          ),
+        );
         return;
       }
 
@@ -500,7 +552,10 @@ export function EnvelopeDetailShell({
 
       if (!response.ok) {
         setActionError(
-          localizeEnvelopeError(payload?.error,"Não foi possível agendar a exclusão do envelope."),
+          localizeEnvelopeError(
+            payload?.error,
+            "Não foi possível agendar a exclusão do envelope.",
+          ),
         );
         return;
       }
@@ -530,7 +585,12 @@ export function EnvelopeDetailShell({
       } | null;
 
       if (!response.ok) {
-        setActionError(localizeEnvelopeError(payload?.error,"Não foi possível cancelar a exclusão."));
+        setActionError(
+          localizeEnvelopeError(
+            payload?.error,
+            "Não foi possível cancelar a exclusão.",
+          ),
+        );
         return;
       }
 
@@ -576,14 +636,23 @@ export function EnvelopeDetailShell({
 
       if (response.status >= 500) {
         setVoidOutcomeUnknown(true);
-        setActionError("Não foi possível confirmar o cancelamento. Recarregue a página para conferir a situação antes de tentar novamente.");
+        setActionError(
+          "Não foi possível confirmar o cancelamento. Recarregue a página para conferir a situação antes de tentar novamente.",
+        );
         return;
       }
       voidInFlight.current = false;
-      setActionError(localizeEnvelopeError(payload?.error,"Não foi possível cancelar o envelope."));
+      setActionError(
+        localizeEnvelopeError(
+          payload?.error,
+          "Não foi possível cancelar o envelope.",
+        ),
+      );
     } catch {
       setVoidOutcomeUnknown(true);
-      setActionError("Não foi possível confirmar o cancelamento. Recarregue a página para conferir a situação antes de tentar novamente.");
+      setActionError(
+        "Não foi possível confirmar o cancelamento. Recarregue a página para conferir a situação antes de tentar novamente.",
+      );
       return;
     } finally {
       setIsVoidingEnvelope(false);
@@ -688,7 +757,9 @@ export function EnvelopeDetailShell({
                   Excluir rascunho
                 </ShellButton>
                 <ShellButton href={`/envelopes/${envelopeId}/prepare`}>
-                  {record?.isTemplateDraft ? "Continuar modelo" : "Continuar edição"}
+                  {record?.isTemplateDraft
+                    ? "Continuar modelo"
+                    : "Continuar edição"}
                 </ShellButton>
               </>
             ) : null}
@@ -706,13 +777,15 @@ export function EnvelopeDetailShell({
                 >
                   Cancelar envelope
                 </ShellButton>
-                {!isEmbedded?<ShellButton
-                  disabled={!activeSigner || reminderLimited}
-                  loading={isSendingReminder}
-                  onClick={handleSendReminder}
-                >
-                  Enviar lembrete
-                </ShellButton>:null}
+                {!isEmbedded ? (
+                  <ShellButton
+                    disabled={!activeSigner || reminderLimited}
+                    loading={isSendingReminder}
+                    onClick={handleSendReminder}
+                  >
+                    Enviar lembrete
+                  </ShellButton>
+                ) : null}
               </>
             ) : null}
 
@@ -725,7 +798,10 @@ export function EnvelopeDetailShell({
                 >
                   Baixar certificado
                 </ShellButton>
-                <ShellButton disabled={!hydrated} onClick={() => handleDownload("signed")}>
+                <ShellButton
+                  disabled={!hydrated}
+                  onClick={() => handleDownload("signed")}
+                >
                   <DownloadIcon
                     aria-hidden="true"
                     className="size-[1.125rem]"
@@ -811,7 +887,10 @@ export function EnvelopeDetailShell({
           >
             <p className="font-semibold">
               Exclusão agendada para{" "}
-              <LocalTime format="date" timestamp={scheduledDeletion.deleteAfter} />
+              <LocalTime
+                format="date"
+                timestamp={scheduledDeletion.deleteAfter}
+              />
             </p>
             <p className="text-(--secondary)">
               {canDeleteFinished
@@ -948,10 +1027,19 @@ export function EnvelopeDetailShell({
                   : getSignerPalette(index);
               const StatusIcon = signerStatusIcons[signer.status];
               // A corrected identity must not inherit the previous recipient’s delivery badge.
-              const original = record?.signers.find(item => item.id === signer.id);
-              const canSeeWhatsApp = isOwnEnvelope && original?.email === signer.email && original?.name === signer.name;
-              const whatsapp = canSeeWhatsApp ? whatsappHistory.find(item=>item.signerId===signer.id) : undefined;
-              const legacyStatus = canSeeWhatsApp ? whatsappStatuses.find(item=>item.signerId===signer.id) : undefined;
+              const original = record?.signers.find(
+                (item) => item.id === signer.id,
+              );
+              const canSeeWhatsApp =
+                isOwnEnvelope &&
+                original?.email === signer.email &&
+                original?.name === signer.name;
+              const whatsapp = canSeeWhatsApp
+                ? whatsappHistory.find((item) => item.signerId === signer.id)
+                : undefined;
+              const legacyStatus = canSeeWhatsApp
+                ? whatsappStatuses.find((item) => item.signerId === signer.id)
+                : undefined;
 
               return (
                 <li className="well p-4" key={signer.id}>
@@ -974,9 +1062,16 @@ export function EnvelopeDetailShell({
                             {signer.name}
                           </p>
                           <p className="truncate text-sm text-(--secondary)">
-                            {record?.isTemplateDraft ? "Função do modelo" : signer.email}
+                            {record?.isTemplateDraft
+                              ? "Função do modelo"
+                              : signer.email}
                           </p>
-                          {whatsapp || legacyStatus ? <WhatsAppDeliveryHistory history={whatsapp} legacyStatus={legacyStatus}/> : null}
+                          {whatsapp || legacyStatus ? (
+                            <WhatsAppDeliveryHistory
+                              history={whatsapp}
+                              legacyStatus={legacyStatus}
+                            />
+                          ) : null}
                         </div>
 
                         <div className="flex items-center gap-2 sm:flex-col sm:items-end sm:gap-1.5">
@@ -1071,7 +1166,9 @@ export function EnvelopeDetailShell({
 
         <article className="panel p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold text-(--fg)">Linha do tempo</h2>
+            <h2 className="text-lg font-extrabold text-(--fg)">
+              Linha do tempo
+            </h2>
             <span className="pill pill-neutral">
               {formatBrCount(activeRecord.timeline.length, "evento", "eventos")}
             </span>
@@ -1091,14 +1188,18 @@ export function EnvelopeDetailShell({
                   />
                 ) : null}
                 <p className="text-[0.8125rem] font-semibold text-(--tertiary)">
-                  <LocalTime format="shortDateTime" timestamp={event.timestamp} />
+                  <LocalTime
+                    format="shortDateTime"
+                    timestamp={event.timestamp}
+                  />
                 </p>
                 <p className="mt-0.5 text-sm leading-6 text-(--fg)">
                   {event.deadlineAt === undefined ? (
                     event.description
                   ) : (
                     <>
-                      Prazo definido para <LocalTime timestamp={event.deadlineAt} />
+                      Prazo definido para{" "}
+                      <LocalTime timestamp={event.deadlineAt} />
                     </>
                   )}
                 </p>
@@ -1144,7 +1245,11 @@ export function EnvelopeDetailShell({
           errorMessage={actionError}
           name={correctingSigner.name}
           whatsappSaved={whatsappPermissions?.recipients[correctingSigner.id]}
-          whatsappEnabled={Boolean(whatsappPermissions?.enabled && (correctingSigner.role === "signer" || whatsappPermissions.approvalAvailable))}
+          whatsappEnabled={Boolean(
+            whatsappPermissions?.enabled &&
+            (correctingSigner.role === "signer" ||
+              whatsappPermissions.approvalAvailable),
+          )}
           onCancel={() => {
             setActiveModal(null);
             setCorrectingSigner(null);
@@ -1252,7 +1357,11 @@ export function EnvelopeDetailShell({
             "Os signatários que receberam o envelope, inclusive os que já assinaram, serão notificados do cancelamento.",
             "Esta ação não pode ser desfeita.",
           ]}
-          confirmDisabled={!hydrated || voidOutcomeUnknown || (record.part11 && voidReason.trim().length === 0)}
+          confirmDisabled={
+            !hydrated ||
+            voidOutcomeUnknown ||
+            (record.part11 && voidReason.trim().length === 0)
+          }
           errorMessage={actionError}
           onCancel={() => setActiveModal(null)}
           onConfirm={handleConfirmVoidEnvelope}
@@ -1309,14 +1418,17 @@ function CopyDraftDialog({
             <DialogDescription asChild>
               <div className="space-y-2 text-sm leading-6 text-(--secondary)">
                 <p>
-                  Cria um rascunho com o mesmo documento, participantes e campos.
-                  Nenhuma resposta preenchida será copiada.
+                  Cria um rascunho com o mesmo documento, participantes e
+                  campos. Nenhuma resposta preenchida será copiada.
                 </p>
                 <p>
-                  Os códigos de acesso não são copiados: são armazenados como hashes.
-                  Você pode definir novos códigos antes do envio.
+                  Os códigos de acesso não são copiados: são armazenados como
+                  hashes. Você pode definir novos códigos antes do envio.
                 </p>
-                <p>Nenhum e-mail será enviado e este envelope permanecerá inalterado.</p>
+                <p>
+                  Nenhum e-mail será enviado e este envelope permanecerá
+                  inalterado.
+                </p>
               </div>
             </DialogDescription>
           </DialogHeader>
@@ -1346,7 +1458,7 @@ function CopyDraftDialog({
 }
 
 type DeadlineDialogProps = {
-  delivery?:"email"|"embedded";
+  delivery?: "email" | "embedded";
   errorMessage?: string | null;
   expired: boolean;
   onCancel: () => void;
@@ -1381,9 +1493,7 @@ function DeadlineDialog({
             </DialogTitle>
             <DialogDescription asChild>
               <div className="space-y-2 text-sm leading-6 text-(--secondary)">
-                <p>
-                  {describeDeadlineDialogNote({delivery,expired})}
-                </p>
+                <p>{describeDeadlineDialogNote({ delivery, expired })}</p>
               </div>
             </DialogDescription>
           </DialogHeader>
@@ -1474,8 +1584,8 @@ function RemindersDialog({
               <div className="space-y-2 text-sm leading-6 text-(--secondary)">
                 <p>
                   Um lembrete é enviado ao signatário da etapa atual após esse
-                  intervalo sem contato. Os lembretes param quando todos
-                  assinam ou o prazo termina.
+                  intervalo sem contato. Os lembretes param quando todos assinam
+                  ou o prazo termina.
                 </p>
               </div>
             </DialogDescription>
@@ -1539,7 +1649,9 @@ type CorrectSignerDialogProps = {
   errorMessage?: string | null;
   name: string;
   onCancel: () => void;
-  onConfirm: (next: { email: string; name: string } & DraftWhatsAppEdit) => void | Promise<void>;
+  onConfirm: (
+    next: { email: string; name: string } & DraftWhatsAppEdit,
+  ) => void | Promise<void>;
   whatsappSaved?: { maskedPhone: string | null; optedIn: boolean };
   whatsappEnabled?: boolean;
   processing?: boolean;
@@ -1560,8 +1672,10 @@ function CorrectSignerDialog({
   const [phone, setPhone] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [removePermission, setRemovePermission] = useState(false);
-  const identityChanged = nextName !== name || nextEmail.toLowerCase() !== email.toLowerCase();
-  const invalidPermission = confirmed && !normalizeBrazilianWhatsAppPhone(phone);
+  const identityChanged =
+    nextName !== name || nextEmail.toLowerCase() !== email.toLowerCase();
+  const invalidPermission =
+    confirmed && !normalizeBrazilianWhatsAppPhone(phone);
 
   return (
     <Dialog
@@ -1580,8 +1694,8 @@ function CorrectSignerDialog({
               <div className="space-y-2 text-sm leading-6 text-(--secondary)">
                 <p>
                   O link de assinatura já enviado a esta pessoa deixará de
-                  funcionar. Se for sua vez, um novo convite será enviado
-                  ao endereço corrigido.
+                  funcionar. Se for sua vez, um novo convite será enviado ao
+                  endereço corrigido.
                 </p>
               </div>
             </DialogDescription>
@@ -1614,29 +1728,62 @@ function CorrectSignerDialog({
           </label>
 
           {whatsappSaved?.maskedPhone ? (
-            <p className="text-xs text-(--secondary)">WhatsApp salvo: {whatsappSaved.maskedPhone}{identityChanged ? " — a alteração revoga a permissão anterior." : ""}</p>
+            <p className="text-xs text-(--secondary)">
+              WhatsApp salvo: {whatsappSaved.maskedPhone}
+              {identityChanged
+                ? " — a alteração revoga a permissão anterior."
+                : ""}
+            </p>
           ) : null}
           {whatsappSaved && !identityChanged ? (
             <label className="flex items-start gap-2 text-sm">
-              <input type="checkbox" checked={removePermission} disabled={processing}
-                onChange={event=>{setRemovePermission(event.target.checked);setConfirmed(false);}}/>
+              <input
+                type="checkbox"
+                checked={removePermission}
+                disabled={processing}
+                onChange={(event) => {
+                  setRemovePermission(event.target.checked);
+                  setConfirmed(false);
+                }}
+              />
               Remover celular e permissão de WhatsApp
             </label>
           ) : null}
           {whatsappEnabled && !removePermission ? (
             <div className="space-y-2">
               <label className="grid gap-1">
-                <span className="text-sm font-semibold">Celular com DDD (novo convite)</span>
-                <input className="field-input" type="tel" autoComplete="off" maxLength={64} disabled={processing}
-                  placeholder="+55 11 91234-5678" value={phone}
-                  onChange={event=>{setPhone(event.target.value);setConfirmed(false);}} />
+                <span className="text-sm font-semibold">
+                  Celular com DDD (novo convite)
+                </span>
+                <input
+                  className="field-input"
+                  type="tel"
+                  autoComplete="off"
+                  maxLength={64}
+                  disabled={processing}
+                  placeholder="+55 11 91234-5678"
+                  value={phone}
+                  onChange={(event) => {
+                    setPhone(event.target.value);
+                    setConfirmed(false);
+                  }}
+                />
               </label>
               <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" checked={confirmed} disabled={processing}
-                  onChange={event=>setConfirmed(event.target.checked)} />
-                Confirmo que o destinatário autorizou receber este convite também por WhatsApp.
+                <input
+                  type="checkbox"
+                  checked={confirmed}
+                  disabled={processing}
+                  onChange={(event) => setConfirmed(event.target.checked)}
+                />
+                Confirmo que o destinatário autorizou receber este convite
+                também por WhatsApp.
               </label>
-              {invalidPermission ? <p role="alert" className="text-xs text-(--danger)">Informe um celular válido com +55 e DDD.</p> : null}
+              {invalidPermission ? (
+                <p role="alert" className="text-xs text-(--danger)">
+                  Informe um celular válido com +55 e DDD.
+                </p>
+              ) : null}
             </div>
           ) : null}
 
@@ -1657,11 +1804,23 @@ function CorrectSignerDialog({
             <ShellButton
               loading={processing}
               disabled={invalidPermission}
-              onClick={() => onConfirm({ email: nextEmail, name: nextName,
-                ...(removePermission ? { whatsappPhone: null, whatsappOptIn: null } : confirmed ? {
-                  whatsappPhone: phone, whatsappOptIn: { confirmed: true, source: "sender_attestation" },
-                } : {}),
-              })}
+              onClick={() =>
+                onConfirm({
+                  email: nextEmail,
+                  name: nextName,
+                  ...(removePermission
+                    ? { whatsappPhone: null, whatsappOptIn: null }
+                    : confirmed
+                      ? {
+                          whatsappPhone: phone,
+                          whatsappOptIn: {
+                            confirmed: true,
+                            source: "sender_attestation",
+                          },
+                        }
+                      : {}),
+                })
+              }
             >
               {processing ? "Salvando..." : "Salvar"}
             </ShellButton>

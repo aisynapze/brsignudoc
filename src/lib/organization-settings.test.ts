@@ -447,25 +447,33 @@ test("a change to the disclosure is listed in the audit trail", () => {
   });
 });
 
-
 test("a stale versioned disclosure acknowledgment is rejected", async () => {
   await assert.rejects(
-    updateOrganizationSettings({
-      ...form,
-      consentDisclosure: "Novo texto para revisão.",
-      consentDisclosureAcknowledged: true,
-      consentDisclosureNoticeVersion: "stale",
-    }, resolveSettings(stored), fakeDatabase().database),
+    updateOrganizationSettings(
+      {
+        ...form,
+        consentDisclosure: "Novo texto para revisão.",
+        consentDisclosureAcknowledged: true,
+        consentDisclosureNoticeVersion: "stale",
+      },
+      resolveSettings(stored),
+      fakeDatabase().database,
+    ),
     OrganizationSettingsError,
   );
 });
 
-
 test("an unversioned custom disclosure acknowledgment cannot be recorded as the current notice", async () => {
   await assert.rejects(
-    updateOrganizationSettings({
-      ...form, consentDisclosure: "Novo texto.", consentDisclosureAcknowledged: true,
-    }, resolveSettings(stored, {}), fakeDatabase().database),
+    updateOrganizationSettings(
+      {
+        ...form,
+        consentDisclosure: "Novo texto.",
+        consentDisclosureAcknowledged: true,
+      },
+      resolveSettings(stored, {}),
+      fakeDatabase().database,
+    ),
     OrganizationSettingsError,
   );
 });

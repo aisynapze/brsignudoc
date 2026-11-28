@@ -1,7 +1,13 @@
-import { prepareRevisionZero, prepareSignerRevision } from "./services/pdf-revision.ts";
+import {
+  prepareRevisionZero,
+  prepareSignerRevision,
+} from "./services/pdf-revision.ts";
 import { sha256Hex } from "./services/pdf-seal.ts";
 import type { StorageService } from "./services/storage.ts";
-import { SigningMutationError, type PreparedSignerSubmission } from "./signing.ts";
+import {
+  SigningMutationError,
+  type PreparedSignerSubmission,
+} from "./signing.ts";
 
 function signatureFieldName(name: string, index: number): string {
   // Dots separate the parts of a field's name in a PDF form.
@@ -52,5 +58,4 @@ export async function prepareCertificateRevision(
       signingTime: new Date(submittedAt * 1000),
     },
   });
-
 }

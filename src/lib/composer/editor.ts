@@ -282,7 +282,8 @@ export class ComposerEditor {
     const selection = window.getSelection();
 
     if (
-      this.savedRange && this.root.contains(this.savedRange.commonAncestorContainer) &&
+      this.savedRange &&
+      this.root.contains(this.savedRange.commonAncestorContainer) &&
       selection &&
       !this.root.contains(selection.anchorNode)
     ) {
@@ -320,7 +321,10 @@ export class ComposerEditor {
       return selection.getRangeAt(0);
     }
 
-    return this.savedRange && this.root.contains(this.savedRange.commonAncestorContainer) ? this.savedRange : null;
+    return this.savedRange &&
+      this.root.contains(this.savedRange.commonAncestorContainer)
+      ? this.savedRange
+      : null;
   }
 
   // ── History ──────────────────────────────────────────────────────────
@@ -827,7 +831,10 @@ export class ComposerEditor {
   }
 
   private onDrop(event: DragEvent) {
-    if (this.root.contentEditable !== "true") { event.preventDefault(); return; }
+    if (this.root.contentEditable !== "true") {
+      event.preventDefault();
+      return;
+    }
     if (this.internalDrag) {
       this.internalDrag = false;
       window.setTimeout(() => {
@@ -1795,9 +1802,7 @@ export class ComposerEditor {
         continue;
       }
       if (file.size > 4 * 1024 * 1024) {
-        this.options.onNotice(
-          "A imagem excede 4 MB. Escolha uma menor.",
-        );
+        this.options.onNotice("A imagem excede 4 MB. Escolha uma menor.");
         continue;
       }
       const src = await new Promise<string>((resolve, reject) => {
@@ -1808,11 +1813,20 @@ export class ComposerEditor {
       });
       const size = await new Promise<{ width: number }>((resolve) => {
         const probe = new Image();
-        probe.onload = () => resolve({ width: probe.naturalWidth * probe.naturalHeight <= 16_000_000 ? probe.naturalWidth : 0 });
+        probe.onload = () =>
+          resolve({
+            width:
+              probe.naturalWidth * probe.naturalHeight <= 16_000_000
+                ? probe.naturalWidth
+                : 0,
+          });
         probe.onerror = () => resolve({ width: 0 });
         probe.src = src;
       });
-      if (!size.width) { this.options.onNotice("Imagem inválida ou muito grande."); continue; }
+      if (!size.width) {
+        this.options.onNotice("Imagem inválida ou muito grande.");
+        continue;
+      }
       const contentWidthPt =
         (this.root.getBoundingClientRect().width / this.zoom()) * 0.75;
       const widthPt = Math.min(

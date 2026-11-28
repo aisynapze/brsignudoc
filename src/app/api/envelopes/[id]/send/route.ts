@@ -72,9 +72,15 @@ export async function POST(
     );
   }
 
-  if (body.permittedUseVersion !== undefined &&
-      (typeof body.permittedUseVersion !== "string" || body.permittedUseVersion.length > 128)) {
-    return NextResponse.json({ error: "Versão dos usos permitidos inválida." }, { status: 400 });
+  if (
+    body.permittedUseVersion !== undefined &&
+    (typeof body.permittedUseVersion !== "string" ||
+      body.permittedUseVersion.length > 128)
+  ) {
+    return NextResponse.json(
+      { error: "Versão dos usos permitidos inválida." },
+      { status: 400 },
+    );
   }
 
   const options = sendEnvelopeOptionsSchema.safeParse({
@@ -101,7 +107,10 @@ export async function POST(
       id,
       {
         expiresInDays: options.data.expiresInDays,
-        permittedUseVersion: typeof body.permittedUseVersion === "string" ? body.permittedUseVersion : undefined,
+        permittedUseVersion:
+          typeof body.permittedUseVersion === "string"
+            ? body.permittedUseVersion
+            : undefined,
         reminderIntervalDays: options.data.reminderIntervalDays,
         signatureLevel: options.data.signatureLevel,
         signaturePolicy: options.data.signaturePolicy,

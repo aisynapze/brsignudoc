@@ -121,8 +121,10 @@ function validatePasswordValues(values: PasswordValues): PasswordErrors {
     }
 
     if (field === "newPassword") {
-      errors.newPassword =
-        localizePasswordMessage(newPasswordLengthError(values.newPassword) ?? PASSWORD_TOO_SHORT_MESSAGE);
+      errors.newPassword = localizePasswordMessage(
+        newPasswordLengthError(values.newPassword) ??
+          PASSWORD_TOO_SHORT_MESSAGE,
+      );
     }
   }
 
@@ -422,7 +424,9 @@ export function SettingsShell({
           currentPassword: invalidCurrentPassword
             ? "Senha atual incorreta"
             : undefined,
-          newPassword: newPasswordError ? localizePasswordMessage(newPasswordError) : undefined,
+          newPassword: newPasswordError
+            ? localizePasswordMessage(newPasswordError)
+            : undefined,
         });
         setFeedback({
           message:
@@ -612,8 +616,8 @@ export function SettingsShell({
                 />
               </div>
               <p className="text-sm leading-6 text-(--secondary)">
-                A alteração de e-mail é confirmada primeiro no endereço atual
-                e depois no novo endereço.
+                A alteração de e-mail é confirmada primeiro no endereço atual e
+                depois no novo endereço.
               </p>
 
               <ShellButton
@@ -621,7 +625,9 @@ export function SettingsShell({
                 loading={pendingAction === "profile"}
                 type="submit"
               >
-                {pendingAction === "profile" ? "Salvando..." : "Salvar alterações"}
+                {pendingAction === "profile"
+                  ? "Salvando..."
+                  : "Salvar alterações"}
               </ShellButton>
             </form>
           </div>
@@ -682,14 +688,18 @@ export function SettingsShell({
             </div>
           </div>
 
-          <div id="two-step" className="scroll-mt-28"><TwoFactorPanel
-            enabled={twoFactor.enabled}
-            hasPassword={twoFactor.hasPassword ?? true}
-            required={twoFactor.required}
-            ssoProviderName={twoFactor.ssoProviderName ?? null}
-          /></div>
+          <div id="two-step" className="scroll-mt-28">
+            <TwoFactorPanel
+              enabled={twoFactor.enabled}
+              hasPassword={twoFactor.hasPassword ?? true}
+              required={twoFactor.required}
+              ssoProviderName={twoFactor.ssoProviderName ?? null}
+            />
+          </div>
 
-          <div id="sessions" className="scroll-mt-28"><SessionsPanel /></div>
+          <div id="sessions" className="scroll-mt-28">
+            <SessionsPanel />
+          </div>
 
           <div id="account-closure" className="panel scroll-mt-28 p-6 sm:p-8">
             <div className="space-y-5">

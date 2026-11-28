@@ -197,7 +197,10 @@ export function describeChoiceFieldProblem(
 }
 
 /** Sender-facing copy; keep the existing API error wording unchanged. */
-export function describeBrChoiceFieldProblem(problem: ChoiceFieldProblem, signerName: string): string {
+export function describeBrChoiceFieldProblem(
+  problem: ChoiceFieldProblem,
+  signerName: string,
+): string {
   return problem.kind === "dropdown_options"
     ? `Uma lista de opções de ${signerName} precisa ter pelo menos duas opções. Selecione o campo e adicione as opções.`
     : `Uma opção de ${signerName} está sozinha no grupo. Adicione outra opção ao grupo ou remova o campo.`;

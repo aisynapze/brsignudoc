@@ -48,7 +48,7 @@ export function SaveTemplateDialog({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const saving = useRef(false);
-  const [uncertain,setUncertain] = useState(false);
+  const [uncertain, setUncertain] = useState(false);
 
   const trimmedRoleNames = roleNames.map((roleName) => roleName.trim());
   const hasRepeatedRoleName =
@@ -82,20 +82,32 @@ export function SaveTemplateDialog({
         templateId?: string;
       } | null;
 
-      if (response.status >= 500 || (response.ok && (typeof payload?.templateId !== "string" || !/^[a-zA-Z0-9_-]+$/.test(payload.templateId) || payload.name !== name.trim()))) {
+      if (
+        response.status >= 500 ||
+        (response.ok &&
+          (typeof payload?.templateId !== "string" ||
+            !/^[a-zA-Z0-9_-]+$/.test(payload.templateId) ||
+            payload.name !== name.trim()))
+      ) {
         setUncertain(true);
-        setErrorMessage("Não foi possível confirmar a criação. Confira a lista de modelos antes de tentar novamente.");
+        setErrorMessage(
+          "Não foi possível confirmar a criação. Confira a lista de modelos antes de tentar novamente.",
+        );
         return;
       }
       if (!response.ok) {
-        setErrorMessage(payload?.error ? bulkMessage(payload.error) : genericError);
+        setErrorMessage(
+          payload?.error ? bulkMessage(payload.error) : genericError,
+        );
         return;
       }
 
       onSaved(name.trim());
     } catch {
       setUncertain(true);
-      setErrorMessage("Não foi possível confirmar a criação. Confira a lista de modelos antes de tentar novamente.");
+      setErrorMessage(
+        "Não foi possível confirmar a criação. Confira a lista de modelos antes de tentar novamente.",
+      );
     } finally {
       saving.current = false;
       setIsSaving(false);
@@ -150,8 +162,8 @@ export function SaveTemplateDialog({
               Quem assina
             </legend>
             <p className="text-[0.8125rem] leading-5 text-(--secondary)">
-              Dê um nome a cada função na ordem de assinatura, como Cliente ou Locador.
-              Informe quem ocupa cada função ao usar o modelo.
+              Dê um nome a cada função na ordem de assinatura, como Cliente ou
+              Locador. Informe quem ocupa cada função ao usar o modelo.
             </p>
             {signers.map((signer, index) => (
               <label
@@ -206,8 +218,16 @@ export function SaveTemplateDialog({
             >
               Cancelar
             </ShellButton>
-            {uncertain ? <ShellButton href="/templates" variant="secondary">Conferir modelos</ShellButton> : null}
-            <ShellButton disabled={!canSave || uncertain} loading={isSaving} type="submit">
+            {uncertain ? (
+              <ShellButton href="/templates" variant="secondary">
+                Conferir modelos
+              </ShellButton>
+            ) : null}
+            <ShellButton
+              disabled={!canSave || uncertain}
+              loading={isSaving}
+              type="submit"
+            >
               {isSaving ? "Salvando..." : "Salvar modelo"}
             </ShellButton>
           </div>

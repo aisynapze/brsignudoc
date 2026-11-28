@@ -33,9 +33,9 @@ export function EmbeddingPanel() {
   // What is being changed, so each button names only its own change.
   const [pending, setPending] = useState<Change | null>(null);
   const [revision, setRevision] = useState(0);
-  const [removing,setRemoving] = useState<string|null>(null);
-  const [notice,setNotice] = useState("");
-  const busy=useRef(false);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const busy = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,10 +71,18 @@ export function EmbeddingPanel() {
   }, [revision]);
 
   async function change(method: Change["method"], origin: string) {
-    if(!hydrated||refreshing||busy.current||origins===null||listError)return false;
-    busy.current=true;
+    if (
+      !hydrated ||
+      refreshing ||
+      busy.current ||
+      origins === null ||
+      listError
+    )
+      return false;
+    busy.current = true;
     setPending({ method, origin });
-    setError(null);setNotice("");
+    setError(null);
+    setNotice("");
 
     try {
       const response = await fetch(
@@ -92,7 +100,9 @@ export function EmbeddingPanel() {
       const payload = (await response.json().catch(() => null)) as Payload;
 
       if (response.status >= 500) {
-        setListError("Alteração sem confirmação. Atualize a lista antes de tentar novamente.");
+        setListError(
+          "Alteração sem confirmação. Atualize a lista antes de tentar novamente.",
+        );
         return false;
       }
       if (!response.ok) {
@@ -116,13 +126,17 @@ export function EmbeddingPanel() {
 
       setRefreshing(true);
       setRevision((current) => current + 1);
-      setNotice(method==="POST"?"Site autorizado.":"Autorização removida.");
+      setNotice(
+        method === "POST" ? "Site autorizado." : "Autorização removida.",
+      );
       return true;
     } catch {
-      setListError("Alteração sem confirmação. Atualize a lista antes de tentar novamente.");
+      setListError(
+        "Alteração sem confirmação. Atualize a lista antes de tentar novamente.",
+      );
       return false;
     } finally {
-      busy.current=false;
+      busy.current = false;
       setPending(null);
     }
   }
@@ -134,8 +148,8 @@ export function EmbeddingPanel() {
           Assinatura incorporada
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Permita que um aplicativo exiba a página de assinatura no próprio site,
-          para envelopes enviados pela API com{" "}
+          Permita que um aplicativo exiba a página de assinatura no próprio
+          site, para envelopes enviados pela API com{" "}
           <a
             className="font-semibold text-(--accent) underline-offset-4 hover:underline"
             href={EMBED_DOCS_URL}
@@ -144,13 +158,19 @@ export function EmbeddingPanel() {
           >
             entrega incorporada
           </a>
-          . Esses envelopes não geram convites por e-mail: o aplicativo autentica
-          e identifica a pessoa. Autorize apenas sites confiáveis. As demais
-          páginas da plataforma continuam protegidas contra incorporação.
+          . Esses envelopes não geram convites por e-mail: o aplicativo
+          autentica e identifica a pessoa. Autorize apenas sites confiáveis. As
+          demais páginas da plataforma continuam protegidas contra incorporação.
         </p>
       </div>
 
-      <form className="flex max-w-xl flex-wrap items-end gap-3" onSubmit={event=>{event.preventDefault();void change("POST",value.trim());}}>
+      <form
+        className="flex max-w-xl flex-wrap items-end gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void change("POST", value.trim());
+        }}
+      >
         <label className="grid min-w-0 flex-1 gap-1.5">
           <span className="text-[0.8125rem] font-semibold text-(--secondary)">
             Site
@@ -158,7 +178,9 @@ export function EmbeddingPanel() {
           <input
             autoComplete="off"
             className="field-input"
-            disabled={!hydrated || refreshing || pending !== null || Boolean(listError)}
+            disabled={
+              !hydrated || refreshing || pending !== null || Boolean(listError)
+            }
             inputMode="url"
             name="embed-origin"
             onChange={(event) => setValue(event.target.value)}
@@ -168,13 +190,24 @@ export function EmbeddingPanel() {
         </label>
         <button
           className="btn-quiet min-h-12 px-5 text-sm"
-          disabled={!hydrated || refreshing || pending !== null || origins===null || Boolean(listError) || value.trim().length === 0}
+          disabled={
+            !hydrated ||
+            refreshing ||
+            pending !== null ||
+            origins === null ||
+            Boolean(listError) ||
+            value.trim().length === 0
+          }
           type="submit"
         >
           {pending?.method === "POST" ? "Adicionando..." : "Autorizar site"}
         </button>
       </form>
-      {notice?<p role="status" className="text-sm text-(--secondary)">{notice}</p>:null}
+      {notice ? (
+        <p role="status" className="text-sm text-(--secondary)">
+          {notice}
+        </p>
+      ) : null}
       {error ? (
         <p className="notice notice-danger max-w-2xl" role="alert">
           {error}
@@ -194,7 +227,11 @@ export function EmbeddingPanel() {
           <button
             className="btn-quiet"
             disabled={refreshing}
-            onClick={() => { setListError(null); setRefreshing(true); setRevision((current) => current + 1); }}
+            onClick={() => {
+              setListError(null);
+              setRefreshing(true);
+              setRevision((current) => current + 1);
+            }}
             type="button"
           >
             Tentar novamente
@@ -202,7 +239,11 @@ export function EmbeddingPanel() {
         </div>
       ) : null}
 
-      {refreshing ? <p role="status" className="text-sm text-(--secondary)">Atualizando sites autorizados…</p> : null}
+      {refreshing ? (
+        <p role="status" className="text-sm text-(--secondary)">
+          Atualizando sites autorizados…
+        </p>
+      ) : null}
       {origins === null ? null : origins.length === 0 ? (
         <p className="text-sm text-(--secondary)">
           Nenhum site autorizado. A assinatura incorporada está desativada.
@@ -223,7 +264,12 @@ export function EmbeddingPanel() {
               <button
                 aria-label={`Remover ${origin}`}
                 className="btn-quiet btn-quiet-danger"
-                disabled={!hydrated || refreshing || pending !== null || Boolean(listError)}
+                disabled={
+                  !hydrated ||
+                  refreshing ||
+                  pending !== null ||
+                  Boolean(listError)
+                }
                 onClick={() => setRemoving(origin)}
                 type="button"
               >
@@ -235,7 +281,17 @@ export function EmbeddingPanel() {
           ))}
         </ul>
       )}
-      {removing?<SettingsActionDialog title="Revogar autorização do site" description={`O site ${removing} deixará de ser autorizado a incorporar a página de assinatura.`} danger disabled={Boolean(listError)||refreshing} confirmLabel="Revogar autorização" onClose={()=>setRemoving(null)} onConfirm={()=>change("DELETE",removing)}/>:null}
+      {removing ? (
+        <SettingsActionDialog
+          title="Revogar autorização do site"
+          description={`O site ${removing} deixará de ser autorizado a incorporar a página de assinatura.`}
+          danger
+          disabled={Boolean(listError) || refreshing}
+          confirmLabel="Revogar autorização"
+          onClose={() => setRemoving(null)}
+          onConfirm={() => change("DELETE", removing)}
+        />
+      ) : null}
     </div>
   );
 }

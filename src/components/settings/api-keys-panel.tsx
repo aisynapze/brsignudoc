@@ -30,18 +30,38 @@ function formatDate(seconds: number | null) {
 // used, or one stopped only by its owner's closing account, can be revoked.
 function keyState(key: ApiKeySummary, now: number) {
   if (key.revokedAt !== null) {
-    return { status: "revoked" as const, label: "Revogada", revocable: false, tone: "pill-neutral" };
+    return {
+      status: "revoked" as const,
+      label: "Revogada",
+      revocable: false,
+      tone: "pill-neutral",
+    };
   }
 
   if (key.expiresAt !== null && key.expiresAt <= now) {
-    return { status: "expired" as const, label: "Expirada", revocable: false, tone: "pill-warning" };
+    return {
+      status: "expired" as const,
+      label: "Expirada",
+      revocable: false,
+      tone: "pill-warning",
+    };
   }
 
   if (key.ownerClosing) {
-    return { status: "stopped" as const, label: "Bloqueada", revocable: true, tone: "pill-warning" };
+    return {
+      status: "stopped" as const,
+      label: "Bloqueada",
+      revocable: true,
+      tone: "pill-warning",
+    };
   }
 
-  return { status: "active" as const, label: "Ativa", revocable: true, tone: "pill-success" };
+  return {
+    status: "active" as const,
+    label: "Ativa",
+    revocable: true,
+    tone: "pill-success",
+  };
 }
 
 export function ApiKeysPanel() {
@@ -296,7 +316,8 @@ export function ApiKeysPanel() {
           role="status"
         >
           <p className="text-sm font-semibold text-(--fg)">
-            Copie agora a chave de {newKey.name}. Ela não será exibida novamente.
+            Copie agora a chave de {newKey.name}. Ela não será exibida
+            novamente.
           </p>
           <code className="block overflow-x-auto rounded-lg border border-(--border) bg-(--paper) px-3 py-2 font-mono text-sm break-all text-(--fg)">
             {newKey.key}
@@ -363,7 +384,9 @@ export function ApiKeysPanel() {
                   </p>
                   <span className={`pill ${state.tone}`}>{state.label}</span>
                   <span className="pill pill-neutral">
-                    {key.scope === "write" ? "Leitura e gravação" : "Somente leitura"}
+                    {key.scope === "write"
+                      ? "Leitura e gravação"
+                      : "Somente leitura"}
                   </span>
                 </div>
                 <p className="font-mono text-sm text-(--secondary)">
@@ -371,15 +394,18 @@ export function ApiKeysPanel() {
                 </p>
                 <p className="text-sm text-(--secondary)">
                   Criada por {key.ownerName} em {formatDate(key.createdAt)}.{" "}
-                  {lastUsed ? `Último uso: ${lastUsed}.` : "Ainda não utilizada."}
+                  {lastUsed
+                    ? `Último uso: ${lastUsed}.`
+                    : "Ainda não utilizada."}
                   {key.revokedAt === null && expires
                     ? ` Expira em ${expires}.`
                     : ""}
                 </p>
                 {state.status === "stopped" ? (
                   <p className="text-sm text-(--secondary)">
-                    {key.ownerName} está encerrando a conta. Aplicativos que usam esta
-                    chave têm o acesso negado. Ela será excluída com a conta.
+                    {key.ownerName} está encerrando a conta. Aplicativos que
+                    usam esta chave têm o acesso negado. Ela será excluída com a
+                    conta.
                   </p>
                 ) : null}
                 {state.revocable ? (

@@ -47,7 +47,9 @@ function localizeContactError(message: string): string {
 
 function readApiErrorMessage(payload: ContactApiPayload): string {
   if (typeof payload?.error === "string" && payload.error.trim()) {
-    return payload.error==="Too many requests. Try again shortly."?"Muitas solicitações. Tente novamente em instantes.":"Não foi possível enviar a mensagem agora. Tente novamente.";
+    return payload.error === "Too many requests. Try again shortly."
+      ? "Muitas solicitações. Tente novamente em instantes."
+      : "Não foi possível enviar a mensagem agora. Tente novamente.";
   }
 
   return "Algo deu errado. Tente novamente.";

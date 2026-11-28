@@ -419,10 +419,7 @@ export async function checkSigningCredentials(
 
     // Checked again at every signature: what was true at send may not be
     // now. Not a wrong password, so it does not count towards the lock.
-    if (
-      !account.emailVerified ||
-      account.identityVerifiedAt === null
-    ) {
+    if (!account.emailVerified || account.identityVerifiedAt === null) {
       return {
         attemptsLeft: Math.max(
           0,
@@ -434,8 +431,19 @@ export async function checkSigningCredentials(
       };
     }
 
-    if(input.signerName!==undefined&&!namesMatch(input.signerName,account.name)){
-      return {attemptsLeft:Math.max(0,MAX_SIGNING_PASSWORD_ATTEMPTS-account.failedAttempts),signerNameMismatch:true as const,locked:false,ok:false as const};
+    if (
+      input.signerName !== undefined &&
+      !namesMatch(input.signerName, account.name)
+    ) {
+      return {
+        attemptsLeft: Math.max(
+          0,
+          MAX_SIGNING_PASSWORD_ATTEMPTS - account.failedAttempts,
+        ),
+        signerNameMismatch: true as const,
+        locked: false,
+        ok: false as const,
+      };
     }
 
     const emailMatches =
@@ -511,7 +519,9 @@ export async function checkSigningCredentials(
     ...("identityNotConfirmed" in outcome && outcome.identityNotConfirmed
       ? { identityNotConfirmed: true as const }
       : {}),
-    ...("signerNameMismatch" in outcome && outcome.signerNameMismatch ? {signerNameMismatch:true as const}:{}),
+    ...("signerNameMismatch" in outcome && outcome.signerNameMismatch
+      ? { signerNameMismatch: true as const }
+      : {}),
     locked: outcome.locked,
     ok: false,
   };

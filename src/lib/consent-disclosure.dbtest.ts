@@ -9,7 +9,10 @@ import {
   ELECTRONIC_RECORDS_DISCLOSURE_VERSION,
   getDisclosureVersion,
 } from "./electronic-records-disclosure.ts";
-import { createBrazilianDraftDisclosureSnapshot, createDisclosureSnapshot } from "./disclosure-snapshot.ts";
+import {
+  createBrazilianDraftDisclosureSnapshot,
+  createDisclosureSnapshot,
+} from "./disclosure-snapshot.ts";
 import { issueSigningLink } from "./services/signing-links.ts";
 import { invalidateSettingsCache } from "./settings.ts";
 import {
@@ -271,7 +274,6 @@ test("with no disclosure of its own the built-in one is used and no text is kept
   assert.equal(consented.rows[0]?.metadata.disclosureText, undefined);
 });
 
-
 test("a frozen disclosure survives settings changes and records exact text and document hash", async () => {
   await setDisclosure("Initial policy.");
   const { envelopeId, token } = await sentEnvelope();
@@ -290,15 +292,27 @@ test("a frozen disclosure survives settings changes and records exact text and d
   assert.equal(second.disclosure.statement, snapshot.statement);
   assert.deepEqual(second.disclosure.sections, snapshot.sections);
   await assert.rejects(
-    recordSignerConsent(token, { disclosureVersion: getDisclosureVersion("Changed policy.") }, { database }),
-    (error) => error instanceof SigningMutationError && error.statusCode === 409,
+    recordSignerConsent(
+      token,
+      { disclosureVersion: getDisclosureVersion("Changed policy.") },
+      { database },
+    ),
+    (error) =>
+      error instanceof SigningMutationError && error.statusCode === 409,
   );
   const accepted = await recordSignerConsent(
-    token, { disclosureVersion: snapshot.version }, { database },
+    token,
+    { disclosureVersion: snapshot.version },
+    { database },
   );
-  assert.deepEqual(await recordSignerConsent(
-    token, { disclosureVersion: snapshot.version }, { database },
-  ), accepted);
+  assert.deepEqual(
+    await recordSignerConsent(
+      token,
+      { disclosureVersion: snapshot.version },
+      { database },
+    ),
+    accepted,
+  );
   const events = await database.query<{ metadata: Record<string, unknown> }>(
     "select metadata from audit_events where envelope_id = $1 and event = 'consented'",
     [envelopeId],
@@ -306,8 +320,10 @@ test("a frozen disclosure survives settings changes and records exact text and d
   assert.equal(events.rows.length, 1);
   assert.deepEqual(events.rows[0]?.metadata.disclosureDigest, snapshot.digest);
   assert.equal(events.rows[0]?.metadata.documentSha256, "a".repeat(64));
-  assert.equal(events.rows[0]?.metadata.disclosureText,
-    "Contrato\nLeia os termos de Empresa Ágil.\n\n<em>Texto literal</em>");
+  assert.equal(
+    events.rows[0]?.metadata.disclosureText,
+    "Contrato\nLeia os termos de Empresa Ágil.\n\n<em>Texto literal</em>",
+  );
   assert.equal(events.rows[0]?.metadata.statement, snapshot.statement);
 });
 
@@ -315,14 +331,25 @@ test("corrupt frozen disclosure fails closed instead of silently substituting se
   await setDisclosure("Current words.");
   const { envelopeId, token } = await sentEnvelope();
   const snapshot = createDisclosureSnapshot(
-    { senderName: "Empresa", contactAddress: null }, "Original words.",
+    { senderName: "Empresa", contactAddress: null },
+    "Original words.",
   );
   await database.query(
     "update envelopes set disclosure_snapshot = $1::jsonb where id = $2",
     [JSON.stringify({ ...snapshot, statement: "Modified" }), envelopeId],
   );
-  await assert.rejects(getSigningPayloadForToken(token, { database }), /Invalid disclosure snapshot digest/);
-  await assert.rejects(recordSignerConsent(token, { disclosureVersion: snapshot.version }, { database }), /Invalid disclosure snapshot digest/);
+  await assert.rejects(
+    getSigningPayloadForToken(token, { database }),
+    /Invalid disclosure snapshot digest/,
+  );
+  await assert.rejects(
+    recordSignerConsent(
+      token,
+      { disclosureVersion: snapshot.version },
+      { database },
+    ),
+    /Invalid disclosure snapshot digest/,
+  );
   const events = await database.query(
     "select 1 from audit_events where envelope_id = $1 and event = 'consented'",
     [envelopeId],
@@ -334,7 +361,8 @@ test("Brazilian snapshot requires the exact displayed digest and replays return 
   const { envelopeId, token } = await sentEnvelope();
   // Synthetic fixture only: no production approval or activation.
   const snapshot = createBrazilianDraftDisclosureSnapshot({
-    senderName: "Empresa Ágil", contactAddress: "help@example.test",
+    senderName: "Empresa Ágil",
+    contactAddress: "help@example.test",
   });
   await database.query(
     "update envelopes set disclosure_snapshot = $1::jsonb where id = $2",
@@ -348,16 +376,23 @@ test("Brazilian snapshot requires the exact displayed digest and replays return 
   ]) {
     await assert.rejects(
       recordSignerConsent(token, input, { database }),
-      (error) => error instanceof SigningMutationError && error.statusCode === 409,
+      (error) =>
+        error instanceof SigningMutationError && error.statusCode === 409,
     );
   }
-  const input = { disclosureVersion: snapshot.version, disclosureDigest: snapshot.digest };
+  const input = {
+    disclosureVersion: snapshot.version,
+    disclosureDigest: snapshot.digest,
+  };
   const [a, b] = await Promise.all([
     recordSignerConsent(token, input, { database }),
     recordSignerConsent(token, input, { database }),
   ]);
   assert.deepEqual(a, b);
-  const events = await database.query<{ created_at: number; metadata: Record<string, unknown> }>(
+  const events = await database.query<{
+    created_at: number;
+    metadata: Record<string, unknown>;
+  }>(
     "select created_at, metadata from audit_events where envelope_id = $1 and event = 'consented'",
     [envelopeId],
   );

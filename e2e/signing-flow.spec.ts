@@ -113,31 +113,55 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
 
     await adminPage.getByLabel("Nome da organização").fill(ORGANIZATION_NAME);
     // Required support is checked before progressing; the server also enforces it.
-    await adminPage.getByRole("button", { name: "Continuar", exact: true }).click();
-    await expect(adminPage.getByText("Informe um e-mail de suporte")).toBeVisible();
+    await adminPage
+      .getByRole("button", { name: "Continuar", exact: true })
+      .click();
+    await expect(
+      adminPage.getByText("Informe um e-mail de suporte"),
+    ).toBeVisible();
     await expect(adminPage).toHaveURL(/\/setup$/);
     await adminPage.getByLabel("E-mail de suporte").fill(supportEmail);
-    await adminPage.getByRole("button", { name: "Continuar", exact: true }).click();
-    await expect(adminPage.getByRole("heading", { name: "Conta administradora" })).toBeFocused();
+    await adminPage
+      .getByRole("button", { name: "Continuar", exact: true })
+      .click();
+    await expect(
+      adminPage.getByRole("heading", { name: "Conta administradora" }),
+    ).toBeFocused();
     await adminPage.getByLabel("Seu nome").fill("Ada Admin");
     await adminPage.getByLabel("Seu e-mail").fill(adminEmail);
     await adminPage.getByLabel("Senha").fill(PASSWORD);
-    await adminPage.getByRole("button", { name: "Voltar", exact: true }).click();
-    await expect(adminPage.getByLabel("Nome da organização")).toHaveValue(ORGANIZATION_NAME);
-    await adminPage.getByRole("button", { name: "Continuar", exact: true }).click();
+    await adminPage
+      .getByRole("button", { name: "Voltar", exact: true })
+      .click();
+    await expect(adminPage.getByLabel("Nome da organização")).toHaveValue(
+      ORGANIZATION_NAME,
+    );
+    await adminPage
+      .getByRole("button", { name: "Continuar", exact: true })
+      .click();
     await expect(adminPage.getByLabel("Seu e-mail")).toHaveValue(adminEmail);
-    await adminPage.getByRole("button", { name: "Continuar", exact: true }).click();
-    await expect(adminPage.getByRole("heading", { name: "Revisar e concluir" })).toBeVisible();
+    await adminPage
+      .getByRole("button", { name: "Continuar", exact: true })
+      .click();
+    await expect(
+      adminPage.getByRole("heading", { name: "Revisar e concluir" }),
+    ).toBeVisible();
 
     // The deployment sets SETUP_TOKEN, so knowing the URL is not enough.
     await adminPage.getByLabel("Token de configuração").fill("not the token");
-    await adminPage.getByRole("button", { name: "Concluir configuração" }).click();
+    await adminPage
+      .getByRole("button", { name: "Concluir configuração" })
+      .click();
     await expect(
-      adminPage.getByText("Este não é o token de configuração desta instalação"),
+      adminPage.getByText(
+        "Este não é o token de configuração desta instalação",
+      ),
     ).toBeVisible();
 
     await adminPage.getByLabel("Token de configuração").fill(e2eSetupToken);
-    await adminPage.getByRole("button", { name: "Concluir configuração" }).click();
+    await adminPage
+      .getByRole("button", { name: "Concluir configuração" })
+      .click();
 
     // Setup ends signed in, on the administrator's settings.
     await expect(adminPage).toHaveURL(/\/settings#organization$/);
@@ -152,46 +176,130 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     );
     // M2: exercise the real administrator routes and draft editor. Draft
     // provider identity is never shown to a public visitor before approval.
-    await expect(adminPage.getByRole("button", { name: "Salvar minuta jurídica" })).toBeDisabled();
-    await adminPage.getByLabel("Operador da instalação").fill("Operador fixture M2");
-    await adminPage.getByLabel("Controlador informado para revisão").fill("Controlador fixture M2");
-    await adminPage.getByLabel("E-mail para solicitações de privacidade").fill("privacy-m2@example.test");
-    await adminPage.getByRole("button", { name: "Preencher campos vazios com minutas de referência" }).click();
-    await adminPage.getByRole("button", { name: "Adicionar fornecedor" }).click();
-    await adminPage.getByLabel("Nome do fornecedor").fill("Fornecedor fixture privado");
-    await adminPage.getByLabel("Finalidade", { exact: true }).fill("Hospedagem de teste");
-    await adminPage.getByLabel("Categorias de dados").fill("Registros de teste");
-    await adminPage.getByLabel("Países ou regiões de tratamento").fill("Brasil");
-    await adminPage.getByLabel("Transferência", { exact: true }).selectOption("domestic");
-    await adminPage.getByLabel("Canal de comunicação de incidentes").fill("incident-m2@example.test");
-    await adminPage.getByText("Confirmo que estes dados são para revisão jurídica", { exact: false }).click();
-    await adminPage.getByRole("button", { name: "Salvar minuta jurídica" }).click();
-    await expect(adminPage.getByText("Minuta salva para revisão. Nenhuma política foi ativada.")).toBeVisible();
+    await expect(
+      adminPage.getByRole("button", { name: "Salvar minuta jurídica" }),
+    ).toBeDisabled();
+    await adminPage
+      .getByLabel("Operador da instalação")
+      .fill("Operador fixture M2");
+    await adminPage
+      .getByLabel("Controlador informado para revisão")
+      .fill("Controlador fixture M2");
+    await adminPage
+      .getByLabel("E-mail para solicitações de privacidade")
+      .fill("privacy-m2@example.test");
+    await adminPage
+      .getByRole("button", {
+        name: "Preencher campos vazios com minutas de referência",
+      })
+      .click();
+    await adminPage
+      .getByRole("button", { name: "Adicionar fornecedor" })
+      .click();
+    await adminPage
+      .getByLabel("Nome do fornecedor")
+      .fill("Fornecedor fixture privado");
+    await adminPage
+      .getByLabel("Finalidade", { exact: true })
+      .fill("Hospedagem de teste");
+    await adminPage
+      .getByLabel("Categorias de dados")
+      .fill("Registros de teste");
+    await adminPage
+      .getByLabel("Países ou regiões de tratamento")
+      .fill("Brasil");
+    await adminPage
+      .getByLabel("Transferência", { exact: true })
+      .selectOption("domestic");
+    await adminPage
+      .getByLabel("Canal de comunicação de incidentes")
+      .fill("incident-m2@example.test");
+    await adminPage
+      .getByText("Confirmo que estes dados são para revisão jurídica", {
+        exact: false,
+      })
+      .click();
+    await adminPage
+      .getByRole("button", { name: "Salvar minuta jurídica" })
+      .click();
+    await expect(
+      adminPage.getByText(
+        "Minuta salva para revisão. Nenhuma política foi ativada.",
+      ),
+    ).toBeVisible();
     const legal = await adminContext.request.get("/api/admin/br-legal");
     expect(legal.status()).toBe(200);
     const savedLegal = await legal.json();
     expect(savedLegal.approved).toBe(false);
-    expect(savedLegal.profile.providers[0].provider).toBe("Fornecedor fixture privado");
-    expect((await adminContext.request.put("/api/admin/br-legal", { data: {
-      profile: savedLegal.profile, expectedDigest: null, acknowledgmentVersion: "br-legal-review-v2", acknowledged: true,
-    } })).status()).toBe(409);
+    expect(savedLegal.profile.providers[0].provider).toBe(
+      "Fornecedor fixture privado",
+    );
+    expect(
+      (
+        await adminContext.request.put("/api/admin/br-legal", {
+          data: {
+            profile: savedLegal.profile,
+            expectedDigest: null,
+            acknowledgmentVersion: "br-legal-review-v2",
+            acknowledged: true,
+          },
+        })
+      ).status(),
+    ).toBe(409);
     const publicLegal = await adminContext.request.get("/privacy");
-    expect(await publicLegal.text()).not.toContain("Fornecedor fixture privado");
+    expect(await publicLegal.text()).not.toContain(
+      "Fornecedor fixture privado",
+    );
     const rightsEmail = "no-record-m2@example.test";
     await adminPage.getByLabel("E-mail do signatário").fill(rightsEmail);
-    await expect(adminPage.getByRole("button", { name: "Baixar dados (JSON)" })).toBeDisabled();
-    expect((await adminContext.request.post("/api/admin/signer-data", { data: { email: rightsEmail } })).status()).toBe(400);
-    await adminPage.getByText("Confirmo que verifiquei a identidade e a autorização", { exact: false }).click();
+    await expect(
+      adminPage.getByRole("button", { name: "Baixar dados (JSON)" }),
+    ).toBeDisabled();
+    expect(
+      (
+        await adminContext.request.post("/api/admin/signer-data", {
+          data: { email: rightsEmail },
+        })
+      ).status(),
+    ).toBe(400);
+    await adminPage
+      .getByText("Confirmo que verifiquei a identidade e a autorização", {
+        exact: false,
+      })
+      .click();
     const downloadPromise = adminPage.waitForEvent("download");
-    await adminPage.getByRole("button", { name: "Baixar dados (JSON)" }).click();
+    await adminPage
+      .getByRole("button", { name: "Baixar dados (JSON)" })
+      .click();
     const exported = await downloadPromise;
     expect(exported.suggestedFilename()).toBe("signer-data.json");
     await adminPage.getByLabel("Confirmar exclusão").fill(rightsEmail);
-    await expect(adminPage.getByRole("button", { name: "Excluir registros deste signatário" })).toBeDisabled();
-    expect((await adminContext.request.delete("/api/admin/signer-data", { data: { email: rightsEmail, confirmation: rightsEmail } })).status()).toBe(400);
-    await adminPage.getByText("Confirmo que verifiquei a identidade do solicitante, as obrigações de guarda", { exact: false }).click();
-    await adminPage.getByRole("button", { name: "Excluir registros deste signatário" }).click();
-    await expect(adminPage.getByText("Envelopes concluídos excluídos: 0.", { exact: false })).toBeVisible();
+    await expect(
+      adminPage.getByRole("button", {
+        name: "Excluir registros deste signatário",
+      }),
+    ).toBeDisabled();
+    expect(
+      (
+        await adminContext.request.delete("/api/admin/signer-data", {
+          data: { email: rightsEmail, confirmation: rightsEmail },
+        })
+      ).status(),
+    ).toBe(400);
+    await adminPage
+      .getByText(
+        "Confirmo que verifiquei a identidade do solicitante, as obrigações de guarda",
+        { exact: false },
+      )
+      .click();
+    await adminPage
+      .getByRole("button", { name: "Excluir registros deste signatário" })
+      .click();
+    await expect(
+      adminPage.getByText("Envelopes concluídos excluídos: 0.", {
+        exact: false,
+      }),
+    ).toBeVisible();
 
     // The starting sign-up rule is the administrator's own email domain.
     await expect(adminPage.getByLabel("Domínios de e-mail")).toHaveValue(
@@ -203,23 +311,47 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
 
     // Registration invitation never changes the saved signup policy or creates an account.
     const invitedEmail = `invite+${runId}@example.com`;
-    const anonymousInvite = await page.request.post("/api/admin/invitations", { data: { emails: [invitedEmail] } });
+    const anonymousInvite = await page.request.post("/api/admin/invitations", {
+      data: { emails: [invitedEmail] },
+    });
     expect(anonymousInvite.status()).toBe(401);
-    const refusedInvite = await adminContext.request.post("/api/admin/invitations", { data: { emails: [invitedEmail, outsiderEmail] } });
+    const refusedInvite = await adminContext.request.post(
+      "/api/admin/invitations",
+      { data: { emails: [invitedEmail, outsiderEmail] } },
+    );
     expect(refusedInvite.status()).toBe(400);
-    await adminPage.getByLabel("E-mails dos convidados").fill(invitedEmail + "\n" + invitedEmail.toUpperCase());
-    await adminPage.getByRole("button", { name: "Enviar convites", exact: true }).click();
-    await expect(adminPage.getByText("1 aceito(s) pelo serviço de envio; 0 sem confirmação.", { exact: false })).toBeVisible();
-    const invitation = await waitForEmail({ template: "team_invitation", to: invitedEmail });
-    const invitationLink = extractLinks(invitation.text).find(link => new URL(link).pathname === "/signup");
+    await adminPage
+      .getByLabel("E-mails dos convidados")
+      .fill(invitedEmail + "\n" + invitedEmail.toUpperCase());
+    await adminPage
+      .getByRole("button", { name: "Enviar convites", exact: true })
+      .click();
+    await expect(
+      adminPage.getByText(
+        "1 aceito(s) pelo serviço de envio; 0 sem confirmação.",
+        { exact: false },
+      ),
+    ).toBeVisible();
+    const invitation = await waitForEmail({
+      template: "team_invitation",
+      to: invitedEmail,
+    });
+    const invitationLink = extractLinks(invitation.text).find(
+      (link) => new URL(link).pathname === "/signup",
+    );
     expect(invitationLink).toBeDefined();
     expect(new URL(invitationLink!).search).toBe("");
     const invitationDb = new pg.Client({ connectionString: e2eDatabaseUrl });
     await invitationDb.connect();
     try {
-      const accounts = await invitationDb.query('SELECT id FROM public."user" WHERE email = $1', [invitedEmail]);
+      const accounts = await invitationDb.query(
+        'SELECT id FROM public."user" WHERE email = $1',
+        [invitedEmail],
+      );
       expect(accounts.rowCount).toBe(0);
-    } finally { await invitationDb.end(); }
+    } finally {
+      await invitationDb.end();
+    }
 
     const testEmailResponse = await adminContext.request.post(
       "/api/admin/email",
@@ -236,7 +368,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     expect(testEmail.subject).toBe(`E-mail de teste do ${ORGANIZATION_NAME}`);
     // Replies and questions go to the address given at setup.
     expect(testEmail.replyTo).toBe(supportEmail);
-    expect(testEmail.text).toContain(`Dúvidas? Entre em contato: ${supportEmail}.`);
+    expect(testEmail.text).toContain(
+      `Dúvidas? Entre em contato: ${supportEmail}.`,
+    );
 
     // The organization puts its own logo and color on the site. The logo
     // is saved the moment it is chosen, the color with the form.
@@ -277,7 +411,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await saveOrganization.click();
     await expect(notice).toBeVisible();
     await expect(notice).toContainText("E-SIGN");
-    await expect(notice).toContainText("O software não oferece aconselhamento jurídico");
+    await expect(notice).toContainText(
+      "O software não oferece aconselhamento jurídico",
+    );
     await notice.getByRole("button", { name: "Cancelar" }).click();
     await expect(notice).toBeHidden();
     await expect(
@@ -295,9 +431,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       "## Signing online\nWe send this online.",
     );
 
-    await adminPage
-      .getByRole("button", { name: "Usar texto padrão" })
-      .click();
+    await adminPage.getByRole("button", { name: "Usar texto padrão" }).click();
     await saveOrganization.click();
     await expect(notice).toBeHidden();
     await expect(
@@ -384,8 +518,7 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await page.getByRole("button", { name: "Criar conta" }).click();
     await expect(
       page.getByRole("alert").filter({
-        hasText:
-          "É possível criar uma conta com um e-mail de @example.com.",
+        hasText: "É possível criar uma conta com um e-mail de @example.com.",
       }),
     ).toBeVisible();
   });
@@ -418,7 +551,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
 
   await test.step("log in", async () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-    await expect(page.getByRole("heading", { name: "Boas-vindas" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Boas-vindas" }),
+    ).toBeVisible();
     await page.getByLabel("E-mail").fill(senderEmail);
     await page.getByLabel("Senha").fill(PASSWORD);
     await page.getByRole("button", { name: "Entrar" }).click();
@@ -492,7 +627,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await page.getByLabel("Nome do signatário 1").fill("Riley Recipient");
     await page.getByLabel("E-mail do signatário 1").fill(signerEmail);
     // Someone who gets the finished document without signing it.
-    await page.getByRole("button", { name: "+ Adicionar destinatário de cópia" }).click();
+    await page
+      .getByRole("button", { name: "+ Adicionar destinatário de cópia" })
+      .click();
     await page.getByLabel("Nome do destinatário de cópia 1").fill("Casey Copy");
     await page.getByLabel("E-mail do destinatário de cópia 1").fill(copyEmail);
 
@@ -522,7 +659,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await expect(
       page.getByText("Informe o código que será fornecido ao signatário"),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Avançar →" })).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Avançar →" }),
+    ).toBeDisabled();
     await accessCode.fill("4444");
     await saveAndReopen();
     await expect(ownCode).toBeChecked();
@@ -572,10 +711,10 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await placeField("Lista suspensa", 0.5, 0.3);
 
     // Until a dropdown has choices the draft is saved but cannot go on.
-    await expect(page.getByRole("button", { name: "Avançar →" })).toBeDisabled();
-    await page
-      .getByRole("textbox", { name: "Opções" })
-      .fill("Monthly\nYearly");
+    await expect(
+      page.getByRole("button", { name: "Avançar →" }),
+    ).toBeDisabled();
+    await page.getByRole("textbox", { name: "Opções" }).fill("Monthly\nYearly");
 
     // The field editor is on the page twice, for narrow and for wide
     // windows. The one that was not typed in shows what was saved, so
@@ -622,9 +761,16 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       name: "Enviar este envelope?",
     });
 
-    await expect(confirmation.getByRole("button", { name: "Enviar agora" })).toBeDisabled();
+    await expect(
+      confirmation.getByRole("button", { name: "Enviar agora" }),
+    ).toBeDisabled();
     const stale = await page.request.post(`/api/envelopes/${envelopeId}/send`, {
-      data: { permittedUseConfirmed: true, permittedUseVersion: "stale-m2-fixture", expiresInDays: 7, reminderIntervalDays: 2 },
+      data: {
+        permittedUseConfirmed: true,
+        permittedUseVersion: "stale-m2-fixture",
+        expiresInDays: 7,
+        reminderIntervalDays: 2,
+      },
     });
     expect(stale.status()).toBe(409);
     await confirmation.getByRole("checkbox").check();
@@ -670,46 +816,81 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     const slot = randomUUID();
     const link = issueOpaqueToken({ expiresInSeconds: 600 });
     const snapshot = createBrazilianDraftDisclosureSnapshot({
-      senderName: "Empresa de teste", contactAddress: "support@example.test",
+      senderName: "Empresa de teste",
+      contactAddress: "support@example.test",
     });
     const isolated = await browser.newContext();
     await db.connect();
     try {
       // The real send above remains legacy. This synthetic snapshot is only
       // a disposable browser fixture; it does not activate D02 or send mail.
-      await db.query(`INSERT INTO envelopes
+      await db.query(
+        `INSERT INTO envelopes
         (id,user_id,title,status,source_pdf_key,source_pdf_filename,source_pdf_size_bytes,page_count,source_pdf_hash,sent_at,disclosure_snapshot)
         SELECT $1,user_id,'Fixture brasileira','sent',source_pdf_key,source_pdf_filename,source_pdf_size_bytes,page_count,source_pdf_hash,$3,$4::jsonb
-        FROM envelopes WHERE id=$2`, [fixture,envelopeId,link.iat,JSON.stringify(snapshot)]);
-      await db.query(`INSERT INTO signers
+        FROM envelopes WHERE id=$2`,
+        [fixture, envelopeId, link.iat, JSON.stringify(snapshot)],
+      );
+      await db.query(
+        `INSERT INTO signers
         (id,envelope_id,name,email,sign_order,status,signing_token_hash,signing_token_expires_at,last_notified_at)
-        VALUES ($1,$2,'Fixture','br-consent-fixture@example.test',1,'notified',$3,$4,$5)`, [slot,fixture,link.tokenHash,link.exp,link.iat]);
-      await db.query(`INSERT INTO fields (id,envelope_id,signer_id,type,page,x,y,width,height)
-        VALUES ($1,$2,$3,'signature',1,0.1,0.1,0.2,0.1)`, [randomUUID(),fixture,slot]);
+        VALUES ($1,$2,'Fixture','br-consent-fixture@example.test',1,'notified',$3,$4,$5)`,
+        [slot, fixture, link.tokenHash, link.exp, link.iat],
+      );
+      await db.query(
+        `INSERT INTO fields (id,envelope_id,signer_id,type,page,x,y,width,height)
+        VALUES ($1,$2,$3,'signature',1,0.1,0.1,0.2,0.1)`,
+        [randomUUID(), fixture, slot],
+      );
       const signerPage = await isolated.newPage();
       await signerPage.goto(`/sign/${link.token}`);
-      const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
+      const consent = signerPage.getByRole("dialog", {
+        name: "Antes de assinar",
+      });
       await expect(consent.getByText(snapshot.statement)).toBeVisible();
-      await expect(consent.getByText("Não é uma autorização para receber mensagens de WhatsApp", { exact: false })).toBeVisible();
+      await expect(
+        consent.getByText(
+          "Não é uma autorização para receber mensagens de WhatsApp",
+          { exact: false },
+        ),
+      ).toBeVisible();
       const consentUrl = `/api/signing/${link.token}/consent`;
       const wrong = await isolated.request.post(consentUrl, {
-        data: { disclosureVersion: snapshot.version, disclosureDigest: "f".repeat(64) },
+        data: {
+          disclosureVersion: snapshot.version,
+          disclosureDigest: "f".repeat(64),
+        },
       });
       expect(wrong.status()).toBe(409);
       await consent.getByRole("checkbox", { name: snapshot.statement }).check();
-      const response = signerPage.waitForResponse(r => r.url().endsWith("/consent") && r.request().method() === "POST");
-      await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+      const response = signerPage.waitForResponse(
+        (r) => r.url().endsWith("/consent") && r.request().method() === "POST",
+      );
+      await consent
+        .getByRole("button", { name: "Concordar e continuar" })
+        .click();
       const accepted = await response;
       expect(accepted.status()).toBe(200);
-      expect(accepted.request().postDataJSON()).toEqual({ disclosureVersion: snapshot.version, disclosureDigest: snapshot.digest });
+      expect(accepted.request().postDataJSON()).toEqual({
+        disclosureVersion: snapshot.version,
+        disclosureDigest: snapshot.digest,
+      });
       await expect(consent).toBeHidden();
-      const evidence = await db.query("SELECT metadata FROM audit_events WHERE envelope_id=$1 AND event='consented'", [fixture]);
+      const evidence = await db.query(
+        "SELECT metadata FROM audit_events WHERE envelope_id=$1 AND event='consented'",
+        [fixture],
+      );
       expect(evidence.rows).toHaveLength(1);
-      expect(evidence.rows[0].metadata).toMatchObject({ disclosureDigest: snapshot.digest, statement: snapshot.statement });
+      expect(evidence.rows[0].metadata).toMatchObject({
+        disclosureDigest: snapshot.digest,
+        statement: snapshot.statement,
+      });
     } finally {
       await isolated.close();
       // Only remove fixture rows; its source file is referenced by the real envelope.
-      await db.query("DELETE FROM webhook_deliveries WHERE envelope_id=$1", [fixture]);
+      await db.query("DELETE FROM webhook_deliveries WHERE envelope_id=$1", [
+        fixture,
+      ]);
       await db.query("DELETE FROM envelopes WHERE id=$1", [fixture]);
       await db.end();
     }
@@ -753,7 +934,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
     await expect(consent).toBeHidden();
     await expect(
       recipientPage.getByRole("img", { name: "Página PDF renderizada 1" }),
@@ -761,7 +944,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     expect(await readAccentColor(recipientPage)).toBe(BRAND_COLOR);
     // The signature, the dropdown and the radio group. The number is
     // optional, and the two radio buttons are one question.
-    await expect(recipientPage.getByText("3 obrigatórios restantes")).toBeVisible();
+    await expect(
+      recipientPage.getByText("3 obrigatórios restantes"),
+    ).toBeVisible();
     await recipientPage
       .getByRole("button", { exact: true, name: "Assinatura" })
       .click();
@@ -788,8 +973,14 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       .getByRole("button", { name: "Finalizar assinatura" })
       .click();
     await expect(recipientPage).toHaveURL(/\/sign\/[^/]+\/done/);
-    await expect(recipientPage.getByText("Sua assinatura foi registrada.", { exact: true })).toBeVisible();
-    await expect(recipientPage.getByText("Documento concluído", { exact: true })).toBeVisible();
+    await expect(
+      recipientPage.getByText("Sua assinatura foi registrada.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      recipientPage.getByText("Documento concluído", { exact: true }),
+    ).toBeVisible();
     expect(new URL(recipientPage.url()).search).toBe("");
 
     const completionEmail = await waitForEmail({
@@ -861,35 +1052,71 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
   await test.step("redesign activity, contacts and private command search", async () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/activity");
-    await expect(page.getByRole("heading", { name: "Atividade", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Atividade", exact: true }),
+    ).toBeVisible();
     await page.getByLabel("Filtrar atividade").selectOption("signed");
-    await expect(page.getByRole("link", { name: new RegExp("assinou.*" + ENVELOPE_TITLE) })).toBeVisible();
+    await expect(
+      page.getByRole("link", {
+        name: new RegExp("assinou.*" + ENVELOPE_TITLE),
+      }),
+    ).toBeVisible();
     const activity = await page.request.get("/api/activity?filter=signed");
     expect(activity.status()).toBe(200);
     expect(activity.headers()["cache-control"]).toBe("private, no-store");
-    expect((await activity.json()).items.some((item: { envelopeId: string }) => item.envelopeId === envelopeId)).toBe(true);
-    expect((await page.request.get("/api/activity?cursor=")).status()).toBe(400);
+    expect(
+      (await activity.json()).items.some(
+        (item: { envelopeId: string }) => item.envelopeId === envelopeId,
+      ),
+    ).toBe(true);
+    expect((await page.request.get("/api/activity?cursor=")).status()).toBe(
+      400,
+    );
 
     await page.goto("/contacts");
     await page.getByLabel("Pesquisar contatos").fill(signerEmail);
     await page.getByRole("button", { name: "Pesquisar", exact: true }).click();
-    await page.getByRole("button", { name: /Riley Recipient/ }).filter({ hasText: signerEmail }).click();
+    await page
+      .getByRole("button", { name: /Riley Recipient/ })
+      .filter({ hasText: signerEmail })
+      .click();
     const contact = page.getByRole("dialog", { name: "Riley Recipient" });
-    await expect(contact.getByRole("link", { name: new RegExp(ENVELOPE_TITLE) })).toBeVisible();
-    await expect(contact.getByRole("link", { name: "Enviar um documento" })).toBeVisible();
+    await expect(
+      contact.getByRole("link", { name: new RegExp(ENVELOPE_TITLE) }),
+    ).toBeVisible();
+    await expect(
+      contact.getByRole("link", { name: "Enviar um documento" }),
+    ).toBeVisible();
     await contact.getByRole("button", { name: "Fechar", exact: true }).click();
 
     await page.keyboard.press("Control+k");
-    const command = page.getByRole("dialog", { name: "Pesquisar na área de trabalho" });
-    await command.getByLabel("Pesquisar documentos e modelos").fill(signerEmail);
-    await expect(command.getByRole("button", { name: new RegExp(ENVELOPE_TITLE) })).toBeVisible();
-    await command.getByRole("button", { name: new RegExp(ENVELOPE_TITLE) }).click();
+    const command = page.getByRole("dialog", {
+      name: "Pesquisar na área de trabalho",
+    });
+    await command
+      .getByLabel("Pesquisar documentos e modelos")
+      .fill(signerEmail);
+    await expect(
+      command.getByRole("button", { name: new RegExp(ENVELOPE_TITLE) }),
+    ).toBeVisible();
+    await command
+      .getByRole("button", { name: new RegExp(ENVELOPE_TITLE) })
+      .click();
     await expect(page).toHaveURL(new RegExp("/envelopes/" + envelopeId + "$"));
-    expect(await page.evaluate(() => localStorage.getItem("signudoc:command-recent"))).toBeNull();
+    expect(
+      await page.evaluate(() =>
+        localStorage.getItem("signudoc:command-recent"),
+      ),
+    ).toBeNull();
 
     await page.goto("/dashboard");
-    await expect(page.getByRole("region", { name: "Visão geral dos meus documentos" })).toBeVisible();
-    await page.getByRole("region", { name: "Visão geral dos meus documentos" }).getByRole("link", { name: /Concluídos/ }).click();
+    await expect(
+      page.getByRole("region", { name: "Visão geral dos meus documentos" }),
+    ).toBeVisible();
+    await page
+      .getByRole("region", { name: "Visão geral dos meus documentos" })
+      .getByRole("link", { name: /Concluídos/ })
+      .click();
     await expect(page).toHaveURL(/status=completed/);
     await page.getByRole("button", { name: "Tema da interface" }).click();
     await page.getByRole("menuitem", { name: "Escuro" }).click();
@@ -906,7 +1133,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       for (const path of ["/api/activity", "/api/contacts", "/api/command"]) {
         expect((await anonymous.request.get(path)).status()).toBe(401);
       }
-    } finally { await anonymous.close(); }
+    } finally {
+      await anonymous.close();
+    }
   });
 
   await test.step("the dashboard shows the first page as a thumbnail", async () => {
@@ -988,7 +1217,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
 
     await page.getByRole("link", { name: "Usar modelo" }).click();
     await expect(page).toHaveURL(/\/templates\/[^/]+\/use$/);
-    await page.getByLabel("Título do envelope").fill("Works agreement, phase 2");
+    await page
+      .getByLabel("Título do envelope")
+      .fill("Works agreement, phase 2");
     await page.getByLabel("Nome: Contractor").fill("Sasha Second");
     await page.getByLabel("E-mail: Contractor").fill(secondSignerEmail);
     await page.getByRole("button", { name: "Criar rascunho" }).click();
@@ -1050,7 +1281,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
     await wrongAccountPage.goto("/setup");
     // The settings went with the administrator, the support address among
     // them, so whoever takes charge is asked for one.
-    await expect(wrongAccountPage.getByLabel("E-mail de suporte")).toBeVisible();
+    await expect(
+      wrongAccountPage.getByLabel("E-mail de suporte"),
+    ).toBeVisible();
     await wrongAccountPage
       .getByRole("button", { name: "Entrar com outra conta" })
       .click();
@@ -1088,7 +1321,9 @@ test("a new install is set up, a sender sends a PDF and a recipient signs it", a
       claim.supportAddress,
     );
     // Sign-up stays as it was before anyone was in charge: open.
-    await expect(page.getByRole("radio", { name: /^Qualquer pessoa/ })).toBeChecked();
+    await expect(
+      page.getByRole("radio", { name: /^Qualquer pessoa/ }),
+    ).toBeChecked();
   });
 
   expect(cspViolations).toEqual([]);
@@ -1135,10 +1370,14 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
     await expect(page.getByLabel("Dias de retenção")).toBeDisabled();
     // Part 11 signers need an account, so the sign-up rule covers them too.
     await expect(
-      page.getByText("O modo Part 11 está ativo, portanto esta regra também vale para signatários."),
+      page.getByText(
+        "O modo Part 11 está ativo, portanto esta regra também vale para signatários.",
+      ),
     ).toBeVisible();
     await expect(
-      page.getByText("Quem recebe um documento para assinar não precisa de conta"),
+      page.getByText(
+        "Quem recebe um documento para assinar não precisa de conta",
+      ),
     ).toHaveCount(0);
   });
 
@@ -1179,7 +1418,9 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
     await page.getByLabel("Nome do signatário 1").fill(signerName);
     await page.getByLabel("E-mail do signatário 1").fill(signerEmail);
     // No meaning, no way on.
-    await expect(page.getByRole("button", { name: "Avançar →" })).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Avançar →" }),
+    ).toBeDisabled();
     await page
       .getByLabel("Significado da assinatura do signatário 1")
       .selectOption("approval");
@@ -1256,14 +1497,18 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
     await signerPage.getByLabel("Senha").fill(PASSWORD);
     await signerPage.getByRole("button", { name: "Continuar" }).click();
 
-    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
+    const consent = signerPage.getByRole("dialog", {
+      name: "Antes de assinar",
+    });
 
     await consent
       .getByRole("checkbox", {
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
     await signerPage
       .getByRole("button", { exact: true, name: "Assinatura" })
       .click();
@@ -1273,15 +1518,21 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
       .click();
     await signerPage.getByRole("button", { name: "Finalizar" }).click();
 
-    const finish = signerPage.getByRole("dialog", { name: "Finalizar assinatura?" });
-    const finishButton = finish.getByRole("button", { name: "Finalizar assinatura" });
+    const finish = signerPage.getByRole("dialog", {
+      name: "Finalizar assinatura?",
+    });
+    const finishButton = finish.getByRole("button", {
+      name: "Finalizar assinatura",
+    });
 
     await expect(
       finish.getByText("Approval: I approve this document."),
     ).toBeVisible();
     await expect(finishButton).toBeDisabled();
     await finish
-      .getByRole("checkbox", { name: "Confirmo o significado da minha assinatura" })
+      .getByRole("checkbox", {
+        name: "Confirmo o significado da minha assinatura",
+      })
       .check();
     await finish.getByLabel("Endereço de e-mail").fill(signerEmail);
     await finish.getByLabel("Senha").fill("not my password");
@@ -1338,7 +1589,9 @@ test("in Part 11 mode a verified account signs, with its password and a stated m
     // With the mode off, ordinary signers again need no account.
     await page.goto("/settings");
     await expect(
-      page.getByText("Quem recebe um documento para assinar não precisa de conta"),
+      page.getByText(
+        "Quem recebe um documento para assinar não precisa de conta",
+      ),
     ).toBeVisible();
   });
 });
@@ -1350,7 +1603,8 @@ test("a signer signs with a qualified signature in their own name, through the s
   const runId = String(Date.now());
   const signerEmail = `qualified+${runId}@example.com`;
   const signerName = "Quinn Qualified";
-  const signatureType = "Assinaturas eletrônicas qualificadas via eID Easy (provedor legado)";
+  const signatureType =
+    "Assinaturas eletrônicas qualificadas via eID Easy (provedor legado)";
   const database = new pg.Client({ connectionString: e2eDatabaseUrl });
   let adminEmail = "";
 
@@ -1409,7 +1663,9 @@ test("a signer signs with a qualified signature in their own name, through the s
     await expect(signatureTypeSelect).toBeEnabled();
     await signatureTypeSelect.selectOption("qualified");
     await expect(signatureTypeSelect).toHaveValue("qualified");
-    await expect(page.getByText(/isto não é orientação jurídica/)).toBeVisible();
+    await expect(
+      page.getByText(/isto não é orientação jurídica/),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Enviar envelope" }).click();
 
     const confirmation = page.getByRole("dialog", {
@@ -1446,14 +1702,18 @@ test("a signer signs with a qualified signature in their own name, through the s
 
     await signerPage.goto(extractLink(invitation.text, "/sign/"));
 
-    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
+    const consent = signerPage.getByRole("dialog", {
+      name: "Antes de assinar",
+    });
 
     await consent
       .getByRole("checkbox", {
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
     await signerPage
       .getByRole("button", { exact: true, name: "Assinatura" })
       .click();
@@ -1463,12 +1723,16 @@ test("a signer signs with a qualified signature in their own name, through the s
       .click();
     await signerPage.getByRole("button", { name: "Finalizar" }).click();
 
-    const finish = signerPage.getByRole("dialog", { name: "Finalizar assinatura?" });
+    const finish = signerPage.getByRole("dialog", {
+      name: "Finalizar assinatura?",
+    });
 
     await expect(
       finish.getByText(/solicita uma assinatura eletrônica qualificada/),
     ).toBeVisible();
-    await finish.getByRole("button", { name: "Continuar para eID Easy" }).click();
+    await finish
+      .getByRole("button", { name: "Continuar para eID Easy" })
+      .click();
     await expect(signerPage).toHaveURL(/\/sign\/[^/]+\/done/);
     // The browser went to the provider and came back.
     expect(providerRequests).toContain("/eideasy/sign_contract_external");
@@ -1579,14 +1843,18 @@ test("a signer who declines is told the decline was recorded, not that the link 
 
     await signerPage.goto(extractLink(invitation.text, "/sign/"));
 
-    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
+    const consent = signerPage.getByRole("dialog", {
+      name: "Antes de assinar",
+    });
 
     await consent
       .getByRole("checkbox", {
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
     await signerPage
       .getByRole("button", { exact: true, name: "Recusar" })
       .click();
@@ -1863,14 +2131,18 @@ test("a long Text answer keeps the signing page within the window", async ({
 
     await signerPage.goto(extractLink(invitation.text, "/sign/"));
 
-    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
+    const consent = signerPage.getByRole("dialog", {
+      name: "Antes de assinar",
+    });
 
     await consent
       .getByRole("checkbox", {
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
     await expect(consent).toBeHidden();
 
     const pdfPage = signerPage.getByRole("img", {
@@ -2005,7 +2277,9 @@ test("an administrator makes an API key and a webhook, an app sends and download
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.goto("/settings");
-    await page.getByPlaceholder("Ex.: Aplicativo de cobrança").fill("Billing app");
+    await page
+      .getByPlaceholder("Ex.: Aplicativo de cobrança")
+      .fill("Billing app");
     await page.getByRole("button", { name: "Criar chave" }).click();
 
     key =
@@ -2015,7 +2289,9 @@ test("an administrator makes an API key and a webhook, an app sends and download
     await page.getByRole("button", { name: "Concluir" }).click();
     await expect(page.getByTestId("new-api-key")).toHaveCount(0);
     await expect(
-      page.getByRole("list", { name: "Chaves de API" }).getByText(key.slice(0, 12)),
+      page
+        .getByRole("list", { name: "Chaves de API" })
+        .getByText(key.slice(0, 12)),
     ).toBeVisible();
   });
 
@@ -2066,7 +2342,9 @@ test("an administrator makes an API key and a webhook, an app sends and download
 
     await expect(endpoints.getByText(receiver.url)).toBeVisible();
     await endpoints.getByRole("button", { name: "Enviar teste" }).click();
-    await expect(page.getByText("O evento de teste foi entregue")).toBeVisible();
+    await expect(
+      page.getByText("O evento de teste foi entregue"),
+    ).toBeVisible();
     expect(receiver.received.map((webhook) => webhook.json.type)).toEqual([
       "webhook.test",
     ]);
@@ -2149,14 +2427,18 @@ test("an administrator makes an API key and a webhook, an app sends and download
 
     await signerPage.goto(extractLink(invitation.text, "/sign/"));
 
-    const consent = signerPage.getByRole("dialog", { name: "Antes de assinar" });
+    const consent = signerPage.getByRole("dialog", {
+      name: "Antes de assinar",
+    });
 
     await consent
       .getByRole("checkbox", {
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
     await signerPage
       .getByRole("button", { exact: true, name: "Assinatura" })
       .click();
@@ -2475,8 +2757,12 @@ test("an app shows the signing page in its own site, only on a site an administr
         name: "Concordo com o uso de documentos e assinaturas eletrônicas",
       })
       .check();
-    await consent.getByRole("button", { name: "Concordar e continuar" }).click();
-    await frame.getByRole("button", { exact: true, name: "Assinatura" }).click();
+    await consent
+      .getByRole("button", { name: "Concordar e continuar" })
+      .click();
+    await frame
+      .getByRole("button", { exact: true, name: "Assinatura" })
+      .click();
     await frame
       .getByRole("dialog", { name: "Adicionar assinatura" })
       .getByRole("button", { name: "Aplicar assinatura" })
@@ -2620,11 +2906,15 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
   });
 
   await test.step("the administrator sets up an authenticator app", async () => {
-    await page.getByRole("button", { name: "Configurar verificação em duas etapas" }).click();
+    await page
+      .getByRole("button", { name: "Configurar verificação em duas etapas" })
+      .click();
     await page.getByLabel("Sua senha").fill(PASSWORD);
     await page.getByRole("button", { name: "Continuar" }).click();
     await expect(
-      page.getByRole("img", { name: "Código QR para o aplicativo autenticador" }),
+      page.getByRole("img", {
+        name: "Código QR para o aplicativo autenticador",
+      }),
     ).toBeVisible();
 
     key = (await page.getByTestId("totp-secret").textContent()) ?? "";
@@ -2670,7 +2960,9 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
       adminPage.getByRole("heading", { name: "Informe seu código" }),
     ).toBeVisible();
     await adminPage
-      .getByRole("button", { name: "Perdeu o celular? Use um código de recuperação" })
+      .getByRole("button", {
+        name: "Perdeu o celular? Use um código de recuperação",
+      })
       .click();
     await adminPage.getByLabel("Código de recuperação").fill(backupCode);
     await adminPage.getByRole("button", { name: "Continuar" }).click();
@@ -2735,18 +3027,22 @@ test("two-step sign-in: an administrator sets it up and requires it of everyone"
     await page
       .getByLabel("Encerrar sessão após inatividade de")
       .selectOption({ label: "8 horas" });
-    await page.getByRole("button", { name: "Salvar limites de sessão" }).click();
+    await page
+      .getByRole("button", { name: "Salvar limites de sessão" })
+      .click();
     await expect(page.getByText("Limites de sessão salvos.")).toBeVisible();
     // Still signed in: the page's own session is well within the limit.
     await page.reload();
-    await expect(page.getByLabel("Encerrar sessão após inatividade de")).toHaveValue(
-      "480",
-    );
+    await expect(
+      page.getByLabel("Encerrar sessão após inatividade de"),
+    ).toHaveValue("480");
   });
 
   await test.step("the requirement can be lifted again", async () => {
     await page
-      .getByRole("button", { name: "Deixar de exigir verificação em duas etapas" })
+      .getByRole("button", {
+        name: "Deixar de exigir verificação em duas etapas",
+      })
       .click();
     await expect(page.getByText("Opcional", { exact: true })).toBeVisible();
   });

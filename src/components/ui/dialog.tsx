@@ -133,8 +133,18 @@ function DialogContent({
         )}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event);
-          if (!shouldRestoreDialogReturnFocus({isMounted:isMountedRef.current,isOpen:isOpenRef.current})) return;
-          restoreDialogReturnFocus(returnFocus?.returnFocusTarget ?? null,event,typeof document==="undefined"?null:document);
+          if (
+            !shouldRestoreDialogReturnFocus({
+              isMounted: isMountedRef.current,
+              isOpen: isOpenRef.current,
+            })
+          )
+            return;
+          restoreDialogReturnFocus(
+            returnFocus?.returnFocusTarget ?? null,
+            event,
+            typeof document === "undefined" ? null : document,
+          );
         }}
         {...props}
       >

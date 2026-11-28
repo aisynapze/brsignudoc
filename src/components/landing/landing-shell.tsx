@@ -87,8 +87,7 @@ const faqItems: readonly FaqItem[] = [
   },
   {
     question: "Posso lembrar um signatário?",
-    answer:
-      "Sim. Envie um lembrete sem precisar reenviar todo o documento.",
+    answer: "Sim. Envie um lembrete sem precisar reenviar todo o documento.",
   },
   {
     question: "O que recebo ao final das assinaturas?",
@@ -179,7 +178,8 @@ export function LandingShell() {
             </h1>
 
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-(--secondary) sm:text-[1.1875rem]">
-              Envie um PDF, insira os campos de assinatura e compartilhe o documento.
+              Envie um PDF, insira os campos de assinatura e compartilhe o
+              documento.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -210,8 +210,8 @@ export function LandingShell() {
                 Quatro etapas. Um documento assinado.
               </h2>
               <p className={sectionLeadClassName}>
-                Envie um PDF, defina a ordem de assinatura, insira campos e envie.
-                Na modalidade padrão, signatários não precisam de conta.
+                Envie um PDF, defina a ordem de assinatura, insira campos e
+                envie. Na modalidade padrão, signatários não precisam de conta.
               </p>
             </div>
 
@@ -244,8 +244,9 @@ export function LandingShell() {
                 Proteção dos seus documentos.
               </h2>
               <p className={sectionLeadClassName}>
-                Acompanhe registros de auditoria e utilize links protegidos por tokens.
-                O código aberto permite examinar os controles da plataforma.
+                Acompanhe registros de auditoria e utilize links protegidos por
+                tokens. O código aberto permite examinar os controles da
+                plataforma.
               </p>
             </div>
 
@@ -270,8 +271,9 @@ export function LandingShell() {
                 Software de código aberto.
               </h2>
               <p className={sectionLeadClassName}>
-                Confira os recursos do software e compare com planos por usuário.
-                Custos de hospedagem e serviços externos podem se aplicar.
+                Confira os recursos do software e compare com planos por
+                usuário. Custos de hospedagem e serviços externos podem se
+                aplicar.
               </p>
             </div>
 
@@ -433,7 +435,10 @@ function ComparisonTable() {
               label="BRSignuDoc"
               value={row.signudoc}
             />
-            <ComparisonMobileRow label="Planos por usuário" value={row.perSeat} />
+            <ComparisonMobileRow
+              label="Planos por usuário"
+              value={row.perSeat}
+            />
           </div>
         ))}
       </div>

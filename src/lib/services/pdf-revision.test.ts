@@ -13,7 +13,13 @@ import path from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
 
-import { PDFDocument, PDFName, PDFDict, PDFHexString, StandardFonts } from "pdf-lib";
+import {
+  PDFDocument,
+  PDFName,
+  PDFDict,
+  PDFHexString,
+  StandardFonts,
+} from "pdf-lib";
 import * as pdfLib from "pdf-lib";
 import { appendPdfLinks } from "../composer/pdf-links.ts";
 
@@ -26,8 +32,15 @@ import {
   encodeSmallInteger,
 } from "./der.ts";
 import { fillSignature, findSignatures } from "./pdf-incremental.ts";
-import { checkLocalFinalArtifact, fillValidatedLocalRevision, type ExpectedLocalFinalSignature } from "./local-a1-revision.ts";
-import { prepareLocalPolicyAttributes, type IcpPolicyPin } from "./icp-brasil-policy.ts";
+import {
+  checkLocalFinalArtifact,
+  fillValidatedLocalRevision,
+  type ExpectedLocalFinalSignature,
+} from "./local-a1-revision.ts";
+import {
+  prepareLocalPolicyAttributes,
+  type IcpPolicyPin,
+} from "./icp-brasil-policy.ts";
 import {
   addLongTermValidation,
   createValidationFetch,
@@ -602,100 +615,255 @@ test("the signature slot fits a chain and a timestamp", () => {
   assert.ok(SIGNER_SIGNATURE_BYTES >= 16_384);
 });
 
-
 test("two synthetic local A1 revisions preserve prior signatures and exact PDF prefixes", async () => {
-  await withPki(async pki => {
-    const clock = Math.floor(Date.now()/1000);
+  await withPki(async (pki) => {
+    const clock = Math.floor(Date.now() / 1000);
     const pin: IcpPolicyPin = {
-      profile:"AD-RB",policyOid:"1.3.6.1.4.1.32473.1",policyVersion:"fixture",
-      policyDigest:"a".repeat(64),trustBundleVersion:"fixture",
-      rootFingerprints:[createHash("sha256").update(pki.caCertificate).digest("hex")],
-      approvalDigest:"b".repeat(64),validFrom:clock-60,validUntil:clock+600,
+      profile: "AD-RB",
+      policyOid: "1.3.6.1.4.1.32473.1",
+      policyVersion: "fixture",
+      policyDigest: "a".repeat(64),
+      trustBundleVersion: "fixture",
+      rootFingerprints: [
+        createHash("sha256").update(pki.caCertificate).digest("hex"),
+      ],
+      approvalDigest: "b".repeat(64),
+      validFrom: clock - 60,
+      validUntil: clock + 600,
     };
     let base = await prepareRevisionZero(await makeSource());
-    const prior: Uint8Array[]=[];
+    const prior: Uint8Array[] = [];
     const expected: ExpectedLocalFinalSignature[] = [];
-    for (const [index, fields] of [aliceFields,bobFields].entries()) {
-      const name = index===0?"Alice Example":"Bob Example";
-      const signer=pki.issueSigner({commonName:name});
-      const certificates=[signer.certificate,pki.caCertificate];
-      const prepared=await prepareSignerRevision(base,{fields,images:new Map(),pages:[],
-        signature:{fieldName:"Synthetic A1 "+index,name,signingTime:new Date(clock*1000)}});
-      const attributes=prepareLocalPolicyAttributes(pin,certificates,prepared.digest,clock);
-      const signature=sign("sha256",attributes.signedAttributesDer,signer.privateKeyPem);
-      const filled=fillValidatedLocalRevision({prepared:prepared.bytes,
-        preparedSha256:createHash("sha256").update(prepared.bytes).digest("hex"),
-        pin,certificates,contentDigest:prepared.digest,
-        signedAttributesDer:attributes.signedAttributesDer,signature,now:clock});
-      assert.equal(filled.signatureCount,index+1);
-      assert.deepEqual(Buffer.from(filled.bytes.subarray(0,base.length)),Buffer.from(base));
+    for (const [index, fields] of [aliceFields, bobFields].entries()) {
+      const name = index === 0 ? "Alice Example" : "Bob Example";
+      const signer = pki.issueSigner({ commonName: name });
+      const certificates = [signer.certificate, pki.caCertificate];
+      const prepared = await prepareSignerRevision(base, {
+        fields,
+        images: new Map(),
+        pages: [],
+        signature: {
+          fieldName: "Synthetic A1 " + index,
+          name,
+          signingTime: new Date(clock * 1000),
+        },
+      });
+      const attributes = prepareLocalPolicyAttributes(
+        pin,
+        certificates,
+        prepared.digest,
+        clock,
+      );
+      const signature = sign(
+        "sha256",
+        attributes.signedAttributesDer,
+        signer.privateKeyPem,
+      );
+      const filled = fillValidatedLocalRevision({
+        prepared: prepared.bytes,
+        preparedSha256: createHash("sha256")
+          .update(prepared.bytes)
+          .digest("hex"),
+        pin,
+        certificates,
+        contentDigest: prepared.digest,
+        signedAttributesDer: attributes.signedAttributesDer,
+        signature,
+        now: clock,
+      });
+      assert.equal(filled.signatureCount, index + 1);
+      assert.deepEqual(
+        Buffer.from(filled.bytes.subarray(0, base.length)),
+        Buffer.from(base),
+      );
       const contentDigest = prepared.digest.toString("hex");
       const signerBindingRef = "fixture-signer-" + index;
-      expected.push({ signerBindingRef, certificate: signer.certificate, contentDigest, report: {
-        signerBindingRef, contentDigest, certificateSha256: createHash("sha256").update(signer.certificate).digest("hex"),
-        policyOid: pin.policyOid, policyDigest: pin.policyDigest, trustBundleVersion: pin.trustBundleVersion,
-        rootFingerprint: pin.rootFingerprints[0]!, path: "valid", certificatePolicy: "valid", identity: "match",
-        revocation: "good", profile: "valid", timestamp: "not_present", validatedAt: clock, validUntil: clock+60,
-        pdfSha256: "", // bound below to the final file, not the individual revision
-      } });
+      expected.push({
+        signerBindingRef,
+        certificate: signer.certificate,
+        contentDigest,
+        report: {
+          signerBindingRef,
+          contentDigest,
+          certificateSha256: createHash("sha256")
+            .update(signer.certificate)
+            .digest("hex"),
+          policyOid: pin.policyOid,
+          policyDigest: pin.policyDigest,
+          trustBundleVersion: pin.trustBundleVersion,
+          rootFingerprint: pin.rootFingerprints[0]!,
+          path: "valid",
+          certificatePolicy: "valid",
+          identity: "match",
+          revocation: "good",
+          profile: "valid",
+          timestamp: "not_present",
+          validatedAt: clock,
+          validUntil: clock + 60,
+          pdfSha256: "", // bound below to the final file, not the individual revision
+        },
+      });
       prior.push(filled.bytes);
-      base=filled.bytes;
+      base = filled.bytes;
     }
     const finalHash = createHash("sha256").update(base).digest("hex");
     for (const item of expected) item.report.pdfSha256 = finalHash;
-    const finalInput = { bytes: base, expectedRevisionSha256: finalHash, pin, expected, now: clock };
-    assert.deepEqual(checkLocalFinalArtifact(finalInput), { sha256: finalHash, signatureCount: 2, validUntil: clock+60 });
-    assert.throws(() => checkLocalFinalArtifact({...finalInput, expected: expected.slice(1)}));
-    assert.throws(() => checkLocalFinalArtifact({...finalInput, expected: [...expected].reverse()}));
-    assert.throws(() => checkLocalFinalArtifact({...finalInput, now: clock+60}));
-    assert.throws(() => checkLocalFinalArtifact({...finalInput, expected: [{...expected[0]!, report: {...expected[0]!.report, pdfSha256: "d".repeat(64)}}, expected[1]!]}));
-    assert.throws(() => checkLocalFinalArtifact({...finalInput, expected: [{...expected[0]!, report: {...expected[0]!.report, identity: "mismatch"}}, expected[1]!]}));
+    const finalInput = {
+      bytes: base,
+      expectedRevisionSha256: finalHash,
+      pin,
+      expected,
+      now: clock,
+    };
+    assert.deepEqual(checkLocalFinalArtifact(finalInput), {
+      sha256: finalHash,
+      signatureCount: 2,
+      validUntil: clock + 60,
+    });
+    assert.throws(() =>
+      checkLocalFinalArtifact({ ...finalInput, expected: expected.slice(1) }),
+    );
+    assert.throws(() =>
+      checkLocalFinalArtifact({
+        ...finalInput,
+        expected: [...expected].reverse(),
+      }),
+    );
+    assert.throws(() =>
+      checkLocalFinalArtifact({ ...finalInput, now: clock + 60 }),
+    );
+    assert.throws(() =>
+      checkLocalFinalArtifact({
+        ...finalInput,
+        expected: [
+          {
+            ...expected[0]!,
+            report: { ...expected[0]!.report, pdfSha256: "d".repeat(64) },
+          },
+          expected[1]!,
+        ],
+      }),
+    );
+    assert.throws(() =>
+      checkLocalFinalArtifact({
+        ...finalInput,
+        expected: [
+          {
+            ...expected[0]!,
+            report: { ...expected[0]!.report, identity: "mismatch" },
+          },
+          expected[1]!,
+        ],
+      }),
+    );
     const appended = Buffer.concat([base, Buffer.from("\\n% unsigned append")]);
-    assert.throws(() => checkLocalFinalArtifact({...finalInput, bytes: appended, expectedRevisionSha256: createHash("sha256").update(appended).digest("hex")}));
-    const changed = Buffer.from(base); changed[10] = changed[10]! ^ 1;
-    assert.throws(() => checkLocalFinalArtifact({...finalInput, bytes: changed}));
-    const signatures=findSignatures(base);
-    assert.equal(signatures.length,2);
-    assert.deepEqual(signatures[0]?.contents,findSignatures(prior[0]!)[0]?.contents);
-    for(const signature of signatures){
-      const [start,length,resume,remaining]=signature.byteRange;
-      const digest=createHash("sha256").update(base.subarray(start,start+length)).update(base.subarray(resume,resume+remaining)).digest();
-      assert.doesNotThrow(()=>checkSignerSignature(signature.contents,digest,{level:"advanced",now:new Date(clock*1000)}));
+    assert.throws(() =>
+      checkLocalFinalArtifact({
+        ...finalInput,
+        bytes: appended,
+        expectedRevisionSha256: createHash("sha256")
+          .update(appended)
+          .digest("hex"),
+      }),
+    );
+    const changed = Buffer.from(base);
+    changed[10] = changed[10]! ^ 1;
+    assert.throws(() =>
+      checkLocalFinalArtifact({ ...finalInput, bytes: changed }),
+    );
+    const signatures = findSignatures(base);
+    assert.equal(signatures.length, 2);
+    assert.deepEqual(
+      signatures[0]?.contents,
+      findSignatures(prior[0]!)[0]?.contents,
+    );
+    for (const signature of signatures) {
+      const [start, length, resume, remaining] = signature.byteRange;
+      const digest = createHash("sha256")
+        .update(base.subarray(start, start + length))
+        .update(base.subarray(resume, resume + remaining))
+        .digest();
+      assert.doesNotThrow(() =>
+        checkSignerSignature(signature.contents, digest, {
+          level: "advanced",
+          now: new Date(clock * 1000),
+        }),
+      );
     }
   });
 });
 
-
-test("revision zero retains safe composer URI annotations",async()=>{
-  const pdf=await PDFDocument.create();
-  const page=pdf.addPage([612,792]);
-  appendPdfLinks(pdfLib,pdf,page,[{uri:"https://example.test/contrato",rect:[72,640,180,660]}]);
-  const result=await PDFDocument.load(await prepareRevisionZero(await pdf.save()));
-  const annots=result.getPage(0).node.Annots();
-  assert.equal(annots?.size(),1);
-  const action=annots!.lookup(0,PDFDict).lookup(PDFName.of("A"),PDFDict);
-  assert.equal(action.lookup(PDFName.of("S"),PDFName).asString(),"/URI");
-  assert.equal(new TextDecoder().decode(action.lookup(PDFName.of("URI"),PDFHexString).asBytes()),"https://example.test/contrato");
+test("revision zero retains safe composer URI annotations", async () => {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([612, 792]);
+  appendPdfLinks(pdfLib, pdf, page, [
+    { uri: "https://example.test/contrato", rect: [72, 640, 180, 660] },
+  ]);
+  const result = await PDFDocument.load(
+    await prepareRevisionZero(await pdf.save()),
+  );
+  const annots = result.getPage(0).node.Annots();
+  assert.equal(annots?.size(), 1);
+  const action = annots!.lookup(0, PDFDict).lookup(PDFName.of("A"), PDFDict);
+  assert.equal(action.lookup(PDFName.of("S"), PDFName).asString(), "/URI");
+  assert.equal(
+    new TextDecoder().decode(
+      action.lookup(PDFName.of("URI"), PDFHexString).asBytes(),
+    ),
+    "https://example.test/contrato",
+  );
 });
 
-
-test("two synthetic cryptographic revisions retain composer URI annotations",async()=>{
-  await withPki(async pki=>{
-    const pdf=await PDFDocument.load(await makeSource());
-    appendPdfLinks(pdfLib,pdf,pdf.getPage(0),[{uri:"https://example.test/contrato",rect:[72,640,180,660]}]);
-    const zero=await prepareRevisionZero(await pdf.save());
-    const alice=pki.issueSigner({commonName:"Alice Example",qualified:true});
-    const bob=pki.issueSigner({commonName:"Bob Example",qualified:true});
-    const first=await signRevision(await prepareSignerRevision(zero,{fields:aliceFields,images:new Map(),pages:[],signature:{fieldName:"Alice Example",signingTime:new Date()}}),alice,{timestampUrl:pki.timestampUrl});
-    const second=await signRevision(await prepareSignerRevision(first.bytes,{fields:bobFields,images:new Map(),pages:[],signature:{fieldName:"Bob Example",signingTime:new Date()}}),bob,{timestampUrl:pki.timestampUrl});
-    assert.deepEqual(second.bytes.subarray(0,first.bytes.length),first.bytes);
-    assert.equal(findSignatures(second.bytes).length,2);
-    const result=await PDFDocument.load(second.bytes);
-    const annotations=result.getPage(0).node.Annots()!;
-    const links=Array.from({length:annotations.size()},(_,index)=>annotations.lookup(index,PDFDict)).filter(dict=>dict.lookup(PDFName.of("Subtype"),PDFName).asString()==="/Link");
-    assert.equal(links.length,1);
-    const action=links[0]!.lookup(PDFName.of("A"),PDFDict);
-    assert.equal(action.lookup(PDFName.of("S"),PDFName).asString(),"/URI");
-    assert.equal(new TextDecoder().decode(action.lookup(PDFName.of("URI"),PDFHexString).asBytes()),"https://example.test/contrato");
+test("two synthetic cryptographic revisions retain composer URI annotations", async () => {
+  await withPki(async (pki) => {
+    const pdf = await PDFDocument.load(await makeSource());
+    appendPdfLinks(pdfLib, pdf, pdf.getPage(0), [
+      { uri: "https://example.test/contrato", rect: [72, 640, 180, 660] },
+    ]);
+    const zero = await prepareRevisionZero(await pdf.save());
+    const alice = pki.issueSigner({
+      commonName: "Alice Example",
+      qualified: true,
+    });
+    const bob = pki.issueSigner({ commonName: "Bob Example", qualified: true });
+    const first = await signRevision(
+      await prepareSignerRevision(zero, {
+        fields: aliceFields,
+        images: new Map(),
+        pages: [],
+        signature: { fieldName: "Alice Example", signingTime: new Date() },
+      }),
+      alice,
+      { timestampUrl: pki.timestampUrl },
+    );
+    const second = await signRevision(
+      await prepareSignerRevision(first.bytes, {
+        fields: bobFields,
+        images: new Map(),
+        pages: [],
+        signature: { fieldName: "Bob Example", signingTime: new Date() },
+      }),
+      bob,
+      { timestampUrl: pki.timestampUrl },
+    );
+    assert.deepEqual(second.bytes.subarray(0, first.bytes.length), first.bytes);
+    assert.equal(findSignatures(second.bytes).length, 2);
+    const result = await PDFDocument.load(second.bytes);
+    const annotations = result.getPage(0).node.Annots()!;
+    const links = Array.from({ length: annotations.size() }, (_, index) =>
+      annotations.lookup(index, PDFDict),
+    ).filter(
+      (dict) =>
+        dict.lookup(PDFName.of("Subtype"), PDFName).asString() === "/Link",
+    );
+    assert.equal(links.length, 1);
+    const action = links[0]!.lookup(PDFName.of("A"), PDFDict);
+    assert.equal(action.lookup(PDFName.of("S"), PDFName).asString(), "/URI");
+    assert.equal(
+      new TextDecoder().decode(
+        action.lookup(PDFName.of("URI"), PDFHexString).asBytes(),
+      ),
+      "https://example.test/contrato",
+    );
   });
 });

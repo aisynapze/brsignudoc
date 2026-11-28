@@ -39,7 +39,8 @@ export default async function ReviewPage({ params }: ReviewPageProps) {
     }
   }
 
-  if (reviewRecord?.isTemplateDraft && !initialState) return <TemplateStudioFinish record={reviewRecord} />;
+  if (reviewRecord?.isTemplateDraft && !initialState)
+    return <TemplateStudioFinish record={reviewRecord} />;
 
   return (
     <ReviewShell

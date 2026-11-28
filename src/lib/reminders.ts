@@ -1,4 +1,8 @@
-import { configuredWhatsAppRuntime, optionalWhatsAppAfterEmail, type WhatsAppRuntime } from "./whatsapp-runtime.ts";
+import {
+  configuredWhatsAppRuntime,
+  optionalWhatsAppAfterEmail,
+  type WhatsAppRuntime,
+} from "./whatsapp-runtime.ts";
 import { type Branding } from "./branding.ts";
 import {
   formatDeadline,
@@ -312,7 +316,8 @@ function getAutomaticReminderObstacle(
   signer: ReminderSignerRow,
   now: number,
 ): string | null {
-  if(envelope.delivery==="embedded")return "Envelopes incorporados não enviam lembretes automáticos.";
+  if (envelope.delivery === "embedded")
+    return "Envelopes incorporados não enviam lembretes automáticos.";
   if (envelope.reminderIntervalDays === null) {
     return "Automatic reminders are off for this envelope.";
   }
@@ -575,7 +580,8 @@ async function deliverReminder(
 
   try {
     reminderMessageId = (
-      await sendAcceptedEmail(emailService,
+      await sendAcceptedEmail(
+        emailService,
         buildReminderEmail({
           branding: await getBranding(),
           envelopeId: persisted.envelopeId,
@@ -679,10 +685,19 @@ async function deliverReminder(
     },
     database,
   );
-  if (kind === "manual") await optionalWhatsAppAfterEmail(whatsappRuntime, {
-    envelopeId: persisted.envelopeId, signerId: persisted.signerId, email: persisted.signerEmail,
-    senderName: persisted.senderName, signingUrl: persisted.issuedLink.url, purpose: "manual_reminder",
-  }, database);
+  if (kind === "manual")
+    await optionalWhatsAppAfterEmail(
+      whatsappRuntime,
+      {
+        envelopeId: persisted.envelopeId,
+        signerId: persisted.signerId,
+        email: persisted.signerEmail,
+        senderName: persisted.senderName,
+        signingUrl: persisted.issuedLink.url,
+        purpose: "manual_reminder",
+      },
+      database,
+    );
 }
 
 export async function sendManualEnvelopeNudge(
@@ -759,7 +774,13 @@ export async function sendManualEnvelopeNudge(
     }
 
     try {
-      await deliverReminder(persisted, "manual", database, service, whatsappRuntime);
+      await deliverReminder(
+        persisted,
+        "manual",
+        database,
+        service,
+        whatsappRuntime,
+      );
       reminded.push(persisted);
     } catch (error) {
       // Put back as it was by deliverReminder. The others still go, and

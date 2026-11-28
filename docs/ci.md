@@ -2,15 +2,15 @@
 
 The implementation branch has no automatic CI push trigger. Pick the smallest relevant suite, and reserve release for final acceptance. All jobs use the authorized self-hosted Linux X64 runner label brsigndocu, a clean checkout, pinned Bun 1.4.5 for installs and application runtime, plus Node 24 for the existing test runner. The persistent Bun cache remains local; no remote cache transfer.
 
-| Suite    | Checks                                            | Trusted verification ref    |
-| -------- | ------------------------------------------------- | --------------------------- |
-| static   | Formatting, TypeScript, ESLint                    | verify/brsignudoc-static    |
-| unit     | Existing Node unit/PDF tests                      | verify/brsignudoc-unit      |
-| build    | Production build, function dependency traces      | verify/brsignudoc-build     |
-| database | Disposable PostgreSQL 17 integration tests        | verify/brsignudoc-database  |
-| browser  | Production build, traces, Chromium E2E            | verify/brsignudoc-browser   |
-| bun-runtime | Bun production build and actual MVP | verify/brsignudoc-bun-runtime |
-| release  | Static, unit, database, browser (one build total) | verify/brsignudoc-brazil-v1 |
+| Suite       | Checks                                            | Trusted verification ref      |
+| ----------- | ------------------------------------------------- | ----------------------------- |
+| static      | Formatting, TypeScript, ESLint                    | verify/brsignudoc-static      |
+| unit        | Existing Node unit/PDF tests                      | verify/brsignudoc-unit        |
+| build       | Production build, function dependency traces      | verify/brsignudoc-build       |
+| database    | Disposable PostgreSQL 17 integration tests        | verify/brsignudoc-database    |
+| browser     | Production build, traces, Chromium E2E            | verify/brsignudoc-browser     |
+| bun-runtime | Bun production build and actual MVP               | verify/brsignudoc-bun-runtime |
+| release     | Static, unit, database, browser (one build total) | verify/brsignudoc-brazil-v1   |
 
 Main pushes run static and unit only. Planning-only changes are ignored. Release must be explicitly selected before claiming release acceptance. Jobs use clean installs independently, not shared mutable node_modules; only DB/browser start a database, and only browser installs Chromium. Browser failures are not automatically retried.
 

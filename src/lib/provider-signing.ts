@@ -151,7 +151,10 @@ export async function startProviderSigning(
   });
   const { context, submittedAt } = prepared;
   if (context.envelope.signaturePolicy === "icp_brasil_pades_v1") {
-    throw new SigningMutationError("A modalidade ICP-Brasil ainda não está disponível.", 503);
+    throw new SigningMutationError(
+      "A modalidade ICP-Brasil ainda não está disponível.",
+      503,
+    );
   }
   const level = context.envelope.signatureLevel as SignatureLevel;
   const provider = signingProviderById(
@@ -171,7 +174,9 @@ export async function startProviderSigning(
   const revision = await prepareCertificateRevision(
     prepared,
     storageService,
-    level === "qualified" ? "Qualified electronic signature" : "Advanced electronic signature",
+    level === "qualified"
+      ? "Qualified electronic signature"
+      : "Advanced electronic signature",
   );
   const sessionId = randomBytes(24).toString("base64url");
   const revisionKey = buildSignerRevisionKey({
@@ -311,7 +316,7 @@ function signedContentDigest(bytes: Uint8Array): Buffer {
  * step, or the signature is checked and the submission saved. Returns where
  * to send the signer's browser.
  */
-export function completedProviderReturnPath(sessionId:string):string{
+export function completedProviderReturnPath(sessionId: string): string {
   return `/sign/${encodeURIComponent(sessionId)}/done`;
 }
 
@@ -356,11 +361,19 @@ export async function resumeProviderSigning(
     `,
     [sessionId],
   );
-  if (session?.signaturePolicy !== null && session?.signaturePolicy !== undefined) {
-    throw new ProviderSigningError("A modalidade ICP-Brasil ainda não está disponível.", "failed", null);
+  if (
+    session?.signaturePolicy !== null &&
+    session?.signaturePolicy !== undefined
+  ) {
+    throw new ProviderSigningError(
+      "A modalidade ICP-Brasil ainda não está disponível.",
+      "failed",
+      null,
+    );
   }
   // Do not expose envelope title or claim a receipt without authenticated evidence.
-  if(session?.state==="completed")return {redirectPath:completedProviderReturnPath(session.id)};
+  if (session?.state === "completed")
+    return { redirectPath: completedProviderReturnPath(session.id) };
   const secret = session ? openSecret(session.secretData, env) : null;
 
   if (!session || !secret) {
@@ -404,8 +417,16 @@ export async function resumeProviderSigning(
   );
 
   if (claimed.rowCount !== 1) {
-    const latest=await queryOne<{state:SessionRow["state"];signaturePolicy:string|null}>(database,`SELECT state, signature_policy AS "signaturePolicy" FROM provider_signing_sessions WHERE id=$1`,[session.id]);
-    if(latest?.state==="completed"&&latest.signaturePolicy===null)return {redirectPath:completedProviderReturnPath(session.id)};
+    const latest = await queryOne<{
+      state: SessionRow["state"];
+      signaturePolicy: string | null;
+    }>(
+      database,
+      `SELECT state, signature_policy AS "signaturePolicy" FROM provider_signing_sessions WHERE id=$1`,
+      [session.id],
+    );
+    if (latest?.state === "completed" && latest.signaturePolicy === null)
+      return { redirectPath: completedProviderReturnPath(session.id) };
     throw alreadyClaimed(secret.token);
   }
 

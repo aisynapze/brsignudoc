@@ -29,7 +29,12 @@ export default async function BulkSendPage({ params }: BulkSendPageProps) {
   try {
     const session = await getAuthSession();
     const active = session ? await readActiveBrLegalPolicy(getDb()) : null;
-    legalPolicy = active ? { version: active.permittedUseVersion, text: active.profile.permittedUse } : undefined;
+    legalPolicy = active
+      ? {
+          version: active.permittedUseVersion,
+          text: active.profile.permittedUse,
+        }
+      : undefined;
     const loaded = session
       ? await getTemplateForBulkSend(session.user.id, id, getDb())
       : null;

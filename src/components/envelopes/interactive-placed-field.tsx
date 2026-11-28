@@ -207,13 +207,24 @@ export function InteractivePlacedField({
     if (gesture.hasMoved) {
       onInteractionChange?.(false);
     }
-
   }
 
   function handleKeyboardSelect(event: KeyboardEvent<HTMLDivElement>) {
-    if (disabled || event.target !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (
+      disabled ||
+      event.target !== event.currentTarget ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    )
+      return;
     const step = event.shiftKey ? 10 : 1;
-    const directions: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const directions: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
     const direction = directions[event.key];
     if (direction && isSelected && onNudge) {
       event.preventDefault();

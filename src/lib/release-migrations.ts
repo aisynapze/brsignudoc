@@ -44,5 +44,5 @@ export const RELEASE_MIGRATIONS = [
   "20261127210000_whatsapp_audit_event",
   "20261127220000_br_legal_profile",
   "20261127230000_template_studio_drafts",
-  "20261128010000_whatsapp_dispatch_order"
+  "20261128010000_whatsapp_dispatch_order",
 ] as const;

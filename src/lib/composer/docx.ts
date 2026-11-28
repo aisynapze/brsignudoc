@@ -804,7 +804,8 @@ async function convertBody(container: Element, ctx: Context): Promise<string> {
 
 function parseXml(text: string | null) {
   if (!text) return null;
-  if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw new Error("Declarações XML externas não são permitidas.");
+  if (/<!DOCTYPE|<!ENTITY/i.test(text))
+    throw new Error("Declarações XML externas não são permitidas.");
   const doc = new DOMParser().parseFromString(text, "application/xml");
 
   return doc.getElementsByTagName("parsererror").length ? null : doc;

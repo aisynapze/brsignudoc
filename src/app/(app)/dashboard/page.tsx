@@ -69,8 +69,12 @@ export default async function DashboardPage({
   const requestedView = parseDashboardView(firstValue(params.view));
   const search = firstValue(params.q).trim().slice(0, 160);
   const rawStatus = firstValue(params.status);
-  const status = Object.values(dashboardStatusFilterMap).find(value => value === rawStatus);
-  const initialFilter = (Object.entries(dashboardStatusFilterMap).find(([, value]) => value === status)?.[0] ?? "All") as DashboardFilter;
+  const status = Object.values(dashboardStatusFilterMap).find(
+    (value) => value === rawStatus,
+  );
+  const initialFilter = (Object.entries(dashboardStatusFilterMap).find(
+    ([, value]) => value === status,
+  )?.[0] ?? "All") as DashboardFilter;
   let overview: DocumentsOverview | undefined;
   const requestedPage = Number.parseInt(firstValue(params.page), 10);
   const page =
@@ -126,8 +130,15 @@ export default async function DashboardPage({
   // Aggregate only the account-owned view. Never label organization/team
   // data with personal counts. A failed aggregate must not hide documents.
   if (session?.user.emailVerified && view === "mine") {
-    try { overview = await getDocumentsOverview(session.user.id, undefined, database); }
-    catch { /* Keep the existing document list usable. */ }
+    try {
+      overview = await getDocumentsOverview(
+        session.user.id,
+        undefined,
+        database,
+      );
+    } catch {
+      /* Keep the existing document list usable. */
+    }
   }
 
   return (

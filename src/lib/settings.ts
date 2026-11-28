@@ -361,7 +361,9 @@ export async function getBranding(
 ): Promise<Branding> {
   const branding = buildBranding(await getSettings(env));
   const active = await readActiveBrLegalPolicy();
-  return active ? { ...branding, termsUrl: "/terms", privacyUrl: "/privacy" } : branding;
+  return active
+    ? { ...branding, termsUrl: "/terms", privacyUrl: "/privacy" }
+    : branding;
 }
 
 export function toSignupPolicy(settings: AppSettings): SignupPolicy {

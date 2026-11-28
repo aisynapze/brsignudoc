@@ -166,44 +166,43 @@ function SignupFormCard({
         {passwordSignIn ? (
           <form className="space-y-5" noValidate onSubmit={onSubmit}>
             <div hidden={showSuccess} className="space-y-5">
-            <FieldShell
-              autoComplete="name"
-              disabled={formLocked}
-              error={errors.fullName}
-              label="Nome completo"
-              name="signup-full-name"
-              onChange={onFullNameChange}
-              placeholder="Maria Silva"
-              readOnly={formLocked}
-              value={values.fullName}
-            />
-            <FieldShell
-              autoComplete="email"
-              disabled={formLocked}
-              error={errors.email}
-              label="E-mail"
-              name="signup-email"
-              onChange={onEmailChange}
-              placeholder="maria@empresa.com.br"
-              readOnly={formLocked}
-              type="email"
-              value={values.email}
-            />
-            <FieldShell
-              autoComplete="new-password"
-              disabled={formLocked}
-              error={errors.password}
-              helper="Mínimo de 15 caracteres"
-              label="Senha"
-              revealPassword
-              name="signup-password"
-              onChange={onPasswordChange}
-              placeholder="Informe uma senha"
-              readOnly={formLocked}
-              type="password"
-              value={values.password}
-            />
-
+              <FieldShell
+                autoComplete="name"
+                disabled={formLocked}
+                error={errors.fullName}
+                label="Nome completo"
+                name="signup-full-name"
+                onChange={onFullNameChange}
+                placeholder="Maria Silva"
+                readOnly={formLocked}
+                value={values.fullName}
+              />
+              <FieldShell
+                autoComplete="email"
+                disabled={formLocked}
+                error={errors.email}
+                label="E-mail"
+                name="signup-email"
+                onChange={onEmailChange}
+                placeholder="maria@empresa.com.br"
+                readOnly={formLocked}
+                type="email"
+                value={values.email}
+              />
+              <FieldShell
+                autoComplete="new-password"
+                disabled={formLocked}
+                error={errors.password}
+                helper="Mínimo de 15 caracteres"
+                label="Senha"
+                revealPassword
+                name="signup-password"
+                onChange={onPasswordChange}
+                placeholder="Informe uma senha"
+                readOnly={formLocked}
+                type="password"
+                value={values.password}
+              />
             </div>
             {showSuccess ? (
               <div className="flex flex-col gap-3">
@@ -313,10 +312,10 @@ function LiveSignupShell({
   );
   const [errors, setErrors] = useState<SignupFormErrors>({});
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
-  const hydrated=useHydrated();
-  const submitLock=useRef(false);
-  const resendLock=useRef(false);
-  const [uncertain,setUncertain]=useState(false);
+  const hydrated = useHydrated();
+  const submitLock = useRef(false);
+  const resendLock = useRef(false);
+  const [uncertain, setUncertain] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResendingVerification, setIsResendingVerification] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -343,12 +342,18 @@ function LiveSignupShell({
   }
 
   async function handleResendVerification() {
-    if (!hydrated || !successEmail || resendLock.current || submitLock.current) {
+    if (
+      !hydrated ||
+      !successEmail ||
+      resendLock.current ||
+      submitLock.current
+    ) {
       return;
     }
 
     setBannerMessage(null);
-    resendLock.current=true;setIsResendingVerification(true);
+    resendLock.current = true;
+    setIsResendingVerification(true);
 
     try {
       const response = await fetch("/api/auth/send-verification-email", {
@@ -367,18 +372,27 @@ function LiveSignupShell({
         return;
       }
 
-      setSuccessMessage("E-mail de confirmação enviado. Confira sua caixa de entrada.");
+      setSuccessMessage(
+        "E-mail de confirmação enviado. Confira sua caixa de entrada.",
+      );
     } catch {
       setBannerMessage("Não foi possível reenviar o e-mail de confirmação.");
     } finally {
-      resendLock.current=false;setIsResendingVerification(false);
+      resendLock.current = false;
+      setIsResendingVerification(false);
     }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!hydrated || submitLock.current || resendLock.current || showSuccess || uncertain) {
+    if (
+      !hydrated ||
+      submitLock.current ||
+      resendLock.current ||
+      showSuccess ||
+      uncertain
+    ) {
       return;
     }
 
@@ -405,11 +419,10 @@ function LiveSignupShell({
         }
 
         if (field === "password") {
-          nextErrors.password =
-            localizePasswordMessage(
-              newPasswordLengthError(trimmedValues.password) ??
-                PASSWORD_TOO_SHORT_MESSAGE,
-            );
+          nextErrors.password = localizePasswordMessage(
+            newPasswordLengthError(trimmedValues.password) ??
+              PASSWORD_TOO_SHORT_MESSAGE,
+          );
         }
       }
 
@@ -426,17 +439,24 @@ function LiveSignupShell({
     setBannerMessage(null);
     setShowSuccess(false);
     setSuccessMessage(null);
-    submitLock.current=true;setIsSubmitting(true);
+    submitLock.current = true;
+    setIsSubmitting(true);
 
-    const result = await authClient.signUp.email({
-      callbackURL: `${window.location.origin}/dashboard`,
-      email: validationResult.data.email,
-      name: validationResult.data.fullName,
-      password: validationResult.data.password,
-    }).catch(() => null);
+    const result = await authClient.signUp
+      .email({
+        callbackURL: `${window.location.origin}/dashboard`,
+        email: validationResult.data.email,
+        name: validationResult.data.fullName,
+        password: validationResult.data.password,
+      })
+      .catch(() => null);
     if (!result) {
-      setBannerMessage("Não foi possível confirmar a criação da conta. Confira sua caixa de entrada ou tente entrar antes de repetir.");
-      setValues(current=>({...current,password:""}));setUncertain(true);setIsSubmitting(false);
+      setBannerMessage(
+        "Não foi possível confirmar a criação da conta. Confira sua caixa de entrada ou tente entrar antes de repetir.",
+      );
+      setValues((current) => ({ ...current, password: "" }));
+      setUncertain(true);
+      setIsSubmitting(false);
       return;
     }
 
@@ -468,12 +488,13 @@ function LiveSignupShell({
         setBannerMessage("Algo deu errado. Tente novamente.");
       }
 
-      submitLock.current=false;setIsSubmitting(false);
+      submitLock.current = false;
+      setIsSubmitting(false);
       return;
     }
 
-    submitLock.current=false;
-    setValues(current => ({ ...current, password: "" }));
+    submitLock.current = false;
+    setValues((current) => ({ ...current, password: "" }));
     setSuccessEmail(validationResult.data.email);
     // With no email provider the confirmation email cannot have gone, so
     // the sender is not told to wait for it (issue #95).
@@ -490,7 +511,9 @@ function LiveSignupShell({
     <SignupFormCard
       bannerMessage={bannerMessage}
       errors={errors}
-      formLocked={!hydrated || isSubmitting || isResendingVerification || uncertain}
+      formLocked={
+        !hydrated || isSubmitting || isResendingVerification || uncertain
+      }
       isResendingVerification={isResendingVerification}
       isSubmitting={isSubmitting}
       onEmailChange={handleChange("email")}

@@ -177,10 +177,15 @@ test("the standard text saved unchanged is stored as no custom text", () => {
   assert.equal(toStoredCustomDisclosure("   "), null);
 });
 
-
-test("the localized default template saves as default without altering the original",()=>{
-  assert.match(localizedDisclosureTemplate(),/Uso de documentos e assinaturas eletrônicas/);
-  assert.equal(toStoredCustomDisclosure(localizedDisclosureTemplate()),null);
-  assert.equal(toStoredCustomDisclosure(standardDisclosureTemplate()),null);
-  assert.match(standardDisclosureTemplate(),/Using electronic records and signatures/);
+test("the localized default template saves as default without altering the original", () => {
+  assert.match(
+    localizedDisclosureTemplate(),
+    /Uso de documentos e assinaturas eletrônicas/,
+  );
+  assert.equal(toStoredCustomDisclosure(localizedDisclosureTemplate()), null);
+  assert.equal(toStoredCustomDisclosure(standardDisclosureTemplate()), null);
+  assert.match(
+    standardDisclosureTemplate(),
+    /Using electronic records and signatures/,
+  );
 });

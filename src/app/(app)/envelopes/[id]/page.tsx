@@ -13,7 +13,12 @@ import { getScheduledEnvelopeDeletion } from "@/lib/envelope-deletion";
 import { getEnvelopeDetailDataForUser } from "@/lib/envelopes";
 import { listWhatsAppHistoryForOwner } from "@/lib/whatsapp-invites";
 import type { WhatsAppRecipientHistory } from "@/lib/whatsapp-status-view";
-import { configuredWhatsAppRuntime, readEnvelopeWhatsAppPermissions, whatsappDraftView, type WhatsAppDraftView } from "@/lib/whatsapp-runtime";
+import {
+  configuredWhatsAppRuntime,
+  readEnvelopeWhatsAppPermissions,
+  whatsappDraftView,
+  type WhatsAppDraftView,
+} from "@/lib/whatsapp-runtime";
 
 type EnvelopeDetailPageProps = {
   params: Promise<{
@@ -48,8 +53,16 @@ export default async function EnvelopeDetailPage({
       : null;
     initialState = detailRecord ? undefined : "not-found";
     if (session && access?.viewerIsOwner && detailRecord) {
-      whatsappPermissions = whatsappDraftView(await readEnvelopeWhatsAppPermissions(id,getDb()), configuredWhatsAppRuntime(), false);
-      whatsappHistory = await listWhatsAppHistoryForOwner(session.user.id,id,getDb());
+      whatsappPermissions = whatsappDraftView(
+        await readEnvelopeWhatsAppPermissions(id, getDb()),
+        configuredWhatsAppRuntime(),
+        false,
+      );
+      whatsappHistory = await listWhatsAppHistoryForOwner(
+        session.user.id,
+        id,
+        getDb(),
+      );
     }
     ownerLabel =
       access && !access.viewerIsOwner ? formatEnvelopeOwner(access) : undefined;

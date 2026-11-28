@@ -8,26 +8,42 @@ export type LayoutField = {
 };
 
 export type LayoutAction =
-  | "left" | "center" | "right" | "top" | "middle" | "bottom"
-  | "distribute-x" | "distribute-y";
+  | "left"
+  | "center"
+  | "right"
+  | "top"
+  | "middle"
+  | "bottom"
+  | "distribute-x"
+  | "distribute-y";
 
 type Axis = "x" | "y";
 type Rect = Pick<LayoutField, "x" | "y" | "width" | "height">;
-const size = (axis: Axis) => axis === "x" ? "width" : "height";
-const bound = (value: number, length: number) => Math.max(0, Math.min(1 - length, value));
+const size = (axis: Axis) => (axis === "x" ? "width" : "height");
+const bound = (value: number, length: number) =>
+  Math.max(0, Math.min(1 - length, value));
 
 /** Align only explicit same-page selections, keeping their size and metadata. */
 export function arrangeFields<T extends LayoutField>(
-  fields: T[], ids: readonly string[], page: number, action: LayoutAction,
+  fields: T[],
+  ids: readonly string[],
+  page: number,
+  action: LayoutAction,
 ): T[] {
   const selected = new Set(ids);
-  const group = fields.filter(field => field.page === page && selected.has(field.id));
+  const group = fields.filter(
+    (field) => field.page === page && selected.has(field.id),
+  );
   const distribute = action === "distribute-x" || action === "distribute-y";
   if (group.length < (distribute ? 3 : 2)) return fields;
-  const axis: Axis = ["left", "center", "right", "distribute-x"].includes(action) ? "x" : "y";
+  const axis: Axis = ["left", "center", "right", "distribute-x"].includes(
+    action,
+  )
+    ? "x"
+    : "y";
   const extent = size(axis);
-  const start = Math.min(...group.map(field => field[axis]));
-  const end = Math.max(...group.map(field => field[axis] + field[extent]));
+  const start = Math.min(...group.map((field) => field[axis]));
+  const end = Math.max(...group.map((field) => field[axis] + field[extent]));
   const positions = new Map<string, number>();
   if (distribute) {
     const sorted = [...group].sort((a, b) => a[axis] - b[axis]);
@@ -42,23 +58,30 @@ export function arrangeFields<T extends LayoutField>(
     }
   } else {
     for (const field of group) {
-      const value = action === "left" || action === "top" ? start
-        : action === "right" || action === "bottom" ? end - field[extent]
-        : (start + end - field[extent]) / 2;
+      const value =
+        action === "left" || action === "top"
+          ? start
+          : action === "right" || action === "bottom"
+            ? end - field[extent]
+            : (start + end - field[extent]) / 2;
       positions.set(field.id, bound(value, field[extent]));
     }
   }
-  return fields.map(field => {
+  return fields.map((field) => {
     const position = positions.get(field.id);
     return position === undefined || Math.abs(position - field[axis]) < 1e-9
-      ? field : { ...field, [axis]: position };
+      ? field
+      : { ...field, [axis]: position };
   });
 }
 
 /** Snap a raw drag rectangle, not the last snapped rectangle, in CSS pixels. */
 export function snapField(
-  raw: Rect, field: LayoutField, fields: readonly LayoutField[],
-  viewport: { width: number; height: number }, threshold = 6,
+  raw: Rect,
+  field: LayoutField,
+  fields: readonly LayoutField[],
+  viewport: { width: number; height: number },
+  threshold = 6,
 ): { rect: Rect; guides: Partial<Record<Axis, number>> } {
   const rect = { ...raw };
   const guides: Partial<Record<Axis, number>> = {};
@@ -70,7 +93,11 @@ export function snapField(
     const targets = [0, 0.5, 1];
     for (const other of fields) {
       if (other.page !== field.page || other.id === field.id) continue;
-      targets.push(other[axis], other[axis] + other[extent] / 2, other[axis] + other[extent]);
+      targets.push(
+        other[axis],
+        other[axis] + other[extent] / 2,
+        other[axis] + other[extent],
+      );
     }
     let closest = threshold / pixels + 1e-12;
     for (const target of targets) {

@@ -43,22 +43,30 @@ export function buildBrazilianDraftDisclosure(party: DisclosureParty) {
   ];
 }
 
-const snapshotSchema = z.object({
-  version: z.string().min(1).max(128),
-  sections: z.array(z.object({ heading: z.string(), text: z.string().min(1) })).min(1),
-  statement: z.string().min(1),
-  digest: z.string().regex(/^[a-f0-9]{64}$/),
-}).strict();
+const snapshotSchema = z
+  .object({
+    version: z.string().min(1).max(128),
+    sections: z
+      .array(z.object({ heading: z.string(), text: z.string().min(1) }))
+      .min(1),
+    statement: z.string().min(1),
+    digest: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict();
 
 export type DisclosureSnapshot = z.infer<typeof snapshotSchema>;
 
 function digestOf(value: Omit<DisclosureSnapshot, "digest">): string {
   // Explicit ordering also makes JSONB key reordering harmless.
-  return createHash("sha256").update(JSON.stringify([
-    value.version,
-    value.sections.map(({ heading, text }) => [heading, text]),
-    value.statement,
-  ])).digest("hex");
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        value.version,
+        value.sections.map(({ heading, text }) => [heading, text]),
+        value.statement,
+      ]),
+    )
+    .digest("hex");
 }
 
 export function createDisclosureSnapshot(
@@ -82,15 +90,24 @@ export function createDisclosureSnapshot(
  * proposal. Custom administrator words remain literal, with a separately
  * identified Portuguese acceptance statement. */
 export function createLocalizedDisclosureSnapshot(
-  party:DisclosureParty,customText:string|null|undefined,
-):DisclosureSnapshot {
-  const custom=normalizeCustomDisclosure(customText);
-  const sections=custom===null?buildLocalizedLegacyDisclosure(party):buildDisclosureSections(party,custom);
-  const statement=PT_BR_LEGACY_CONSENT_STATEMENT;
-  const version=custom===null?PT_BR_LEGACY_DISCLOSURE_VERSION:
-    `custom-ptbr-${createHash("sha256").update(JSON.stringify([sections,statement])).digest("hex").slice(0,12)}`;
-  const value={version,sections,statement};
-  return {...value,digest:digestOf(value)};
+  party: DisclosureParty,
+  customText: string | null | undefined,
+): DisclosureSnapshot {
+  const custom = normalizeCustomDisclosure(customText);
+  const sections =
+    custom === null
+      ? buildLocalizedLegacyDisclosure(party)
+      : buildDisclosureSections(party, custom);
+  const statement = PT_BR_LEGACY_CONSENT_STATEMENT;
+  const version =
+    custom === null
+      ? PT_BR_LEGACY_DISCLOSURE_VERSION
+      : `custom-ptbr-${createHash("sha256")
+          .update(JSON.stringify([sections, statement]))
+          .digest("hex")
+          .slice(0, 12)}`;
+  const value = { version, sections, statement };
+  return { ...value, digest: digestOf(value) };
 }
 
 /** Review fixture only. Never use this for a live send until D02 is approved. */

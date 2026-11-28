@@ -44,7 +44,7 @@ function localizeSignerError(message: string): string {
   if (message === duplicateCopyRecipientEmailMessage) {
     return "Este e-mail já pertence a um signatário ou destinatário de cópia.";
   }
-  return localizeEnvelopeError(message,genericSubmitError);
+  return localizeEnvelopeError(message, genericSubmitError);
 }
 
 type SignersShellProps = {
@@ -199,7 +199,10 @@ function signerCheckChoice(
       : "none";
 }
 
-function buildInitialModel(record?: DraftSignerStepData, selectedContact?: { name: string; email: string }): InitialModel {
+function buildInitialModel(
+  record?: DraftSignerStepData,
+  selectedContact?: { name: string; email: string },
+): InitialModel {
   const sorted =
     record?.signers.slice().sort((left, right) => left.order - right.order) ??
     [];
@@ -207,7 +210,8 @@ function buildInitialModel(record?: DraftSignerStepData, selectedContact?: { nam
     createSigner(signer.id, {
       email: signer.email,
       whatsappPhone: record?.whatsapp?.recipients[signer.id]?.phone ?? "",
-      whatsappMaskedPhone: record?.whatsapp?.recipients[signer.id]?.maskedPhone ?? null,
+      whatsappMaskedPhone:
+        record?.whatsapp?.recipients[signer.id]?.maskedPhone ?? null,
       whatsappOptIn: record?.whatsapp?.recipients[signer.id]?.optedIn ?? false,
       hasAccessCode: signer.hasAccessCode,
       name: signer.name,
@@ -229,7 +233,10 @@ function buildInitialModel(record?: DraftSignerStepData, selectedContact?: { nam
       touched: { email: true, name: true },
     })),
     showAllErrors: false,
-    signers: signers.length > 0 ? signers : [createSigner("signer-1", selectedContact)],
+    signers:
+      signers.length > 0
+        ? signers
+        : [createSigner("signer-1", selectedContact)],
   };
 }
 
@@ -305,7 +312,8 @@ function buildSignerErrors(signers: readonly ShellSigner[]) {
     const keepsSavedCode = signer.hasAccessCode && !signer.removeAccessCode;
 
     if (signer.wantsAccessCode && accessCode.length === 0 && !keepsSavedCode) {
-      signerErrors.accessCode = "Informe o código que será fornecido ao signatário";
+      signerErrors.accessCode =
+        "Informe o código que será fornecido ao signatário";
     } else if (
       accessCode.length > 0 &&
       (accessCode.length < 4 || accessCode.length > 64)
@@ -313,8 +321,13 @@ function buildSignerErrors(signers: readonly ShellSigner[]) {
       signerErrors.accessCode = "Use de 4 a 64 caracteres";
     }
 
-    if (signer.whatsappTouched && signer.whatsappOptIn && !normalizeBrazilianWhatsAppPhone(signer.whatsappPhone)) {
-      signerErrors.whatsappPhone = "Informe um celular brasileiro válido com +55 e DDD.";
+    if (
+      signer.whatsappTouched &&
+      signer.whatsappOptIn &&
+      !normalizeBrazilianWhatsAppPhone(signer.whatsappPhone)
+    ) {
+      signerErrors.whatsappPhone =
+        "Informe um celular brasileiro válido com +55 e DDD.";
     }
     errorsBySignerId[signer.localId] = signerErrors;
   }
@@ -323,7 +336,9 @@ function buildSignerErrors(signers: readonly ShellSigner[]) {
 }
 
 function hasSignerErrors(errors: SignerErrors) {
-  return Boolean(errors.name || errors.email || errors.accessCode || errors.whatsappPhone);
+  return Boolean(
+    errors.name || errors.email || errors.accessCode || errors.whatsappPhone,
+  );
 }
 
 function reorderSigners(
@@ -366,10 +381,14 @@ function buildSignerRequest(
       // Part 11 mode has no approvers (envelopes.ts).
       role: part11Mode ? "signer" : signer.role,
       signatureMeaning: signer.signatureMeaning,
-      ...(signer.whatsappTouched ? signer.whatsappOptIn ? {
-        whatsappPhone: signer.whatsappPhone,
-        whatsappOptIn: { confirmed: true, source: "sender_attestation" },
-      } : { whatsappPhone: null, whatsappOptIn: null } : {}),
+      ...(signer.whatsappTouched
+        ? signer.whatsappOptIn
+          ? {
+              whatsappPhone: signer.whatsappPhone,
+              whatsappOptIn: { confirmed: true, source: "sender_attestation" },
+            }
+          : { whatsappPhone: null, whatsappOptIn: null }
+        : {}),
       signOrder: index + 1,
       signingStep: steps[index],
     })),
@@ -638,55 +657,110 @@ function SignerCard({
             </span>
           </label>
           <div className="md:col-span-2">
-            <ContactInput disabled={disabled} label={`Buscar contato para signatário ${order}`} onSelect={contact => { onChange("name", contact.name); onChange("email", contact.email); }} />
+            <ContactInput
+              disabled={disabled}
+              label={`Buscar contato para signatário ${order}`}
+              onSelect={(contact) => {
+                onChange("name", contact.name);
+                onChange("email", contact.email);
+              }}
+            />
           </div>
         </div>
 
-        <fieldset className="grid gap-2 rounded-2xl bg-white p-4 text-sm text-(--fg)" disabled={disabled}>
-          <legend className="px-1 font-semibold">Convite por WhatsApp (opcional)</legend>
+        <fieldset
+          className="grid gap-2 rounded-2xl bg-white p-4 text-sm text-(--fg)"
+          disabled={disabled}
+        >
+          <legend className="px-1 font-semibold">
+            Convite por WhatsApp (opcional)
+          </legend>
           <label className="flex items-start gap-2">
             <input
               type="checkbox"
               checked={signer.whatsappOptIn}
-              disabled={!(whatsappEnabled && !part11Mode &&
-                (signer.role === "signer" || whatsappApprovalAvailable)) && !signer.whatsappOptIn}
-              onChange={(event) => onChecksChange({
-                whatsappOptIn: event.target.checked,
-                whatsappTouched: true,
-                ...(!event.target.checked ? { whatsappPhone: "", whatsappMaskedPhone: null } : {}),
-              })}
+              disabled={
+                !(
+                  whatsappEnabled &&
+                  !part11Mode &&
+                  (signer.role === "signer" || whatsappApprovalAvailable)
+                ) && !signer.whatsappOptIn
+              }
+              onChange={(event) =>
+                onChecksChange({
+                  whatsappOptIn: event.target.checked,
+                  whatsappTouched: true,
+                  ...(!event.target.checked
+                    ? { whatsappPhone: "", whatsappMaskedPhone: null }
+                    : {}),
+                })
+              }
             />
             <span>Enviar link de assinatura também por WhatsApp</span>
           </label>
-          {whatsappEnabled && !part11Mode && (signer.role === "signer" || whatsappApprovalAvailable) ? (
+          {whatsappEnabled &&
+          !part11Mode &&
+          (signer.role === "signer" || whatsappApprovalAvailable) ? (
             <>
               <label className="grid gap-1">
                 <span className="font-semibold">Celular com DDD</span>
-                <input className="field-input" type="tel" inputMode="tel" autoComplete="off"
+                <input
+                  className="field-input"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
                   aria-label={`Celular com DDD do signatário ${order}`}
                   aria-invalid={Boolean(whatsappPhoneError)}
-                  value={signer.whatsappPhone} maxLength={64}
+                  value={signer.whatsappPhone}
+                  maxLength={64}
                   placeholder="+55 11 91234-5678"
-                  onChange={(event) => onChecksChange({
-                    whatsappPhone: event.target.value, whatsappOptIn: false, whatsappTouched: true,
-                  })} />
+                  onChange={(event) =>
+                    onChecksChange({
+                      whatsappPhone: event.target.value,
+                      whatsappOptIn: false,
+                      whatsappTouched: true,
+                    })
+                  }
+                />
               </label>
-              <p className="text-xs text-(--secondary)">Ex.: +55 11 91234-5678. Confira o número e confirme que o destinatário autorizou receber o convite. A confirmação não valida a titularidade do número nem substitui a concordância com a assinatura. O e-mail continua obrigatório.</p>
-              {whatsappPhoneError ? <p role="alert" className="text-xs text-(--danger)">{whatsappPhoneError}</p> : null}
+              <p className="text-xs text-(--secondary)">
+                Ex.: +55 11 91234-5678. Confira o número e confirme que o
+                destinatário autorizou receber o convite. A confirmação não
+                valida a titularidade do número nem substitui a concordância com
+                a assinatura. O e-mail continua obrigatório.
+              </p>
+              {whatsappPhoneError ? (
+                <p role="alert" className="text-xs text-(--danger)">
+                  {whatsappPhoneError}
+                </p>
+              ) : null}
             </>
           ) : (
             <p className="text-xs text-(--secondary)">
-              {part11Mode ? "Indisponível no modo Part 11." :
-                whatsappEnabled ? "Modelo de convite para aprovadores indisponível." :
-                  "Indisponível nesta instalação. Os convites são enviados por e-mail."}
+              {part11Mode
+                ? "Indisponível no modo Part 11."
+                : whatsappEnabled
+                  ? "Modelo de convite para aprovadores indisponível."
+                  : "Indisponível nesta instalação. Os convites são enviados por e-mail."}
             </p>
           )}
           {signer.whatsappMaskedPhone && !whatsappEnabled ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>Celular salvo: {signer.whatsappMaskedPhone}</span>
-              <button type="button" className="font-semibold underline" onClick={() => onChecksChange({
-                whatsappPhone: "", whatsappMaskedPhone: null, whatsappOptIn: false, whatsappTouched: true,
-              })}>Remover celular e permissão</button>
+              <button
+                type="button"
+                className="font-semibold underline"
+                onClick={() =>
+                  onChecksChange({
+                    whatsappPhone: "",
+                    whatsappMaskedPhone: null,
+                    whatsappOptIn: false,
+                    whatsappTouched: true,
+                  })
+                }
+              >
+                Remover celular e permissão
+              </button>
             </div>
           ) : null}
         </fieldset>
@@ -734,19 +808,21 @@ function SignerCard({
         ) : null}
 
         <fieldset className="grid gap-3 rounded-2xl bg-white p-4 text-sm text-(--fg) sm:p-5">
-          <legend className="sr-only">Verificação adicional antes de assinar</legend>
+          <legend className="sr-only">
+            Verificação adicional antes de assinar
+          </legend>
           <p className="font-bold text-(--fg)">
             Verificação adicional antes de assinar{" "}
             <span className="font-normal text-(--secondary)">(opcional)</span>
           </p>
           <p className="text-[0.8125rem] leading-5 text-(--secondary)">
-            Por padrão, quem possui o link recebido por e-mail pode assinar.
-            Se necessário, selecione uma verificação adicional de identidade.
+            Por padrão, quem possui o link recebido por e-mail pode assinar. Se
+            necessário, selecione uma verificação adicional de identidade.
           </p>
           {checkChoice === "both" ? (
             <p className="text-[0.8125rem] leading-5 text-(--secondary)">
-              Este signatário deve informar o código por e-mail e o código de acesso.
-              Selecionar uma opção abaixo remove a outra.
+              Este signatário deve informar o código por e-mail e o código de
+              acesso. Selecionar uma opção abaixo remove a outra.
             </p>
           ) : null}
           <div className="grid gap-2" role="radiogroup">
@@ -900,7 +976,14 @@ function CopyRecipientCard({
             </span>
           </label>
           <div className="md:col-span-2">
-            <ContactInput disabled={disabled} label={`Buscar contato para cópia ${position}`} onSelect={contact => { onChange("name", contact.name); onChange("email", contact.email); }} />
+            <ContactInput
+              disabled={disabled}
+              label={`Buscar contato para cópia ${position}`}
+              onSelect={(contact) => {
+                onChange("name", contact.name);
+                onChange("email", contact.email);
+              }}
+            />
           </div>
         </div>
       </div>
@@ -926,9 +1009,9 @@ export function SignersShell({
     initialModel.showAllErrors,
   );
   const [submissionError, setSubmissionError] = useState<string | null>(null);
-  const hydrated=useHydrated();
-  const submitLock=useRef(false);
-  const [savedPath,setSavedPath]=useState<string|null>(null);
+  const hydrated = useHydrated();
+  const submitLock = useRef(false);
+  const [savedPath, setSavedPath] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const nextSignerNumberRef = useRef(initialModel.signers.length + 1);
 
@@ -988,9 +1071,17 @@ export function SignersShell({
           ? {
               ...signer,
               [field]: value,
-              ...(signer[field] !== value && (signer.whatsappOptIn || signer.whatsappMaskedPhone || signer.whatsappPhone) ? {
-                whatsappPhone: "", whatsappMaskedPhone: null, whatsappOptIn: false, whatsappTouched: true,
-              } : {}),
+              ...(signer[field] !== value &&
+              (signer.whatsappOptIn ||
+                signer.whatsappMaskedPhone ||
+                signer.whatsappPhone)
+                ? {
+                    whatsappPhone: "",
+                    whatsappMaskedPhone: null,
+                    whatsappOptIn: false,
+                    whatsappTouched: true,
+                  }
+                : {}),
             }
           : signer,
       ),
@@ -1004,12 +1095,24 @@ export function SignersShell({
     clearSubmitError();
     setSigners((currentSigners) =>
       currentSigners.map((signer) =>
-        signer.localId === signerLocalId ? {
-          ...signer, ...patch,
-          ...(patch.role !== undefined && patch.role !== signer.role && (signer.whatsappOptIn || signer.whatsappMaskedPhone || signer.whatsappPhone) ? {
-            whatsappPhone: "", whatsappMaskedPhone: null, whatsappOptIn: false, whatsappTouched: true,
-          } : {}),
-        } : signer,
+        signer.localId === signerLocalId
+          ? {
+              ...signer,
+              ...patch,
+              ...(patch.role !== undefined &&
+              patch.role !== signer.role &&
+              (signer.whatsappOptIn ||
+                signer.whatsappMaskedPhone ||
+                signer.whatsappPhone)
+                ? {
+                    whatsappPhone: "",
+                    whatsappMaskedPhone: null,
+                    whatsappOptIn: false,
+                    whatsappTouched: true,
+                  }
+                : {}),
+            }
+          : signer,
       ),
     );
   }
@@ -1151,9 +1254,9 @@ export function SignersShell({
     }
 
     clearSubmitError();
-    submitLock.current=true;
+    submitLock.current = true;
     setIsSubmitting(true);
-    let confirmed=false;
+    let confirmed = false;
 
     try {
       const response = await fetch(`/api/envelopes/${envelopeId}/signers`, {
@@ -1172,21 +1275,33 @@ export function SignersShell({
         return;
       }
 
-      const receipt=replaceSignersResponseSchema.safeParse(payload.data);
-      const expected=`/envelopes/${envelopeId}/prepare`;
-      if(!receipt.success||receipt.data.envelopeId!==envelopeId||receipt.data.redirectPath!==expected){
-        setSubmissionError("Não foi possível confirmar os signatários. Recarregue para conferir os dados salvos.");return;
+      const receipt = replaceSignersResponseSchema.safeParse(payload.data);
+      const expected = `/envelopes/${envelopeId}/prepare`;
+      if (
+        !receipt.success ||
+        receipt.data.envelopeId !== envelopeId ||
+        receipt.data.redirectPath !== expected
+      ) {
+        setSubmissionError(
+          "Não foi possível confirmar os signatários. Recarregue para conferir os dados salvos.",
+        );
+        return;
       }
-      confirmed=true;
+      confirmed = true;
       setSavedPath(expected);
       window.location.assign(expected);
       return;
     } catch {
-      setSubmissionError("Conexão interrompida. Confira os signatários antes de continuar.");
+      setSubmissionError(
+        "Conexão interrompida. Confira os signatários antes de continuar.",
+      );
     } finally {
       // After a confirmed save, keep the editor locked and expose a normal
       // same-origin link even if the first navigation is interrupted.
-      if (!confirmed){submitLock.current=false;setIsSubmitting(false);}
+      if (!confirmed) {
+        submitLock.current = false;
+        setIsSubmitting(false);
+      }
     }
   }
 
@@ -1238,7 +1353,19 @@ export function SignersShell({
             </p>
           </div>
 
-          {savedPath ? <div role="status" className="notice notice-success flex flex-wrap items-center justify-between gap-3"><span>Signatários salvos. Continue para posicionar os campos.</span><a className="btn-quiet" href={savedPath}>Abrir preparação do documento →</a></div> : null}
+          {savedPath ? (
+            <div
+              role="status"
+              className="notice notice-success flex flex-wrap items-center justify-between gap-3"
+            >
+              <span>
+                Signatários salvos. Continue para posicionar os campos.
+              </span>
+              <a className="btn-quiet" href={savedPath}>
+                Abrir preparação do documento →
+              </a>
+            </div>
+          ) : null}
           {submissionError ? (
             <div className="notice notice-danger" role="alert">
               <p>{submissionError}</p>
@@ -1273,8 +1400,12 @@ export function SignersShell({
                   onBlur={(field) => handleSignerBlur(signer.localId, field)}
                   accessCodeError={errorsBySignerId[signer.localId]?.accessCode}
                   whatsappEnabled={record?.whatsapp?.enabled ?? false}
-                  whatsappApprovalAvailable={record?.whatsapp?.approvalAvailable ?? false}
-                  whatsappPhoneError={errorsBySignerId[signer.localId]?.whatsappPhone}
+                  whatsappApprovalAvailable={
+                    record?.whatsapp?.approvalAvailable ?? false
+                  }
+                  whatsappPhoneError={
+                    errorsBySignerId[signer.localId]?.whatsappPhone
+                  }
                   onChecksChange={(patch) =>
                     handleSignerChecksChange(signer.localId, patch)
                   }
@@ -1330,8 +1461,8 @@ export function SignersShell({
                 </span>
               </h2>
               <p className="text-sm leading-6 text-(--secondary)">
-                Essas pessoas não assinam. Recebem o documento final e o certificado
-                após a conclusão de todas as assinaturas.
+                Essas pessoas não assinam. Recebem o documento final e o
+                certificado após a conclusão de todas as assinaturas.
               </p>
             </div>
 
@@ -1399,7 +1530,7 @@ export function SignersShell({
               ← Voltar
             </ShellButton>
             <ShellButton
-              disabled={!hydrated||!canContinue||isSubmitting}
+              disabled={!hydrated || !canContinue || isSubmitting}
               loading={isSubmitting}
               onClick={handleContinue}
             >

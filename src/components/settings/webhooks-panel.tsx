@@ -508,9 +508,9 @@ export function WebhooksPanel() {
           Webhooks
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Notifique outro aplicativo quando um envelope for enviado, aberto, assinado,
-          concluído, recusado, cancelado ou expirar. Cada evento é enviado via
-          POST em JSON e assinado com o segredo do endpoint conforme{" "}
+          Notifique outro aplicativo quando um envelope for enviado, aberto,
+          assinado, concluído, recusado, cancelado ou expirar. Cada evento é
+          enviado via POST em JSON e assinado com o segredo do endpoint conforme{" "}
           <a
             className="font-semibold text-(--accent) underline-offset-4 hover:underline"
             href={WEBHOOK_DOCS_URL}
@@ -520,7 +520,8 @@ export function WebhooksPanel() {
             Standard Webhooks
           </a>{" "}
           . Os endpoints recebem eventos de todos os envelopes desta instalação.
-          Se o aplicativo não responder, o envio é repetido por cerca de dois dias.
+          Se o aplicativo não responder, o envio é repetido por cerca de dois
+          dias.
         </p>
       </div>
 
@@ -720,7 +721,9 @@ export function WebhooksPanel() {
                       onClick={() => void act(endpoint, "test")}
                       type="button"
                     >
-                      {pendingId === endpoint.id ? "Processando..." : "Enviar teste"}
+                      {pendingId === endpoint.id
+                        ? "Processando..."
+                        : "Enviar teste"}
                     </button>
                     <button
                       className="btn-quiet"
@@ -759,7 +762,9 @@ export function WebhooksPanel() {
                       }
                       type="button"
                     >
-                      {openLogId === endpoint.id ? "Ocultar log" : "Log de entregas"}
+                      {openLogId === endpoint.id
+                        ? "Ocultar log"
+                        : "Log de entregas"}
                     </button>
                     <button
                       aria-label={`Remover ${endpoint.url}`}

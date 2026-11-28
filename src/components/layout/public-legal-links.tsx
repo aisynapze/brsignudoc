@@ -18,9 +18,15 @@ type PublicLegalFooterProps = {
 const hostedLabels = {
   "/terms": { long: "Termos de serviço", short: "Termos" },
   "/privacy": { long: "Política de privacidade", short: "Privacidade" },
-  "/accessibility": { long: "Declaração de acessibilidade", short: "Acessibilidade" },
+  "/accessibility": {
+    long: "Declaração de acessibilidade",
+    short: "Acessibilidade",
+  },
   "/contact": { long: "Contato", short: "Contato" },
-} satisfies Record<(typeof publicFooterLinks)[number]["href"], { long: string; short: string }>;
+} satisfies Record<
+  (typeof publicFooterLinks)[number]["href"],
+  { long: string; short: string }
+>;
 
 type FooterLink = {
   external: boolean;
@@ -55,21 +61,41 @@ export function PublicLegalFooter({
                 label: labelVariant === "long" ? "Termos de serviço" : "Termos",
               },
             ]
-          : [{ external: false, href: "/terms", label: labelVariant === "long" ? "Informações de uso" : "Termos" }]),
+          : [
+              {
+                external: false,
+                href: "/terms",
+                label:
+                  labelVariant === "long" ? "Informações de uso" : "Termos",
+              },
+            ]),
         // Without the organization's own policy, signers still get a
         // notice, built from the install's settings.
         branding.privacyUrl
           ? {
               external: !branding.privacyUrl.startsWith("/"),
               href: branding.privacyUrl,
-              label: labelVariant === "long" ? "Política de privacidade" : "Privacidade",
+              label:
+                labelVariant === "long"
+                  ? "Política de privacidade"
+                  : "Privacidade",
             }
           : {
               external: false,
               href: "/signer-privacy",
-              label: labelVariant === "long" ? "Aviso de privacidade" : "Privacidade",
+              label:
+                labelVariant === "long"
+                  ? "Aviso de privacidade"
+                  : "Privacidade",
             },
-        { external: false, href: "/accessibility", label: labelVariant === "long" ? "Acessibilidade e assistência" : "Acessibilidade" },
+        {
+          external: false,
+          href: "/accessibility",
+          label:
+            labelVariant === "long"
+              ? "Acessibilidade e assistência"
+              : "Acessibilidade",
+        },
         { external: false, href: "/contact", label: "Contato" },
       ];
 
@@ -77,7 +103,10 @@ export function PublicLegalFooter({
   links.push({
     external: false,
     href: PERMITTED_USE_PATH,
-    label: labelVariant === "long" ? "Finalidade das assinaturas" : "Assinaturas eletrônicas",
+    label:
+      labelVariant === "long"
+        ? "Finalidade das assinaturas"
+        : "Assinaturas eletrônicas",
   });
 
   return (

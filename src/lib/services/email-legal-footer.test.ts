@@ -158,11 +158,14 @@ test("without the site's address there is nowhere to fetch a logo from", () => {
   assert.doesNotMatch(result.htmlBody, /<img/);
 });
 
-
 test("email frame is presentation-only and preserves body links and plaintext", () => {
-  const original = {htmlBody:'<p>Mensagem</p><a href="https://sign.acme.com/sign/opaque">Assinar</a>', textBody:"Mensagem"};
-  const result=withUserEmailLegalFooter(original, neutral, env);
+  const original = {
+    htmlBody:
+      '<p>Mensagem</p><a href="https://sign.acme.com/sign/opaque">Assinar</a>',
+    textBody: "Mensagem",
+  };
+  const result = withUserEmailLegalFooter(original, neutral, env);
   assert.match(result.htmlBody, /table role="presentation"/);
   assert.ok(result.htmlBody.includes(original.htmlBody));
-  assert.ok(result.textBody.startsWith(original.textBody+"\n"));
+  assert.ok(result.textBody.startsWith(original.textBody + "\n"));
 });

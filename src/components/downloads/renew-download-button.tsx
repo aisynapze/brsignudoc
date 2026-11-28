@@ -32,7 +32,10 @@ export function RenewDownloadButton({ token }: { token: string }) {
       if (!response.ok || !payload?.maskedEmail) {
         setState({
           kind: "error",
-          message: localizeEnvelopeError(payload?.error,"Não foi possível enviar novos links agora."),
+          message: localizeEnvelopeError(
+            payload?.error,
+            "Não foi possível enviar novos links agora.",
+          ),
         });
         return;
       }
@@ -43,7 +46,9 @@ export function RenewDownloadButton({ token }: { token: string }) {
         kind: "error",
         message: "Não foi possível enviar novos links agora.",
       });
-    } finally { inFlight.current = false; }
+    } finally {
+      inFlight.current = false;
+    }
   }
 
   return (

@@ -35,10 +35,31 @@ export type ComposerFont = {
 };
 
 export const COMPOSER_FONTS: readonly ComposerFont[] = [
-  {category:"standard", family:"Arial", stack:'Arial, "Liberation Sans", Helvetica, sans-serif', standard:"Helvetica"},
-  {category:"standard", family:"Times New Roman", stack:'"Times New Roman", "Liberation Serif", Times, serif', standard:"Times"},
-  {category:"standard", family:"Courier New", stack:'"Courier New", "Liberation Mono", Courier, monospace', standard:"Courier"},
-  {category:"sans", family:"Liberation Sans", stack:'"Liberation Sans", sans-serif', slug:"LiberationSans", faces:["regular","italic","bold","bolditalic"]},
+  {
+    category: "standard",
+    family: "Arial",
+    stack: 'Arial, "Liberation Sans", Helvetica, sans-serif',
+    standard: "Helvetica",
+  },
+  {
+    category: "standard",
+    family: "Times New Roman",
+    stack: '"Times New Roman", "Liberation Serif", Times, serif',
+    standard: "Times",
+  },
+  {
+    category: "standard",
+    family: "Courier New",
+    stack: '"Courier New", "Liberation Mono", Courier, monospace',
+    standard: "Courier",
+  },
+  {
+    category: "sans",
+    family: "Liberation Sans",
+    stack: '"Liberation Sans", sans-serif',
+    slug: "LiberationSans",
+    faces: ["regular", "italic", "bold", "bolditalic"],
+  },
 ];
 
 export const DEFAULT_FONT = COMPOSER_FONTS[0];
@@ -156,7 +177,12 @@ export function fontFaceKey(bold: boolean, italic: boolean): FontFace {
 }
 
 export function fontFileUrl(font: ComposerFont, face: FontFace) {
-  const names = { regular: "Regular", italic: "Italic", bold: "Bold", bolditalic: "BoldItalic" } as const;
+  const names = {
+    regular: "Regular",
+    italic: "Italic",
+    bold: "Bold",
+    bolditalic: "BoldItalic",
+  } as const;
   return `/pdfjs/5.5.207/standard_fonts/LiberationSans-${names[face]}.ttf`;
 }
 

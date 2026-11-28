@@ -94,9 +94,7 @@ test("on a wide screen a completed envelope's buttons wrap instead of covering i
       const heading = page.getByRole("heading", { level: 1, name: TITLE });
 
       await expect(heading).toBeVisible();
-      await expect(
-        page.getByText("Baixar certificado").first(),
-      ).toBeVisible();
+      await expect(page.getByText("Baixar certificado").first()).toBeVisible();
 
       const layout = await heading.evaluate((title) => {
         const header = title.closest("section")!;

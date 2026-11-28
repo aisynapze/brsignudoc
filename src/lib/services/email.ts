@@ -193,12 +193,21 @@ export interface EmailService {
 
 /** A successful transport call is not itself recipient acceptance. Keep
  * primary-email semantics consistent before optional-channel delivery. */
-export async function sendAcceptedEmail(service: EmailService, message: TransactionalEmailMessage): Promise<EmailDeliveryResult> {
+export async function sendAcceptedEmail(
+  service: EmailService,
+  message: TransactionalEmailMessage,
+): Promise<EmailDeliveryResult> {
   const result = await service.send(message);
   const recipient = message.to.trim().toLowerCase();
-  if (!result.accepted.some(value => value.trim().toLowerCase() === recipient) ||
-      result.rejected.some(value => value.trim().toLowerCase() === recipient)) {
-    throw new Error("O serviço de e-mail não aceitou a mensagem para este destinatário.");
+  if (
+    !result.accepted.some(
+      (value) => value.trim().toLowerCase() === recipient,
+    ) ||
+    result.rejected.some((value) => value.trim().toLowerCase() === recipient)
+  ) {
+    throw new Error(
+      "O serviço de e-mail não aceitou a mensagem para este destinatário.",
+    );
   }
   return result;
 }

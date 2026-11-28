@@ -316,12 +316,14 @@ export function buildOpenApiDocument(
             signaturePolicy: {
               type: "string",
               enum: ["br_simple_v1", "icp_brasil_pades_v1"],
-              description: "Optional explicit policy. br_simple_v1 is a simple platform signature, not ICP-Brasil certification. ICP-Brasil qualified signing is unavailable pending approval; requests fail closed.",
+              description:
+                "Optional explicit policy. br_simple_v1 is a simple platform signature, not ICP-Brasil certification. ICP-Brasil qualified signing is unavailable pending approval; requests fail closed.",
             },
             signatureMethod: {
               type: "string",
               enum: ["remote_psc", "local_a1"],
-              description: "Required only for explicit ICP-Brasil qualified policy; currently unavailable.",
+              description:
+                "Required only for explicit ICP-Brasil qualified policy; currently unavailable.",
             },
             signatureLevel: {
               description:

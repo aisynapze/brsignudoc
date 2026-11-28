@@ -27,7 +27,13 @@ import {
 } from "@/lib/sending-domain";
 import type { SetupFieldName, SetupView } from "@/lib/setup";
 import { emailSchema, nameSchema } from "@/lib/schemas/common";
-import { setupErrorStep, setupSteps, setupSuccessPath, setupRecoveryKind, type SetupStep } from "@/lib/setup-wizard";
+import {
+  setupErrorStep,
+  setupSteps,
+  setupSuccessPath,
+  setupRecoveryKind,
+  type SetupStep,
+} from "@/lib/setup-wizard";
 import { useHydrated } from "@/lib/use-hydrated";
 import { getEmailDomain, suggestSignupPolicy } from "@/lib/signup-policy";
 
@@ -60,41 +66,60 @@ type SetupResponse = {
   redirectTo?: string;
 } | null;
 
-const GENERIC_ERROR_MESSAGE = "Não foi possível concluir a configuração. Tente novamente.";
+const GENERIC_ERROR_MESSAGE =
+  "Não foi possível concluir a configuração. Tente novamente.";
 
 const setupMessages: Readonly<Record<string, string>> = {
   "Enter a valid email address": "Informe um e-mail válido",
   "Enter your full name": "Informe seu nome completo",
   "Enter the name of your organization": "Informe o nome da organização",
-  "Password must be at least 15 characters": "A senha deve ter pelo menos 15 caracteres",
-  "Password must be at most 128 characters": "A senha deve ter no máximo 128 caracteres",
-  "Enter a valid email address, or leave this empty": "Informe um e-mail válido ou deixe em branco",
+  "Password must be at least 15 characters":
+    "A senha deve ter pelo menos 15 caracteres",
+  "Password must be at most 128 characters":
+    "A senha deve ter no máximo 128 caracteres",
+  "Enter a valid email address, or leave this empty":
+    "Informe um e-mail válido ou deixe em branco",
   "Enter the setup token": "Informe o token de configuração",
-  "Enter an email address people can write to for help": "Informe um e-mail de suporte",
-  "This is not the setup token for this site": "Este não é o token de configuração desta instalação",
+  "Enter an email address people can write to for help":
+    "Informe um e-mail de suporte",
+  "This is not the setup token for this site":
+    "Este não é o token de configuração desta instalação",
   "The setup token is not correct.": "O token de configuração está incorreto.",
   "Check the highlighted fields.": "Confira os campos destacados.",
-  "This site already has accounts. Set the SETUP_TOKEN environment variable and redeploy to choose its administrator.": "Esta instalação já possui contas. Defina SETUP_TOKEN e reimplante para escolher o administrador.",
-  "Setup is already running. Try again in a moment.": "A configuração já está em andamento. Tente novamente em instantes.",
+  "This site already has accounts. Set the SETUP_TOKEN environment variable and redeploy to choose its administrator.":
+    "Esta instalação já possui contas. Defina SETUP_TOKEN e reimplante para escolher o administrador.",
+  "Setup is already running. Try again in a moment.":
+    "A configuração já está em andamento. Tente novamente em instantes.",
   "This site has already been set up.": "Esta instalação já foi configurada.",
-  "The database is not ready yet. Deploy again so the tables can be created.": "O banco de dados ainda não está pronto. Reimplante para criar as tabelas.",
-  "The administrator account was not created.": "A conta administradora não foi criada.",
-  "Sign in with the account that should become the administrator, then open this page again.": "Entre com a conta que deverá administrar a instalação e reabra esta página.",
-  "Verify your email address before becoming the administrator.": "Confirme seu e-mail antes de se tornar administrador.",
+  "The database is not ready yet. Deploy again so the tables can be created.":
+    "O banco de dados ainda não está pronto. Reimplante para criar as tabelas.",
+  "The administrator account was not created.":
+    "A conta administradora não foi criada.",
+  "Sign in with the account that should become the administrator, then open this page again.":
+    "Entre com a conta que deverá administrar a instalação e reabra esta página.",
+  "Verify your email address before becoming the administrator.":
+    "Confirme seu e-mail antes de se tornar administrador.",
   "Your account was not found.": "Sua conta não foi encontrada.",
-  "Enter a domain, such as acmecorp.com": "Informe um domínio, como empresa.com.br",
-  "Use letters, numbers and hyphens, such as sign": "Use letras, números e hífens, como sign",
-  "Use letters, numbers, dots and hyphens, such as notifications": "Use letras, números, pontos e hífens, como notifications"
+  "Enter a domain, such as acmecorp.com":
+    "Informe um domínio, como empresa.com.br",
+  "Use letters, numbers and hyphens, such as sign":
+    "Use letras, números e hífens, como sign",
+  "Use letters, numbers, dots and hyphens, such as notifications":
+    "Use letras, números, pontos e hífens, como notifications",
 };
 
 function describeSetupError(message: string): string {
-  const domain = /^Mail cannot be sent from (.+)\. Use a domain your organization owns\.$/.exec(message);
+  const domain =
+    /^Mail cannot be sent from (.+)\. Use a domain your organization owns\.$/.exec(
+      message,
+    );
   if (domain) {
     return `Não é possível enviar e-mails de ${domain[1]}. Use um domínio da organização.`;
   }
-  return Object.hasOwn(setupMessages, message) ? setupMessages[message]! : message;
+  return Object.hasOwn(setupMessages, message)
+    ? setupMessages[message]!
+    : message;
 }
-
 
 const emptyValues: SetupValues = {
   email: "",
@@ -155,8 +180,8 @@ function SetupContent({
     return (
       <SetupNotice title="Conectar banco de dados">
         <p>
-          Esta instalação ainda não possui banco de dados para armazenar
-          contas ou documentos.
+          Esta instalação ainda não possui banco de dados para armazenar contas
+          ou documentos.
         </p>
         {onVercel ? (
           <p>
@@ -178,8 +203,8 @@ function SetupContent({
     return (
       <SetupNotice title="O banco de dados não está pronto">
         <p>
-          O banco está conectado, mas suas tabelas ainda não foram criadas
-          ou pertencem a uma versão anterior.
+          O banco está conectado, mas suas tabelas ainda não foram criadas ou
+          pertencem a uma versão anterior.
         </p>
         {onVercel ? (
           <p>
@@ -217,7 +242,8 @@ function SetupContent({
         <SetupNotice title="Escolher administrador">
           <p>
             Esta instalação já possui contas, mas não tem administrador. Entre
-            com a conta que deverá administrar a instalação e reabra esta página.
+            com a conta que deverá administrar a instalação e reabra esta
+            página.
           </p>
           <ShellButton className="w-full" href="/login" variant="primary">
             Ir para a página de entrada
@@ -296,10 +322,10 @@ function SetupForm({
   siteHost: string | null;
   view: Extract<SetupShellView, { view: "claim" | "create" }>;
 }) {
-  const hydrated=useHydrated();
-  const submitLock=useRef(false);
-  const switchLock=useRef(false);
-  const [recovery,setRecovery]=useState(false);
+  const hydrated = useHydrated();
+  const submitLock = useRef(false);
+  const switchLock = useRef(false);
+  const [recovery, setRecovery] = useState(false);
   const [values, setValues] = useState<SetupValues>(emptyValues);
   // The domain the Resend integration set up comes first. Without one,
   // until the administrator types a domain of their own, it follows what
@@ -371,13 +397,18 @@ function SetupForm({
       return;
     }
 
-    switchLock.current=true;
+    switchLock.current = true;
     setIsSwitchingAccount(true);
 
     // The login page sends anyone who is signed in on to the dashboard, so
     // the current session has to end before it will show its form.
-    const result=await authClient.signOut().catch(()=>null);
-    if(!result||result.error){setBannerMessage("Não foi possível encerrar a sessão. Tente novamente.");switchLock.current=false;setIsSwitchingAccount(false);return;}
+    const result = await authClient.signOut().catch(() => null);
+    if (!result || result.error) {
+      setBannerMessage("Não foi possível encerrar a sessão. Tente novamente.");
+      switchLock.current = false;
+      setIsSwitchingAccount(false);
+      return;
+    }
     window.location.assign("/login");
   }
 
@@ -394,14 +425,24 @@ function SetupForm({
   function validateCurrentStep(): SetupErrors {
     const next: SetupErrors = {};
     if (step === "organization") {
-      if (!nameSchema.safeParse(values.organizationName).success) next.organizationName = "Informe o nome da organização (até 120 caracteres).";
-      if (asksForSupport && !emailSchema.safeParse(values.supportAddress).success) next.supportAddress = "Informe um e-mail de suporte";
+      if (!nameSchema.safeParse(values.organizationName).success)
+        next.organizationName =
+          "Informe o nome da organização (até 120 caracteres).";
+      if (
+        asksForSupport &&
+        !emailSchema.safeParse(values.supportAddress).success
+      )
+        next.supportAddress = "Informe um e-mail de suporte";
     }
     if (step === "account" && isCreate) {
-      if (!nameSchema.safeParse(values.fullName).success) next.fullName = "Informe seu nome completo";
-      if (!emailSchema.safeParse(values.email).success) next.email = "Informe um e-mail válido";
-      if (values.password.length < 15) next.password = "A senha deve ter pelo menos 15 caracteres";
-      else if (values.password.length > 128) next.password = "A senha deve ter no máximo 128 caracteres";
+      if (!nameSchema.safeParse(values.fullName).success)
+        next.fullName = "Informe seu nome completo";
+      if (!emailSchema.safeParse(values.email).success)
+        next.email = "Informe um e-mail válido";
+      if (values.password.length < 15)
+        next.password = "A senha deve ter pelo menos 15 caracteres";
+      else if (values.password.length > 128)
+        next.password = "A senha deve ter no máximo 128 caracteres";
     }
     return next;
   }
@@ -409,7 +450,8 @@ function SetupForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!hydrated || submitLock.current || switchLock.current || recovery) return;
+    if (!hydrated || submitLock.current || switchLock.current || recovery)
+      return;
 
     setBannerMessage(null);
     const validation = validateCurrentStep();
@@ -432,14 +474,20 @@ function SetupForm({
 
     if (builtSender.error) {
       setSenderErrors({
-        [builtSender.error.field]: describeSetupError(builtSender.error.message),
+        [builtSender.error.field]: describeSetupError(
+          builtSender.error.message,
+        ),
       });
       setBannerMessage("Confira o endereço de envio de e-mails.");
       return;
     }
 
-    if(requiresToken&&!values.setupToken.trim()){setErrors({setupToken:"Informe o token de configuração."});setBannerMessage("Confira os campos destacados.");return;}
-    submitLock.current=true;
+    if (requiresToken && !values.setupToken.trim()) {
+      setErrors({ setupToken: "Informe o token de configuração." });
+      setBannerMessage("Confira os campos destacados.");
+      return;
+    }
+    submitLock.current = true;
     setIsSubmitting(true);
 
     try {
@@ -464,12 +512,17 @@ function SetupForm({
         .json()
         .catch(() => null)) as SetupResponse;
 
-      const outcome=setupRecoveryKind(response.status,payload);
-      if(outcome==="reconcile"){
-        setValues(current=>({...current,password:"",setupToken:""}));
-        setRecovery(true);setBannerMessage("Não foi possível confirmar a configuração. Verifique o estado da instalação antes de repetir.");setIsSubmitting(false);return;
+      const outcome = setupRecoveryKind(response.status, payload);
+      if (outcome === "reconcile") {
+        setValues((current) => ({ ...current, password: "", setupToken: "" }));
+        setRecovery(true);
+        setBannerMessage(
+          "Não foi possível confirmar a configuração. Verifique o estado da instalação antes de repetir.",
+        );
+        setIsSubmitting(false);
+        return;
       }
-      if (outcome==="retryable") {
+      if (outcome === "retryable") {
         const fieldErrors = Object.fromEntries(
           Object.entries(payload?.fieldErrors ?? {}).map(([field, message]) => [
             field,
@@ -479,18 +532,24 @@ function SetupForm({
         setErrors(fieldErrors);
         const errorStep = setupErrorStep(steps, fieldErrors);
         if (errorStep) setStep(errorStep);
-        setBannerMessage(describeSetupError(payload?.error ?? GENERIC_ERROR_MESSAGE));
-        submitLock.current=false;setIsSubmitting(false);
+        setBannerMessage(
+          describeSetupError(payload?.error ?? GENERIC_ERROR_MESSAGE),
+        );
+        submitLock.current = false;
+        setIsSubmitting(false);
         return;
       }
 
       // A full page load, so the app starts again with the new session and
       // the organization's name.
-      setValues(current=>({...current,password:"",setupToken:""}));
+      setValues((current) => ({ ...current, password: "", setupToken: "" }));
       window.location.assign(setupSuccessPath(payload)!);
     } catch {
-      setValues(current=>({...current,password:"",setupToken:""}));
-      setRecovery(true);setBannerMessage("Conexão interrompida. Verifique o estado da instalação antes de repetir.");
+      setValues((current) => ({ ...current, password: "", setupToken: "" }));
+      setRecovery(true);
+      setBannerMessage(
+        "Conexão interrompida. Verifique o estado da instalação antes de repetir.",
+      );
       setIsSubmitting(false);
     }
   }
@@ -518,49 +577,99 @@ function SetupForm({
         </p>
       ) : null}
 
-      <ol aria-label="Etapas da configuração" className="flex gap-2 text-xs font-medium">
-        {steps.map((item, index) => <li key={item} aria-current={item === step ? "step" : undefined} className={`min-w-0 flex-1 space-y-2 ${index <= stepIndex ? "text-(--fg)" : "text-(--secondary)"}`}><div aria-hidden="true" className={`h-1.5 rounded-full ${index <= stepIndex ? "bg-(--accent)" : "bg-(--surface)"}`} /><span>{index + 1}. {item === "organization" ? "Organização" : item === "account" ? "Conta" : "Conclusão"}</span></li>)}
+      <ol
+        aria-label="Etapas da configuração"
+        className="flex gap-2 text-xs font-medium"
+      >
+        {steps.map((item, index) => (
+          <li
+            key={item}
+            aria-current={item === step ? "step" : undefined}
+            className={`min-w-0 flex-1 space-y-2 ${index <= stepIndex ? "text-(--fg)" : "text-(--secondary)"}`}
+          >
+            <div
+              aria-hidden="true"
+              className={`h-1.5 rounded-full ${index <= stepIndex ? "bg-(--accent)" : "bg-(--surface)"}`}
+            />
+            <span>
+              {index + 1}.{" "}
+              {item === "organization"
+                ? "Organização"
+                : item === "account"
+                  ? "Conta"
+                  : "Conclusão"}
+            </span>
+          </li>
+        ))}
       </ol>
-      {recovery?<div className="notice notice-warning space-y-3"><p>Por segurança, os dados confidenciais foram limpos. Reabra a configuração para verificar se ela foi concluída.</p><ShellButton href="/setup" variant="secondary">Verificar instalação</ShellButton><ShellButton href="/login" variant="secondary">Ir para entrar</ShellButton></div>:null}
+      {recovery ? (
+        <div className="notice notice-warning space-y-3">
+          <p>
+            Por segurança, os dados confidenciais foram limpos. Reabra a
+            configuração para verificar se ela foi concluída.
+          </p>
+          <ShellButton href="/setup" variant="secondary">
+            Verificar instalação
+          </ShellButton>
+          <ShellButton href="/login" variant="secondary">
+            Ir para entrar
+          </ShellButton>
+        </div>
+      ) : null}
       <form className="space-y-5" noValidate onSubmit={handleSubmit}>
-        <h2 ref={stepHeadingRef} tabIndex={-1} className="text-lg font-semibold text-(--fg) outline-none">{step === "organization" ? "Sua organização" : step === "account" ? "Conta administradora" : "Revisar e concluir"}</h2>
+        <h2
+          ref={stepHeadingRef}
+          tabIndex={-1}
+          className="text-lg font-semibold text-(--fg) outline-none"
+        >
+          {step === "organization"
+            ? "Sua organização"
+            : step === "account"
+              ? "Conta administradora"
+              : "Revisar e concluir"}
+        </h2>
         <div hidden={step !== "organization"} className="space-y-5">
-        <FieldShell
-          autoComplete="organization"
-          disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
-          error={errors.organizationName}
-          helper="Exibido no cabeçalho e em todos os e-mails enviados."
-          label="Nome da organização"
-          name="setup-organization-name"
-          onChange={handleChange("organizationName")}
-          placeholder="Empresa Exemplo"
-          readOnly={false}
-          value={values.organizationName}
-        />
-
-        {asksForSupport ? (
           <FieldShell
-            autoComplete="off"
-            disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
-            error={errors.supportAddress}
-            helper="Endereço para dúvidas de signatários e usuários e respostas aos e-mails enviados. Pode ser alterado em Configurações."
-            ignorePasswordManagers
-            label="E-mail de suporte"
-            name="setup-support-address"
-            onChange={handleChange("supportAddress")}
-            placeholder="help@acmecorp.com"
+            autoComplete="organization"
+            disabled={
+              !hydrated || isSubmitting || isSwitchingAccount || recovery
+            }
+            error={errors.organizationName}
+            helper="Exibido no cabeçalho e em todos os e-mails enviados."
+            label="Nome da organização"
+            name="setup-organization-name"
+            onChange={handleChange("organizationName")}
+            placeholder="Empresa Exemplo"
             readOnly={false}
-            type="email"
-            value={values.supportAddress}
+            value={values.organizationName}
           />
-        ) : null}
 
+          {asksForSupport ? (
+            <FieldShell
+              autoComplete="off"
+              disabled={
+                !hydrated || isSubmitting || isSwitchingAccount || recovery
+              }
+              error={errors.supportAddress}
+              helper="Endereço para dúvidas de signatários e usuários e respostas aos e-mails enviados. Pode ser alterado em Configurações."
+              ignorePasswordManagers
+              label="E-mail de suporte"
+              name="setup-support-address"
+              onChange={handleChange("supportAddress")}
+              placeholder="help@acmecorp.com"
+              readOnly={false}
+              type="email"
+              value={values.supportAddress}
+            />
+          ) : null}
         </div>
         {isCreate ? (
           <div hidden={step !== "account"} className="space-y-5">
             <FieldShell
               autoComplete="name"
-              disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
+              disabled={
+                !hydrated || isSubmitting || isSwitchingAccount || recovery
+              }
               error={errors.fullName}
               label="Seu nome"
               name="setup-full-name"
@@ -573,7 +682,9 @@ function SetupForm({
               // "username" tells password managers this is the login the
               // new password belongs to, so they save the two together.
               autoComplete="username"
-              disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
+              disabled={
+                !hydrated || isSubmitting || isSwitchingAccount || recovery
+              }
               error={errors.email}
               helper={signupStart ?? undefined}
               label="Seu e-mail"
@@ -586,7 +697,9 @@ function SetupForm({
             />
             <FieldShell
               autoComplete="new-password"
-              disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
+              disabled={
+                !hydrated || isSubmitting || isSwitchingAccount || recovery
+              }
               error={errors.password}
               helper="De 15 a 128 caracteres. Use um gerenciador de senhas para criar uma."
               label="Senha"
@@ -608,65 +721,96 @@ function SetupForm({
         <div hidden={step !== "delivery"} className="space-y-5">
           <div className="rounded-2xl bg-(--surface) p-4 text-sm text-(--secondary) space-y-2">
             <p className="font-semibold text-(--fg)">Resumo da configuração</p>
-            <p className="break-words">Organização: {values.organizationName}</p>
-            {isCreate ? <p className="break-words">Administrador: {values.email}</p> : null}
-            <p className="break-words">Suporte: {asksForSupport ? values.supportAddress : knownSupportAddress ?? "Configurado pela instalação"}</p>
-            <p>As regras de cadastro serão definidas conforme a política existente. Você poderá ajustar as opções em Configurações.</p>
+            <p className="break-words">
+              Organização: {values.organizationName}
+            </p>
+            {isCreate ? (
+              <p className="break-words">Administrador: {values.email}</p>
+            ) : null}
+            <p className="break-words">
+              Suporte:{" "}
+              {asksForSupport
+                ? values.supportAddress
+                : (knownSupportAddress ?? "Configurado pela instalação")}
+            </p>
+            <p>
+              As regras de cadastro serão definidas conforme a política
+              existente. Você poderá ajustar as opções em Configurações.
+            </p>
           </div>
-        {asksForSender ? (
-          <SenderFields
-            disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
-            errors={senderErrors}
-            onChange={handleSenderChange}
-            parts={senderParts}
-            serverError={errors.senderAddress}
-            source={
-              integrationSender &&
-              sender.rootDomain === integrationSender.rootDomain
-                ? "integration"
-                : !rootDomainEdited && suggestedRootDomain !== null
-                  ? "guess"
-                  : null
-            }
-          />
-        ) : null}
+          {asksForSender ? (
+            <SenderFields
+              disabled={
+                !hydrated || isSubmitting || isSwitchingAccount || recovery
+              }
+              errors={senderErrors}
+              onChange={handleSenderChange}
+              parts={senderParts}
+              serverError={errors.senderAddress}
+              source={
+                integrationSender &&
+                sender.rootDomain === integrationSender.rootDomain
+                  ? "integration"
+                  : !rootDomainEdited && suggestedRootDomain !== null
+                    ? "guess"
+                    : null
+              }
+            />
+          ) : null}
 
-        {requiresToken ? (
-          <FieldShell
-            autoComplete="off"
-            disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
-            error={errors.setupToken}
-            helper="Valor da variável de ambiente SETUP_TOKEN desta implantação."
-            // Not a password of the account being made, so a password
-            // manager should neither fill nor save it.
-            ignorePasswordManagers
-            label="Token de configuração"
-            name="setup-token"
-            onChange={handleChange("setupToken")}
-            readOnly={false}
-            type="password"
-            value={values.setupToken}
-          />
-        ) : null}
-
+          {requiresToken ? (
+            <FieldShell
+              autoComplete="off"
+              disabled={
+                !hydrated || isSubmitting || isSwitchingAccount || recovery
+              }
+              error={errors.setupToken}
+              helper="Valor da variável de ambiente SETUP_TOKEN desta implantação."
+              // Not a password of the account being made, so a password
+              // manager should neither fill nor save it.
+              ignorePasswordManagers
+              label="Token de configuração"
+              name="setup-token"
+              onChange={handleChange("setupToken")}
+              readOnly={false}
+              type="password"
+              value={values.setupToken}
+            />
+          ) : null}
         </div>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-        {stepIndex > 0 ? <ShellButton disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery} type="button" variant="secondary" onClick={() => { setBannerMessage(null); setStep(steps[stepIndex - 1]!); }}>Voltar</ShellButton> : null}
-        <ShellButton
-          className="w-full"
-          disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
-          loading={isSubmitting}
-          type="submit"
-          variant="primary"
-        >
-          {isSubmitting
-            ? "Configurando..."
-            : stepIndex < steps.length - 1
-              ? "Continuar"
-              : isCreate
-                ? "Concluir configuração"
-                : "Tornar-se administrador"}
-        </ShellButton>
+          {stepIndex > 0 ? (
+            <ShellButton
+              disabled={
+                !hydrated || isSubmitting || isSwitchingAccount || recovery
+              }
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setBannerMessage(null);
+                setStep(steps[stepIndex - 1]!);
+              }}
+            >
+              Voltar
+            </ShellButton>
+          ) : null}
+          <ShellButton
+            className="w-full"
+            disabled={
+              !hydrated || isSubmitting || isSwitchingAccount || recovery
+            }
+            loading={isSubmitting}
+            type="submit"
+            variant="primary"
+          >
+            {isSubmitting
+              ? "Configurando..."
+              : stepIndex < steps.length - 1
+                ? "Continuar"
+                : isCreate
+                  ? "Concluir configuração"
+                  : "Tornar-se administrador"}
+          </ShellButton>
         </div>
       </form>
 
@@ -675,7 +819,9 @@ function SetupForm({
           Não é a conta correta?{" "}
           <button
             className="cursor-pointer font-bold text-(--accent-ink) underline-offset-4 hover:underline disabled:cursor-default disabled:opacity-60"
-            disabled={!hydrated||isSwitchingAccount||isSubmitting||recovery}
+            disabled={
+              !hydrated || isSwitchingAccount || isSubmitting || recovery
+            }
             onClick={handleSwitchAccount}
             type="button"
           >
@@ -732,8 +878,8 @@ function SenderFields({
         Remetente dos e-mails
       </legend>
       <p className={senderHelperClass}>
-        Opcional. O envio usa Resend e um domínio da sua organização.
-        Deixe o domínio vazio para configurá-lo depois.
+        Opcional. O envio usa Resend e um domínio da sua organização. Deixe o
+        domínio vazio para configurá-lo depois.
       </p>
 
       <div className="space-y-2 text-sm">
@@ -843,8 +989,9 @@ function SenderFields({
         <p className="rounded-xl bg-(--surface) px-4 py-3 text-xs leading-5 text-(--secondary)">
           Os e-mails serão enviados por{" "}
           <strong className="font-semibold text-(--fg)">{built.address}</strong>
-          . Se o Resend estiver conectado, a configuração adicionará {built.sendingDomain}.
-          A próxima tela listará os registros DNS que devem ser adicionados.
+          . Se o Resend estiver conectado, a configuração adicionará{" "}
+          {built.sendingDomain}. A próxima tela listará os registros DNS que
+          devem ser adicionados.
         </p>
       ) : null}
     </fieldset>

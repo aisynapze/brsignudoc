@@ -45,11 +45,16 @@ export default async function ElectronicSignaturesPage() {
 
   const productName = await loadProductName();
   const active = await readActiveBrLegalPolicy();
-  if (active) return (
-    <PublicDocumentShell title="Usos permitidos" description="Política da instalação aprovada para esta versão." lastUpdated={active.permittedUseVersion}>
-      <div className="whitespace-pre-wrap">{active.profile.permittedUse}</div>
-    </PublicDocumentShell>
-  );
+  if (active)
+    return (
+      <PublicDocumentShell
+        title="Usos permitidos"
+        description="Política da instalação aprovada para esta versão."
+        lastUpdated={active.permittedUseVersion}
+      >
+        <div className="whitespace-pre-wrap">{active.profile.permittedUse}</div>
+      </PublicDocumentShell>
+    );
 
   return (
     <PublicDocumentShell
@@ -58,11 +63,19 @@ export default async function ElectronicSignaturesPage() {
       title="Finalidade das assinaturas eletrônicas"
     >
       <section className="space-y-3">
-        <h2 className="text-xl font-extrabold">{BR_DRAFT_PERMITTED_USE.heading}</h2>
-        <p>Esta proposta não altera os usos atualmente permitidos nem ativa uma nova política de assinatura.</p>
+        <h2 className="text-xl font-extrabold">
+          {BR_DRAFT_PERMITTED_USE.heading}
+        </h2>
+        <p>
+          Esta proposta não altera os usos atualmente permitidos nem ativa uma
+          nova política de assinatura.
+        </p>
         <List items={BR_DRAFT_PERMITTED_USE.items} />
       </section>
-      <p className="notice">Os limites legados abaixo continuam aplicáveis até a revisão jurídica da política brasileira.</p>
+      <p className="notice">
+        Os limites legados abaixo continuam aplicáveis até a revisão jurídica da
+        política brasileira.
+      </p>
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
           {PT_BR_WHAT_IT_IS.heading}
@@ -82,7 +95,9 @@ export default async function ElectronicSignaturesPage() {
           Não envie estes documentos (Estados Unidos)
         </h2>
         <p>
-          A política legada descreve exclusões da lei federal ESIGN (15 U.S.C. 7003) e da Uniform Electronic Transactions Act adotada pelos estados. Uma assinatura eletrônica pode não atender aos requisitos desses atos:
+          A política legada descreve exclusões da lei federal ESIGN (15 U.S.C.
+          7003) e da Uniform Electronic Transactions Act adotada pelos estados.
+          Uma assinatura eletrônica pode não atender aos requisitos desses atos:
         </p>
         <List items={PT_BR_US_EXCLUDED_DOCUMENTS} />
       </section>
@@ -92,7 +107,8 @@ export default async function ElectronicSignaturesPage() {
           Atenção a estes documentos (União Europeia)
         </h2>
         <p>
-          A política legada eIDAS permite que os Estados-membros determinem os atos que exigem formalidades adicionais. Entre os exemplos estão:
+          A política legada eIDAS permite que os Estados-membros determinem os
+          atos que exigem formalidades adicionais. Entre os exemplos estão:
         </p>
         <List items={PT_BR_EU_LIMITS} />
       </section>
@@ -102,7 +118,10 @@ export default async function ElectronicSignaturesPage() {
           Quem decide
         </h2>
         <p>
-          {productName} administra esta instalação e determina os usos adequados. Antes de cada envio, o remetente confirma que o documento não pertence às categorias excluídas. Estas informações são gerais e não substituem orientação jurídica.
+          {productName} administra esta instalação e determina os usos
+          adequados. Antes de cada envio, o remetente confirma que o documento
+          não pertence às categorias excluídas. Estas informações são gerais e
+          não substituem orientação jurídica.
         </p>
       </section>
     </PublicDocumentShell>

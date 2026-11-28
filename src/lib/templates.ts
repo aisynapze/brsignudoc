@@ -26,7 +26,10 @@ import {
   findChoiceFieldProblem,
 } from "./field-choices.ts";
 import { fieldPlacementListSchema } from "./schemas/field.ts";
-import { projectTemplatePreview, type TemplatePreview } from "./template-preview.ts";
+import {
+  projectTemplatePreview,
+  type TemplatePreview,
+} from "./template-preview.ts";
 import {
   saveTemplateSchema,
   templateRolesSchema,
@@ -122,7 +125,11 @@ export type UseTemplateData = {
   roles: TemplateRole[];
 };
 
-export type TemplateDetailData = UseTemplateData & {preview:TemplatePreview|null; filename:string; bulkReady:boolean};
+export type TemplateDetailData = UseTemplateData & {
+  preview: TemplatePreview | null;
+  filename: string;
+  bulkReady: boolean;
+};
 
 export type SavedTemplate = {
   id: string;
@@ -144,8 +151,6 @@ const TEMPLATE_COLUMNS = `
   source_pdf_filename AS "sourcePdfFilename",
   created_at AS "createdAt"
 `;
-
-
 
 // A list must still open when one template's stored contents cannot be
 // read, so the names and the count are taken leniently here. Using a
@@ -436,17 +441,45 @@ export async function getUseTemplateDataForUser(
 }
 
 /** Owner-only detail projection. Missing/corrupt original has explicit fallback. */
-export async function getTemplateDetailForUser(userId:string,templateId:string,{database=getDb(),storageService}:TemplateOptions={}):Promise<TemplateDetailData|null>{
-  const template=await getTemplateForBulkSend(userId,templateId,database,{checkDropdownReadability:false});
-  if(!template)return null;
-  let preview:TemplatePreview|null=null;
-  try{
-    const object=await (storageService??createStorageService()).getObject(template.sourcePdfKey);
-    const imported=await importPdfDocument({body:object.body,filename:template.sourcePdfFilename,contentType:"application/pdf"});
-    preview=projectTemplatePreview(imported.pages,template.roles,template.fields);
-  }catch{/* Safe unavailable state; never expose storage diagnostics. */}
-  return {id:template.id,name:template.name,roles:template.roles,pageCountLabel:template.pageCountLabel,fieldCountLabel:template.fieldCountLabel,
-    filename:template.sourcePdfFilename,preview,bulkReady:preview!==null&&describeUnsendableTemplate(template.roles,template.fields)===null};
+export async function getTemplateDetailForUser(
+  userId: string,
+  templateId: string,
+  { database = getDb(), storageService }: TemplateOptions = {},
+): Promise<TemplateDetailData | null> {
+  const template = await getTemplateForBulkSend(userId, templateId, database, {
+    checkDropdownReadability: false,
+  });
+  if (!template) return null;
+  let preview: TemplatePreview | null = null;
+  try {
+    const object = await (storageService ?? createStorageService()).getObject(
+      template.sourcePdfKey,
+    );
+    const imported = await importPdfDocument({
+      body: object.body,
+      filename: template.sourcePdfFilename,
+      contentType: "application/pdf",
+    });
+    preview = projectTemplatePreview(
+      imported.pages,
+      template.roles,
+      template.fields,
+    );
+  } catch {
+    /* Safe unavailable state; never expose storage diagnostics. */
+  }
+  return {
+    id: template.id,
+    name: template.name,
+    roles: template.roles,
+    pageCountLabel: template.pageCountLabel,
+    fieldCountLabel: template.fieldCountLabel,
+    filename: template.sourcePdfFilename,
+    preview,
+    bulkReady:
+      preview !== null &&
+      describeUnsendableTemplate(template.roles, template.fields) === null,
+  };
 }
 
 /**
@@ -788,22 +821,45 @@ export async function deleteTemplate(
 }
 
 /** Names and original files are owner-scoped, including administrators. */
-export async function renameTemplate(userId: string, templateId: string, name: unknown, database: DbExecutor = getDb()): Promise<SavedTemplate> {
+export async function renameTemplate(
+  userId: string,
+  templateId: string,
+  name: unknown,
+  database: DbExecutor = getDb(),
+): Promise<SavedTemplate> {
   const parsed = templateNameSchema.safeParse(name);
-  if (!parsed.success) throw new TemplateError("Informe um nome de modelo válido (até 160 caracteres).", 400);
-  const updated = await queryOne<SavedTemplate>(database, "UPDATE templates SET name = $3, updated_at = extract(epoch from now())::bigint WHERE id = $1 AND user_id = $2 RETURNING id, name", [templateId, userId, parsed.data]);
+  if (!parsed.success)
+    throw new TemplateError(
+      "Informe um nome de modelo válido (até 160 caracteres).",
+      400,
+    );
+  const updated = await queryOne<SavedTemplate>(
+    database,
+    "UPDATE templates SET name = $3, updated_at = extract(epoch from now())::bigint WHERE id = $1 AND user_id = $2 RETURNING id, name",
+    [templateId, userId, parsed.data],
+  );
   if (!updated) throw new TemplateError("Modelo não encontrado.", 404);
   return updated;
 }
 
-export async function getTemplateDocumentForUser(userId: string, templateId: string, { database = getDb(), storageService }: TemplateOptions = {}) {
+export async function getTemplateDocumentForUser(
+  userId: string,
+  templateId: string,
+  { database = getDb(), storageService }: TemplateOptions = {},
+) {
   const template = await getTemplateRow(userId, templateId, database);
   if (!template) throw new TemplateError("Modelo não encontrado.", 404);
   try {
-    const object = await (storageService ?? createStorageService()).getObject(template.sourcePdfKey);
+    const object = await (storageService ?? createStorageService()).getObject(
+      template.sourcePdfKey,
+    );
     return { body: object.body, filename: template.sourcePdfFilename };
   } catch (error) {
-    if (error instanceof StorageObjectNotFoundError) throw new TemplateError("Documento do modelo não encontrado.", 404);
-    throw new TemplateError("Não foi possível carregar o documento do modelo.", 503);
+    if (error instanceof StorageObjectNotFoundError)
+      throw new TemplateError("Documento do modelo não encontrado.", 404);
+    throw new TemplateError(
+      "Não foi possível carregar o documento do modelo.",
+      503,
+    );
   }
 }

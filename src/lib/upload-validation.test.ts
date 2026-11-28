@@ -215,7 +215,8 @@ test("Portuguese upload errors preserve classification and selected-file behavio
     "O título deve ter no máximo 160 caracteres.",
   );
   const locked = classifyEnvelopeCreateFailure({
-    error: "This PDF is password-protected or encrypted. Please upload an unlocked PDF.",
+    error:
+      "This PDF is password-protected or encrypted. Please upload an unlocked PDF.",
     status: 400,
   });
   assert.equal(locked.target, "upload");
@@ -223,43 +224,82 @@ test("Portuguese upload errors preserve classification and selected-file behavio
   assert.match(localizeUploadMessage(locked.message), /PDF desbloqueado/);
 });
 
-
 test("Portuguese draft transport and authorization errors preserve retryable files", () => {
-  for (const [error,status,expected] of [
-    ["Unable to create the draft envelope.",500,"Não foi possível criar o rascunho. Tente novamente."],
-    ["Too many requests. Try again shortly.",429,"Muitas solicitações. Tente novamente em instantes."],
-    ["Unauthorized.",401,"Sua sessão não está disponível. Entre novamente."],
-    ["Verify your email address before continuing.",403,"Confirme seu e-mail antes de continuar."],
+  for (const [error, status, expected] of [
+    [
+      "Unable to create the draft envelope.",
+      500,
+      "Não foi possível criar o rascunho. Tente novamente.",
+    ],
+    [
+      "Too many requests. Try again shortly.",
+      429,
+      "Muitas solicitações. Tente novamente em instantes.",
+    ],
+    ["Unauthorized.", 401, "Sua sessão não está disponível. Entre novamente."],
+    [
+      "Verify your email address before continuing.",
+      403,
+      "Confirme seu e-mail antes de continuar.",
+    ],
   ] as const) {
-    const result=classifyEnvelopeCreateFailure({error,status});
-    assert.equal(result.clearSelectedFile,false);
-    assert.equal(localizeUploadMessage(result.message),expected);
+    const result = classifyEnvelopeCreateFailure({ error, status });
+    assert.equal(result.clearSelectedFile, false);
+    assert.equal(localizeUploadMessage(result.message), expected);
   }
 });
-
 
 test("draft navigation is bound to the committed envelope and mode", () => {
-  const id="e36df94f-6fe8-41ea-9924-96b0cd1a365a";
-  const prepare=`/envelopes/${id}/prepare`;
-  const signers=`/envelopes/${id}/signers`;
-  assert.equal(resolveCreatedDraftPath({envelopeId:id,redirectPath:prepare},true),prepare);
-  assert.equal(resolveCreatedDraftPath({envelopeId:id,redirectPath:signers},false,"a/b"),signers+"?recipient=a%2Fb");
-  for(const path of ["https://example.test", "//example.test", signers, prepare+"?x=1", "/envelopes/other/prepare"]) {
-    assert.equal(resolveCreatedDraftPath({envelopeId:id,redirectPath:path},true),null);
+  const id = "e36df94f-6fe8-41ea-9924-96b0cd1a365a";
+  const prepare = `/envelopes/${id}/prepare`;
+  const signers = `/envelopes/${id}/signers`;
+  assert.equal(
+    resolveCreatedDraftPath({ envelopeId: id, redirectPath: prepare }, true),
+    prepare,
+  );
+  assert.equal(
+    resolveCreatedDraftPath(
+      { envelopeId: id, redirectPath: signers },
+      false,
+      "a/b",
+    ),
+    signers + "?recipient=a%2Fb",
+  );
+  for (const path of [
+    "https://example.test",
+    "//example.test",
+    signers,
+    prepare + "?x=1",
+    "/envelopes/other/prepare",
+  ]) {
+    assert.equal(
+      resolveCreatedDraftPath({ envelopeId: id, redirectPath: path }, true),
+      null,
+    );
   }
 });
 
-
-test("template use accepts only its exact committed review path",()=>{
-  const id="e36df94f-6fe8-41ea-9924-96b0cd1a365a";
-  const path=`/envelopes/${id}/review`;
-  assert.equal(resolveTemplateDraftPath({envelopeId:id,redirectPath:path}),path);
-  assert.equal(resolveTemplateDraftPath({envelopeId:id,redirectPath:"/envelopes/other/review"}),null);
-  assert.equal(resolveTemplateDraftPath({redirectPath:path}),null);
-  assert.equal(resolveTemplateDraftPath(null),null);
+test("template use accepts only its exact committed review path", () => {
+  const id = "e36df94f-6fe8-41ea-9924-96b0cd1a365a";
+  const path = `/envelopes/${id}/review`;
+  assert.equal(
+    resolveTemplateDraftPath({ envelopeId: id, redirectPath: path }),
+    path,
+  );
+  assert.equal(
+    resolveTemplateDraftPath({
+      envelopeId: id,
+      redirectPath: "/envelopes/other/review",
+    }),
+    null,
+  );
+  assert.equal(resolveTemplateDraftPath({ redirectPath: path }), null);
+  assert.equal(resolveTemplateDraftPath(null), null);
 });
 
-
-test("unknown upload errors do not leak raw upstream English",()=>{
-  assert.equal(localizeUploadMessage("Unknown upstream transport detail"),"Não foi possível enviar o documento. Confira os dados e tente novamente.");
+test("unknown upload errors do not leak raw upstream English", () => {
+  assert.equal(
+    localizeUploadMessage("Unknown upstream transport detail"),
+    "Não foi possível enviar o documento. Confira os dados e tente novamente.",
+  );
 });
