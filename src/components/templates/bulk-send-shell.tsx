@@ -23,6 +23,8 @@ import {
   copyRecipientPairError,
   serializeBulkSendResultsCsv,
 } from "@/lib/bulk-send-csv";
+import { bulkBodyFits,bulkMessage,MAX_BULK_SEND_BODY_BYTES } from "@/lib/bulk-send-presentation";
+import { ContactInput } from "@/components/contacts/contact-input";
 import { PERMITTED_USE_PATH, PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
 import { formatBrCount, formatBrReminderInterval } from "@/lib/locale";
 import { SIGNATURE_MEANING_DETAILS } from "@/lib/signature-meanings";
@@ -149,6 +151,11 @@ export function BulkSendShell({
   const [results, setResults] = useState<BulkSendResult | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [reading,setReading]=useState(false);
+  const [unconfirmed,setUnconfirmed]=useState(false);
+  const operation=useRef(false);
+  const fileVersion=useRef(0);
+  const frozen=isChecking||isSending||reading||unconfirmed;
   const [isConfirming, setIsConfirming] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -210,25 +217,25 @@ export function BulkSendShell({
     confirm: boolean,
     permittedUseConfirmed = false,
   ) {
-    const response = await fetch(`/api/templates/${current.id}/bulk-send`, {
-      body: JSON.stringify({
+    const body={
         ...request,
         batchKey: confirm ? batchKeyRef.current.key : undefined,
         confirm,
         permittedUseConfirmed,
         ...(confirm ? { permittedUseVersion: legalPolicy?.version ?? PERMITTED_USE_VERSION } : {}),
-      }),
-      headers: { "content-type": "application/json" },
-      method: "POST",
+      };
+    if(!bulkBodyFits(body))throw new Error("O conteúdo excede o limite de 1 MiB da solicitação.");
+    const response = await fetch(`/api/templates/${current.id}/bulk-send`, {
+      body:JSON.stringify(body),headers:{"content-type":"application/json"},method:"POST",
     });
     const payload = (await response.json().catch(() => null)) as
       (BulkSendResult & { error?: string }) | { error?: string } | null;
 
     if (!response.ok) {
-      throw new Error(payload?.error ?? genericError);
+      throw new Error(bulkMessage(payload?.error));
     }
 
-    if (!payload || !("rows" in payload) || !Array.isArray(payload.rows)) {
+    if (!payload || !("rows" in payload) || !Array.isArray(payload.rows) || payload.templateId!==current.id || !payload.summary) {
       throw new Error(genericError);
     }
 
@@ -236,7 +243,7 @@ export function BulkSendShell({
   }
 
   async function handleCheck() {
-    if (isChecking || isSending || csv.trim().length === 0) {
+    if (operation.current || frozen || csv.trim().length === 0) {
       return;
     }
 
@@ -245,6 +252,7 @@ export function BulkSendShell({
       return;
     }
 
+    operation.current=true;
     setActionError(null);
     setResults(null);
     setIsChecking(true);
@@ -269,32 +277,31 @@ export function BulkSendShell({
       setChecked(null);
       setActionError(error instanceof Error ? error.message : genericError);
     } finally {
+      operation.current=false;
       setIsChecking(false);
     }
   }
 
-  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-
-    event.target.value = "";
-
-    if (!file) {
-      return;
-    }
-
-    const text = await file.text();
-
-    setCsv(text);
-    setChecked(null);
-    setResults(null);
-    setActionError(null);
+  async function handleFile(event:ChangeEvent<HTMLInputElement>){
+    const file=event.target.files?.[0];event.target.value="";
+    if(!file||frozen||operation.current)return;
+    if(file.size>MAX_BULK_SEND_BODY_BYTES){setActionError("O CSV excede 1 MiB. Divida a lista em lotes menores.");return;}
+    const version=++fileVersion.current;
+    operation.current=true;setReading(true);setActionError(null);
+    try{
+      const text=await file.text();
+      if(!bulkBodyFits({csv:text})){setActionError("O CSV excede o limite da solicitação.");return;}
+      if(version===fileVersion.current){setCsv(text);setChecked(null);setResults(null);}
+    }catch{setActionError("Não foi possível ler o CSV. Selecione o arquivo novamente.");}
+    finally{operation.current=false;setReading(false);}
   }
 
   async function handleConfirmSend() {
-    if (isSending || !checked || !preview || preview.summary.ok === 0) {
+    if (operation.current || !checked || !preview || preview.summary.ok === 0) {
       return;
     }
 
+    operation.current=true;
     setActionError(null);
     setIsSending(true);
 
@@ -302,6 +309,7 @@ export function BulkSendShell({
       const sent = await postBulkSend(checked.request, true, true);
 
       setResults(sent);
+      setUnconfirmed(false);
       setChecked(null);
       setIsConfirming(false);
       batchKeyRef.current = {
@@ -309,8 +317,10 @@ export function BulkSendShell({
         requestKey: null,
       };
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : genericError);
+      setUnconfirmed(true);
+      setActionError((error instanceof Error ? error.message : genericError)+" O resultado não foi confirmado. Consulte novamente este mesmo lote; não inicie outro envio.");
     } finally {
+      operation.current=false;
       setIsSending(false);
     }
   }
@@ -375,6 +385,7 @@ export function BulkSendShell({
             void handleCheck();
           }}
         >
+          <fieldset disabled={frozen} className="grid min-w-0 gap-6">
           <div className="space-y-2">
             <h2 className="text-lg font-extrabold text-(--fg)">
               Quem deve assinar?
@@ -387,7 +398,7 @@ export function BulkSendShell({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <label className="btn-quiet cursor-pointer">
+            <label className="btn-quiet cursor-pointer focus-within:ring-2 focus-within:ring-ring">
               Enviar CSV
               <input
                 accept=".csv,text/csv,text/plain"
@@ -479,6 +490,7 @@ export function BulkSendShell({
               destinatário de cópia e verificação adicional. O consentimento
               e a trilha de auditoria seguem o fluxo de envio individual.
             </p>
+            <ContactInput disabled={frozen} label="Buscar contato para cópia" onSelect={contact=>{setCopyName(contact.name);setCopyEmail(contact.email);}}/>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-1.5">
                 <span className="text-[0.8125rem] font-semibold text-(--secondary)">
@@ -552,6 +564,9 @@ export function BulkSendShell({
             ) : null}
           </div>
 
+          </fieldset>
+          {unconfirmed?<p role="status" className="notice notice-warning">A lista original está bloqueada para evitar um novo lote por engano. Confirme novamente para consultar o mesmo envio, ou confira seus documentos.</p>:null}
+          {reading?<p role="status" className="text-sm text-(--secondary)">Lendo CSV...</p>:null}
           {actionError ? (
             <div className="notice notice-danger" role="alert">
               <p>{actionError}</p>
@@ -572,11 +587,11 @@ export function BulkSendShell({
           ) : null}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <ShellButton href="/templates" variant="secondary">
-              Cancelar
+            <ShellButton href={unconfirmed?"/dashboard":"/templates"} variant="secondary">
+              {unconfirmed?"Conferir documentos":"Cancelar"}
             </ShellButton>
             <ShellButton
-              disabled={csv.trim().length === 0 || Boolean(copyError)}
+              disabled={frozen || csv.trim().length === 0 || Boolean(copyError)}
               loading={isChecking}
               type="submit"
               variant="secondary"
@@ -585,14 +600,14 @@ export function BulkSendShell({
             </ShellButton>
             <ShellButton
               disabled={
-                !preview || readyCount === 0 || isChecking || Boolean(copyError)
+                !preview || readyCount === 0 || isChecking || isSending || reading || Boolean(copyError)
               }
               onClick={() => {
                 setActionError(null);
                 setIsConfirming(true);
               }}
             >
-              {readyCount > 0
+              {unconfirmed ? "Consultar mesmo lote" : readyCount > 0
                 ? `Enviar ${formatBrCount(readyCount, "envelope", "envelopes")}`
                 : "Enviar envelopes"}
             </ShellButton>
@@ -640,7 +655,7 @@ function RowTable({
             <th className="px-3 py-1 font-semibold">Linha</th>
             <th className="px-3 py-1 font-semibold">Situação</th>
             {roleNames.map((name) => (
-              <th className="px-3 py-1 font-semibold" key={name}>
+              <th scope="col" className="px-3 py-1 font-semibold" key={name}>
                 {name}
               </th>
             ))}
@@ -680,7 +695,7 @@ function RowTable({
                   </Link>
                 ) : null}
                 {row.reason ? (
-                  <p className="text-(--secondary)">{row.reason}</p>
+                  <p className="text-(--secondary)">{bulkMessage(row.reason)}</p>
                 ) : null}
               </td>
             </tr>

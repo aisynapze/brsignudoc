@@ -25,7 +25,7 @@ type BulkSendRouteContext = {
   }>;
 };
 
-const MAX_BULK_SEND_BODY_BYTES = 1024 * 1024;
+import { MAX_BULK_SEND_BODY_BYTES } from "@/lib/bulk-send-presentation";
 
 // Preview or send a template to many people from a CSV.
 
