@@ -1,0 +1,11 @@
+import { defineConfig } from "@playwright/test";
+import base from "./playwright.config";
+
+// Reuse the actual app, auth, disposable database and storage fixtures.
+// This independent suite bootstraps its own admin and never sends live mail.
+export default defineConfig({
+  ...base,
+  testMatch: "**/whatsapp-owner.browser.ts",
+  retries: 0,
+  use: {...base.use, trace:"off", screenshot:"off", video:"off"},
+});

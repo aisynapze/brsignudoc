@@ -63,3 +63,5 @@ Wire existing sender flows against a hard-disabled runtime resolver and explicit
 ### M4 dispatch replay and order (2026-11-27)
 
 Claim one send per signer and issued opaque link using a domain-separated digest of the token hash. No automatic replay on unknown outcomes; a new explicitly issued reminder/correction link is eligible. Historic claims cannot be reconstructed and remain null. Identity order resolves same-second new attempts; restore advances sequence. Owner history limited to 10 most recent attempts per current revision; underlying retention is unchanged. Receipt maximum 1024 per bounded 256 KiB batch is an engineering bound, not a retention decision. D06 remains open.
+
+- M4 lifecycle: require explicit positive email recipient acceptance, not merely a resolved transport call. Use an injected mailer only through server-side service options. Owner browser acceptance uses existing actual app and a disposable DB; no production fixture route and no live provider calls.
