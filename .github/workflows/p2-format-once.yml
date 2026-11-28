@@ -1,0 +1,27 @@
+name: Normalize existing formatting debt
+on:
+  push:
+    branches: [verify/brsignudoc-p2-format]
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.repository == 'aisynapze/brsignudoc' && github.ref == 'refs/heads/verify/brsignudoc-p2-format'
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-local-node
+      - name: Format tracked source using the existing pinned formatter
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -z | xargs -0 -r bun run prettier --write --ignore-unknown
+          git diff --check
+          git diff --exit-code -- bun.lock package-lock.json db/migrations plans .github/workflows/p2-format-once.yml
+          bun run format:check
+          git add -u
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --stat
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'style: normalize existing Prettier formatting debt'
+          git push origin HEAD:refs/heads/verify/brsignudoc-p2-format
