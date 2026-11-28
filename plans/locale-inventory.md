@@ -470,3 +470,5 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/lib/local-a1-binding.ts` | Pending source and line review; technical session binding |
 
 | `src/lib/services/icp-chain-preflight.ts` | Portuguese generic trust-chain failure; structural validation only |
+
+| `src/lib/services/icp-revocation-evidence.ts` | Technical offline revocation evidence; no UI strings |

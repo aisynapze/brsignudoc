@@ -76,3 +76,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Run focused local-a1 job on verify/brsignudoc-a1; worker fixture is protocol-only, actual browser worker/CSP gate remains pending.
 
 - M3 structural pinned chain preflight implemented and locally tested. Full reviewed PKIX, identity, certificate-policy and revocation evidence remain required.
+
+- M3 offline strict issuer revocation evidence staging check authored; targeted synthetic PKI execution and full PKIX/policy review remain pending.

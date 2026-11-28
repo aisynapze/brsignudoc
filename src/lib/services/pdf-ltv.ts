@@ -745,8 +745,10 @@ export function readOcspResponse(
   certificate: Certificate,
   issuer: Certificate,
   now = new Date(),
+  { strictIssuerEvidence = false }: { strictIssuerEvidence?: boolean } = {},
 ): RevocationAnswer {
   const response = readTlv(body);
+  if (strictIssuerEvidence && response.end !== body.length) throw new LongTermValidationError("Invalid OCSP encoding.");
   const [status, responseBytes] = children(body, response);
 
   if (
@@ -772,6 +774,17 @@ export function readOcspResponse(
     basic,
   );
   const tbsFields = children(body, tbs!);
+  if (strictIssuerEvidence) {
+    // Narrow initial subset: issuer-signed, byName, no optional extensions.
+    // Other responder profiles require separately reviewed support.
+    if (basic.end !== octets!.end || certsField || tbsFields.length !== 3 ||
+        tbsFields[0]?.tag !== contextTag(1) ||
+        !contentBytes(body, tbsFields[0]).equals(issuer.subjectName) ||
+        tbsFields[1]?.tag !== TAG.generalizedTime ||
+        readTime(body, tbsFields[1]).getTime() > now.getTime()) {
+      throw new LongTermValidationError("Unsupported issuer OCSP evidence.");
+    }
+  }
   const responses = tbsFields.find(
     (field, index) =>
       index > 0 &&
@@ -809,13 +822,18 @@ export function readOcspResponse(
     }
 
     const next = rest.find((field) => field.tag === contextTag(0));
+    if (strictIssuerEvidence && (match || !next || rest.length !== 1 ||
+        (certStatus!.tag !== 0x80 && certStatus!.tag !== 0xa1) ||
+        (certStatus!.tag === 0x80 && contentBytes(body, certStatus!).length !== 0))) {
+      throw new LongTermValidationError("Unsupported or ambiguous OCSP status.");
+    }
 
     match = {
       nextUpdate: next ? readTime(body, children(body, next)[0]!) : null,
       status: certStatus!.tag === 0x80 ? "good" : "revoked",
       thisUpdate: readTime(body, thisUpdate!),
     };
-    break;
+    if (!strictIssuerEvidence) break;
   }
 
   if (!match) {
@@ -832,6 +850,7 @@ export function readOcspResponse(
       : [];
   const hash =
     SIGNATURE_HASHES[readOid(body, children(body, signatureAlgorithm!)[0]!)];
+  if (strictIssuerEvidence && (!hash || hash === "sha1" || contentBytes(body, signatureValue!)[0] !== 0)) throw new LongTermValidationError("Unsupported OCSP signature.");
   const signature = contentBytes(body, signatureValue!).subarray(1);
   const signed = elementBytes(body, tbs!);
   // Signed by the issuer itself, or by a responder the issuer authorized.
@@ -850,6 +869,7 @@ export function readOcspResponse(
     );
   }
 
+  if (strictIssuerEvidence && (!match.nextUpdate || !Number.isFinite(match.thisUpdate.getTime()) || !Number.isFinite(match.nextUpdate.getTime()) || match.thisUpdate.getTime() > now.getTime() || match.nextUpdate.getTime() <= now.getTime())) throw new LongTermValidationError("OCSP evidence is not current.");
   assertCurrent(match.thisUpdate, match.nextUpdate, {
     maxAgeMs: OCSP_MAX_AGE_MS,
     now,
@@ -977,8 +997,10 @@ export function readCrl(
   certificate: Certificate,
   issuer: Certificate,
   now = new Date(),
+  { strictIssuerEvidence = false }: { strictIssuerEvidence?: boolean } = {},
 ): RevocationAnswer {
   const list = readTlv(body);
+  if (strictIssuerEvidence && list.end !== body.length) throw new LongTermValidationError("Invalid CRL encoding.");
   const [tbs, signatureAlgorithm, signatureValue] = children(body, list);
   const fields = children(body, tbs!);
   const offset = fields[0]!.tag === TAG.integer ? 1 : 0;
@@ -993,6 +1015,7 @@ export function readCrl(
   const hash =
     SIGNATURE_HASHES[readOid(body, children(body, signatureAlgorithm!)[0]!)];
 
+  if (strictIssuerEvidence && (!hash || hash === "sha1" || contentBytes(body, signatureValue!)[0] !== 0)) throw new LongTermValidationError("Unsupported CRL signature.");
   if (
     !verifiesWith(
       hash,
@@ -1014,6 +1037,7 @@ export function readCrl(
       ? readTime(body, rest[0])
       : null;
 
+  if (strictIssuerEvidence && (!nextUpdate || !Number.isFinite(thisUpdate.getTime()) || !Number.isFinite(nextUpdate.getTime()) || thisUpdate.getTime() > now.getTime() || nextUpdate.getTime() <= now.getTime())) throw new LongTermValidationError("CRL evidence is not current.");
   assertCurrent(thisUpdate, nextUpdate, {
     maxAgeMs: CRL_MAX_AGE_MS,
     now,

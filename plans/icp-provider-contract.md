@@ -40,3 +40,7 @@ Encrypted challenge metadata now binds the immutable persisted session context. 
 ### Structural trust-chain preflight
 
 `linkPinnedIcpChain` accepts server-supplied DER trust anchors plus matching pinned fingerprints, never implicit system roots. It checks linkage, signatures, certificate roles and validity intersection. Its result is structural linkage only, not `path=valid`; a reviewed PKIX and policy validator must check the selected chain and identity. No live root bundle chosen. OpenSSL is used only to generate synthetic test fixtures, not in application runtime.
+
+### Offline revocation evidence subset
+
+The staging verifier requires one raw signed CRL or issuer-signed byName OCSP response for every non-anchor chain member, with explicit current nextUpdate. Delegated/byKey OCSP, optional OCSP extensions, SHA-1 signatures, incomplete/expired evidence and unsupported profiles fail closed; this deliberately narrow subset is not a claim of real ICP-Brasil provider compatibility. The existing LTV collector retains its default behavior. The actual approved policy and reviewed PKIX validator must establish certificate constraints, issuer authorization, identity, policy semantics and evidence acquisition before production use.
