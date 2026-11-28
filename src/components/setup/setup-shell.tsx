@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
   useState,
   useRef,
@@ -28,7 +27,8 @@ import {
 } from "@/lib/sending-domain";
 import type { SetupFieldName, SetupView } from "@/lib/setup";
 import { emailSchema, nameSchema } from "@/lib/schemas/common";
-import { setupErrorStep, setupSteps, type SetupStep } from "@/lib/setup-wizard";
+import { setupErrorStep, setupSteps, setupSuccessPath, setupRecoveryKind, type SetupStep } from "@/lib/setup-wizard";
+import { useHydrated } from "@/lib/use-hydrated";
 import { getEmailDomain, suggestSignupPolicy } from "@/lib/signup-policy";
 
 export type SetupShellView =
@@ -296,6 +296,10 @@ function SetupForm({
   siteHost: string | null;
   view: Extract<SetupShellView, { view: "claim" | "create" }>;
 }) {
+  const hydrated=useHydrated();
+  const submitLock=useRef(false);
+  const switchLock=useRef(false);
+  const [recovery,setRecovery]=useState(false);
   const [values, setValues] = useState<SetupValues>(emptyValues);
   // The domain the Resend integration set up comes first. Without one,
   // until the administrator types a domain of their own, it follows what
@@ -319,7 +323,6 @@ function SetupForm({
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
-  const router = useRouter();
   const isCreate = view.view === "create";
   const steps = setupSteps(isCreate);
   const [step, setStep] = useState<SetupStep>("organization");
@@ -364,16 +367,18 @@ function SetupForm({
   }
 
   async function handleSwitchAccount() {
-    if (isSwitchingAccount) {
+    if (!hydrated || switchLock.current || submitLock.current || recovery) {
       return;
     }
 
+    switchLock.current=true;
     setIsSwitchingAccount(true);
 
     // The login page sends anyone who is signed in on to the dashboard, so
     // the current session has to end before it will show its form.
-    await authClient.signOut().catch(() => undefined);
-    router.push("/login");
+    const result=await authClient.signOut().catch(()=>null);
+    if(!result||result.error){setBannerMessage("Não foi possível encerrar a sessão. Tente novamente.");switchLock.current=false;setIsSwitchingAccount(false);return;}
+    window.location.assign("/login");
   }
 
   function handleChange(field: SetupFieldName) {
@@ -404,9 +409,7 @@ function SetupForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (isSubmitting) {
-      return;
-    }
+    if (!hydrated || submitLock.current || switchLock.current || recovery) return;
 
     setBannerMessage(null);
     const validation = validateCurrentStep();
@@ -435,6 +438,8 @@ function SetupForm({
       return;
     }
 
+    if(requiresToken&&!values.setupToken.trim()){setErrors({setupToken:"Informe o token de configuração."});setBannerMessage("Confira os campos destacados.");return;}
+    submitLock.current=true;
     setIsSubmitting(true);
 
     try {
@@ -459,7 +464,12 @@ function SetupForm({
         .json()
         .catch(() => null)) as SetupResponse;
 
-      if (!response.ok) {
+      const outcome=setupRecoveryKind(response.status,payload);
+      if(outcome==="reconcile"){
+        setValues(current=>({...current,password:"",setupToken:""}));
+        setRecovery(true);setBannerMessage("Não foi possível confirmar a configuração. Verifique o estado da instalação antes de repetir.");setIsSubmitting(false);return;
+      }
+      if (outcome==="retryable") {
         const fieldErrors = Object.fromEntries(
           Object.entries(payload?.fieldErrors ?? {}).map(([field, message]) => [
             field,
@@ -470,15 +480,17 @@ function SetupForm({
         const errorStep = setupErrorStep(steps, fieldErrors);
         if (errorStep) setStep(errorStep);
         setBannerMessage(describeSetupError(payload?.error ?? GENERIC_ERROR_MESSAGE));
-        setIsSubmitting(false);
+        submitLock.current=false;setIsSubmitting(false);
         return;
       }
 
       // A full page load, so the app starts again with the new session and
       // the organization's name.
-      window.location.assign(payload?.redirectTo ?? "/dashboard");
+      setValues(current=>({...current,password:"",setupToken:""}));
+      window.location.assign(setupSuccessPath(payload)!);
     } catch {
-      setBannerMessage(GENERIC_ERROR_MESSAGE);
+      setValues(current=>({...current,password:"",setupToken:""}));
+      setRecovery(true);setBannerMessage("Conexão interrompida. Verifique o estado da instalação antes de repetir.");
       setIsSubmitting(false);
     }
   }
@@ -509,12 +521,13 @@ function SetupForm({
       <ol aria-label="Etapas da configuração" className="flex gap-2 text-xs font-medium">
         {steps.map((item, index) => <li key={item} aria-current={item === step ? "step" : undefined} className={`min-w-0 flex-1 space-y-2 ${index <= stepIndex ? "text-(--fg)" : "text-(--secondary)"}`}><div aria-hidden="true" className={`h-1.5 rounded-full ${index <= stepIndex ? "bg-(--accent)" : "bg-(--surface)"}`} /><span>{index + 1}. {item === "organization" ? "Organização" : item === "account" ? "Conta" : "Conclusão"}</span></li>)}
       </ol>
+      {recovery?<div className="notice notice-warning space-y-3"><p>Por segurança, os dados confidenciais foram limpos. Reabra a configuração para verificar se ela foi concluída.</p><ShellButton href="/setup" variant="secondary">Verificar instalação</ShellButton><ShellButton href="/login" variant="secondary">Ir para entrar</ShellButton></div>:null}
       <form className="space-y-5" noValidate onSubmit={handleSubmit}>
         <h2 ref={stepHeadingRef} tabIndex={-1} className="text-lg font-semibold text-(--fg) outline-none">{step === "organization" ? "Sua organização" : step === "account" ? "Conta administradora" : "Revisar e concluir"}</h2>
         <div hidden={step !== "organization"} className="space-y-5">
         <FieldShell
           autoComplete="organization"
-          disabled={isSubmitting}
+          disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
           error={errors.organizationName}
           helper="Exibido no cabeçalho e em todos os e-mails enviados."
           label="Nome da organização"
@@ -528,7 +541,7 @@ function SetupForm({
         {asksForSupport ? (
           <FieldShell
             autoComplete="off"
-            disabled={isSubmitting}
+            disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
             error={errors.supportAddress}
             helper="Endereço para dúvidas de signatários e usuários e respostas aos e-mails enviados. Pode ser alterado em Configurações."
             ignorePasswordManagers
@@ -547,7 +560,7 @@ function SetupForm({
           <div hidden={step !== "account"} className="space-y-5">
             <FieldShell
               autoComplete="name"
-              disabled={isSubmitting}
+              disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
               error={errors.fullName}
               label="Seu nome"
               name="setup-full-name"
@@ -560,7 +573,7 @@ function SetupForm({
               // "username" tells password managers this is the login the
               // new password belongs to, so they save the two together.
               autoComplete="username"
-              disabled={isSubmitting}
+              disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
               error={errors.email}
               helper={signupStart ?? undefined}
               label="Seu e-mail"
@@ -573,7 +586,7 @@ function SetupForm({
             />
             <FieldShell
               autoComplete="new-password"
-              disabled={isSubmitting}
+              disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
               error={errors.password}
               helper="De 15 a 128 caracteres. Use um gerenciador de senhas para criar uma."
               label="Senha"
@@ -602,7 +615,7 @@ function SetupForm({
           </div>
         {asksForSender ? (
           <SenderFields
-            disabled={isSubmitting}
+            disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
             errors={senderErrors}
             onChange={handleSenderChange}
             parts={senderParts}
@@ -621,7 +634,7 @@ function SetupForm({
         {requiresToken ? (
           <FieldShell
             autoComplete="off"
-            disabled={isSubmitting}
+            disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
             error={errors.setupToken}
             helper="Valor da variável de ambiente SETUP_TOKEN desta implantação."
             // Not a password of the account being made, so a password
@@ -638,10 +651,10 @@ function SetupForm({
 
         </div>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-        {stepIndex > 0 ? <ShellButton disabled={isSubmitting} type="button" variant="secondary" onClick={() => { setBannerMessage(null); setStep(steps[stepIndex - 1]!); }}>Voltar</ShellButton> : null}
+        {stepIndex > 0 ? <ShellButton disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery} type="button" variant="secondary" onClick={() => { setBannerMessage(null); setStep(steps[stepIndex - 1]!); }}>Voltar</ShellButton> : null}
         <ShellButton
           className="w-full"
-          disabled={isSubmitting}
+          disabled={!hydrated||isSubmitting||isSwitchingAccount||recovery}
           loading={isSubmitting}
           type="submit"
           variant="primary"
@@ -662,7 +675,7 @@ function SetupForm({
           Não é a conta correta?{" "}
           <button
             className="cursor-pointer font-bold text-(--accent-ink) underline-offset-4 hover:underline disabled:cursor-default disabled:opacity-60"
-            disabled={isSwitchingAccount}
+            disabled={!hydrated||isSwitchingAccount||isSubmitting||recovery}
             onClick={handleSwitchAccount}
             type="button"
           >

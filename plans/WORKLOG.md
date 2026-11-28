@@ -437,3 +437,7 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Dashboard selection and batch confirmation now freeze exact visible eligible IDs, display target names, track sequential progress and per-document outcomes, remove confirmed deletions locally, and block uncertain targets until explicit server refresh. Added independent authenticated browser scenario with real deletion and simulated ambiguous 503. Existing owner/team permissions and sequential authorized endpoints preserved.
 
 - Signer journey: ordered read-only field index includes optional choices, groups radio buttons once, distinguishes optional vs required and invalid, adds direct focus/navigation for each current signer field and desktop next-field shortcut, pending-only filter and accessible progress. Manual page changes clear pending focus; consent and explicit finish remain required. No signing protocol or provider change. Added ordering/status unit cases; actual recipient browser acceptance still open.
+
+
+## Continuation — 2026-11-28
+- CI #18 stopped during module loading: dashboard-bulk exports were absent despite their consumers and tests. 10 other checks passed; no browser evidence. Restored actual exported helpers and added duplicate-target refusal tests. Setup wizard now locks concurrent submissions/switch-account, requires an exact success destination and reconciles ambiguous outcomes instead of retrying; secrets cleared before recovery.

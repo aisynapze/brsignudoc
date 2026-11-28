@@ -41,9 +41,11 @@ export function DashboardBulkBar({
     onBusy(true);
     setConfirm(null);
     try {
-      const outcomes=await runBulkMutation(targets,action,fetch,(_outcome,completed,total)=>setProgress({completed,total}));
+      const outcomes=await runBulkMutation(targets,action,fetch,(outcome,completed,total)=>{
+        setProgress({completed,total});
+        setResults(current=>[...current,{action,title:targets.find(row=>row.id===outcome.id)?.title??"Documento",outcome}]);
+      });
       const {ok,refused,failed,unknown}=summarizeBulkOutcomes(outcomes);
-      setResults(outcomes.map(outcome=>({action,title:targets.find(row=>row.id===outcome.id)?.title??"Documento",outcome})));
       onProcessed(outcomes,action);
       setMessage(`${ok} ${action==="delete"?"excluído(s)":"lembrete(s) enviado(s)"}; ${refused} recusado(s); ${failed} com falha; ${unknown} sem confirmação. ${unknown?"Confira o estado no servidor antes de repetir.":""}`);
       router.refresh();

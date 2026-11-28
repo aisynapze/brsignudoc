@@ -49,3 +49,25 @@ export async function runBulkMutation(
   }
   return outcomes;
 }
+
+
+/** A confirmation is bound to the exact visible and still eligible targets. */
+export function resolveConfirmedBulkRows<T extends BulkRow>(
+  rows:readonly T[],confirmed:readonly string[],action:BulkAction,ownerView:boolean,
+):T[]|null{
+  const ids=new Set(confirmed);
+  const targets=eligibleBulkRows(rows,confirmed,action,ownerView);
+  return ids.size>0&&ids.size===confirmed.length&&targets.length===ids.size&&
+    new Set(targets.map(row=>row.id)).size===ids.size?targets:null;
+}
+
+export function summarizeBulkOutcomes(outcomes:readonly BulkOutcome[]){
+  const counts={ok:0,refused:0,failed:0,unknown:0};
+  for(const outcome of outcomes)counts[outcome.state]++;
+  return counts;
+}
+
+export function selectableDashboardIds(rows:readonly BulkRow[],blocked:readonly string[]):string[]{
+  const excluded=new Set(blocked);
+  return [...new Set(rows.map(row=>row.id).filter(id=>!excluded.has(id)))];
+}

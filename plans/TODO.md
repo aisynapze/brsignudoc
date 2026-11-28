@@ -142,3 +142,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Certify dashboard mixed-outcome deletion and exact confirmation; confirm no repeat of ambiguous mutation before refresh. Preserve owner/team access boundaries.
 
 - Verify desktop/mobile direct field navigation, optional choices and radio grouping in actual signer session; run affected unit checks now, browser signer certification separately. #17 two-signature URI test passed; do not repeat unchanged crypto suite.
+
+- Verify restored dashboard exports and actual dashboard/template browser workflows. Setup recovery destination and status classification unit coverage added; first-run browser acceptance remains open.

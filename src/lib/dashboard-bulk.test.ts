@@ -47,6 +47,8 @@ test("a confirmation does not silently replace or skip a changed target",()=>{
   assert.equal(resolveConfirmedBulkRows(rows,["draft","sent"],"delete",true),null);
   assert.equal(resolveConfirmedBulkRows(rows,["draft"],"delete",false),null);
   assert.equal(resolveConfirmedBulkRows([],["draft"],"delete",true),null);
+  assert.equal(resolveConfirmedBulkRows(rows,["draft","draft"],"delete",true),null);
+  assert.equal(resolveConfirmedBulkRows([rows[0]!,rows[0]!],["draft"],"delete",true),null);
   assert.deepEqual(selectableDashboardIds(rows,["draft","expired"]),["sent","done","declined"]);
 });
 test("sequential progress and outcome counts include ambiguous responses without duplicate requests",async()=>{

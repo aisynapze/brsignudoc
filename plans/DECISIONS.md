@@ -80,3 +80,5 @@ For confirmed draft creation, validate the exact envelope-specific navigation pa
 - Compare field receipt geometry with the existing PostgreSQL REAL storage representation and six-decimal wire contract, rather than introducing a migration or broad tolerance. On unconfirmed 2xx keep the editor blocked until explicit reconciliation.
 
 - Dashboard batch actions remain individual authorized requests. A confirmed action cannot substitute later selection; unknown mutations are not automatically retried and are blocked for the current dashboard view until reload.
+
+- First-run setup treats network, 5xx, 409 and malformed success as potentially committed. No automatic resubmission or arbitrary redirect; clear password/token and require explicit installation-state verification. Existing server token and single-winner rules remain unchanged.
