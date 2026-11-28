@@ -6,7 +6,7 @@ import { buildBrandLogoPath } from "./branding.ts";
 import { getDb, type DbExecutor } from "./db/connection.ts";
 import {
   normalizeCustomDisclosure,
-  standardDisclosureTemplate,
+  localizedDisclosureTemplate,
   toStoredCustomDisclosure,
   validateCustomDisclosure,
 } from "./electronic-records-disclosure.ts";
@@ -81,7 +81,7 @@ export function toOrganizationSettingsView(
     allowedEmailDomains: settings.allowedEmailDomains.join(", "),
     brandColor: settings.brandColor ?? "",
     consentDisclosure: settings.consentDisclosure ?? "",
-    defaultConsentDisclosure: standardDisclosureTemplate(),
+    defaultConsentDisclosure: localizedDisclosureTemplate(),
     hosted: settings.hosted,
     logoUrl:
       settings.logoVersion === null

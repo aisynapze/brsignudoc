@@ -188,7 +188,7 @@ export function DocumentZoomControls({
         onClick={onReset}
         type="button"
       >
-        Fit
+        Ajustar
       </button>
     </div>
   );

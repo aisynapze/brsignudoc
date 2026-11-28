@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeSigningError } from "@/lib/signing-error-localization";
+
 import { ShieldCheckIcon } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -68,7 +70,7 @@ export function SignerVerificationScreen({
       } | null;
 
       if (!response.ok) {
-        setError(payload?.error ?? "Não foi possível enviar o código agora.");
+        setError(localizeSigningError(payload?.error,"Não foi possível enviar o código agora."));
         return;
       }
 
@@ -117,7 +119,7 @@ export function SignerVerificationScreen({
       } | null;
 
       if (!response.ok) {
-        setError(payload?.error ?? "Não foi possível conferir o código agora.");
+        setError(localizeSigningError(payload?.error,"Não foi possível conferir o código agora."));
         return;
       }
 

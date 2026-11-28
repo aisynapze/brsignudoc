@@ -79,7 +79,7 @@ import {
   signatureMeaningLabel,
 } from "./part11.ts";
 import { getBranding, readStoredSettings, resolveSettings } from "./settings.ts";
-import { createDisclosureSnapshot, createBrazilianDraftDisclosureSnapshot } from "./disclosure-snapshot.ts";
+import { createLocalizedDisclosureSnapshot, createBrazilianDraftDisclosureSnapshot } from "./disclosure-snapshot.ts";
 import { readActiveBrLegalPolicy, permittedUseVersionMatches } from "./br-legal-profile.ts";
 import { describeRequestedSignaturePolicy, resolveSendSignaturePolicy, SignaturePolicyError, type SignaturePolicy, type SignatureMethod } from "./signature-policy.ts";
 import { type RecipientRole, type SignatureMeaning } from "./types/domain.ts";
@@ -3135,7 +3135,7 @@ export async function sendDraftEnvelope(
       };
       const disclosureSnapshot = activeLegal
         ? createBrazilianDraftDisclosureSnapshot(party)
-        : createDisclosureSnapshot(party, disclosureSettings.consentDisclosure);
+        : createLocalizedDisclosureSnapshot(party, disclosureSettings.consentDisclosure);
       await tx.query(
         "UPDATE envelopes SET disclosure_snapshot = $1::jsonb WHERE id = $2",
         [JSON.stringify(disclosureSnapshot), envelopeId],

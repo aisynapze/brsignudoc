@@ -13,6 +13,9 @@ import { createHash } from "node:crypto";
 import { tidyDisclosureText } from "./consent-disclosure-notice.ts";
 
 export const ELECTRONIC_RECORDS_DISCLOSURE_VERSION = "2026-11-13";
+// New sends only: translation of the legacy disclosure, not the D02 Brazilian legal policy.
+export const PT_BR_LEGACY_DISCLOSURE_VERSION = "2026-11-28-pt-BR";
+export const PT_BR_LEGACY_CONSENT_STATEMENT = "Li as informações acima, consigo abrir e salvar arquivos PDF neste dispositivo e concordo com o uso de documentos e assinaturas eletrônicas para este documento.";
 
 /** The longest custom disclosure, in characters. */
 export const DISCLOSURE_MAX_LENGTH = 6000;
@@ -61,6 +64,25 @@ function standardSections(
       text: "This document and the notices about it that are sent to you through this site.",
     },
   ];
+}
+
+/** Faithful localized presentation of the existing legacy process. The
+ * original English version is retained for historical records. */
+function localizedSections(sender:string,contact:string):DisclosureSection[]{
+  return [
+    {heading:"Uso de documentos e assinaturas eletrônicas",text:`${sender} solicita que você receba este documento e o assine eletronicamente, em vez de usar papel. Ao concordar, você aceita utilizar a assinatura eletrônica em lugar da assinatura manuscrita e receber os documentos por escrito em formato eletrônico, observados os requisitos legais aplicáveis.`},
+    {heading:"Você pode optar pelo papel",text:`Você não precisa concordar. Para assinar em papel ou solicitar uma cópia impressa após a assinatura, entre em contato com ${contact}. A cópia impressa é gratuita, a menos que ${sender} informe o contrário antes da solicitação.`},
+    {heading:"Retirada do aceite",text:`Você pode retirar seu aceite a qualquer momento antes de assinar, recusando o documento ou entrando em contato com ${contact}. A retirada não desfaz uma assinatura já realizada.`},
+    {heading:"O que você precisa",text:"Um navegador atualizado e um dispositivo que consiga abrir e salvar arquivos PDF. Você receberá o documento assinado por e-mail; mantenha seu endereço atualizado junto ao remetente. Baixe e guarde a cópia assinada para seus registros."},
+    {heading:"Abrangência deste aceite",text:"Este documento e as comunicações relacionadas a ele enviadas por meio desta plataforma."},
+  ];
+}
+export function buildLocalizedLegacyDisclosure(party:DisclosureParty):DisclosureSection[]{
+  const contact=party.contactAddress?`${party.senderName} pelo e-mail ${party.contactAddress}`:party.senderName;
+  return localizedSections(party.senderName,contact);
+}
+export function localizedDisclosureTemplate():string{
+  return localizedSections("{sender}","{contact}").map(section=>`${HEADING_MARK}${section.heading}\n${section.text}`).join("\n\n");
 }
 
 export function buildElectronicRecordsDisclosure(
@@ -222,7 +244,8 @@ export function toStoredCustomDisclosure(
 ): string | null {
   const normalized = normalizeCustomDisclosure(text);
 
-  return normalized === normalizeCustomDisclosure(standardDisclosureTemplate())
+  return normalized === normalizeCustomDisclosure(standardDisclosureTemplate()) ||
+    normalized === normalizeCustomDisclosure(localizedDisclosureTemplate())
     ? null
     : normalized;
 }

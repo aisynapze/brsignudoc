@@ -9,14 +9,14 @@
  * words, and the site audit trail keeps the version with each agreement, so
  * change the version whenever the words change.
  */
-export const CUSTOM_DISCLOSURE_NOTICE_VERSION = "2026-11-27-pt-BR";
+export const CUSTOM_DISCLOSURE_NOTICE_VERSION = "2026-11-28-pt-BR";
 
 export const CUSTOM_DISCLOSURE_NOTICE = {
   title: "Antes de alterar o texto de aceite dos signatários",
   paragraphs: [
     {
       lead: null,
-      text: "O texto padrão legado trata de requisitos da lei norte-americana E-SIGN: alternativa em papel, cópias, retirada do aceite e requisitos de equipamento. Alterar essas informações pode comprometer a adequação do processo às normas aplicáveis. O texto legado não é uma política brasileira aprovada.",
+      text: "O texto padrão legado, apresentado em português para novos envios, trata de requisitos da lei norte-americana E-SIGN: alternativa em papel, cópias, retirada do aceite e requisitos de equipamento. Alterar essas informações pode comprometer a adequação do processo às normas aplicáveis. O texto legado não é uma política brasileira aprovada.",
     },
     {
       lead: "Atenção:",

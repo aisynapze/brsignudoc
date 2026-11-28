@@ -90,6 +90,9 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
     await signer.goto(extractLink(mail.text,"/sign/"),navigation);
     const consent=signer.getByRole("dialog",{name:"Antes de assinar"});
     await expect(consent).toBeVisible();
+    await expect(consent.getByText("Uso de documentos e assinaturas eletrônicas",{exact:true})).toBeVisible();
+    await expect(consent.getByRole("checkbox",{name:"Concordo com o uso de documentos e assinaturas eletrônicas"})).toBeVisible();
+    await expect(consent.getByText(/Li as informações acima/)).toBeVisible();
     await capture(signer,"08-mobile-consent");
     await consent.getByRole("checkbox").check();
     await consent.getByRole("button",{name:"Concordar e continuar"}).click();
@@ -98,6 +101,7 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
     await capture(signer,"09-mobile-signing");
     await signer.getByRole("button",{name:"Assinatura",exact:true}).click();
     await expect(signer.getByRole("dialog",{name:"Adicionar assinatura"})).toBeVisible();
+    await expect(signer.getByText("Revise sua assinatura eletrônica antes de aplicá-la ao documento.",{exact:false})).toBeVisible();
     await capture(signer,"10-mobile-signature");
     await signer.getByRole("dialog",{name:"Adicionar assinatura"}).getByRole("button",{name:"Aplicar assinatura"}).click();
     await signer.getByRole("button",{name:"Finalizar",exact:true}).click();

@@ -6,6 +6,7 @@ import {
   BR_DRAFT_DISCLOSURE_VERSION,
   buildBrazilianDraftDisclosure,
   createDisclosureSnapshot,
+  createLocalizedDisclosureSnapshot,
   createBrazilianDraftDisclosureSnapshot,
   parseDisclosureSnapshot,
 } from "./disclosure-snapshot.ts";
@@ -64,4 +65,25 @@ test("Brazilian review snapshot freezes the exact proposal without activating it
   );
   assert.throws(() => parseDisclosureSnapshot({ ...draft, statement: "Alterado" }));
   assert.notEqual(createDisclosureSnapshot(party, null).version, draft.version);
+});
+
+
+test("new pt-BR legacy snapshots are separately versioned and old records remain unchanged",()=>{
+  const old=createDisclosureSnapshot(party,null);
+  const current=createLocalizedDisclosureSnapshot(party,null);
+  assert.equal(old.version,ELECTRONIC_RECORDS_DISCLOSURE_VERSION);
+  assert.equal(old.statement,CONSENT_STATEMENT);
+  assert.equal(current.version,"2026-11-28-pt-BR");
+  assert.notEqual(current.digest,old.digest);
+  assert.notEqual(current.version,BR_DRAFT_DISCLOSURE_VERSION);
+  assert.match(current.sections[0]!.heading,/Uso de documentos/);
+  assert.match(current.statement,/Li as informações/);
+  assert.deepEqual(parseDisclosureSnapshot(old),old);
+  assert.deepEqual(parseDisclosureSnapshot(current),current);
+  assert.throws(()=>parseDisclosureSnapshot({...current,statement:old.statement}));
+  const custom=createLocalizedDisclosureSnapshot(party,"## Termos próprios\nLeia o texto.");
+  assert.match(custom.version,/^custom-ptbr-[a-f0-9]{12}$/);
+  assert.equal(custom.sections[0]!.text,"Leia o texto.");
+  assert.equal(custom.statement,current.statement);
+  assert.notEqual(custom.version,createDisclosureSnapshot(party,"## Termos próprios\nLeia o texto.").version);
 });

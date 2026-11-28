@@ -1,5 +1,7 @@
 "use client";
 
+import { localizeSigningError } from "@/lib/signing-error-localization";
+
 import { DownloadIcon } from "lucide-react";
 import Image from "next/image";
 import {
@@ -871,7 +873,7 @@ export function SigningLiveShell({
           return;
         }
 
-        setSubmitError(payload?.error ?? defaultSubmitErrorMessage);
+        setSubmitError(localizeSigningError(payload?.error,defaultSubmitErrorMessage));
         setReauthPassword("");
         setIsSubmitting(false);
         return;
@@ -927,7 +929,7 @@ export function SigningLiveShell({
 
       if (!response.ok || typeof payload?.consentedAt !== "number") {
         setConsentError(
-          payload?.error ?? "Não foi possível registrar seu consentimento agora.",
+          localizeSigningError(payload?.error,"Não foi possível registrar seu consentimento agora."),
         );
         return;
       }
@@ -970,7 +972,7 @@ export function SigningLiveShell({
           return;
         }
 
-        setDeclineError(payload?.error ?? defaultDeclineErrorMessage);
+        setDeclineError(localizeSigningError(payload?.error,defaultDeclineErrorMessage));
         setIsDeclining(false);
         return;
       }
@@ -1606,7 +1608,7 @@ export function SigningLiveShell({
           </div>
           <label className="flex items-start gap-3 text-sm leading-6 text-(--fg)">
             <Checkbox
-              aria-label="I agree to use electronic records and signatures"
+              aria-label="Concordo com o uso de documentos e assinaturas eletrônicas"
               checked={isConsentChecked}
               className="mt-1"
               disabled={isSavingConsent}
@@ -2187,7 +2189,7 @@ function SignatureModal({
 
   return (
     <DialogFrame
-      description="By signing, you agree that this electronic signature is the legal equivalent of your manual signature."
+      description="Revise sua assinatura eletrônica antes de aplicá-la ao documento. A assinatura será registrada quando você finalizar o processo."
       title={
         fieldType === "initials" ? "Adicionar rubrica" : "Adicionar assinatura"
       }

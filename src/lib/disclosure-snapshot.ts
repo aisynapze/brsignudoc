@@ -4,6 +4,9 @@ import { z } from "zod";
 import {
   buildDisclosureSections,
   CONSENT_STATEMENT,
+  PT_BR_LEGACY_DISCLOSURE_VERSION,
+  PT_BR_LEGACY_CONSENT_STATEMENT,
+  buildLocalizedLegacyDisclosure,
   disclosureSectionsAsText,
   getDisclosureVersion,
   normalizeCustomDisclosure,
@@ -73,6 +76,21 @@ export function createDisclosureSnapshot(
     statement: CONSENT_STATEMENT,
   };
   return { ...value, digest: digestOf(value) };
+}
+
+/** New send-time snapshot. Do not rewrite previous snapshots or the D02
+ * proposal. Custom administrator words remain literal, with a separately
+ * identified Portuguese acceptance statement. */
+export function createLocalizedDisclosureSnapshot(
+  party:DisclosureParty,customText:string|null|undefined,
+):DisclosureSnapshot {
+  const custom=normalizeCustomDisclosure(customText);
+  const sections=custom===null?buildLocalizedLegacyDisclosure(party):buildDisclosureSections(party,custom);
+  const statement=PT_BR_LEGACY_CONSENT_STATEMENT;
+  const version=custom===null?PT_BR_LEGACY_DISCLOSURE_VERSION:
+    `custom-ptbr-${createHash("sha256").update(JSON.stringify([sections,statement])).digest("hex").slice(0,12)}`;
+  const value={version,sections,statement};
+  return {...value,digest:digestOf(value)};
 }
 
 /** Review fixture only. Never use this for a live send until D02 is approved. */
