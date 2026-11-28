@@ -125,7 +125,7 @@ Baseline SHA: `0fb28ec5781f7c2cd7891f0a8d203c2ebf5df21f`. Authority: `plans/001-
 
 - [ ] R01: Fresh and upgrade migrations, no changes to historical migrations, rollback behavior reviewed and independently tested on disposable DB.
   CHECK: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/release-migrations.dbtest.ts
-  EVIDENCE: authored; independent execution and historical migration integrity review pending
+  EVIDENCE: CI #46092996766 at 1678f8b64734cceea726a5e999d95b1938ba9ed2 passed 3 diagnostic/manifest tests and 1 fresh/upgrade/rollback PostgreSQL regression. Independent review and final exact-head rerun pending.
 - [ ] R02: Full final exact-HEAD static/build/unit suite passes.
   CHECK: npm run typecheck && npm run lint && npm test && npm run build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-function-traces.ts
   EXPECT: /^(?:#|ℹ) fail 0\r?$/m
