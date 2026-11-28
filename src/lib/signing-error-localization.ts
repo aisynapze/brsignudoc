@@ -1,6 +1,8 @@
 /** Presentation-only mappings for existing public signing API errors.
  * API identifiers, status codes and historical evidence are unchanged. */
 const messages:Record<string,string>={
+  "Enter a number, such as 1250 or 12.5.":"Informe um número, como 1250 ou 12.5 (use ponto decimal).",
+  "Choose one of the listed options in each dropdown.":"Escolha uma das opções de cada lista.",
   "This signing link was sent under a different name than your confirmed account. Ask the sender to void the envelope with a reason and send a new invitation.":"Este convite foi enviado com um nome diferente do nome confirmado da sua conta. Solicite ao remetente o cancelamento com justificativa e um novo convite em seu nome confirmado.",
   "Your account cannot sign this document right now: an administrator has to confirm your identity, and your email address must be confirmed. Ask the sender or an administrator.":"Sua conta ainda não pode assinar este documento: um administrador precisa confirmar sua identidade e seu e-mail deve estar confirmado. Fale com o remetente ou um administrador.",
   "This document was sent for Part 11 signatures but has no account or meaning for you. Ask the sender to send it again.":"Este documento foi enviado no modo Part 11, mas não possui uma conta ou significado de assinatura atribuído a você. Solicite um novo envio.",

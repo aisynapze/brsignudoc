@@ -196,6 +196,13 @@ export function describeChoiceFieldProblem(
     : `A radio button for ${signerName} is on its own. Add another button to its group, or remove it.`;
 }
 
+/** Sender-facing copy; keep the existing API error wording unchanged. */
+export function describeBrChoiceFieldProblem(problem: ChoiceFieldProblem, signerName: string): string {
+  return problem.kind === "dropdown_options"
+    ? `Uma lista de opções de ${signerName} precisa ter pelo menos duas opções. Selecione o campo e adicione as opções.`
+    : `Uma opção de ${signerName} está sozinha no grupo. Adicione outra opção ao grupo ou remova o campo.`;
+}
+
 /**
  * How many things a signer is asked to do, counting a group of radio
  * buttons as one.

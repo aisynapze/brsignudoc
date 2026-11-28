@@ -35,7 +35,7 @@ import { copySelectionToPage, duplicatePageFields, movePageSelection } from "@/l
 import { FieldPrecisionEditor } from "./field-precision-editor";
 import { type PrepareEnvelopeData } from "@/lib/envelopes";
 import {
-  describeChoiceFieldProblem,
+  describeBrChoiceFieldProblem,
   findChoiceFieldProblem,
   labelTextToShow,
   MAX_FIELD_OPTIONS,
@@ -617,7 +617,7 @@ function PrepareLiveShellContent({
   // in a draft but not sent.
   const choiceProblem = findChoiceFieldProblem(fields);
   const choiceProblemMessage = choiceProblem
-    ? describeChoiceFieldProblem(
+    ? describeBrChoiceFieldProblem(
         choiceProblem,
         signers.find((signer) => signer.id === choiceProblem.signerId)?.name ??
           "um signatário",

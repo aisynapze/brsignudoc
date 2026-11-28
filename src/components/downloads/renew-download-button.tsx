@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
+import { localizeEnvelopeError } from "@/lib/envelope-error-localization";
 import { ShellButton } from "@/components/shared/form-shell";
 
 export function RenewDownloadButton({ token }: { token: string }) {
@@ -12,7 +13,10 @@ export function RenewDownloadButton({ token }: { token: string }) {
     | { kind: "error"; message: string }
   >({ kind: "idle" });
 
+  const inFlight = useRef(false);
   async function handleClick() {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setState({ kind: "sending" });
 
     try {
@@ -28,7 +32,7 @@ export function RenewDownloadButton({ token }: { token: string }) {
       if (!response.ok || !payload?.maskedEmail) {
         setState({
           kind: "error",
-          message: payload?.error ?? "Não foi possível enviar novos links agora.",
+          message: localizeEnvelopeError(payload?.error,"Não foi possível enviar novos links agora."),
         });
         return;
       }
@@ -39,7 +43,7 @@ export function RenewDownloadButton({ token }: { token: string }) {
         kind: "error",
         message: "Não foi possível enviar novos links agora.",
       });
-    }
+    } finally { inFlight.current = false; }
   }
 
   return (

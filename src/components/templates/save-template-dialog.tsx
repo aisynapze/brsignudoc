@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 
+import { bulkMessage } from "@/lib/bulk-send-presentation";
 import { ShellButton } from "@/components/shared/form-shell";
 import {
   Dialog,
@@ -46,6 +47,8 @@ export function SaveTemplateDialog({
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const saving = useRef(false);
+  const [uncertain,setUncertain] = useState(false);
 
   const trimmedRoleNames = roleNames.map((roleName) => roleName.trim());
   const hasRepeatedRoleName =
@@ -59,10 +62,11 @@ export function SaveTemplateDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!canSave || isSaving) {
+    if (!canSave || isSaving || uncertain || saving.current) {
       return;
     }
 
+    saving.current = true;
     setErrorMessage(null);
     setIsSaving(true);
 
@@ -75,17 +79,25 @@ export function SaveTemplateDialog({
       const payload = (await response.json().catch(() => null)) as {
         error?: string;
         name?: string;
+        templateId?: string;
       } | null;
 
+      if (response.status >= 500 || (response.ok && (typeof payload?.templateId !== "string" || !/^[a-zA-Z0-9_-]+$/.test(payload.templateId) || payload.name !== name.trim()))) {
+        setUncertain(true);
+        setErrorMessage("Não foi possível confirmar a criação. Confira a lista de modelos antes de tentar novamente.");
+        return;
+      }
       if (!response.ok) {
-        setErrorMessage(payload?.error ?? genericError);
+        setErrorMessage(payload?.error ? bulkMessage(payload.error) : genericError);
         return;
       }
 
-      onSaved(payload?.name ?? name.trim());
+      onSaved(name.trim());
     } catch {
-      setErrorMessage(genericError);
+      setUncertain(true);
+      setErrorMessage("Não foi possível confirmar a criação. Confira a lista de modelos antes de tentar novamente.");
     } finally {
+      saving.current = false;
       setIsSaving(false);
     }
   }
@@ -94,7 +106,7 @@ export function SaveTemplateDialog({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open && !isSaving) {
+        if (!open && !isSaving && !uncertain) {
           onCancel();
         }
       }}
@@ -121,7 +133,7 @@ export function SaveTemplateDialog({
             <input
               autoFocus
               className="field-input"
-              disabled={isSaving}
+              disabled={isSaving || uncertain}
               id={`${formId}-name`}
               maxLength={160}
               onChange={(event) => {
@@ -152,7 +164,7 @@ export function SaveTemplateDialog({
                 </span>
                 <input
                   className="field-input"
-                  disabled={isSaving}
+                  disabled={isSaving || uncertain}
                   id={`${formId}-role-${String(index)}`}
                   maxLength={MAX_TEMPLATE_ROLE_NAME_LENGTH}
                   onChange={(event) => {
@@ -188,13 +200,14 @@ export function SaveTemplateDialog({
 
           <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
             <ShellButton
-              disabled={isSaving}
+              disabled={isSaving || uncertain}
               onClick={onCancel}
               variant="secondary"
             >
               Cancelar
             </ShellButton>
-            <ShellButton disabled={!canSave} loading={isSaving} type="submit">
+            {uncertain ? <ShellButton href="/templates" variant="secondary">Conferir modelos</ShellButton> : null}
+            <ShellButton disabled={!canSave || uncertain} loading={isSaving} type="submit">
               {isSaving ? "Salvando..." : "Salvar modelo"}
             </ShellButton>
           </div>

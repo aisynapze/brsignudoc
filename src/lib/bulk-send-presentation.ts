@@ -8,6 +8,11 @@ export function bulkBodyFits(body:unknown):boolean {
 
 /** UI-only mapping; leave API and result CSV contracts unchanged. */
 const labels:Readonly<Record<string,string>>={
+  "Add at least one signer before saving this as a template.":"Adicione pelo menos um signatário antes de salvar como modelo.",
+  "The signers of this envelope have changed. Reload the page and try again.":"Os signatários foram alterados. Recarregue a página antes de tentar novamente.",
+  "This envelope\u0027s document is no longer available, so it cannot be saved as a template.":"O documento não está mais disponível e não pode ser salvo como modelo.",
+  "Invalid template request.":"Confira o nome e as funções do modelo.",
+  "Unable to save this as a template.":"Não foi possível salvar como modelo.",
   "This template can no longer be used. Delete it, then save the document as a template again.":"Este modelo não pode mais ser utilizado. Exclua-o e salve novamente o documento como modelo.",
   "Add signers and place fields before sending this envelope.":"Adicione signatários e insira campos antes de enviar o envelope.",
   "Add at least one signer. Approvers approve or reject, so someone else has to sign.":"Adicione pelo menos um signatário. Aprovadores aprovam ou recusam; outra pessoa precisa assinar.",
@@ -37,6 +42,10 @@ const labels:Readonly<Record<string,string>>={
 export function bulkMessage(value:unknown):string{
   if(typeof value==="string"){
     if(Object.hasOwn(labels,value))return labels[value]!;
+    const cap=/^You have ([1-9][0-9]{0,3}) templates, which is the most an account can keep\. Delete one to save another\.$/.exec(value);
+    if(cap)return `Sua conta atingiu o limite de ${cap[1]} modelos. Exclua um antes de salvar outro.`;
+    if(/^A dropdown for .+ needs at least two choices\. Select it and add them\.$/.test(value))return "Uma lista precisa de pelo menos duas opções. Revise os campos do modelo.";
+    if(/^A radio button for .+ is on its own\. Add another button to its group, or remove it\.$/.test(value))return "Uma opção está sozinha no grupo. Revise os campos do modelo.";
     const duplicate=/^This row is the same as row ([1-9][0-9]{0,8})\.$/.exec(value);
     if(duplicate)return "Esta linha é igual à linha "+duplicate[1]+".";
     if(/^Every signer must have at least one Signature field before sending\. .+ is missing one\.$/.test(value))return "Cada signatário precisa de pelo menos um campo de assinatura. Revise os campos do modelo.";

@@ -573,7 +573,8 @@ jobs:
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
           src/lib/settings-error-message.test.ts src/lib/dashboard-bulk.test.ts
           src/lib/template-preview.test.ts src/lib/bulk-send-presentation.test.ts
-          src/lib/signing-next-field.test.ts
+          src/lib/signing-next-field.test.ts src/lib/field-choices.test.ts
+          src/lib/signing-error-localization.test.ts src/lib/envelope-error-localization.test.ts
       - name: P1 source inventory coverage (not formal closure)
         if: ${{ !cancelled() && steps.production-build.outcome == 'success' }}
         run: node scripts/check-br-localization.mjs --inventory-only

@@ -43,3 +43,8 @@ test("preview cannot represent sent envelopes and confirmed result cannot retain
   assert.match(bulkMessage("Every signer must have at least one Signature field before sending. Private Person is missing one."),/campo de assinatura/);
   assert.ok(!bulkMessage("Every signer must have at least one Signature field before sending. Private Person is missing one.").includes("Private Person"));
 });
+
+ test("save-as-template limits and choice failures are localized",()=>{
+  assert.match(bulkMessage("You have 100 templates, which is the most an account can keep. Delete one to save another."),/100 modelos/);
+  assert.match(bulkMessage("A dropdown for Cliente needs at least two choices. Select it and add them."),/duas opções/);
+});

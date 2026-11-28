@@ -13,3 +13,8 @@ test("credential failures retain remaining attempt count",()=>{
   assert.match(localizeSigningError("That email address or password is not right. 3 tries are left before the account is locked for signing.","Falha."),/Restam 3 tentativas/);
   assert.match(localizeSigningError("This account is locked for signing after 5 wrong passwords. Ask an administrator to unlock it.","Falha."),/5 tentativas/);
 });
+
+ test("signing choice validation messages remain understandable in Portuguese",()=>{
+  assert.match(localizeSigningError("Enter a number, such as 1250 or 12.5.","Falha."),/ponto decimal/);
+  assert.equal(localizeSigningError("Choose one of the listed options in each dropdown.","Falha."),"Escolha uma das opções de cada lista.");
+});

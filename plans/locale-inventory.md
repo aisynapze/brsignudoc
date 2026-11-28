@@ -68,7 +68,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/api/command/route.ts` | Pending source and line review |
 | `src/app/api/contact/route.ts` | Pending source and line review |
 | `src/app/api/contacts/route.ts` | Pending source and line review |
-| `src/app/api/download/[token]/renew/route.ts` | Pending source and line review |
+| `src/app/api/download/[token]/renew/route.ts` | Reviewed — legacy response strings retained; renewal button projects via localizeEnvelopeError |
 | `src/app/api/download/[token]/route.ts` | Pending source and line review |
 | `src/app/api/envelopes/[id]/audit/route.ts` | Pending source and line review |
 | `src/app/api/envelopes/[id]/copy/route.ts` | Pending source and line review |
@@ -83,7 +83,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/api/envelopes/[id]/send/route.ts` | Pending source and line review |
 | `src/app/api/envelopes/[id]/signers/[signerId]/route.ts` | Pending source and line review |
 | `src/app/api/envelopes/[id]/signers/route.ts` | Pending source and line review |
-| `src/app/api/envelopes/[id]/template/route.ts` | Pending source and line review |
+| `src/app/api/envelopes/[id]/template/route.ts` | Reviewed — legacy API responses and receipt retained; save-as-template dialog uses safe Portuguese projection |
 | `src/app/api/envelopes/[id]/thumbnail/route.ts` | Pending source and line review |
 | `src/app/api/envelopes/[id]/void/route.ts` | Pending source and line review |
 | `src/app/api/envelopes/route.ts` | Pending source and line review |
@@ -153,7 +153,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/dashboard/dashboard-bulk-bar.tsx` | Portuguese presentation implemented; browser acceptance pending |
 | `src/components/dashboard/dashboard-documents-surface.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/dashboard/dashboard-shell.tsx` | pt-BR presentation implemented; regression evidence pending |
-| `src/components/downloads/renew-download-button.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
+| `src/components/downloads/renew-download-button.tsx` | Reviewed — Portuguese controls, safe known errors and synchronous request guard |
 | `src/components/envelopes/envelope-detail-shell.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
 | `src/components/envelopes/envelope-field-preview.tsx` | Reviewed — Portuguese map, legend, numeric and other field labels |
 | `src/components/envelopes/field-precision-editor.tsx` | Portuguese geometry inspector; browser acceptance pending |
@@ -221,7 +221,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/signing/signing-shell.tsx` | Portuguese presentation implemented; runtime acceptance pending |
 | `src/components/signing/signing-state-screen.tsx` | Reviewed — caller-supplied localized terminal presentation |
 | `src/components/templates/bulk-send-shell.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
-| `src/components/templates/save-template-dialog.tsx` | pt-BR presentation implemented; remaining server-error translations and runtime acceptance pending |
+| `src/components/templates/save-template-dialog.tsx` | Reviewed — Portuguese labels, safe errors, and receipt-driven recovery |
 | `src/components/templates/template-detail.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
 | `src/components/templates/template-preview-panel.tsx` | Reviewed — Portuguese controls, labels and Brazilian plural/count presentation; browser acceptance pending |
 | `src/components/templates/template-studio-finish.tsx` | Portuguese interaction updates implemented; residual server-error and browser review pending |
@@ -276,7 +276,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/builder-layout.ts` | Pending source and line review; pure geometry, no UI strings |
 | `src/lib/builder-precision.ts` | Pending source and line review; pure geometry |
 | `src/lib/bulk-send-csv.ts` | Pending source and line review |
-| `src/lib/bulk-send-presentation.ts` | Reviewed — pt-BR UI projection with fixed fallback; API/CSV identifiers retained |
+| `src/lib/bulk-send-presentation.ts` | Reviewed — Portuguese result and template error projection; CSV/API unchanged |
 | `src/lib/bulk-send.ts` | Pending source and line review |
 | `src/lib/certificate-cleanup.ts` | Pending source and line review |
 | `src/lib/certificate-revision.ts` | Pending source and line review |
@@ -303,7 +303,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/db/connection.ts` | Pending source and line review |
 | `src/lib/db/test-database.ts` | Pending source and line review |
 | `src/lib/disclosure-snapshot.ts` | New versioned pt-BR legacy snapshot implemented; original historical snapshot and D02 draft preserved; tests pending |
-| `src/lib/download-renewal.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
+| `src/lib/download-renewal.ts` | Reviewed — Portuguese renewal email subject, HTML and text; delivery/audit identifiers unchanged |
 | `src/lib/download-response.ts` | Pending source and line review |
 | `src/lib/downloads.ts` | Pending source and line review |
 | `src/lib/draft-pdf-cache.ts` | Pending source and line review |
@@ -317,7 +317,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/envelope-deletion.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/envelope-schedule.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/envelopes.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
-| `src/lib/field-choices.ts` | Pending source and line review |
+| `src/lib/field-choices.ts` | Reviewed — Portuguese sender presentation helper; existing entry/error API strings intentionally unchanged and localized at UI boundary |
 | `src/lib/hooks/use-mobile.ts` | Pending source and line review |
 | `src/lib/hosted-pages.ts` | Pending source and line review |
 | `src/lib/initials.ts` | Intentional technical exception: participant name grapheme processing |
@@ -337,7 +337,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/organization-settings.ts` | Localized default template wired; remaining validation errors under review |
 | `src/lib/part11.ts` | Email presentation localized; non-email surface review and runtime evidence pending |
 | `src/lib/password-messages.ts` | pt-BR presentation implemented; focused regression evidence pending; existing API messages retained |
-| `src/lib/pdf-preview-error.ts` | Pending source and line review |
+| `src/lib/pdf-preview-error.ts` | Intentional technical exception: shared legacy upload error values; UploadShell projects via localizeUploadMessage |
 | `src/lib/pdf-thumbnail.ts` | Pending source and line review |
 | `src/lib/pdfjs-client.ts` | Pending source and line review |
 | `src/lib/people.ts` | Pending source and line review |
@@ -472,9 +472,9 @@ Source path coverage reconciled through the signer localization batch. Historica
 
 The strict checker requires complete reviewed inventory and pt-BR fixtures. Inventory-only never emits full acceptance marker.
 
-| `src/lib/signing-error-localization.ts` | Reviewed — explicit pt-BR error projection and safe fallback; technical keys retained |
+| `src/lib/signing-error-localization.ts` | Reviewed — Portuguese known errors and safe fallback, no protocol changes |
 
-| `src/lib/envelope-error-localization.ts` | Reviewed — explicit Portuguese sender error mapping; unknown errors use safe fallback |
+| `src/lib/envelope-error-localization.ts` | Reviewed — Portuguese known errors and safe fallback; legacy API values retained |
 | `src/lib/auth/sso-errors.ts` | Reviewed — Portuguese SSO error presentation; provider codes unchanged |
 | `src/lib/builder-persistence.ts` | Reviewed — Portuguese builder save errors; technical wire and float32 contracts unchanged |
 | `src/lib/composer/pdf-links.ts` | Reviewed — Portuguese complexity-limit message; PDF URI and geometry identifiers unchanged |

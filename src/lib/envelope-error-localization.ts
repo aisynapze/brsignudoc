@@ -1,5 +1,9 @@
 /** Translate the UI without changing legacy API error bodies. */
 const messages:Record<string,string>={
+  "A new link was sent recently. Check your email.":"Um novo link foi enviado recentemente. Confira seu e-mail.",
+  "This download link is invalid or has expired.":"Este link de download é inválido ou expirou.",
+  "New links could not be sent right now.":"Não foi possível enviar novos links agora.",
+  "This file is no longer available.":"Este arquivo não está mais disponível.",
   "This envelope is signed in another app, which says who signs. Void it and send a new one to change a signer.":"Este envelope é assinado em outro aplicativo. Cancele e envie um novo envelope para alterar um signatário.",
   "This envelope was sent in Part 11 mode. The signer\u0027s identity is bound to their account and cannot be corrected.":"Este envelope foi enviado no modo Part 11. A identidade está vinculada à conta e não pode ser corrigida.",
   "The source document for this envelope could not be found.":"Não foi possível localizar o documento original do envelope.",

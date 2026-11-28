@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   countAnswerableFields,
   describeChoiceFieldProblem,
+  describeBrChoiceFieldProblem,
   describeEntryProblem,
   DROPDOWN_ENTRY_MESSAGE,
   findChoiceFieldProblem,
@@ -261,4 +262,10 @@ test("radio buttons are judged a group at a time", () => {
   assert.equal(judge("a1", "b1", "b2"), "too_many");
   // Too many wins over missing: it is the one that cannot be a mistake.
   assert.equal(judge("b1", "b2"), "too_many");
+});
+
+ test("choice field editor uses Portuguese without changing the API contract",()=>{
+  assert.match(describeBrChoiceFieldProblem({kind:"dropdown_options",signerId:"fixture"},"Pessoa"),/pelo menos duas opções/);
+  assert.match(describeBrChoiceFieldProblem({kind:"radio_group_size",signerId:"fixture"},"Pessoa"),/Adicione outra opção/);
+  assert.match(describeChoiceFieldProblem({kind:"dropdown_options",signerId:"fixture"},"Pessoa"),/at least two choices/);
 });
