@@ -189,3 +189,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - [ ] P1.04 Actual dashboard mixed-outcome recovery and embedded reminder exclusion.
 - [ ] P1.05 Mobile field navigation and authorized iframe sign/receipt, denied origin and no invitation.
 - [ ] P1.06 Nine synthetic screenshots and manual visual-fidelity review. No screenshots as proxy for successful transactions.
+
+- P0/P1 CI #27 evidence: P0 transaction and DB green at 468cd5d; 07 capture needs rerender, lock import and exact candidate proof outstanding. P1 5/7 browser scenarios passed, mobile settings overflow and embedded locator fixed in source; verify on candidate. Full localization inventory and visual inspection remain open.

@@ -10,8 +10,8 @@ export function SettingsNavigation({ admin, hosted }: { admin: boolean; hosted: 
       { label: "Sistema", items: [{id:"installation-readiness",label:"Prontidão da instalação"},{id:"signudoc",label:"Atualizações"}] },
     ] : []),
   ];
-  return <nav aria-label="Seções de configurações" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-auto lg:self-start">
-    <div className="flex gap-3 overflow-x-auto pb-2 lg:block lg:space-y-5">
+  return <nav aria-label="Seções de configurações" className="min-w-0 w-full lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-auto lg:self-start">
+    <div className="flex min-w-0 max-w-full gap-3 overflow-x-auto overscroll-x-contain pb-2 lg:block lg:space-y-5">
       {groups.map(group => <div key={group.label} className="shrink-0">
         <h2 className="mb-1 px-2 text-xs font-semibold text-(--secondary)">{group.label}</h2>
         <ul className="flex gap-1 lg:block lg:space-y-1">

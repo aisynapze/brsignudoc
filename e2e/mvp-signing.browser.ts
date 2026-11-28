@@ -82,10 +82,12 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   expect(sentResponse.status(),"actual send response").toBe(200);
   expect(sentResponse.request().postDataJSON().permittedUseVersion).toBe("2026-11-28-pt-BR");
   await detail;
+  // Wait for real hydrated detail, not the route loading skeleton.
+  const cancelEnvelope=page.getByRole("button",{name:"Cancelar envelope",exact:true});
+  await expect(cancelEnvelope).toBeVisible();
+  await expect(cancelEnvelope).toBeEnabled();
   await capture(page,"07-sent-envelope");
   // Keyboard opening/closing must restore the actual trigger, not body.
-  const cancelEnvelope=page.getByRole("button",{name:"Cancelar envelope",exact:true});
-  await expect(cancelEnvelope).toBeEnabled();
   const cancellationDialog = page.getByRole("dialog", { name: "Cancelar este envelope?" });
   let cancellationRequests = 0;
   const observeCancellation = (request: import("@playwright/test").Request) => {

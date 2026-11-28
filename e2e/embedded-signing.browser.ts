@@ -161,7 +161,7 @@ test("an app shows the signing page in its own site, only on a site an administr
       .getByRole("dialog", { name: "Adicionar assinatura" })
       .getByRole("button", { name: "Aplicar assinatura" })
       .click();
-    await frame.getByRole("button", { name: "Finalizar" }).click();
+    await frame.getByRole("button", { name: "Finalizar", exact: true }).click();
     await frame
       .getByRole("dialog", { name: "Finalizar assinatura?" })
       .getByRole("button", { name: "Finalizar assinatura" })

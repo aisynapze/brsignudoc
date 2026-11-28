@@ -32,7 +32,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/(canvas)/error.tsx` | Portuguese sender UI implemented; runtime evidence pending |
 | `src/app/(canvas)/layout.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
 | `src/app/(canvas)/loading.tsx` | Intentional technical exception: routing, presentation wrapper or internal identifiers; no authored human-facing English |
-| `src/app/accessibility/page.tsx` | Pending source and line review |
+| `src/app/accessibility/page.tsx` | Reviewed — Portuguese metadata, accessibility information and assistance |
 | `src/app/api/account/closure-request/route.ts` | Pending source and line review |
 | `src/app/api/account/profile/route.ts` | Pending source and line review |
 | `src/app/api/activity/route.ts` | Pending source and line review |
@@ -125,18 +125,18 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/contact/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/download/[token]/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/electronic-signatures/page.tsx` | Portuguese legacy policy page implemented; browser acceptance pending |
-| `src/app/embed/sign/[token]/done/page.tsx` | Pending source and line review |
-| `src/app/embed/sign/[token]/layout.tsx` | Pending source and line review |
-| `src/app/embed/sign/[token]/page.tsx` | Pending source and line review |
-| `src/app/layout.tsx` | Root metadata and language updated; browser check pending |
+| `src/app/embed/sign/[token]/done/page.tsx` | Intentional technical exception: receipt routing; localized done shell handles presentation |
+| `src/app/embed/sign/[token]/layout.tsx` | Intentional technical exception: metadata and branding delegation |
+| `src/app/embed/sign/[token]/page.tsx` | Intentional technical exception: origin/token binding and shell state identifiers |
+| `src/app/layout.tsx` | Reviewed — pt-BR document language and product metadata |
 | `src/app/not-found.tsx` | Pending source and line review |
-| `src/app/page.tsx` | Pending source and line review |
+| `src/app/page.tsx` | Intentional technical exception: installation and hosted-route selection |
 | `src/app/privacy/page.tsx` | Self-hosted pt-BR factual page and Portuguese metadata; hosted historical contract retained |
 | `src/app/setup/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
-| `src/app/sign/[token]/done/page.tsx` | Pending source and line review |
-| `src/app/sign/[token]/layout.tsx` | Pending source and line review |
-| `src/app/sign/[token]/page.tsx` | Pending source and line review |
-| `src/app/signer-privacy/page.tsx` | Pending source and line review |
+| `src/app/sign/[token]/done/page.tsx` | Intentional technical exception: receipt lookup and localized shell delegation |
+| `src/app/sign/[token]/layout.tsx` | Intentional technical exception: metadata and branding delegation |
+| `src/app/sign/[token]/page.tsx` | Intentional technical exception: signing and verification state routing |
+| `src/app/signer-privacy/page.tsx` | Reviewed — Portuguese metadata and technical privacy notice; existing organization policy retained |
 | `src/app/terms/page.tsx` | Self-hosted pt-BR factual page and Portuguese metadata; hosted historical contract retained |
 | `src/app/verify/page.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/activity/activity-shell.tsx` | Reviewed — Portuguese activity actions, states and pagination; reasons are participant-authored |
@@ -475,3 +475,10 @@ The strict checker requires complete reviewed inventory and pt-BR fixtures. Inve
 | `src/lib/signing-error-localization.ts` | Reviewed — explicit pt-BR error projection and safe fallback; technical keys retained |
 
 | `src/lib/envelope-error-localization.ts` | Reviewed — explicit Portuguese sender error mapping; unknown errors use safe fallback |
+| `src/lib/auth/sso-errors.ts` | Reviewed — Portuguese SSO error presentation; provider codes unchanged |
+| `src/lib/builder-persistence.ts` | Reviewed — Portuguese builder save errors; technical wire and float32 contracts unchanged |
+| `src/lib/composer/pdf-links.ts` | Reviewed — Portuguese complexity-limit message; PDF URI and geometry identifiers unchanged |
+| `src/lib/dialog-focus.ts` | Intentional technical exception: structural DOM focus helpers without user-facing text |
+| `src/lib/envelope-detail-copy.ts` | Reviewed — Portuguese copy recipient and deadline explanations |
+| `src/lib/signer-privacy-deployment.ts` | Reviewed — Portuguese deployment notices and provider names |
+| `src/lib/use-hydrated.ts` | Intentional technical exception: hydration guard without display text |

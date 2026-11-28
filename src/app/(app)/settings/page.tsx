@@ -31,7 +31,7 @@ export default async function SettingsPage() {
   const organization = isAdmin ? toOrganizationSettingsView(resolveSettings(await readStoredSettings())) : null;
 
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <SettingsNavigation admin={isAdmin} hosted={organization?.hosted ?? false} />
       <div className="min-w-0 space-y-8 [&_[id]]:scroll-mt-28">
       <SettingsShell
