@@ -68,9 +68,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-local-node
-      - run: bun run format:check
-      - run: bun run typecheck
-      - run: bun run lint
+      - name: Format check
+        run: bun run format:check
+      - name: Typecheck
+        if: ${{ !cancelled() }}
+        run: bun run typecheck
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: bun run lint
 
   unit:
     name: Unit and PDF tests
