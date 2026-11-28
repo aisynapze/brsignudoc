@@ -1,12 +1,21 @@
-name: Setup local Node
-description: Use the persistent self-hosted Node and npm caches without remote cache transfers.
+name: Setup Bun and Node test tools
+description: Pinned Bun application runtime and package manager; Node 24 for existing tests.
 runs:
   using: composite
   steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version-file: .bun-version
     - uses: actions/setup-node@v6
       with:
         node-version-file: .nvmrc
         package-manager-cache: false
-    - name: Install locked dependencies from local cache
+    - name: Install locked dependencies with Bun
       shell: bash
-      run: npm ci --prefer-offline --no-audit --no-fund
+      run: |
+        test "$(bun --version)" = "$(cat .bun-version)"
+        if [ ! -f bun.lock ]; then
+          test -f package-lock.json
+          bun install --lockfile-only
+        fi
+        bun install --frozen-lockfile
