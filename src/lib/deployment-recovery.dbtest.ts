@@ -63,7 +63,7 @@ test("P2: offline recovery from actual disk backup into independent PostgreSQL a
   const maintenance = new URL(base); maintenance.pathname="/postgres";
   const admin = new pg.Client({connectionString:maintenance.toString()});
   const id = randomUUID().replaceAll("-","");
-  const names = ["signudoc_e2e_recovery_source_"+id,"signudoc_e2e_recovery_target_"+id];
+  const names = ["signudoc_e2e_src_"+id,"signudoc_e2e_dst_"+id];
   const created:string[] = [];
   const pools:pg.Pool[] = [];
   const root = await mkdtemp(path.join(tmpdir(),"brsignudoc-recovery-"));
@@ -107,6 +107,7 @@ test("P2: offline recovery from actual disk backup into independent PostgreSQL a
     const privacy=await listPrivacyRestoreKeys(target,reviewed.excludedFileKeys);
     const files=await restoreFiles({source:fixtureDiskStore(backupDir),target:fixtureDiskStore(targetDir),privacy});
     assert.deepEqual(files,{copied:1,failures:[],skipped:1});
+    assert.deepEqual(await restoreFiles({source:fixtureDiskStore(backupDir),target:fixtureDiskStore(targetDir),privacy}),{copied:0,failures:[],skipped:2});
     const reopened=createLocalStorageService({rootDir:targetDir,env:{}});
     const document=await getDraftEnvelopeDocumentForUser(owner,keep,{database:target,storageService:reopened});
     assert.equal(hash(document.body),sha);assert.equal(document.contentType,"application/pdf");

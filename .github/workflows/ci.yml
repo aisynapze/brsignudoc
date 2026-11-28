@@ -390,15 +390,21 @@ jobs:
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1
           src/lib/release-migrations.dbtest.ts src/lib/backup.dbtest.ts
-          src/lib/br-legal-profile.dbtest.ts
+          src/lib/br-legal-profile.dbtest.ts src/lib/deployment-recovery.dbtest.ts
         env:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - name: Production build and traces
+        run: |
+          bun run build
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-function-traces.ts
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
       - name: Install Chromium
         run: bun run playwright install chromium
       - name: Actual owner diagnostics and public legal boundaries
         run: bun run playwright test --config=playwright.whatsapp.config.ts whatsapp-owner.browser.ts br-legal.spec.ts
         env:
-          E2E_DEV: "1"
+          E2E_REUSE_BUILD: "1"
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
 
   settings-ui:
@@ -498,6 +504,8 @@ jobs:
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1
           src/lib/api/route.dbtest.ts src/lib/embedding.dbtest.ts src/lib/part11.dbtest.ts src/lib/provider-signing.dbtest.ts
+          src/lib/release-migrations.dbtest.ts src/lib/backup.dbtest.ts
+          src/lib/br-legal-profile.dbtest.ts src/lib/deployment-recovery.dbtest.ts
         env:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
       - name: Upload actual synthetic MVP UI screenshots
@@ -584,6 +592,15 @@ jobs:
           src/lib/template-preview.test.ts src/lib/bulk-send-presentation.test.ts
           src/lib/signing-next-field.test.ts src/lib/field-choices.test.ts
           src/lib/signing-error-localization.test.ts src/lib/envelope-error-localization.test.ts
+      - name: P2 deployment and regression contracts
+        if: ${{ !cancelled() && steps.production-build.outcome == 'success' }}
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          src/lib/installation-readiness.test.ts src/lib/deployment-probe.test.ts
+          src/lib/draft-fields-race.test.ts src/lib/envelope-detail-field-counts.test.ts
+          src/lib/same-second-send-audit.test.ts src/lib/local-time.test.ts
+          src/lib/restore-privacy.test.ts src/lib/br-legal-profile.test.ts
+          src/lib/services/email-acceptance.test.ts
       - name: P1 source inventory coverage (not formal closure)
         if: ${{ !cancelled() && steps.production-build.outcome == 'success' }}
         run: node scripts/check-br-localization.mjs --inventory-only
@@ -611,8 +628,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
+      - name: P2 owner diagnostics and public legal boundaries on production server
+        if: ${{ !cancelled() && steps.production-traces.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: bun run playwright test --config=playwright.whatsapp.config.ts whatsapp-owner.browser.ts br-legal.spec.ts
+        env:
+          E2E_REUSE_BUILD: "1"
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+
   bun-p0-database:
-    name: P0 focused PR 279 PostgreSQL acceptance
+    name: P0 and P2 focused PostgreSQL acceptance
     if: >-
       github.repository == 'aisynapze/brsignudoc' &&
       github.ref_type == 'branch' &&

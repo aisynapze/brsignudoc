@@ -767,3 +767,16 @@ test("WhatsApp backup restore preserves dispatch claims and resumes attempt iden
   const order=await database.query("select dispatch_order from whatsapp_invitation_attempts where id=$1",[newer]);
   assert.ok(Number(order.rows[0]?.dispatch_order)>Number(before.rows[0]?.n));
 });
+
+ test("privacy-reviewed restore verifies same-size retries and refuses a missing backup artifact",async()=>{
+  const backup=memoryStore(),target=memoryStore();
+  const privacy={allowed:new Set(["a.pdf"]),denied:new Set<string>(),required:new Set(["a.pdf"])};
+  await backup.put("files/a.pdf",Buffer.from("abc"),{contentType:"application/pdf"});
+  await target.put("a.pdf",Buffer.from("xyz"),{contentType:"application/pdf"});
+  await assert.rejects(restoreFiles({source:backup,target,privacy}),/differs from backup/);
+  assert.equal(target.objects.get("a.pdf")?.body.toString(),"xyz");
+  await target.put("a.pdf",Buffer.from("abc"),{contentType:"application/pdf"});
+  assert.deepEqual(await restoreFiles({source:backup,target,privacy}),{copied:0,failures:[],skipped:1});
+  await backup.delete(["files/a.pdf"]);
+  await assert.rejects(restoreFiles({source:backup,target,privacy}),/Required durable artifacts/);
+});

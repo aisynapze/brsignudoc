@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGunzip, createGzip } from "node:zlib";
@@ -895,6 +896,25 @@ export async function listPrivacyRestoreKeys(database: Pick<DbPool, "query">, ex
   return { allowed, denied, required };
 }
 
+/** Compare streamed bytes and metadata, not only listing size, for reviewed restores. */
+async function restoreObjectDigest(store: BackupStore, key: string): Promise<{ sha256: string; contentType: string } | null> {
+  const object = await store.get(key);
+  if (!object) return null;
+  const hash = createHash("sha256");
+  const reader = object.stream.getReader();
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      hash.update(value);
+    }
+    return { sha256: hash.digest("hex"), contentType: object.contentType };
+  } finally {
+    await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
+
 /** Copies the backed-up files into the install's store, at their own paths. */
 export async function restoreFiles({
   source,
@@ -920,7 +940,7 @@ export async function restoreFiles({
       throw new RestoreError("Restore target contains an unreferenced or excluded object; reconcile the isolated store first.");
     }
     const available = new Set(copies.map(copy => copy.pathname.slice(FILES_PREFIX.length)));
-    if ([...(privacy.required ?? [])].some(key => !mayRestoreFile(key, privacy.allowed, privacy.denied) || (!available.has(key) && !present.has(key)))) {
+    if ([...(privacy.required ?? [])].some(key => !mayRestoreFile(key, privacy.allowed, privacy.denied) || !available.has(key))) {
       throw new RestoreError("Required durable artifacts are missing or excluded; reconcile before release.");
     }
   }
@@ -928,6 +948,17 @@ export async function restoreFiles({
   for (const copy of copies) {
     const key = copy.pathname.slice(FILES_PREFIX.length);
     if (privacy && !mayRestoreFile(key, privacy.allowed, privacy.denied)) { skipped += 1; continue; }
+    if (present.has(key) && privacy) {
+      // A reviewed target may contain a same-size stale/corrupt artifact.
+      // Do not overwrite or silently accept it; require offline reconciliation.
+      const expected = await restoreObjectDigest(source, copy.pathname);
+      const actual = await restoreObjectDigest(target, key);
+      if (!expected || !actual || expected.sha256 !== actual.sha256 || expected.contentType !== actual.contentType) {
+        throw new RestoreError("Existing restore artifact differs from backup; reconcile the isolated store first.");
+      }
+      skipped += 1;
+      continue;
+    }
     if (present.get(key) === copy.size) {
       skipped += 1;
       continue;
@@ -946,6 +977,14 @@ export async function restoreFiles({
       await target.put(copy.pathname.slice(FILES_PREFIX.length), found.stream, {
         contentType: found.contentType,
       });
+      if (privacy) {
+        const expected = await restoreObjectDigest(source, copy.pathname);
+        const actual = await restoreObjectDigest(target, key);
+        if (!expected || !actual || expected.sha256 !== actual.sha256 || expected.contentType !== actual.contentType) {
+          failures.push(copy.pathname);
+          continue;
+        }
+      }
       copied += 1;
     } catch {
       await discardStream(found?.stream);
