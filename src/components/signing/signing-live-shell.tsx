@@ -55,7 +55,7 @@ import {
   isNumberEntry,
 } from "@/lib/field-choices";
 import { getInitials } from "@/lib/initials";
-import { findNextSigningField } from "@/lib/signing-next-field";
+import { findNextSigningField, orderedSigningFields, signingFieldStatus } from "@/lib/signing-next-field";
 import { truncateToWholeCharacters } from "@/lib/text-truncate";
 import { postToEmbedParent } from "./embed-parent-message";
 
@@ -278,26 +278,6 @@ function getSummaryLabel(field: SigningCurrentField) {
     default:
       return "Campo";
   }
-}
-
-function isActionSummaryField(field: SigningCurrentField) {
-  if (field.type === "signature" || field.type === "initials") {
-    return true;
-  }
-
-  if (
-    field.type === "text" ||
-    field.type === "number" ||
-    field.type === "dropdown"
-  ) {
-    return true;
-  }
-
-  if (field.type === "checkbox" || field.type === "radio") {
-    return field.required;
-  }
-
-  return false;
 }
 
 function getCompletionValue(
@@ -632,25 +612,9 @@ export function SigningLiveShell({
       window.removeEventListener("pageshow", askAgainOnReturn);
     };
   }, [hasUnsubmittedEntries]);
-  // A group of radio buttons is one question: it is listed and counted once.
-  const seenRadioGroups = new Set<string>();
-  const actionSummaryFields = record.currentSignerFields.filter((field) => {
-    if (!isActionSummaryField(field)) {
-      return false;
-    }
-
-    if (field.type !== "radio" || field.groupId === undefined) {
-      return true;
-    }
-
-    if (seenRadioGroups.has(field.groupId)) {
-      return false;
-    }
-
-    seenRadioGroups.add(field.groupId);
-
-    return true;
-  });
+  // List every interactive answer (including optional choices), once per group.
+  const actionSummaryFields=orderedSigningFields(record.currentSignerFields);
+  const [showIncompleteOnly,setShowIncompleteOnly]=useState(false);
   const remainingFields = countAnswerableFields(
     record.currentSignerFields,
     (field) =>
@@ -697,13 +661,24 @@ export function SigningLiveShell({
     const frame = Array.from(paperGridRef.current?.querySelectorAll<HTMLElement>("[data-current-signing-field]") ?? [])
       .find(element => element.dataset.currentSigningField === pending.id);
     if (!frame) return;
-    const target = frame.matches("button, input, select") ? frame : frame.querySelector<HTMLElement>("button, input, select");
+    const selector="button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [role=radio][tabindex]";
+    const target = frame.matches(selector) ? frame : frame.querySelector<HTMLElement>(selector);
     if (!target) return;
     pendingFieldFocusRef.current = null;
     target.focus({ preventScroll: true });
     frame.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
   }, [activePage, consentedAt, focusRequest, isDocumentReady]);
 
+  function goToField(field:SigningCurrentField){
+    if(consentedAt===null||isSubmitting||isDeclining||!record.currentSignerFields.some(current=>current.id===field.id))return;
+    pendingFieldFocusRef.current={id:field.id,page:field.page};
+    if(field.page!==activePage){setPdfRenderState("loading");setActivePage(field.page);}
+    setFocusRequest(current=>current+1);
+  }
+  function changeSigningPage(page:number){
+    if(page===activePage||page<1||page>record.pageCount)return;
+    pendingFieldFocusRef.current=null;setPdfRenderState("loading");setActivePage(page);
+  }
   function goToNextField() {
     if (consentedAt === null || isSubmitting || isDeclining) return;
     if (!nextField) {
@@ -714,12 +689,7 @@ export function SigningLiveShell({
       }
       return;
     }
-    pendingFieldFocusRef.current = { id: nextField.id, page: nextField.page };
-    if (nextField.page !== activePage) {
-      setPdfRenderState("loading");
-      setActivePage(nextField.page);
-    }
-    setFocusRequest(current => current + 1);
+    goToField(nextField);
   }
 
   useEffect(() => {
@@ -1150,9 +1120,7 @@ export function SigningLiveShell({
                     aria-label="Página anterior"
                     className="btn-quiet size-10 px-0"
                     disabled={activePage === 1}
-                    onClick={() =>
-                      setActivePage((page) => Math.max(1, page - 1))
-                    }
+                    onClick={()=>changeSigningPage(activePage-1)}
                     type="button"
                   >
                     <ChevronLeftIcon className="size-4" />
@@ -1167,11 +1135,7 @@ export function SigningLiveShell({
                     aria-label="Próxima página"
                     className="btn-quiet size-10 px-0"
                     disabled={activePage === record.pageCount}
-                    onClick={() =>
-                      setActivePage((page) =>
-                        Math.min(record.pageCount, page + 1),
-                      )
-                    }
+                    onClick={()=>changeSigningPage(activePage+1)}
                     type="button"
                   >
                     <ChevronRightIcon className="size-4" />
@@ -1349,7 +1313,7 @@ export function SigningLiveShell({
                   </p>
                 ))}
                 <div
-                  aria-hidden="true"
+                  role="progressbar" aria-label="Progresso dos campos obrigatórios" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completionPercent}
                   className="mt-3 h-2 overflow-hidden rounded-full bg-(--surface-strong)"
                 >
                   <div
@@ -1389,8 +1353,9 @@ export function SigningLiveShell({
                   {actionSummaryFields.length}
                 </span>
               </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" checked={showIncompleteOnly} onChange={event=>setShowIncompleteOnly(event.target.checked)}/>Somente pendentes</label><ShellButton className="hidden xl:inline-flex" variant="secondary" disabled={isSubmitting||isDeclining||(!nextField&&!canFinish)} onClick={goToNextField}>{nextField?"Próximo campo":"Ir para finalizar"}</ShellButton></div>
               <div className="mt-3 space-y-2">
-                {actionSummaryFields.map((field) => (
+                {actionSummaryFields.filter(field=>!showIncompleteOnly||isInvalidEntry(field)||(field.required&&!isFieldComplete(field,record.currentSignerFields,enteredValues))).map((field) => (
                   <FieldStatusRow
                     isComplete={isFieldComplete(
                       field,
@@ -1398,6 +1363,9 @@ export function SigningLiveShell({
                       enteredValues,
                     )}
                     isInvalid={isInvalidEntry(field)}
+                    required={field.required}
+                    disabled={consentedAt===null||isSubmitting||isDeclining}
+                    onNavigate={()=>goToField(field)}
                     key={field.id}
                     label={`${getSummaryLabel(field)} · Página ${field.page}`}
                     value={getCompletionValue(
@@ -1411,6 +1379,7 @@ export function SigningLiveShell({
                     )}
                   />
                 ))}
+                {showIncompleteOnly&&!nextField?<p role="status" className="text-sm text-(--secondary)">Nenhum campo obrigatório pendente ou inválido.</p>:null}
               </div>
             </section>
           </aside>
@@ -2584,7 +2553,13 @@ function FieldStatusRow({
   isInvalid,
   label,
   value,
+  required,
+  disabled,
+  onNavigate,
 }: {
+  required:boolean;
+  disabled:boolean;
+  onNavigate:()=>void;
   isComplete: boolean;
   /** Filled in, but with something the field cannot take. */
   isInvalid: boolean;
@@ -2592,7 +2567,7 @@ function FieldStatusRow({
   value: string;
 }) {
   return (
-    <div className="well flex items-center justify-between gap-3 rounded-xl px-3.5 py-3">
+    <button type="button" disabled={disabled} onClick={onNavigate} aria-label={`Ir para ${label}`} className="well flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60">
       <div className="min-w-0">
         <p className="text-xs font-semibold text-(--tertiary)">{label}</p>
         <p className="mt-0.5 truncate text-sm font-semibold text-(--fg)">
@@ -2605,11 +2580,11 @@ function FieldStatusRow({
             ? "pill-danger"
             : isComplete
               ? "pill-success"
-              : "pill-accent"
+              : required?"pill-accent":"pill-neutral"
         }`}
       >
-        {isInvalid ? "Corrigir" : isComplete ? "Preenchido" : "Obrigatório"}
+        {signingFieldStatus(required,isComplete,isInvalid)}
       </span>
-    </div>
+    </button>
   );
 }

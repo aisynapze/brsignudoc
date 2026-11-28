@@ -465,20 +465,15 @@ jobs:
           persist-credentials: false
       - name: Setup project dependencies
         uses: ./.github/actions/setup-local-node
-      - name: Changed builder and preview contracts
+      - name: Changed builder, dashboard and signer contracts
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
-          src/lib/template-preview.test.ts src/lib/builder-persistence.test.ts
-          src/lib/pdfjs-client.test.ts
-      - name: New synthetic two-signature URI retention test
-        run: >-
-          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
-          --test-name-pattern="two synthetic cryptographic revisions retain composer URI annotations"
-          src/lib/services/pdf-revision.test.ts
+          src/lib/builder-persistence.test.ts src/lib/dashboard-bulk.test.ts
+          src/lib/signing-next-field.test.ts
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Actual template builder and preview browser tests
-        run: npx playwright test --config=playwright.whatsapp.config.ts template-workflow.browser.ts
+      - name: Actual template and dashboard browser acceptance
+        run: npx playwright test --config=playwright.whatsapp.config.ts template-workflow.browser.ts dashboard-bulk.browser.ts
         env:
           E2E_DEV: "1"
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e

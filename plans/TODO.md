@@ -140,3 +140,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - First template field-write HTTP status and receipt shape must be established before declaring builder recovery. CI #17 cryptographic URI retention passed (synthetic, not official provider).
 
 - Certify dashboard mixed-outcome deletion and exact confirmation; confirm no repeat of ambiguous mutation before refresh. Preserve owner/team access boundaries.
+
+- Verify desktop/mobile direct field navigation, optional choices and radio grouping in actual signer session; run affected unit checks now, browser signer certification separately. #17 two-signature URI test passed; do not repeat unchanged crypto suite.

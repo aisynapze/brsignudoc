@@ -70,6 +70,7 @@ export function DashboardBulkBar({
       link.click();
       link.remove();
     }
+    setResults([]);
     setMessage(`Solicitado o download de ${downloads.length} PDF(s). Confira os downloads e permita vários arquivos se o navegador solicitar.`);
   }
 

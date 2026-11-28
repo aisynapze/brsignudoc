@@ -73,3 +73,5 @@ Named E2E specs already present: signing-focus, signing-reload, wizard-envelope-
 - #135: compact sticky desktop dock, drag/drop with in-memory source and page/signer checks, keyboard-centered placement, existing mobile sheet. #138: editor hyperlink UI does not claim exported PDF annotation support. Both require browser verification.
 
 - CI #16: actual composer browser export and both targeted URI retention tests passed; template copy/undo/redo reached builder review transition, still open. Added revision-bound save recovery, read-only indexed field inspection and confirmed rename. Full visual parity remains unverified.
+
+- #135 dashboard exact confirmed targets, partial outcomes and uncertain-row recovery implemented; #136 direct current-signer field index, optional status, desktop next-field control and accessible progress implemented. Source changes not visual or recipient runtime certification.
