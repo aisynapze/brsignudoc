@@ -11,7 +11,7 @@ import { PDFDocument, StandardFonts } from "pdf-lib";
 import pg from "pg";
 
 import { replaceDbPoolForTests } from "./db/connection.ts";
-import { openTestDatabase } from "./db/test-database.ts";
+import { openTestDatabase, afterStatement } from "./db/test-database.ts";
 import { ELECTRONIC_RECORDS_DISCLOSURE_VERSION } from "./electronic-records-disclosure.ts";
 import {
   EnvelopeMutationError,
@@ -27,7 +27,7 @@ import {
   startProviderSigning,
 } from "./provider-signing.ts";
 import { runRetentionSweep } from "./retention.ts";
-import { startLocalA1Staging, completeLocalA1Staging, cancelLocalA1Staging, type LocalA1StagingValidator } from "./local-a1-signing.ts";
+import { startLocalA1Staging, completeLocalA1Staging, completeLocalA1Disposable, cancelLocalA1Staging, type LocalA1StagingValidator } from "./local-a1-signing.ts";
 import type { IcpPolicyPin } from "./services/icp-brasil-policy.ts";
 import { localA1StartSchema } from "./local-a1-session-contract.ts";
 import { invalidateSettingsCache } from "./settings.ts";
@@ -1052,7 +1052,7 @@ async function localFixture() {
     },
     async validateRevision(input) {
       assert.equal(createHash("sha256").update(input.signedPdf).digest("hex"), input.pdfSha256);
-      assert.equal(findSignatures(input.signedPdf).length, 1);
+      assert.ok(findSignatures(input.signedPdf).length >= 1);
       return {
         ...(await validator.preflight(input)), contentDigest: input.contentDigest,
         pdfSha256: input.pdfSha256, profile: "valid", timestamp: "not_present",
@@ -1253,4 +1253,87 @@ test("local staging rejects changed session metadata and a validator-mutated PDF
   }));
   assert.equal((await localSession(next.sessionId)).secret_data, "");
   await assertNotCommitted(f);
+});
+
+test("local A1 disposable completion persists two sequential signatures and exact final artifacts", async () => {
+  const f = await localFixture();
+  const first = await f.start();
+  const firstSession = await localSession(first.sessionId);
+  const firstDone = await completeLocalA1Disposable(f.token, f.signatureFor(first), f.options);
+  assert.equal(firstDone.stage, "committed_in_disposable_test");
+  assert.equal(firstDone.signatureCount, 1);
+  assert.equal((await localSession(first.sessionId)).state, "completed");
+  assert.equal((await localSession(first.sessionId)).secret_data, "");
+  const firstBytes = (await storageService.getObject(firstSession.revision_key)).body;
+  const intermediate = await database.query("select status,revision_key,revision_sha256 from envelopes where id=$1",[f.draft.envelopeId]);
+  assert.deepEqual(intermediate.rows[0], {status:"sent",revision_key:firstSession.revision_key,revision_sha256:firstDone.pdfSha256});
+  const participants = await database.query("select status,signing_token_hash,spent_signing_token_hash from signers where id=$1",[f.draft.riley.id]);
+  assert.equal(participants.rows[0]?.status,"signed");
+  assert.equal(participants.rows[0]?.signing_token_hash,null);
+  assert.equal(participants.rows[0]?.spent_signing_token_hash,createHash("sha256").update(f.token).digest("hex"));
+  await assert.rejects(completeLocalA1Disposable(f.token,f.signatureFor(first),f.options));
+  const token = await linkFor(f.draft.casey.id);
+  const signer = pki.issueSigner({commonName:f.draft.casey.name});
+  const second = await startLocalA1Staging(token,{submission:submissionFor(f.draft.casey),
+    certificates:[signer.certificate,pki.caCertificate].map(cert=>cert.toString("base64"))},f.options);
+  const secondInput = {sessionId:second.sessionId,signature:sign("sha256",Buffer.from(second.signedAttributesDer,"base64"),signer.privateKeyPem).toString("base64")};
+  const secondDone = await completeLocalA1Disposable(token,secondInput,f.options);
+  assert.equal(secondDone.signatureCount,2);
+  const final = await database.query("select status,revision_key,revision_sha256,signed_pdf_key,signed_pdf_sha256,evidence_key,evidence_sha256,recipient_evidence_sha256 from envelopes where id=$1",[f.draft.envelopeId]);
+  const row = final.rows[0]!;
+  assert.equal(row.status,"completed");
+  assert.equal(row.signed_pdf_sha256,secondDone.pdfSha256);
+  assert.equal(row.revision_sha256,secondDone.pdfSha256);
+  const bytes = (await storageService.getObject(row.signed_pdf_key)).body;
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),secondDone.pdfSha256);
+  assert.deepEqual(Buffer.from(bytes.subarray(0,firstBytes.length)),Buffer.from(firstBytes));
+  assert.equal(findSignatures(bytes).length,2);
+  assert.equal(await stored(firstSession.revision_key),false);
+  assert.ok(await stored(row.revision_key));
+  assert.ok(await stored(row.evidence_key));
+  assert.ok(await stored(getRecipientCertificateKey(row.evidence_key)));
+  assert.deepEqual(await sessionStates(f.draft.envelopeId),["completed","completed"]);
+  const events = await database.query("select event,metadata from audit_events where envelope_id=$1 and event in ('signed','completed')",[f.draft.envelopeId]);
+  assert.equal(events.rows.filter(event=>event.event==="signed").length,2);
+  assert.equal(events.rows.filter(event=>event.event==="completed").length,1);
+  for(const event of events.rows.filter(event=>event.event==="signed")) {
+    assert.equal(event.metadata.localA1Evidence.synthetic,true);
+    assert.match(event.metadata.localA1Evidence.signerBindingSha256,/^[a-f0-9]{64}$/);
+    assert.equal(event.metadata.providerSignature,undefined);
+    assert.equal(event.metadata.localA1Evidence.signerBindingRef,undefined);
+  }
+});
+
+test("local A1 disposable completion rolls back revision, signer, audit and session on SQL fault", async () => {
+  const f = await localFixture();
+  const challenge = await f.start();
+  const session = await localSession(challenge.sessionId);
+  let injected = false;
+  const fault = afterStatement(database, sql => !injected && sql.includes("spent_signing_token_hash = signing_token_hash"), async () => {
+    injected = true;
+    throw new Error("synthetic transaction fault");
+  });
+  await assert.rejects(completeLocalA1Disposable(f.token,f.signatureFor(challenge),{...f.options,database:fault}),/synthetic transaction fault/);
+  assert.ok(injected);
+  await assertNotCommitted(f);
+  assert.equal((await localSession(challenge.sessionId)).state,"failed");
+  assert.equal((await localSession(challenge.sessionId)).secret_data,"");
+  assert.equal(await stored(session.revision_key),false);
+  const retry = await f.start();
+  await completeLocalA1Disposable(f.token,f.signatureFor(retry),f.options);
+  assert.equal((await localSession(retry.sessionId)).state,"completed");
+});
+
+test("local A1 disposable completion rejects a concurrent duplicate without deleting winner", async () => {
+  const f = await localFixture();
+  const challenge = await f.start();
+  const session = await localSession(challenge.sessionId);
+  const input = f.signatureFor(challenge);
+  const results = await Promise.allSettled([completeLocalA1Disposable(f.token,input,f.options),completeLocalA1Disposable(f.token,input,f.options)]);
+  assert.equal(results.filter(item=>item.status==="fulfilled").length,1);
+  assert.equal(results.filter(item=>item.status==="rejected").length,1);
+  assert.equal((await localSession(challenge.sessionId)).state,"completed");
+  assert.ok(await stored(session.revision_key));
+  const events = await database.query("select 1 from audit_events where envelope_id=$1 and event='signed'",[f.draft.envelopeId]);
+  assert.equal(events.rowCount,1);
 });

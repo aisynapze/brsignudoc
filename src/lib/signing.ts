@@ -2821,8 +2821,8 @@ async function submitSigningOnce(
     );
   }
 
-  // No legacy submit path may complete a requested ICP-Brasil signature.
-  // A future approved path must validate policy evidence before this guard changes.
+  // No legacy or public submit path may complete an ICP-Brasil signature.
+  // The only internal exception is the disposable synthetic transaction harness.
   if (context.envelope.signaturePolicy === "icp_brasil_pades_v1") {
     if (!localA1 || !providerSignature || context.envelope.signatureProvider !== "local_a1" ||
         context.envelope.id !== localA1.envelopeId || context.signer.id !== localA1.signerId || embedded ||

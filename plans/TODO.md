@@ -84,3 +84,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M3 final-artifact exact-revision validation helper and negative synthetic tests authored; approved finalization policy, trusted per-signer reports, and transactional handoff pending.
 
 - M3 real signing transaction reuse with exact PDF mode implemented for disposable synthetic tests; complete session handoff and test it.
+
+- M3 synthetic transaction handoff and final multi-signer revalidation implemented; verify new real PostgreSQL cases, typecheck, privacy/approved runtime prerequisites before promotion.

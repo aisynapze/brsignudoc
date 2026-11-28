@@ -4,7 +4,10 @@ import { getDb, queryOne, withTransaction, type DbPool, type DbExecutor } from "
 import { prepareCertificateRevision } from "./certificate-revision.ts";
 import { localA1ChallengeSchema, localA1CompleteSchema, localA1PublicChainSchema, type LocalA1Challenge } from "./local-a1-contract.ts";
 import { localA1StartSchema, localA1SubmissionSchema } from "./local-a1-session-contract.ts";
-import { prepareSignerSubmission, SigningMutationError, type PreparedSignerSubmission } from "./signing.ts";
+import { prepareSignerSubmission, SigningMutationError, submitLocalA1ForDisposableTest, type PreparedSignerSubmission, type LocalA1TransactionProof } from "./signing.ts";
+import { requireDisposableA1Database } from "./local-a1-test-boundary.ts";
+import { findSignatures } from "./services/pdf-incremental.ts";
+import { readCms } from "./services/pdf-ltv.ts";
 import type { SignerCheckMethod } from "./signer-checks.ts";
 import { hashOpaqueToken } from "./services/opaque-tokens.ts";
 import { decryptPrivateKey, encryptPrivateKey, secretKeyFor } from "./services/seal-identity.ts";
@@ -13,7 +16,7 @@ import { buildSignerRevisionKey } from "./services/storage-keys.ts";
 import { parseIcpPolicyPin, prepareLocalPolicyAttributes, requireIcpValidation,
   type IcpPolicyPin, type IcpValidationReport, type IcpValidationRequest,
 } from "./services/icp-brasil-policy.ts";
-import { checkPreparedLocalRevision, fillValidatedLocalRevision } from "./services/local-a1-revision.ts";
+import { checkPreparedLocalRevision, fillValidatedLocalRevision, checkLocalFinalArtifact, type ExpectedLocalFinalSignature } from "./services/local-a1-revision.ts";
 import type { EnvSource } from "./utils/env.ts";
 import { localA1EvidenceIsCurrent, matchesLocalA1Session } from "./local-a1-binding.ts";
 
@@ -191,11 +194,11 @@ const sessionProjection = `id, envelope_id as "envelopeId", signer_id as "signer
   base_sha256 as "baseSha256", content_digest as "contentDigest",
   revision_key as "revisionKey", secret_data as "secretData",
   expires_at as "expiresAt", submitted_at as "submittedAt", state`;
-async function readSession(database: DbExecutor, id: string) {
+async function readSession(database: DbExecutor, id: string, lock = false) {
   return queryOne<Session>(database, `
     select ${sessionProjection} from provider_signing_sessions
     where id=$1 and provider='local_a1' and signature_policy='icp_brasil_pades_v1'
-      and level='qualified'
+      and level='qualified' ${lock ? 'for no key update' : ''}
   `, [id]);
 }
 
@@ -298,9 +301,22 @@ export async function startLocalA1Staging(
  * Production finalization requires reviewed policy-compatible final PDF
  * sealing/validation and an approved validator, not an injected fixture.
  */
-export async function completeLocalA1Staging(
-  token: string, input: unknown, options: Options,
-): Promise<{ stage: "validated_not_committed"; pdfSha256: string; signatureCount: number }> {
+export async function completeLocalA1Staging(token: string, input: unknown, options: Options) {
+  const result = await completeLocalA1(token, input, options, false);
+  if (result.stage !== "validated_not_committed") unavailable();
+  return result;
+}
+
+/** Synthetic commit exercise: no production caller or public route. */
+export async function completeLocalA1Disposable(token: string, input: unknown, options: Options & { database: DbPool }) {
+  await requireDisposableA1Database(options.database);
+  if (options.pin.policyVersion !== "synthetic-only" || options.pin.trustBundleVersion !== "synthetic-only") unavailable();
+  const result = await completeLocalA1(token, input, options, true);
+  if (result.stage !== "committed_in_disposable_test") unavailable();
+  return result;
+}
+
+async function completeLocalA1(token: string, input: unknown, options: Options, commit: boolean) {
   const { database = getDb(), storageService = createStorageService(),
     env = process.env, verifiedMethods = [], validator } = options;
   const parsed = localA1CompleteSchema.parse(input);
@@ -327,8 +343,8 @@ export async function completeLocalA1Staging(
     assertContext(row, secret.tokenHash, session.baseSha256, now);
     if (row.sourcePdfHash !== secret.sourcePdfHash) unavailable();
     await assertSequential(tx, session.envelopeId);
-    const current = await readSession(tx, session.id);
-    if (!current || current.state !== "pending" || !matchesLocalA1Session(secret.binding, current)) unavailable();
+    const current = await readSession(tx, session.id, true);
+    if (!current || current.state !== "pending" || current.secretData !== session.secretData || !matchesLocalA1Session(secret.binding, current)) unavailable();
     const claim = await tx.query(`
       update provider_signing_sessions set state='signing'
       where id=$1 and signer_id=$2 and envelope_id=$3 and state='pending'
@@ -358,24 +374,103 @@ export async function completeLocalA1Staging(
       signedPdf: filled.bytes, pdfSha256: filled.sha256 });
     if (validation.pdfSha256 !== filled.sha256 || sha256(filled.bytes) !== filled.sha256 ||
         validation.timestamp !== "not_present") unavailable();
-    requireIcpValidation({ ...request, now: timestamp() }, validation);
+    const evidence = requireIcpValidation({ ...request, now: timestamp() }, validation);
     // Re-check state after validator I/O (no lock was held during it).
-    await withTransaction(async tx => {
+    const checkLocked = async (tx: DbExecutor) => {
       const row = await lockContext(tx, session.envelopeId, session.signerId);
       await assertSequential(tx, session.envelopeId);
-      const current = await readSession(tx, session.id);
+      const current = await readSession(tx, session.id, true);
       const lockedAt = timestamp();
       assertContext(row, secret.tokenHash, session.baseSha256, lockedAt);
       if (row.sourcePdfHash !== secret.sourcePdfHash || !current || current.state !== "signing" ||
-          !matchesLocalA1Session(secret.binding, current) || current.expiresAt <= lockedAt ||
+          current.secretData !== session.secretData || !matchesLocalA1Session(secret.binding, current) || current.expiresAt <= lockedAt ||
           !localA1EvidenceIsCurrent(lockedAt, pin,
             { validFrom: preflight.validatedAt, validUntil: preflight.validUntil },
             { validFrom: validation.validatedAt, validUntil: validation.validUntil })) unavailable();
-    }, database);
-    return { stage: "validated_not_committed", pdfSha256: filled.sha256, signatureCount: filled.signatureCount };
+    };
+    if (!commit) {
+      await withTransaction(checkLocked, database);
+      return { stage: "validated_not_committed" as const, pdfSha256: filled.sha256, signatureCount: filled.signatureCount };
+    }
+    const finalArtifact = await finalArtifactForCommit(prepared, session, pin, validator, filled,
+      { signerBindingRef: secret.signerBindingRef, certificate: certificates[0]!, contentDigest: session.contentDigest, report: validation }, database);
+    if (sha256(filled.bytes) !== filled.sha256) unavailable();
+    await storageService.putObject({ body: filled.bytes, contentType: "application/pdf", key: session.revisionKey });
+    if (sha256((await storageService.getObject(session.revisionKey)).body) !== filled.sha256) unavailable();
+    const audit: LocalA1TransactionProof["audit"] = {
+      synthetic: true, certificateSha256: evidence.certificateFingerprintSha256, contentDigest: session.contentDigest,
+      signerBindingSha256: sha256(secret.signerBindingRef), policyFingerprint: secret.policyFingerprint,
+      revisionSha256: filled.sha256, validatedAt: validation.validatedAt,
+      validUntil: Math.min(pin.validUntil, preflight.validUntil, validation.validUntil), rootFingerprint: validation.rootFingerprint,
+    };
+    const result = await submitLocalA1ForDisposableTest(token, secret.submission, {
+      database, storageService, verifiedMethods, whatsappRuntime: null,
+      providerSignature: { baseSha256: session.baseSha256, sessionId: session.id, submittedAt: session.submittedAt,
+        revision: { bytes: filled.bytes, key: session.revisionKey, sha256: filled.sha256 },
+        // Internal transport type only; the actual audit uses the minimized synthetic evidence above.
+        evidence: { certificateIssuer: "", certificateSerialNumber: "", certificateSubject: "", certificateValidTo: Math.floor(filled.checked.checked.validTo.getTime()/1000), level: "qualified", method: "local_a1", provider: "local_a1", qualified: false, timestamped: false },
+      },
+    }, { envelopeId: session.envelopeId, signerId: session.signerId, audit, finalArtifact,
+      async checkLocked(tx) {
+        await checkLocked(tx);
+        if (finalArtifact && finalArtifact.validUntil <= timestamp()) unavailable();
+      },
+    });
+    return { stage: "committed_in_disposable_test" as const, result, pdfSha256: filled.sha256, signatureCount: filled.signatureCount };
   } finally {
     await discard(session, "signing", database, storageService);
   }
+}
+
+
+/** Revalidate each earlier committed signer against the exact final file.
+ * The earlier audit stores only a hash of the opaque identity reference,
+ * not the reference itself or certificate identity fields. Recover the
+ * public certificate chain from its CMS and require the same binding.
+ */
+async function finalArtifactForCommit(
+  prepared: PreparedSignerSubmission, session: Session, pin: IcpPolicyPin,
+  validator: LocalA1StagingValidator, filled: ReturnType<typeof fillValidatedLocalRevision>,
+  current: ExpectedLocalFinalSignature, database: DbPool,
+) {
+  const ordered = [...prepared.context.signers].sort((a,b) => a.signOrder-b.signOrder);
+  const earlier = ordered.filter(signer => signer.status === "signed");
+  const signatures = findSignatures(filled.bytes);
+  if (signatures.length !== earlier.length + 1 || ordered[earlier.length]?.id !== session.signerId) unavailable();
+  if (earlier.length + 1 !== ordered.length) return null;
+  const expected: ExpectedLocalFinalSignature[] = [];
+  for (const [index, signer] of earlier.entries()) {
+    const event = await queryOne<{ evidence: LocalA1TransactionProof["audit"] }>(database, `
+      select metadata->'localA1Evidence' as evidence from audit_events
+      where envelope_id=$1 and event='signed' and metadata->>'signerId'=$2
+    `, [session.envelopeId, signer.id]);
+    const proof = event?.evidence;
+    if (!proof || proof.synthetic !== true || proof.policyFingerprint !== policyFingerprint(pin) ||
+        !hex.safeParse(proof.certificateSha256).success || !hex.safeParse(proof.contentDigest).success) unavailable();
+    const signature = signatures[index]!;
+    const revisionEnd = signature.byteRange[2] + signature.byteRange[3];
+    if (sha256(filled.bytes.subarray(0,revisionEnd)) !== proof.revisionSha256) unavailable();
+    const chain = readCms(signature.contents).certificates;
+    const leaf = chain.find(cert => sha256(cert) === proof.certificateSha256);
+    if (!leaf || !signer.id) unavailable();
+    const identity: IdentityCheck = { envelopeId: session.envelopeId, signerId: signer.id,
+      certificates: [leaf, ...chain.filter(cert => cert !== leaf)], certificateSha256: proof.certificateSha256,
+      policy: pin, now: timestamp() };
+    const preflight = await validator.preflight(identity);
+    const binding = checkPreflight({...identity, now: timestamp()}, preflight);
+    if (sha256(binding) !== proof.signerBindingSha256) unavailable();
+    const report = await validator.validateRevision({ ...identity, now: timestamp(), signerBindingRef: binding,
+      contentDigest: proof.contentDigest, signedPdf: filled.bytes, pdfSha256: filled.sha256 });
+    if (report.rootFingerprint !== proof.rootFingerprint || report.validUntil > preflight.validUntil) {
+      // Do not extend the earlier identity/path/revocation evidence window.
+      if (report.rootFingerprint !== proof.rootFingerprint) unavailable();
+      report.validUntil = preflight.validUntil;
+    }
+    expected.push({ signerBindingRef: binding, certificate: leaf, contentDigest: proof.contentDigest, report });
+  }
+  expected.push(current);
+  return checkLocalFinalArtifact({ bytes: filled.bytes, expectedRevisionSha256: filled.sha256,
+    pin, expected, now: timestamp() });
 }
 
 export async function cancelLocalA1Staging(token: string, sessionId: string, options: Pick<Options, "database" | "storageService" | "env"> = {}) {

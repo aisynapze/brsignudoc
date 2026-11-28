@@ -474,3 +474,5 @@ The automated inventory gate checks every non-test TypeScript source in app, com
 | `src/lib/services/icp-revocation-evidence.ts` | Technical offline revocation evidence; no UI strings |
 
 | `src/lib/services/icp-certificate-constraints.ts` | Portuguese generic certificate constraint rejection; technical preflight |
+
+| `src/lib/local-a1-test-boundary.ts` | Internal synthetic test boundary only |

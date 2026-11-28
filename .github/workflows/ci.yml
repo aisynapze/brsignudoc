@@ -261,7 +261,7 @@ jobs:
       - name: Local A1 session lifecycle against disposable PostgreSQL
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
-          --test-name-pattern="local A1 staging|local session|local staging|only one concurrent local completion"
+          --test-name-pattern="local A1 staging|local session|local staging|only one concurrent local completion|local A1 disposable completion"
           src/lib/provider-signing.dbtest.ts
         env:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
