@@ -287,6 +287,7 @@ export function ReviewShell({
       {notice ? (
         <section className="notice notice-success" role="status">
           <p>{notice}</p>
+          <a className="btn-quiet mt-2 inline-flex" href={`/envelopes/${envelopeId}`}>Abrir envelope →</a>
           <p className="mt-0.5 font-medium text-(--secondary)">
             Abrindo os detalhes do envelope...
           </p>

@@ -1,13 +1,30 @@
-import { expect,test } from "@playwright/test";
+import { expect,test,type Page } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
 import { signInAsFixtureAdmin } from "./support/fixture-admin";
 import { writeSamplePdf } from "./support/sample-pdf";
 import { extractLink,waitForEmail } from "./support/outbox";
 import { PDFDocument } from "pdf-lib";
 
+// Capture only explicitly selected synthetic fixture screens. No traces,
+// outbox, storage, browser URL bar, credentials or raw response bodies.
+async function capture(page:Page,name:string){
+  if(process.env.E2E_MVP_SCREENSHOTS!=="1")return;
+  try{
+    const dir=path.resolve("mvp-screenshots");
+    await mkdir(dir,{recursive:true});
+    await page.screenshot({path:path.join(dir,name+".png"),animations:"disabled",timeout:30000});
+    console.log("MVP_SCREENSHOT "+name);
+  }catch{console.warn("MVP_SCREENSHOT_FAILED "+name);}
+}
+const navigation={waitUntil:"domcontentloaded" as const,timeout:90000};
+
 // Independent, actual happy path. Capture-only email, disposable PG, no PSC or WhatsApp.
 test("MVP: upload PDF, assign signer, save field, send, sign and download evidence",async({page,browser,baseURL},testInfo)=>{
-  test.setTimeout(420000);
+  test.setTimeout(600000);
+  page.setDefaultNavigationTimeout(navigation.timeout);
   await signInAsFixtureAdmin(page,baseURL!);
+  await capture(page,"01-dashboard");
   const title="MVP contrato "+Date.now();
   const email="mvp-signer@example.test";
   const pdf=await writeSamplePdf(testInfo.outputPath("mvp.pdf"));
@@ -19,12 +36,16 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   const advance=page.getByRole("button",{name:"Avançar →"});
   await expect(advance).toBeEnabled();
   const created=page.waitForResponse(r=>new URL(r.url()).pathname==="/api/envelopes"&&r.request().method()==="POST",{timeout:45000});
+  await capture(page,"02-upload");
+  const signerPage=page.waitForURL(/\/envelopes\/[^/]+\/signers$/,navigation);
   await advance.click();
   expect((await created).status(),"actual PDF upload response").toBe(201);
-  await expect(page).toHaveURL(/\/envelopes\/[^/]+\/signers$/);
+  await signerPage;
+  console.log("MVP_STAGE upload-and-navigation");
   const id=new URL(page.url()).pathname.split("/")[2]!;
   await page.getByLabel("Nome do signatário 1").fill("MVP Signatário");
   await page.getByLabel("E-mail do signatário 1").fill(email);
+  await capture(page,"03-recipients");
   const signers=page.waitForResponse(r=>new URL(r.url()).pathname===`/api/envelopes/${id}/signers`&&r.request().method()==="PUT");
   // On a cold Next dev server the canvas layout may compile on this first
   // navigation. Observe the actual page response, not an intermediate URL.
@@ -33,7 +54,7 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   expect((await signers).status(),"actual signer write").toBe(200);
   const prepared=await preparation;
   expect(prepared.status(),"actual preparation page response").toBe(200);
-  await expect(page).toHaveURL(/\/prepare$/,{timeout:90000});
+  await page.waitForURL(/\/prepare$/,navigation);
   await expect(page.locator("[data-pdf-render-state=ready]")).toBeVisible({timeout:60000});
   await page.getByRole("button",{name:"Assinatura",exact:true}).click();
   const target=page.getByLabel("Inserir Assinatura na página 1");
@@ -42,44 +63,63 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   await target.click({position:{x:box!.width*.3,y:box!.height*.6}});
   expect((await saved).status()).toBe(200);
   await expect(page.locator("[data-field-save-state]")).toHaveAttribute("data-field-save-state","saved");
+  await capture(page,"04-field-placement");
+  console.log("MVP_STAGE fields-saved");
+  const review=page.waitForURL(/\/review$/,navigation);
   await advance.click();
-  await expect(page).toHaveURL(/\/review$/);
+  await review;
   const method=page.getByLabel("Tipo de assinatura");
-  if(await method.count())await method.selectOption("simple");
+  if(await method.count()){await expect(method).toBeEnabled();await method.selectOption("simple");}
+  await capture(page,"05-review");
   await page.getByRole("button",{name:"Enviar envelope",exact:true}).click();
   const confirm=page.getByRole("dialog",{name:"Enviar este envelope?"});
   await confirm.getByRole("checkbox").check();
+  await capture(page,"06-send-confirmation");
   const sent=page.waitForResponse(r=>new URL(r.url()).pathname===`/api/envelopes/${id}/send`&&r.request().method()==="POST");
+  const detail=page.waitForURL(new RegExp("/envelopes/"+id+"$"),navigation);
   await confirm.getByRole("button",{name:"Enviar agora"}).click();
   expect((await sent).status(),"actual send response").toBe(200);
-  await expect(page).toHaveURL(new RegExp("/envelopes/"+id+"$"));
+  await detail;
+  await capture(page,"07-sent-envelope");
+  console.log("MVP_STAGE sent");
   const mail=await waitForEmail({template:"signing_invitation",to:email});
   const context=await browser.newContext({viewport:{width:390,height:844}});
   try{
     const signer=await context.newPage();
-    await signer.goto(extractLink(mail.text,"/sign/"));
+    signer.setDefaultNavigationTimeout(navigation.timeout);
+    await signer.goto(extractLink(mail.text,"/sign/"),navigation);
     const consent=signer.getByRole("dialog",{name:"Antes de assinar"});
+    await expect(consent).toBeVisible();
+    await capture(signer,"08-mobile-consent");
     await consent.getByRole("checkbox").check();
     await consent.getByRole("button",{name:"Concordar e continuar"}).click();
     await expect(consent).toBeHidden();
-    await expect(signer.locator("[data-pdf-render-state=ready]")).toBeVisible();
+    await expect(signer.locator("[data-pdf-render-state=ready]")).toBeVisible({timeout:60000});
+    await capture(signer,"09-mobile-signing");
     await signer.getByRole("button",{name:"Assinatura",exact:true}).click();
+    await expect(signer.getByRole("dialog",{name:"Adicionar assinatura"})).toBeVisible();
+    await capture(signer,"10-mobile-signature");
     await signer.getByRole("dialog",{name:"Adicionar assinatura"}).getByRole("button",{name:"Aplicar assinatura"}).click();
     await signer.getByRole("button",{name:"Finalizar",exact:true}).click();
+    const done=signer.waitForURL(/\/done(?:\?|$)/,navigation);
     await signer.getByRole("dialog",{name:"Finalizar assinatura?"}).getByRole("button",{name:"Finalizar assinatura",exact:true}).click();
-    await expect(signer).toHaveURL(/\/done(?:\?|$)/,{timeout:45000});
+    await done;
     await expect(signer.getByRole("heading",{name:"Etapa concluída."})).toBeVisible();
+    await capture(signer,"11-mobile-completed");
+    console.log("MVP_STAGE signed");
   }finally{await context.close();}
-  await page.reload();
+  await page.reload(navigation);
+  await expect(page.getByRole("button",{name:"Baixar PDF assinado",exact:true})).toBeVisible();
+  await capture(page,"12-completed-envelope");
   // Real owner-facing download controls, then validate the returned PDF bytes.
   for(const label of ["Baixar PDF assinado","Baixar certificado"]){
-    const control=page.getByText(label,{exact:true}).first();
+    const control=page.getByRole("button",{name:label,exact:true});
     await expect(control).toBeVisible();
     const download=page.waitForEvent("download",{timeout:45000});
     await control.click();
     expect((await download).suggestedFilename()).toMatch(/\.pdf$/i);
   }
-  for(const type of ["signed","certificate"]){
+  for(const type of ["signed","evidence"]){
     const response=await page.request.get(`/api/envelopes/${id}/download?type=${type}`);
     expect(response.status(),type+" download").toBe(200);
     expect(response.headers()["content-type"]).toContain("application/pdf");
@@ -90,4 +130,6 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   await page.goto("/dashboard?q="+encodeURIComponent(title));
   await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();
   await expect(page.getByLabel("Status: Concluído",{exact:true})).toBeVisible();
+  await capture(page,"13-dashboard-completed");
+  console.log("MVP_UPLOAD_TO_SIGNED_PDF_OK");
 });

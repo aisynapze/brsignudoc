@@ -32,3 +32,7 @@ If real mail is necessary, configure a verified Resend sender/domain and actual 
 ## Verify only the MVP
 
 The focused CI specialist executes `e2e/mvp-signing.browser.ts` against disposable PostgreSQL and captured mail. A green result is necessary evidence for this path, not a full release certification. Do not run the disposable test against any real data.
+
+### Actual browser screenshots
+
+The dedicated MVP CI job captures up to 13 real desktop/mobile UI screenshots as it progresses. Download `brsignudoc-mvp-screenshots` from the run's Artifacts section. Screenshots reached before a subsequent test failure are retained for three days. Synthetic fixture data only; no outbox, token URLs, traces, or PDFs are uploaded. A screenshot is not evidence of the full transaction passing.

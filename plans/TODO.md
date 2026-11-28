@@ -152,3 +152,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - MVP priority: actual simple electronic upload → signer → field → review → send → consent/sign → signed PDF + certificate. Execute only dedicated smoke; retain remaining gates independently. No production provider activation or full release claim.
 
 - MVP #20 confirms real upload and signer write. Preparation navigation remains unverified; next specialist checks actual preparation response and both signed-PDF and audit-certificate UI downloads. No bypass or manual fixture substitution in transaction.
+
+- MVP #21 upload confirmed, navigation not certified. Next smoke includes progressive actual screenshot artifact and correct signed/evidence route parameters; no mock substitution and no repeated units.

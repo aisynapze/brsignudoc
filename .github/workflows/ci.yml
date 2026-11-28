@@ -467,8 +467,19 @@ jobs:
         uses: ./.github/actions/setup-local-node
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Actual MVP sender-to-recipient acceptance
-        run: npx playwright test --config=playwright.whatsapp.config.ts mvp-signing.browser.ts
+      - name: Actual MVP sender-to-recipient acceptance and screenshots
+        run: |
+          rm -rf -- mvp-screenshots
+          npx playwright test --config=playwright.whatsapp.config.ts mvp-signing.browser.ts
         env:
           E2E_DEV: "1"
+          E2E_MVP_SCREENSHOTS: "1"
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - name: Upload actual synthetic MVP UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: brsignudoc-mvp-screenshots
+          path: mvp-screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 3
