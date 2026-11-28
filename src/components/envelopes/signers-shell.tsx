@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { ContactInput } from "@/components/contacts/contact-input";
 
 import {
@@ -17,6 +18,7 @@ import { BR_ENVELOPE_STEPS } from "@/lib/locale";
 import {
   duplicateCopyRecipientEmailMessage,
   duplicateSignerEmailMessage,
+  replaceSignersResponseSchema,
   type ReplaceSignersResponse,
 } from "@/lib/schemas/signer";
 import { SIGNATURE_MEANING_DETAILS } from "@/lib/signature-meanings";
@@ -922,6 +924,8 @@ export function SignersShell({
     initialModel.showAllErrors,
   );
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const hydrated=useHydrated();
+  const submitLock=useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const nextSignerNumberRef = useRef(initialModel.signers.length + 1);
 
@@ -1139,11 +1143,12 @@ export function SignersShell({
   async function handleContinue() {
     setShowAllErrors(true);
 
-    if (!canContinue || isSubmitting) {
+    if (!hydrated || !canContinue || submitLock.current) {
       return;
     }
 
     clearSubmitError();
+    submitLock.current=true;
     setIsSubmitting(true);
 
     try {
@@ -1163,10 +1168,17 @@ export function SignersShell({
         return;
       }
 
-      window.location.assign(
-        payload.data?.redirectPath ?? `/envelopes/${envelopeId}/prepare`,
-      );
+      const receipt=replaceSignersResponseSchema.safeParse(payload.data);
+      const expected=`/envelopes/${envelopeId}/prepare`;
+      if(!receipt.success||receipt.data.envelopeId!==envelopeId||receipt.data.redirectPath!==expected){
+        setSubmissionError("Não foi possível confirmar os signatários. Recarregue para conferir os dados salvos.");return;
+      }
+      window.location.assign(expected);
+      return;
+    } catch {
+      setSubmissionError("Conexão interrompida. Confira os signatários antes de continuar.");
     } finally {
+      submitLock.current=false;
       setIsSubmitting(false);
     }
   }
@@ -1379,7 +1391,7 @@ export function SignersShell({
               ← Voltar
             </ShellButton>
             <ShellButton
-              disabled={!canContinue}
+              disabled={!hydrated||!canContinue||isSubmitting}
               loading={isSubmitting}
               onClick={handleContinue}
             >

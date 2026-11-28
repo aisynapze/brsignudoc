@@ -18,6 +18,7 @@ import {
 import type { ReviewEnvelopeData } from "@/lib/envelopes";
 import { BR_ENVELOPE_STEPS, formatBrCount, formatBrReminderInterval } from "@/lib/locale";
 import { PERMITTED_USE_PATH, PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
+import { sendEnvelopeResponseSchema } from "@/lib/schemas/envelope";
 
 import {
   DEFAULT_ENVELOPE_DEADLINE_DAYS,
@@ -114,6 +115,7 @@ export function ReviewShell({
   const [sendPhase, setSendPhase] = useState<SendPhase>("idle");
   const [sendError, setSendError] = useState<string | null>(null);
   const sendTimeoutRef = useRef<number | null>(null);
+  const sendLock=useRef(false);
 
   useEffect(() => {
     return () => {
@@ -140,7 +142,7 @@ export function ReviewShell({
   }
 
   async function handleConfirmSend() {
-    if (!hydrated || sendPhase === "sending") {
+    if (!hydrated || sendLock.current || sendPhase === "sending" || !record?.canSend) {
       return;
     }
 
@@ -149,6 +151,7 @@ export function ReviewShell({
       sendTimeoutRef.current = null;
     }
 
+    sendLock.current=true;
     setSendError(null);
     setSendPhase("sending");
 
@@ -177,12 +180,17 @@ export function ReviewShell({
       if (!response.ok) {
         setSendError(payload?.error ?? defaultSendErrorMessage);
         setSendPhase("error");
+        sendLock.current=false;
         return;
       }
 
-      const notifiedSignerName =
-        payload?.notifiedSignerName?.trim() || firstSigner?.name || "Signatário 1";
-      const redirectPath = payload?.redirectPath || `/envelopes/${envelopeId}`;
+      const receipt=sendEnvelopeResponseSchema.safeParse(payload);
+      const redirectPath=`/envelopes/${envelopeId}`;
+      if(!receipt.success||receipt.data.envelopeId!==envelopeId||receipt.data.redirectPath!==redirectPath){
+        // The send may have committed. Inspect the actual envelope instead of re-sending.
+        window.location.assign(redirectPath);return;
+      }
+      const notifiedSignerName=receipt.data.notifiedSignerName;
 
       setIsConfirmationOpen(false);
       setNotice(buildSuccessMessage(notifiedSignerName));
@@ -191,8 +199,8 @@ export function ReviewShell({
         window.location.assign(redirectPath);
       }, redirectDelayMs);
     } catch {
-      setSendError(defaultSendErrorMessage);
-      setSendPhase("error");
+      // A lost response does not establish whether an invitation was sent.
+      window.location.assign(`/envelopes/${envelopeId}`);
     }
   }
 
@@ -265,7 +273,7 @@ export function ReviewShell({
   // those signers cannot sign at the same time.
   const providerLevelBlocked =
     signsAtTheSameTime && signatureLevel !== "simple";
-  const canSend = hydrated && Boolean(record.canSend) && !providerLevelBlocked;
+  const canSend = hydrated && Boolean(record.canSend) && !providerLevelBlocked && !notice && sendPhase!=="sending";
 
   return (
     <div className="space-y-5">

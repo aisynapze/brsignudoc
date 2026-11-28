@@ -108,7 +108,9 @@ export function PdfPageCanvas({
         if(!isActive)return;
         loadingTask = pdfjs.getDocument({
           standardFontDataUrl: PDF_JS_STANDARD_FONT_DATA_URL,
-          url: documentUrl,
+          // A retry bypasses a cached failed private response, without altering
+          // the token or authorization boundary of the existing endpoint.
+          url: retry===0?documentUrl:(()=>{const url=new URL(documentUrl,window.location.origin);url.searchParams.set("_pdfRetry",String(retry));return url.toString();})(),
         });
         const nextDocument = await loadingTask.promise;
 

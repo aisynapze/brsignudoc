@@ -84,3 +84,5 @@ For confirmed draft creation, validate the exact envelope-specific navigation pa
 - First-run setup treats network, 5xx, 409 and malformed success as potentially committed. No automatic resubmission or arbitrary redirect; clear password/token and require explicit installation-state verification. Existing server token and single-winner rules remain unchanged.
 
 - Registration invitation receipts contain only normalized request indices and accepted/unconfirmed status, retaining prior aggregate API fields. UI maps positions to memory-only input; never claim delivery or persist recipient data in browser storage.
+
+- Urgent MVP is the existing simple electronic signature flow on disposable/local synthetic data, not full Brazilian release. No weakening of legal, provider, consent or tenant guards. Unapproved external services remain inactive.

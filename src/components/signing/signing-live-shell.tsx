@@ -1357,11 +1357,7 @@ export function SigningLiveShell({
               <div className="mt-3 space-y-2">
                 {actionSummaryFields.filter(field=>!showIncompleteOnly||isInvalidEntry(field)||(field.required&&!isFieldComplete(field,record.currentSignerFields,enteredValues))).map((field) => (
                   <FieldStatusRow
-                    isComplete={isFieldComplete(
-                      field,
-                      record.currentSignerFields,
-                      enteredValues,
-                    )}
+                    isComplete={isFieldComplete({...field,required:true},record.currentSignerFields,enteredValues)}
                     isInvalid={isInvalidEntry(field)}
                     required={field.required}
                     disabled={consentedAt===null||isSubmitting||isDeclining}

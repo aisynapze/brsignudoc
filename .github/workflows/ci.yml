@@ -465,15 +465,14 @@ jobs:
           persist-credentials: false
       - name: Setup project dependencies
         uses: ./.github/actions/setup-local-node
-      - name: Restored dashboard and changed setup/invitation contracts
+      - name: Changed upload and signer contracts
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
-          src/lib/dashboard-bulk.test.ts src/lib/setup-wizard.test.ts
-          src/lib/registration-invitations.test.ts
+          src/lib/upload-validation.test.ts src/lib/signing-next-field.test.ts
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Actual first-run, invitation, dashboard, template and signer acceptance
-        run: npx playwright test --config=playwright.whatsapp.config.ts a-setup-invitations.browser.ts dashboard-bulk.browser.ts template-workflow.browser.ts signer-navigation.browser.ts
+      - name: Actual MVP sender-to-recipient acceptance
+        run: npx playwright test --config=playwright.whatsapp.config.ts mvp-signing.browser.ts
         env:
           E2E_DEV: "1"
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e

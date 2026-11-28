@@ -520,10 +520,13 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
     // until creation succeeds or fails.
     const thumbnailForDraft = thumbnailRef.current;
     let committed = false;
+    let requestStarted=false;
 
     try {
       try {
-        await assertPdfPreviewRenderable(summary.file);
+        // A successful thumbnail already rendered page one of this exact file.
+        // Reuse it instead of launching two concurrent PDF.js document tasks.
+        if (!(await thumbnailForDraft)) await assertPdfPreviewRenderable(summary.file);
       } catch (error) {
         setErrorMessage(localizeUploadMessage(describePdfPreviewFailure(error)));
         creatingRef.current = false;
@@ -532,6 +535,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
       }
 
       const draftInput = { file: summary.file, title: title.trim(), templateRoleNames: templateMode && roleNames.success ? roleNames.data : undefined };
+      requestStarted=true;
       const response = directUploadPrefix
         ? await createDraftFromDirectUpload({
             ...draftInput,
@@ -593,8 +597,8 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
       // The server reads the newly committed draft; no stale router payload.
       window.location.assign(redirectPath);
     } catch {
-      if (committed) {
-        setErrorMessage("O rascunho foi processado. Use o link para conferir seus documentos.");
+      if (committed || requestStarted) {
+        setErrorMessage("Não foi possível confirmar o envio. Confira seus documentos antes de repetir.");
         setCreatedPath(current => current ?? "/dashboard");
         return;
       }

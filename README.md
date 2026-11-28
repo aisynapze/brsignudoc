@@ -291,3 +291,6 @@ SignuDoc is provided "as is", without warranty of any kind, as the [MIT License]
 ## Brazilian release status (BRSignuDoc)
 
 This branch contains staged Brazilian localization, legal-profile, ICP-Brasil and optional WhatsApp work. The full Brazilian release remains blocked pending the approved external legal/provider gates. Existing legacy signing methods must not be described as ICP-Brasil. See [Brazilian release preflight](docs/br-release-preflight.md) for installation diagnostics, migration rehearsal, capability boundaries and rollback. Run `npm run release:readiness` for a read-only JSON report, or use Settings → Sistema → Prontidão da instalação (administrator only).
+
+
+For a local, capture-only demonstration of the core electronic-signature workflow, see [MVP demonstration](docs/mvp-local.md). This is not ICP-Brasil certification or public release approval.
