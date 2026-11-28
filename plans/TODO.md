@@ -112,3 +112,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M5 installation readiness diagnostics (admin panel and CLI) and migration manifest implemented; focused tests, upgrade/rollback and operational docs pending.
 
 - M5 real fresh/legacy upgrade, migration rollback, and administrator/non-admin browser diagnostic coverage authored. Execute focused release-preflight suite; external approvals and final full suite remain open.
+
+- M5 operator documentation completed; run focused preflight. Final release remains blocked on D02/D04/D06, real provider validation, full exact-head verification and independent review.

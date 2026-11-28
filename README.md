@@ -287,3 +287,7 @@ The comparisons on this page were made in good faith from DocuSign's publicly av
 The cost figures are estimates for illustration, not quotes. What you pay depends on your own use and on the prices of the services your install runs on.
 
 SignuDoc is provided "as is", without warranty of any kind, as the [MIT License](LICENSE) sets out. Nothing in this repository is legal advice. Whether an electronic signature is valid or enforceable for a particular document depends on the law that applies to it; ask a qualified lawyer.
+
+## Brazilian release status (BRSignuDoc)
+
+This branch contains staged Brazilian localization, legal-profile, ICP-Brasil and optional WhatsApp work. The full Brazilian release remains blocked pending the approved external legal/provider gates. Existing legacy signing methods must not be described as ICP-Brasil. See [Brazilian release preflight](docs/br-release-preflight.md) for installation diagnostics, migration rehearsal, capability boundaries and rollback. Run `npm run release:readiness` for a read-only JSON report, or use Settings → Sistema → Prontidão da instalação (administrator only).

@@ -551,3 +551,7 @@ Vercel.
 ### Explicit signature policy (Brazilian implementation)
 
 Optional `signaturePolicy: "br_simple_v1"` selects the platform's simple electronic signature (`signatureLevel: "simple"` or omitted). It does not assert ICP-Brasil qualification. Omitting policy preserves the legacy signature-level behavior. The reserved `icp_brasil_pades_v1` policy requires `signatureLevel: "qualified"` and `signatureMethod: "remote_psc" | "local_a1"`; valid requests currently return 503 rather than downgrade or use the legacy provider. Inconsistent policy/level/method combinations return 400. No local A1 start/complete endpoint is mounted yet.
+
+## Brazilian staging capability boundary
+
+The optional `signaturePolicy` distinguishes the explicit Brazilian simple and ICP-Brasil PAdES contracts from legacy null/eIDAS assurance. ICP-Brasil completion is unavailable in the public API until the approved validator and provider gates pass; no production local-A1 start/complete/cancel routes or WhatsApp callback route are mounted. Do not infer a qualified Brazilian signature from legacy `signatureLevel`, an installation seal, or a delivery receipt. See [release preflight](br-release-preflight.md). Existing API v1 contracts remain unchanged by installation diagnostics; the diagnostics are administrator settings and local CLI only.

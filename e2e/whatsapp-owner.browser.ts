@@ -6,6 +6,7 @@ import { PDFDocument } from "pdf-lib";
 import pg from "pg";
 import { e2eDatabaseUrl,e2eDataDir,e2eSetupToken } from "../playwright.config";
 import { issueOpaqueToken } from "../src/lib/services/opaque-tokens";
+import { RELEASE_MIGRATIONS } from "../src/lib/release-migrations";
 import { buildEnvelopeOriginalPdfKey } from "../src/lib/services/storage-keys";
 
 
@@ -43,7 +44,7 @@ test("owner observes authenticated WhatsApp receipts independently of signing, n
     const readiness=page.getByRole("region",{name:"Prontidão da instalação"});
     await expect(readiness).toBeVisible();
     await expect(readiness.getByText("Lançamento brasileiro completo bloqueado")).toBeVisible();
-    await expect(readiness.getByText(/45\/45 aplicadas/)).toBeVisible();
+    await expect(readiness.getByText(new RegExp(RELEASE_MIGRATIONS.length+"/"+RELEASE_MIGRATIONS.length+" aplicadas"))).toBeVisible();
     await readiness.getByRole("button",{name:"Atualizar diagnóstico"}).click();
     await expect(readiness.getByText("Lançamento brasileiro completo bloqueado")).toBeVisible();
     const owner=await db.query<{id:string}>('select id from public."user" where email=$1',[email]);
@@ -109,6 +110,7 @@ test("owner observes authenticated WhatsApp receipts independently of signing, n
     await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();
     await expect(delivery).toHaveCount(0);
     expect((await page.content()).includes(messageId)).toBe(false);
+    await db.query('update public."user" set role=\'admin\' where id=$1',[otherOwnerId]);
     await db.query('update public."user" set role=\'user\' where id=$1',[userId]);
     await page.goto("/settings");
     await expect(page.getByRole("region",{name:"Prontidão da instalação"})).toHaveCount(0);

@@ -365,3 +365,7 @@ Self-hosted operators are responsible for:
 - keeping the support address pointed at a mailbox someone reads, and verifying a sending domain for email;
 - configuring retention, consent, and compliance requirements for their own deployment; and
 - scheduling the [daily cleanup](#daily-cleanup) if they are not on Vercel, where it is scheduled for them.
+
+## BRSignuDoc staging preflight
+
+See [Brazilian release preflight](br-release-preflight.md) for the operator checklist, migration rehearsal, credential requirements, rollback and current blocked ICP-Brasil/WhatsApp activation. The administrator readiness panel and `npm run release:readiness` are read-only configuration diagnostics; they do not contact providers or certify delivery/signatures. A blocked full release is expected until the external gates pass.

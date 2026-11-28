@@ -898,3 +898,10 @@ SignuDoc is software, not legal advice. See the README's legal disclaimer.
 [0.2.1]: https://github.com/NYLLON-SOFTWARE/SignuDoc/releases/tag/v0.2.1
 [0.2.0]: https://github.com/NYLLON-SOFTWARE/SignuDoc/releases/tag/v0.2.0
 [0.1.0]: https://github.com/NYLLON-SOFTWARE/SignuDoc/releases/tag/v0.1.0
+
+## BRSignuDoc staging — unreleased
+
+- Portuguese-BR localization and revised sender/recipient interactions; Brazilian legal profile drafts and immutable disclosure snapshots.
+- Explicit Brazilian signing policy boundary; local A1 worker, synthetic validation and transaction tests. Real ICP-Brasil qualification remains blocked.
+- Optional WhatsApp post-email transport, dispatch deduplication, authenticated receipt correlation and owner delivery history. Production provider remains disabled.
+- Administrator installation readiness, read-only JSON CLI, migration upgrade/rollback regression and release runbook. No full Brazilian production release or external compliance claim.
