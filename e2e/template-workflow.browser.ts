@@ -87,6 +87,7 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.unroute("**/api/templates/*/document");
   await page.getByRole("button",{name:"Tentar carregar PDF"}).click();
   await expect(page.locator("[data-pdf-render-state=ready]")).toBeVisible();
+  await page.getByRole("heading",{name:"Modelo de operações",exact:true}).scrollIntoViewIfNeeded();
   await captureP1(page,"03-template-preview-desktop");
   await page.getByRole("button",{name:"Renomear modelo"}).click();
   await page.getByLabel("Nome do modelo",{exact:true}).fill("Modelo de operações revisado");
@@ -128,6 +129,12 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.getByRole("button",{name:"Página anterior",exact:true}).click();
   await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  const mobileTitle=page.getByRole("heading",{name:"Modelo de operações",exact:true});
+  await mobileTitle.scrollIntoViewIfNeeded();
+  const mobileTitleBox=await mobileTitle.boundingBox();
+  expect(mobileTitleBox).not.toBeNull();
+  expect(mobileTitleBox!.width,"mobile title must have usable reading width").toBeGreaterThanOrEqual(260);
+  expect(mobileTitleBox!.height,"title must not wrap one or two characters per line").toBeLessThanOrEqual(100);
   await captureP1(page,"04-template-preview-mobile");
   await page.goto("/templates");
   const search=page.getByRole("searchbox",{name:"Pesquisar modelos"});

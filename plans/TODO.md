@@ -193,3 +193,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - P0/P1 CI #27 evidence: P0 transaction and DB green at 468cd5d; 07 capture needs rerender, lock import and exact candidate proof outstanding. P1 5/7 browser scenarios passed, mobile settings overflow and embedded locator fixed in source; verify on candidate. Full localization inventory and visual inspection remain open.
 
 - [x] Import verified Bun lock bytes from CI #26 and enforce mandatory frozen installs (exact candidate verification still pending).
+
+- [ ] Verify mobile template title reading width and capture top of template detail (CI #27 visual defect fixed in source).

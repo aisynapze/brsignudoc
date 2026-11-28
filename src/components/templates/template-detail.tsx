@@ -42,9 +42,9 @@ export function TemplateDetail({ template }: { template: TemplateDetailData }) {
   }
   return <div className="space-y-5">
     <Link href="/templates" className="inline-flex min-h-11 items-center gap-2 text-sm text-(--secondary)"><ArrowLeft size={16} aria-hidden="true" /> Todos os modelos</Link>
-    <header className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0 flex-1"><h1 className="break-words text-2xl font-semibold">{confirmedName}</h1><p className="mt-1 text-sm text-(--secondary)">{template.pageCountLabel} · {template.fieldCountLabel}</p></div>
-      <div className="flex flex-wrap gap-2"><ShellButton href={`/templates/${template.id}/send-many`} disabled={!template.bulkReady} variant="secondary">Envio em lote</ShellButton><ShellButton href={`/templates/${template.id}/use`}>Usar modelo</ShellButton></div>
+    <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="min-w-0 w-full sm:flex-1"><h1 className="break-words text-2xl font-semibold">{confirmedName}</h1><p className="mt-1 text-sm text-(--secondary)">{template.pageCountLabel} · {template.fieldCountLabel}</p></div>
+      <div className="flex flex-wrap gap-2 sm:shrink-0"><ShellButton href={`/templates/${template.id}/send-many`} disabled={!template.bulkReady} variant="secondary">Envio em lote</ShellButton><ShellButton href={`/templates/${template.id}/use`}>Usar modelo</ShellButton></div>
     </header>
     {notice ? <p role="status" className="notice notice-success">{notice}</p> : null}
     <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
