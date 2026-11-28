@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { ShellButton } from "@/components/shared/form-shell";
 import { PageHeader } from "@/components/shared/page-header";
@@ -124,6 +125,7 @@ export function BulkSendShell({
   part11Mode = false,
   template,
 }: BulkSendShellProps) {
+  const hydrated=useHydrated();
   const [csv, setCsv] = useState("");
   const [deadlineDays, setDeadlineDays] = useState(
     DEFAULT_ENVELOPE_DEADLINE_DAYS,
@@ -156,7 +158,7 @@ export function BulkSendShell({
   const operation=useRef(false);
   const confirmedBody=useRef<string|null>(null);
   const fileVersion=useRef(0);
-  const frozen=isChecking||isSending||reading||unconfirmed;
+  const frozen=!hydrated||isChecking||isSending||reading||unconfirmed;
   const [isConfirming, setIsConfirming] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -307,7 +309,7 @@ export function BulkSendShell({
   }
 
   async function handleConfirmSend() {
-    if (operation.current || !checked || !preview || preview.summary.ok === 0) {
+    if (!hydrated || operation.current || !checked || !preview || preview.summary.ok === 0) {
       return;
     }
 

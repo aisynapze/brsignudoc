@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   loadPdfJsModule,
   PDF_JS_STANDARD_FONT_DATA_URL,
+  boundedPdfOutputScale,
 } from "@/lib/pdfjs-client";
 
 type PdfJsModule = Awaited<ReturnType<typeof loadPdfJsModule>>;
@@ -29,7 +30,7 @@ export function PdfPageCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [retry,setRetry]=useState(0);
   const [loaded,setLoaded]=useState<{url:string;attempt:number;document:PdfDocumentProxy}|null>(null);
-  const documentProxy=loaded?.url===documentUrl&&loaded.attempt===retry?loaded.document:null;
+  const documentProxy=loaded&&loaded.url===documentUrl&&loaded.attempt===retry?loaded.document:null;
   const [viewportSize, setViewportSize] = useState({
     height: 0,
     width: 0,
@@ -142,6 +143,7 @@ export function PdfPageCanvas({
     let isActive = true;
     let activePage: PdfPageProxy | null = null;
     let renderTask: PdfRenderTask | null = null;
+    let scratch:HTMLCanvasElement|null=null;
 
     async function renderPage() {
       setRenderState("loading");
@@ -163,7 +165,7 @@ export function PdfPageCanvas({
         );
         const viewport = page.getViewport({ scale });
         // Bound backing pixels independently of zoom and device pixel ratio.
-        const outputScale = Math.min(window.devicePixelRatio || 1, 4096/Math.max(viewport.width,viewport.height), Math.sqrt(8_000_000/(viewport.width*viewport.height)));
+        const outputScale = boundedPdfOutputScale(viewport.width,viewport.height,window.devicePixelRatio);
         const canvas = canvasRef.current;
 
         if (!canvas) {
@@ -172,7 +174,7 @@ export function PdfPageCanvas({
 
         // Render to a private canvas per attempt: a cancelled page cannot
         // overwrite a newer page or share an active PDF.js render target.
-        const scratch=document.createElement("canvas");
+        scratch=document.createElement("canvas");
         const context = scratch.getContext("2d");
 
         if (!context) {
@@ -215,6 +217,8 @@ export function PdfPageCanvas({
         ) {
           setRenderState("error");
         }
+      } finally {
+        if(scratch){scratch.width=1;scratch.height=1;scratch=null;}
       }
     }
 

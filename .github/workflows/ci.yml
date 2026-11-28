@@ -465,19 +465,16 @@ jobs:
           persist-credentials: false
       - name: Setup project dependencies
         uses: ./.github/actions/setup-local-node
-      - name: Template projection and bulk request tests
+      - name: Changed builder and preview contracts
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
-          src/lib/template-preview.test.ts src/lib/bulk-send-presentation.test.ts
-          src/lib/upload-validation.test.ts
-          src/lib/composer/link.test.ts src/lib/composer/pdf-links.test.ts
-          src/lib/builder-precision.test.ts src/lib/builder-history.test.ts src/lib/builder-layout.test.ts
-          src/lib/builder-persistence.test.ts
-      - name: Targeted URI preservation in finalized and revision-zero PDFs
+          src/lib/template-preview.test.ts src/lib/builder-persistence.test.ts
+          src/lib/pdfjs-client.test.ts
+      - name: New synthetic two-signature URI retention test
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
-          --test-name-pattern="retain.*composer URI annotations"
-          src/lib/services/pdf-finalize.test.ts src/lib/services/pdf-revision.test.ts
+          --test-name-pattern="two synthetic cryptographic revisions retain composer URI annotations"
+          src/lib/services/pdf-revision.test.ts
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Actual template builder and preview browser tests

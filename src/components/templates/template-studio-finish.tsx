@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef,useState } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { ShellButton } from "@/components/shared/form-shell";
 import { PageHeader } from "@/components/shared/page-header";
 import { formatBrCount } from "@/lib/locale";
@@ -8,6 +9,7 @@ import { MAX_TEMPLATE_ROLE_NAME_LENGTH } from "@/lib/schemas/template";
 import type { ReviewEnvelopeData } from "@/lib/envelopes";
 
 export function TemplateStudioFinish({record}: {record: ReviewEnvelopeData}) {
+  const hydrated=useHydrated();
   const [name,setName]=useState(record.title);
   const [roleNames,setRoleNames]=useState(()=>record.signers.map(role=>role.name));
   const [busy,setBusy]=useState(false);
@@ -18,7 +20,7 @@ export function TemplateStudioFinish({record}: {record: ReviewEnvelopeData}) {
   const trimmed=roleNames.map(value=>value.trim());
   const duplicates=new Set(trimmed.map(value=>value.toLocaleLowerCase("pt-BR"))).size!==trimmed.length;
   const valid=name.trim().length>0&&trimmed.every(Boolean)&&!duplicates&&!record.isEmpty&&trimmed.length>0;
-  const locked=busy||uncertain||Boolean(saved);
+  const locked=!hydrated||busy||uncertain||Boolean(saved);
   async function save(){
     if(!valid||locked||sending.current)return;
     sending.current=true;setBusy(true);setError("");
@@ -50,7 +52,7 @@ export function TemplateStudioFinish({record}: {record: ReviewEnvelopeData}) {
       {error?<p role="alert" className="notice notice-danger">{error}</p>:null}
       {saved?<div className="space-y-3"><p role="status" className="notice notice-success">Modelo salvo. O rascunho de origem foi preservado.</p><ShellButton href={"/templates/"+saved}>Abrir modelo</ShellButton><ShellButton href="/templates" variant="secondary">Todos os modelos</ShellButton></div>:
       <div className="flex flex-wrap gap-3"><ShellButton disabled={busy} href={"/envelopes/"+record.envelopeId+"/prepare"} variant="secondary">Voltar aos campos</ShellButton>
-        {uncertain?<ShellButton href="/templates">Conferir meus modelos</ShellButton>:<ShellButton type="submit" loading={busy} disabled={!valid}>Salvar modelo</ShellButton>}</div>}
+        {uncertain?<ShellButton href="/templates">Conferir meus modelos</ShellButton>:<ShellButton type="submit" loading={busy} disabled={!valid||locked}>Salvar modelo</ShellButton>}</div>}
     </form>
   </div>;
 }

@@ -453,6 +453,7 @@ function PrepareLiveShellContent({
   const [layoutSelection, setLayoutSelection] = useState<{ page: number; ids: string[] }>({ page: 1, ids: [] });
   const pendingSavesRef = useRef(0);
   const navigationRef = useRef(false);
+  const discardRef=useRef(false);
   const conflictRef = useRef(false);
   const [hasConflict,setHasConflict] = useState(false);
   const hydrated=useHydrated();
@@ -721,9 +722,14 @@ function PrepareLiveShellContent({
   }, [envelopeId, record.pdfUrl]);
 
   useEffect(()=>{
-    function onPageShow(event:PageTransitionEvent){if(event.persisted){navigationRef.current=false;setIsContinuing(false);setIsLeaving(false);}}
+    function onPageShow(event:PageTransitionEvent){if(event.persisted){discardRef.current=false;navigationRef.current=false;setIsContinuing(false);setIsLeaving(false);}}
+    function warnUnsaved(event:BeforeUnloadEvent){
+      if(discardRef.current||navigationRef.current)return;
+      if(pendingSavesRef.current>0||serializeFieldRequest(currentFieldsRef.current)!==lastSavedSignatureRef.current){event.preventDefault();event.returnValue="";}
+    }
+    window.addEventListener("beforeunload",warnUnsaved);
     window.addEventListener("pageshow",onPageShow);
-    return ()=>window.removeEventListener("pageshow",onPageShow);
+    return ()=>{window.removeEventListener("pageshow",onPageShow);window.removeEventListener("beforeunload",warnUnsaved);};
   },[]);
 
   useEffect(() => {
@@ -1020,6 +1026,7 @@ function PrepareLiveShellContent({
       return;
     }
 
+    if (navigationRef.current) {event.preventDefault();return;}
     if (
       pendingSavesRef.current === 0 && serializeFieldRequest(currentFieldsRef.current) ===
       lastSavedSignatureRef.current
@@ -1207,7 +1214,7 @@ function PrepareLiveShellContent({
                 <Button aria-label="Refazer" title="Refazer" type="button" variant="outline" size="icon" disabled={!history.future.length || isFieldInteracting || isContinuing || isLeaving} onClick={() => travelHistory("redo")}><Redo2 aria-hidden="true" /></Button>
                 <SaveStatusIndicator
                   onRetrySave={() => {
-                    if(conflictRef.current){if(window.confirm("Recarregar os campos salvos? As alterações locais não salvas serão descartadas."))window.location.reload();}
+                    if(conflictRef.current){if(window.confirm("Recarregar os campos salvos? As alterações locais não salvas serão descartadas.")){discardRef.current=true;window.location.reload();}}
                     else if(!navigationRef.current)void persistFields(currentFieldsRef.current);
                   }}
                   hasConflict={hasConflict}

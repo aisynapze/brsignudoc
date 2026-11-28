@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, FileText, Pencil } from "lucide-react";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import type { TemplateDetailData } from "@/lib/templates";
 
 export function TemplateDetail({ template }: { template: TemplateDetailData }) {
   const router = useRouter();
+  const hydrated=useHydrated();
   const [confirmedName,setConfirmedName]=useState(template.name);
   const [name, setName] = useState(template.name);
   const saving=useRef(false);
@@ -19,7 +21,7 @@ export function TemplateDetail({ template }: { template: TemplateDetailData }) {
   const documentUrl = `/api/templates/${encodeURIComponent(template.id)}/document`;
   async function rename(event: FormEvent) {
     event.preventDefault();
-    if (saving.current || !name.trim() || name.trim()===confirmedName) return;
+    if (!hydrated || saving.current || !name.trim() || name.trim()===confirmedName) return;
     saving.current=true;setBusy(true); setError(null); setNotice(null);
     try {
       const response = await fetch(`/api/templates/${encodeURIComponent(template.id)}`, { method:"PATCH", headers:{"content-type":"application/json"}, body:JSON.stringify({name:name.trim()}) });
@@ -50,7 +52,7 @@ export function TemplateDetail({ template }: { template: TemplateDetailData }) {
           <ol className="divide-y divide-(--border)">{template.roles.map((role,index)=><li key={role.id} className="py-3"><p className="break-words font-medium">{role.name}</p><p className="text-xs text-(--secondary)">Etapa {role.step ?? index+1} · {role.kind==="approver"?"Aprovador":"Signatário"}</p></li>)}</ol>
         </section>
         <section className="panel space-y-3 p-5"><h2 className="font-semibold">Gerenciar modelo</h2>
-          {editing ? <form className="space-y-3" onSubmit={rename}><label className="block text-sm">Nome do modelo<input className="field-input mt-1 w-full" maxLength={160} required value={name} disabled={busy} onChange={event=>setName(event.target.value)}/></label>{error?<p role="alert" className="notice notice-danger">{error}</p>:null}<div className="flex flex-wrap gap-2"><ShellButton type="submit" disabled={!name.trim()||name.trim()===confirmedName} loading={busy}>Salvar nome</ShellButton><ShellButton variant="secondary" disabled={busy} onClick={()=>{setEditing(false);setName(confirmedName);setError(null)}}>Cancelar</ShellButton></div></form> : <ShellButton variant="secondary" onClick={()=>{setName(confirmedName);setEditing(true);setNotice(null)}}><Pencil size={16} aria-hidden="true" /> Renomear modelo</ShellButton>}
+          {editing ? <form className="space-y-3" onSubmit={rename}><label className="block text-sm">Nome do modelo<input className="field-input mt-1 w-full" maxLength={160} required value={name} disabled={busy} onChange={event=>setName(event.target.value)}/></label>{error?<p role="alert" className="notice notice-danger">{error}</p>:null}<div className="flex flex-wrap gap-2"><ShellButton type="submit" disabled={!name.trim()||name.trim()===confirmedName} loading={busy}>Salvar nome</ShellButton><ShellButton variant="secondary" disabled={busy} onClick={()=>{setEditing(false);setName(confirmedName);setError(null)}}>Cancelar</ShellButton></div></form> : <ShellButton disabled={!hydrated} variant="secondary" onClick={()=>{setName(confirmedName);setEditing(true);setNotice(null)}}><Pencil size={16} aria-hidden="true" /> Renomear modelo</ShellButton>}
           <p className="text-xs text-(--secondary)">Para excluir, volte à lista de modelos.</p>
         </section>
       </aside>

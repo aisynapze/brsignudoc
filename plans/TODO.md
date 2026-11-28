@@ -134,3 +134,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - CI #16 composer browser and two PDF retention checks passed. Builder review transition remains open; verify canonical snapshot equality, queued undo save and explicit 503 retry against actual field API.
 
 - Verify preview field index, required-only filter, durable rename, bounded PDF rendering/retry, exact saved placement receipt, and synthetic two-signer URI preservation. Official provider certification remains separate.
+
+- Latest specialist scope: changed builder persistence, preview projection and render budget units; new synthetic cryptographic URI test; one actual template workflow with save retry, review, private PDF retry, rename and same-body bulk recovery. Preserve previous exact-head evidence, no full suite.

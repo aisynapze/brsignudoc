@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef,useState, type FormEvent } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { ContactInput } from "@/components/contacts/contact-input";
 
 import { getSignerPalette } from "@/components/envelopes/signer-palette";
@@ -64,6 +65,7 @@ export function UseTemplateShell({
   errorMessage,
   template,
 }: UseTemplateShellProps) {
+  const hydrated=useHydrated();
   const [title, setTitle] = useState(template?.name ?? "");
   const [people, setPeople] = useState<Person[]>(() =>
     (template?.roles ?? []).map(() => ({ email: "", name: "" })),
@@ -74,7 +76,7 @@ export function UseTemplateShell({
   const [uncertain,setUncertain]=useState(false);
   const [createdPath,setCreatedPath]=useState<string|null>(null);
   const submitting=useRef(false);
-  const locked=isSubmitting||uncertain||Boolean(createdPath);
+  const locked=!hydrated||isSubmitting||uncertain||Boolean(createdPath);
 
   if (!template) {
     return (
@@ -112,7 +114,7 @@ export function UseTemplateShell({
     event.preventDefault();
     setShowErrors(true);
 
-    if (!template || submitting.current || uncertain || createdPath) return;
+    if (!hydrated || !template || submitting.current || uncertain || createdPath) return;
     if (!canSubmit) {
       const form=event.currentTarget;
       requestAnimationFrame(()=>form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());

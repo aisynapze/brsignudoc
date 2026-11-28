@@ -31,6 +31,7 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.unroute("**/api/envelopes");
   await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();
   await page.getByRole("button",{name:"Ir à página 2"}).click();
+  await expect(page.locator("[data-pdf-render-state=ready]")).toBeVisible();
   await page.getByRole("button",{name:"Assinatura",exact:true}).click();
   const target=page.getByLabel("Inserir Assinatura na página 2");
   await expect(target).toBeVisible();
@@ -69,6 +70,14 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.getByRole("link",{name:"Abrir modelo"}).click();
   await expect(page.getByRole("heading",{name:"Modelo de operações",exact:true})).toBeVisible();
   const detail=page.url();
+  // Fail original-PDF loading for both navigator and main canvas until the
+  // user explicitly retries; keep using the real private endpoint afterward.
+  await page.route("**/api/templates/*/document",route=>route.fulfill({status:503,body:"Unavailable"}));
+  await page.reload();
+  await expect(page.getByRole("button",{name:"Tentar carregar PDF"})).toBeVisible();
+  await page.unroute("**/api/templates/*/document");
+  await page.getByRole("button",{name:"Tentar carregar PDF"}).click();
+  await expect(page.locator("[data-pdf-render-state=ready]")).toBeVisible();
   await page.getByRole("button",{name:"Renomear modelo"}).click();
   await page.getByLabel("Nome do modelo",{exact:true}).fill("Modelo de operações revisado");
   await page.getByRole("button",{name:"Salvar nome"}).click();
