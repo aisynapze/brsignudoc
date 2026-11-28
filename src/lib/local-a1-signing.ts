@@ -327,6 +327,8 @@ export async function completeLocalA1Staging(
     assertContext(row, secret.tokenHash, session.baseSha256, now);
     if (row.sourcePdfHash !== secret.sourcePdfHash) unavailable();
     await assertSequential(tx, session.envelopeId);
+    const current = await readSession(tx, session.id);
+    if (!current || current.state !== "pending" || !matchesLocalA1Session(secret.binding, current)) unavailable();
     const claim = await tx.query(`
       update provider_signing_sessions set state='signing'
       where id=$1 and signer_id=$2 and envelope_id=$3 and state='pending'
@@ -360,6 +362,7 @@ export async function completeLocalA1Staging(
     // Re-check state after validator I/O (no lock was held during it).
     await withTransaction(async tx => {
       const row = await lockContext(tx, session.envelopeId, session.signerId);
+      await assertSequential(tx, session.envelopeId);
       const current = await readSession(tx, session.id);
       const lockedAt = timestamp();
       assertContext(row, secret.tokenHash, session.baseSha256, lockedAt);
@@ -368,7 +371,6 @@ export async function completeLocalA1Staging(
           !localA1EvidenceIsCurrent(lockedAt, pin,
             { validFrom: preflight.validatedAt, validUntil: preflight.validUntil },
             { validFrom: validation.validatedAt, validUntil: validation.validUntil })) unavailable();
-      await assertSequential(tx, session.envelopeId);
     }, database);
     return { stage: "validated_not_committed", pdfSha256: filled.sha256, signatureCount: filled.signatureCount };
   } finally {

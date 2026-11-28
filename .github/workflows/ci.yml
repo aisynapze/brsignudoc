@@ -15,6 +15,7 @@ on:
           - database
           - browser
           - release
+          - local-a1
   push:
     branches:
       - main
@@ -24,6 +25,7 @@ on:
       - verify/brsignudoc-database
       - verify/brsignudoc-browser
       - verify/brsignudoc-redesign
+      - verify/brsignudoc-a1
       - verify/brsignudoc-brazil-v1
     paths-ignore:
       - "plans/**"
@@ -209,3 +211,54 @@ jobs:
       - name: Typecheck changed application contracts
         if: always() && !cancelled()
         run: npm run typecheck
+
+  local-a1:
+    name: Focused local A1 staging
+    if: >-
+      github.repository == 'aisynapze/brsignudoc' &&
+      github.ref_type == 'branch' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        github.ref_name == 'implement/brsignudoc-brazil-v1' &&
+        inputs.suite == 'local-a1') ||
+       (github.event_name == 'push' &&
+        github.ref_name == 'verify/brsignudoc-a1'))
+    runs-on: [self-hosted, Linux, X64, brsigndocu]
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: signudoc
+          POSTGRES_PASSWORD: signudoc
+          POSTGRES_DB: signudoc_e2e
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U signudoc -d signudoc_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-local-node
+      - name: A1 unit and worker protocol tests
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          src/lib/local-a1-binding.test.ts
+          src/lib/services/local-a1-client.test.ts
+          src/lib/services/local-a1.test.ts
+          src/lib/services/icp-brasil-policy.test.ts
+      - name: Synthetic incremental PDF preservation
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          --test-name-pattern="two synthetic local A1 revisions"
+          src/lib/services/pdf-revision.test.ts
+      - name: Local A1 session lifecycle against disposable PostgreSQL
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          --test-name-pattern="local A1 staging|local session|local staging|only one concurrent local completion"
+          src/lib/provider-signing.dbtest.ts
+        env:
+          E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e

@@ -7,7 +7,8 @@ import { localA1ChallengeSchema, localA1CompleteSchema, localA1PublicChainSchema
 export class LocalA1Client {
   private worker: Worker | null;
   private rejectPending: ((error: Error) => void) | null = null;
-  private state: "new" | "opened" | "closed" = "new";
+  private state: "new" | "opening" | "opened" | "signing" | "closed" = "new";
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     if (!globalThis.isSecureContext) throw new Error("O certificado A1 exige uma conexão segura.");
@@ -43,13 +44,17 @@ export class LocalA1Client {
       this.close();
       throw new Error("Selecione um certificado A1 válido.");
     }
+    this.state = "opening";
     try {
       const bundle = await file.arrayBuffer();
       try {
         const result = await this.exchange({ kind: "open", bundle, password }, [bundle]) as { kind?: string; certificates?: unknown };
         const parsed = localA1PublicChainSchema.safeParse(result?.certificates);
         if (result?.kind !== "opened" || !parsed.success) throw new Error("Não foi possível abrir o certificado A1.");
+        if (!this.worker) throw new Error("Sessão local encerrada.");
         this.state = "opened";
+        // A forgotten UI cannot retain the local key indefinitely.
+        this.idleTimer = setTimeout(() => this.close(), 10 * 60 * 1000);
         return parsed.data;
       } finally {
         password = "";
@@ -68,12 +73,14 @@ export class LocalA1Client {
       this.close();
       throw new Error("Sessão de assinatura inválida ou expirada.");
     }
+    this.state = "signing";
+    if (this.idleTimer !== null) { clearTimeout(this.idleTimer); this.idleTimer = null; }
     try {
       const result = await this.exchange({ kind: "sign", challenge }) as {
         kind?: string; sessionId?: unknown; signature?: unknown;
       };
       const parsed = localA1CompleteSchema.safeParse({ sessionId: result?.sessionId, signature: result?.signature });
-      if (result?.kind !== "signed" || !parsed.success || parsed.data.sessionId !== challenge.sessionId) {
+      if (!this.worker || challenge.expiresAt <= Date.now() / 1000 || result?.kind !== "signed" || !parsed.success || parsed.data.sessionId !== challenge.sessionId) {
         throw new Error("Não foi possível assinar com o certificado A1.");
       }
       return parsed.data;
@@ -84,6 +91,7 @@ export class LocalA1Client {
 
   close() {
     this.state = "closed";
+    if (this.idleTimer !== null) { clearTimeout(this.idleTimer); this.idleTimer = null; }
     this.rejectPending?.(new Error("Sessão local encerrada."));
     this.worker?.terminate();
     this.worker = null;

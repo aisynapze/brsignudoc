@@ -72,3 +72,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - #135 compact desktop tool dock, internal drag/drop and keyboard-centered placement implemented; browser acceptance pending. Composer URI annotations remain outside this source batch; do not claim clickable PDF links.
 
 - M3 staging session binding and final-lock trust freshness implemented; focused unit/DB tests and approved final PDF contract remain pending.
+
+- Run focused local-a1 job on verify/brsignudoc-a1; worker fixture is protocol-only, actual browser worker/CSP gate remains pending.

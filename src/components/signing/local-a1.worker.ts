@@ -28,7 +28,7 @@ scope.onmessage = ({ data }) => {
       return;
     }
     if (data.kind === "open") {
-      clear();
+      if (opened) throw new LocalA1Error("invalid_bundle");
       const bytes = new Uint8Array(data.bundle);
       try {
         opened = openLocalA1(bytes, data.password);
@@ -48,7 +48,9 @@ scope.onmessage = ({ data }) => {
       clear();
       scope.postMessage({ kind: "signed", sessionId: challenge.data.sessionId, signature });
       scope.close();
+      return;
     }
+    throw new LocalA1Error("invalid_challenge");
   } catch (error) {
     clear();
     scope.postMessage({ kind: "error", code: error instanceof LocalA1Error ? error.code : "invalid_bundle" });
