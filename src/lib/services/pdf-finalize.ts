@@ -1971,6 +1971,11 @@ function buildAuditLines(input: {
   return lines;
 }
 
+const EMAIL_TEMPLATE_LABELS:Record<string,string>={
+  signing_invitation:"convite de assinatura",signing_code:"código de assinatura",
+  completion_notification:"notificação de conclusão",decline_notification:"notificação de recusa",
+  void_notification:"notificação de cancelamento",reminder_manual:"lembrete manual",reminder_auto:"lembrete automático",
+};
 const AUTHENTICATION_LABELS: Record<string, string> = {
   access_code: "código de acesso fornecido pelo remetente",
   account: "conta própria, com e-mail e senha para abrir o documento",
@@ -2248,7 +2253,7 @@ function describeEventEvidence(event: AuditEventRecord): string[] {
 
     details.push(
       [
-        kind ? `e-mail ${kind}` : "e-mail",
+        kind ? `e-mail: ${EMAIL_TEMPLATE_LABELS[kind] ?? kind}` : "e-mail",
         recipient ? `para ${recipient}` : null,
         messageId
           ? isCapturedMessageId(messageId)

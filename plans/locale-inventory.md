@@ -124,20 +124,20 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/app/api/verify/route.ts` | Pending source and line review |
 | `src/app/contact/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/download/[token]/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
-| `src/app/electronic-signatures/page.tsx` | Pending source and line review |
+| `src/app/electronic-signatures/page.tsx` | Portuguese legacy policy page implemented; browser acceptance pending |
 | `src/app/embed/sign/[token]/done/page.tsx` | Pending source and line review |
 | `src/app/embed/sign/[token]/layout.tsx` | Pending source and line review |
 | `src/app/embed/sign/[token]/page.tsx` | Pending source and line review |
 | `src/app/layout.tsx` | Root metadata and language updated; browser check pending |
 | `src/app/not-found.tsx` | Pending source and line review |
 | `src/app/page.tsx` | Pending source and line review |
-| `src/app/privacy/page.tsx` | Pending source and line review |
+| `src/app/privacy/page.tsx` | Self-hosted pt-BR factual page and Portuguese metadata; hosted historical contract retained |
 | `src/app/setup/page.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
 | `src/app/sign/[token]/done/page.tsx` | Pending source and line review |
 | `src/app/sign/[token]/layout.tsx` | Pending source and line review |
 | `src/app/sign/[token]/page.tsx` | Pending source and line review |
 | `src/app/signer-privacy/page.tsx` | Pending source and line review |
-| `src/app/terms/page.tsx` | Pending source and line review |
+| `src/app/terms/page.tsx` | Self-hosted pt-BR factual page and Portuguese metadata; hosted historical contract retained |
 | `src/app/verify/page.tsx` | pt-BR presentation implemented; regression evidence pending |
 | `src/components/activity/activity-shell.tsx` | Pending source and line review |
 | `src/components/auth/login-shell.tsx` | pt-BR presentation implemented; focused regression evidence pending |
@@ -146,7 +146,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/components/auth/two-step-setup-required.tsx` | pt-BR presentation implemented; focused regression evidence pending |
 | `src/components/command/command-menu.tsx` | Pending source and line review |
 | `src/components/composer/document-composer.tsx` | Pending source and line review |
-| `src/components/contact/contact-form.tsx` | Portuguese presentation implemented; residual provider/API errors and runtime acceptance pending |
+| `src/components/contact/contact-form.tsx` | Portuguese placeholders and validation implemented; runtime pending |
 | `src/components/contacts/contact-input.tsx` | Pending source and line review |
 | `src/components/contacts/contact-search.ts` | Pending source and line review |
 | `src/components/contacts/contacts-shell.tsx` | Pending source and line review |
@@ -255,7 +255,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/api/openapi.ts` | Pending source and line review |
 | `src/lib/api/route.ts` | Pending source and line review |
 | `src/lib/api/uploads.ts` | Pending source and line review |
-| `src/lib/audit-export.ts` | Intentional compatibility exception: existing machine CSV headers, preambles, values, ISO timestamps and filenames unchanged; localized human-readable audit interface and PDF certificate |
+| `src/lib/audit-export.ts` | Intentional technical exception: stable machine-readable CSV contract, raw events and UTC timestamps |
 | `src/lib/auth/admin.ts` | Pending source and line review |
 | `src/lib/auth/api-key.ts` | Pending source and line review |
 | `src/lib/auth/better-auth.config.ts` | Pending source and line review |
@@ -341,7 +341,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/pdf-thumbnail.ts` | Pending source and line review |
 | `src/lib/pdfjs-client.ts` | Pending source and line review |
 | `src/lib/people.ts` | Pending source and line review |
-| `src/lib/permitted-uses.ts` | Pending source and line review |
+| `src/lib/permitted-uses.ts` | Portuguese legacy policy projection implemented with separate version; original legacy values retained; D02 pending |
 | `src/lib/prepare-shortcuts.ts` | Pending source and line review |
 | `src/lib/provider-signing.ts` | Pending source and line review |
 | `src/lib/public-contact.ts` | Pending source and line review |
@@ -368,7 +368,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/security/route-controls.ts` | Pending source and line review |
 | `src/lib/sending-domain.ts` | Pending source and line review |
 | `src/lib/services/admin-activity.ts` | Pending source and line review |
-| `src/lib/services/audit.ts` | Pending source and line review |
+| `src/lib/services/audit.ts` | Portuguese display formatter alongside immutable raw event/CSV behavior; tests pending |
 | `src/lib/services/captured-email.ts` | Pending source and line review |
 | `src/lib/services/der.ts` | Pending source and line review |
 | `src/lib/services/direct-upload.ts` | Pending source and line review |
@@ -387,7 +387,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/services/local-a1-revision.ts` | Pending source and line review |
 | `src/lib/services/local-a1-transport.ts` | Portuguese transport failures |
 | `src/lib/services/opaque-tokens.ts` | Pending source and line review |
-| `src/lib/services/pdf-finalize.ts` | Portuguese newly generated certificate presentation implemented; original audit event codes, precise UTC timestamps, historical Part 11 manifestations, correction wording and hashes retained; rendering and runtime evidence pending |
+| `src/lib/services/pdf-finalize.ts` | Portuguese certificate event labels, actors, methods and correction descriptions; PDF regression pending |
 | `src/lib/services/pdf-fonts.ts` | Pending source and line review |
 | `src/lib/services/pdf-incremental.ts` | Pending source and line review |
 | `src/lib/services/pdf-ltv.ts` | Pending source and line review |
@@ -423,7 +423,7 @@ Source path coverage reconciled through the signer localization batch. Historica
 | `src/lib/setup.ts` | Pending source and line review |
 | `src/lib/shared-serial-queue.ts` | Pending source and line review |
 | `src/lib/sign-in-security.ts` | Pending source and line review |
-| `src/lib/signature-meanings.ts` | Pending source and line review |
+| `src/lib/signature-meanings.ts` | Portuguese meaning labels and new PDF manifestations; Part 11 acceptance pending |
 | `src/lib/signature-policy.ts` | Pending source and line review |
 | `src/lib/signer-checks.ts` | Pending source and line review |
 | `src/lib/signer-data-scope.ts` | Pending source and line review |

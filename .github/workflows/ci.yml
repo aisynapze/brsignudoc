@@ -467,16 +467,15 @@ jobs:
         uses: ./.github/actions/setup-local-node
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Focused disclosure version and signer localization tests
+      - name: Changed legal policy and Portuguese PDF rendering contracts
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
-          src/lib/electronic-records-disclosure.test.ts src/lib/disclosure-snapshot.test.ts
-          src/lib/signing-error-localization.test.ts src/lib/organization-settings.test.ts
-          src/lib/envelope-error-localization.test.ts src/lib/upload-validation.test.ts
+          src/lib/br-legal-profile.test.ts src/lib/part11.test.ts
+          src/lib/services/pdf-finalize.test.ts
       - name: Actual MVP sender-to-recipient acceptance and screenshots
         run: |
           rm -rf -- mvp-screenshots
-          npx playwright test --config=playwright.whatsapp.config.ts mvp-signing.browser.ts
+          npx playwright test --config=playwright.whatsapp.config.ts mvp-signing.browser.ts br-localization.spec.ts
         env:
           E2E_DEV: "1"
           E2E_MVP_SCREENSHOTS: "1"

@@ -29,6 +29,10 @@ test("only the reviewed fingerprint enables exact permitted-use and disclosure s
   assert.equal(permittedUseVersionMatches(policy.permittedUseVersion, policy), true);
   assert.equal(permittedUseVersionMatches(undefined, policy), false);
   assert.equal(permittedUseVersionMatches("2026-11-14", policy), false);
+  assert.equal(permittedUseVersionMatches("2026-11-28-pt-BR",policy),false);
+  assert.equal(permittedUseVersionMatches("2026-11-28-pt-BR",null),true);
+  assert.equal(permittedUseVersionMatches("2026-11-14",null),true);
+  assert.equal(permittedUseVersionMatches("unknown",null),false);
   assert.throws(() => resolveBrLegalPolicy({ ...profile, privacy: "Changed" }, digest));
   assert.throws(() => resolveBrLegalPolicy(null, digest));
   assert.equal(isApprovedLegalProfile(digest), false);

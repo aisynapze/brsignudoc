@@ -641,7 +641,7 @@ test("a sent row names the sender, not the first signer (issue #52)", async () =
 
     assert.ok(!text.includes(`${SIGNER_NAME} <sam@sender.example>`), text);
     assert.match(text, /Convite enviado \| sam@sender\.example/);
-    assert.match(text, /reminded_auto \| system/);
+    assert.match(text, /Lembrete automático \| sistema/);
     assert.ok(
       text.includes(
         `viewed | ${SIGNER_NAME} <${redacted ? "signer" : "lukasz@example.com"}>`,

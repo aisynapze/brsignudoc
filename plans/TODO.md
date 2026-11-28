@@ -165,3 +165,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - [ ] Production deployment and external service acceptance remain independent; do not repeat green MVP for documentation-only changes.
 
 - M1 signer localization: new sends use distinct pt-BR legacy snapshot version (not D02 activation); consent statement and signature dialog, zoom and verification errors localized; historical/custom literal text preserved. New focused tests and actual MVP screenshot checks pending; full inventory remains open.
+
+- Remaining M1: source reviews still open, including email status/provider and other error branches, admin settings, downloaded evidence wording and hosted historical legal pages. New policy/Part11/audit-PDF changes await focused verification. Keep approved D02 separate; no claim of full localization.

@@ -78,7 +78,9 @@ test("MVP: upload PDF, assign signer, save field, send, sign and download eviden
   const sent=page.waitForResponse(r=>new URL(r.url()).pathname===`/api/envelopes/${id}/send`&&r.request().method()==="POST");
   const detail=page.waitForURL(new RegExp("/envelopes/"+id+"$"),navigation);
   await confirm.getByRole("button",{name:"Enviar agora"}).click();
-  expect((await sent).status(),"actual send response").toBe(200);
+  const sentResponse=await sent;
+  expect(sentResponse.status(),"actual send response").toBe(200);
+  expect(sentResponse.request().postDataJSON().permittedUseVersion).toBe("2026-11-28-pt-BR");
   await detail;
   await capture(page,"07-sent-envelope");
   console.log("MVP_STAGE sent");
