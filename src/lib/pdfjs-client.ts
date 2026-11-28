@@ -11,33 +11,16 @@ export const PDF_JS_WORKER_SRC = `${PDF_JS_ASSET_BASE}/legacy/build/pdf.worker.m
 
 let pdfJsModulePromise: Promise<PdfJsModule> | null = null;
 
-function createRenderContext(width: number, height: number) {
-  if (typeof OffscreenCanvas !== "undefined") {
-    const canvas = new OffscreenCanvas(width, height);
-    const context = canvas.getContext("2d");
-
-    if (!context) {
-      throw new Error("Unable to create an offscreen PDF preview context.");
-    }
-
-    return context;
-  }
-
+function createRenderCanvas(width: number, height: number) {
   if (typeof document === "undefined") {
     throw new Error("Unable to create a PDF preview context.");
   }
-
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-
   const context = canvas.getContext("2d");
-
-  if (!context) {
-    throw new Error("Unable to create a PDF preview context.");
-  }
-
-  return context;
+  if (!context) throw new Error("Unable to create a PDF preview context.");
+  return { canvas, context };
 }
 
 export async function loadPdfJsModule(): Promise<PdfJsModule> {
@@ -61,7 +44,6 @@ export async function assertPdfPreviewRenderable(
       : new Uint8Array(await file.arrayBuffer());
   const pdfjs = await loadPdfJsModule();
   let loadingTask: ReturnType<PdfJsModule["getDocument"]> | null = null;
-  let documentProxy: PdfDocumentProxy | null = null;
   let page: PdfPageProxy | null = null;
   let renderTask: PdfRenderTask | null = null;
 
@@ -70,17 +52,20 @@ export async function assertPdfPreviewRenderable(
       data: pdfBytes,
       standardFontDataUrl: PDF_JS_STANDARD_FONT_DATA_URL,
     });
-    documentProxy = await loadingTask.promise;
+    const documentProxy = await loadingTask.promise;
     page = await documentProxy.getPage(1);
 
-    const viewport = page.getViewport({ scale: 1 });
-    const renderContext = createRenderContext(
+    const base = page.getViewport({ scale: 1 });
+    const scale = Math.min(1, 2048 / Math.max(base.width, base.height));
+    const viewport = page.getViewport({ scale });
+    const { canvas, context } = createRenderCanvas(
       Math.max(1, Math.ceil(viewport.width)),
       Math.max(1, Math.ceil(viewport.height)),
     );
 
     renderTask = page.render({
-      canvasContext: renderContext as CanvasRenderingContext2D,
+      canvas,
+      canvasContext: context,
       viewport,
     });
 
@@ -88,10 +73,7 @@ export async function assertPdfPreviewRenderable(
   } finally {
     renderTask?.cancel();
     page?.cleanup();
-    loadingTask?.destroy();
-
-    if (documentProxy) {
-      await documentProxy.destroy();
-    }
+    // Destroy the loading task once; it owns the document and worker transport.
+    await loadingTask?.destroy();
   }
 }

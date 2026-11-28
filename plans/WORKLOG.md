@@ -387,3 +387,11 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Bulk-send UI uses shared existing 1 MiB JSON wire limit with exact UTF-8 measurement, bounded CSV import and read-error handling, serialized operations and frozen input while checking/sending. Any unconfirmed send preserves the original checked request and batch key, prevents new-list mutation, and supports explicit same-key consultation or dashboard review. Added contact selection for CC, safe Portuguese row error projection and table semantics; raw result CSV/API unchanged. Existing idempotency is authoritative, no new automatic replay. New focused tests authored.
 
 - Prior settings CI #46093592765 passed 2 unit and exact source inventory checks, but two browser tests stopped at login fixture: redirect already underway and password label matched visibility button. Use actual Better Auth session/read and email sign-in APIs for independent feature tests, not a fragile login-form bootstrap. New template browser regression creates a mixed-size PDF template via real builder, changes role name, verifies all-page read-only preview and mobile width, searches and uses template, previews real bulk CSV and intercepts only confirm to prove same exact JSON/key after an unknown outcome (no real mail). Dedicated template-ui job runs only four new unit tests and the three browser cases, not prior passing suites. Runtime pending.
+
+
+## Browser stabilization batch (2026-11-27)
+
+- Hardened upload hydration, in-flight draft locking, best-effort preview caching, and PDF.js canvas/worker cleanup. Prevented file removal/reselection during draft creation.
+- Team list ignores cancelled requests, bypasses cached responses and resets stale list on explicit retry. Browser failure injection persists until the user retries (React dev Strict Mode can mount twice).
+- Owner WhatsApp refresh disabled until hydration; announces pending refresh. Browser assertions now independently prove persisted signed fixture receipts before checking UI. No provider route or production feature activated.
+- Template browser test checks actual draft-create HTTP status and PDF visibility before subsequent actions. Exact-head focused browser acceptance pending; no gate promoted.

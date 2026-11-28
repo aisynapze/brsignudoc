@@ -7,13 +7,14 @@ test("admin teams and embedding controls support keyboard, retry, cancellation, 
   page.on("dialog",dialog=>{nativeDialogs++;void dialog.dismiss();});
   let fail=true;
   await page.route("**/api/admin/teams",async route=>{
-    if(route.request().method()==="GET"&&fail){fail=false;await route.fulfill({status:503,json:{error:"fixture private exception"}});}
+    if(route.request().method()==="GET"&&fail){await route.fulfill({status:503,json:{error:"fixture private exception"}});}
     else await route.continue();
   });
   await page.goto("/settings#settings-teams");
   const teams=page.locator("#settings-teams");
   await expect(teams.getByText("Não foi possível carregar as equipes.",{exact:true})).toBeVisible();
   await expect(teams.getByRole("button",{name:"Adicionar equipe"})).toBeDisabled();
+  fail=false;
   await teams.getByRole("button",{name:"Tentar novamente"}).click();
   await expect(teams.getByText(/Nenhuma equipe ainda/)).toBeVisible();
   const name=teams.getByLabel("Nome da equipe");

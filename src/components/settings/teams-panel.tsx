@@ -39,13 +39,14 @@ export function TeamsPanel() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch("/api/admin/teams", { signal: controller.signal })
+    fetch("/api/admin/teams", { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         const payload = (await response
           .json()
           .catch(() => null)) as TeamsResponse;
 
-        if (!response.ok || !payload?.teams) {
+        if (controller.signal.aborted) return;
+        if (!response.ok || !Array.isArray(payload?.teams)) {
           setListError(true);
           return;
         }
@@ -54,7 +55,7 @@ export function TeamsPanel() {
         setListError(false);
       })
       .catch((loadError: unknown) => {
-        if (!(
+        if (!controller.signal.aborted && !(
           loadError instanceof DOMException && loadError.name === "AbortError"
         )) {
           setListError(true);
@@ -163,7 +164,7 @@ export function TeamsPanel() {
       </div>
 
       {notice?<p role="status" className="text-sm text-(--secondary)">{notice}</p>:null}
-      {listError?<div className="notice notice-danger flex flex-wrap items-center justify-between gap-2" role="alert"><span>Não foi possível carregar as equipes.</span><Button variant="outline" type="button" onClick={()=>{setListError(false);setRevision(value=>value+1);}}>Tentar novamente</Button></div>:null}
+      {listError?<div className="notice notice-danger flex flex-wrap items-center justify-between gap-2" role="alert"><span>Não foi possível carregar as equipes.</span><Button variant="outline" type="button" onClick={()=>{setTeams(null);setListError(false);setRevision(value=>value+1);}}>Tentar novamente</Button></div>:null}
       {error ? (
         <div className="notice notice-danger" role="alert">
           {error}
@@ -197,7 +198,7 @@ export function TeamsPanel() {
       </form>
 
       {loading ? (
-        <p className="text-sm text-(--secondary)">Carregando equipes...</p>
+        <p role="status" className="text-sm text-(--secondary)">Carregando equipes...</p>
       ) : null}
 
       {teams && teams.length === 0 ? (

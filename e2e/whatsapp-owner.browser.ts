@@ -64,9 +64,16 @@ test("owner observes authenticated WhatsApp receipts independently of signing, n
     await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();
     const delivery=page.getByRole("region",{name:"Entrega por WhatsApp"});
     await expect(delivery.getByText("Aceito pelo WhatsApp",{exact:true})).toBeVisible();
-    const refresh=()=>delivery.getByRole("button",{name:"Atualizar status do WhatsApp"}).click();
+    const refresh=async()=>{
+      const button=delivery.getByRole("button",{name:"Atualizar status do WhatsApp"});
+      await expect(button).toBeEnabled();
+      await button.click();
+    };
     for(const [status,label] of [["sent","Enviado"],["delivered","Entregue"],["read","Lido"]] as const){
-      await callback(status);await refresh();await expect(delivery.getByText(label,{exact:true}).first()).toBeVisible();
+      await callback(status);
+      const stored=await db.query<{present:boolean}>(`select ${status==="sent"?"sent_at":status==="delivered"?"delivered_at":"read_at"} is not null as present from whatsapp_receipt_correlations where attempt_id=$1`,[attempt]);
+      expect(stored.rows[0]?.present,"verified receipt persisted before refresh").toBe(true);
+      await refresh();await expect(delivery.getByText(label,{exact:true}).first()).toBeVisible();
     }
     const failed=await begin("manual_reminder");
     finish(failed,{outcome:"failed",reasonCode:"http_400"});

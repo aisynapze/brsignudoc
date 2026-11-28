@@ -19,6 +19,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StepIndicator } from "@/components/shared/step-indicator";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { useHydrated } from "@/lib/use-hydrated";
 import { BR_ENVELOPE_STEPS } from "@/lib/locale";
 import { cacheDraftPdfBlob } from "@/lib/draft-pdf-cache";
 import {
@@ -157,6 +158,7 @@ function UploadShellLayout({
 
           <div
             aria-busy={isBusy}
+            aria-disabled={isBusy}
             aria-label="Área de envio do documento"
             className={cn(
               "cursor-pointer rounded-[1.25rem] border-2 border-dashed px-6 py-10 text-center transition sm:px-10 sm:py-12",
@@ -254,6 +256,7 @@ function UploadShellLayout({
                 </p>
               </div>
               <Button
+                disabled={isBusy}
                 onClick={onRemoveFile}
                 size="sm"
                 type="button"
@@ -333,6 +336,8 @@ type UploadShellProps = {
 
 export function UploadShell({ directUploadPrefix = null, contactRecipientId, templateMode = false }: UploadShellProps) {
   const router = useRouter();
+  const hydrated = useHydrated();
+  const creatingRef = useRef(false);
   const [title, setTitle] = useState("");
   const [roles, setRoles] = useState("Cliente\nEmpresa");
   const roleNames = templateDraftRoleNamesSchema.safeParse(roles.split("\n").map(name=>name.trim()).filter(Boolean));
@@ -452,7 +457,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
   function handleFileSelection(file: File | null) {
     setIsDragActive(false);
 
-    if (!file) {
+    if (!hydrated || creatingRef.current || !file) {
       return;
     }
 
@@ -466,6 +471,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
   }
 
   function handleRemoveFile() {
+    if (creatingRef.current) return;
     resetSelection(true);
   }
 
@@ -480,7 +486,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
   }
 
   function openFilePicker() {
-    if (isCreatingDraft) {
+    if (!hydrated || creatingRef.current) {
       return;
     }
 
@@ -495,7 +501,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
   }
 
   async function handleContinue() {
-    if (isCreatingDraft || !summary || (templateMode && !roleNames.success)) {
+    if (!hydrated || creatingRef.current || !summary || (templateMode && !roleNames.success)) {
       return;
     }
 
@@ -506,24 +512,21 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
       return;
     }
 
+    creatingRef.current = true;
     setIsCreatingDraft(true);
     setErrorMessage(null);
     setServerTitleError(null);
 
-    // Taken now, with the file. The file can still be removed and another
-    // chosen while the draft is being created, and that one's picture must
-    // not end up on this draft.
+    // Capture the selected file and thumbnail together. Controls remain locked
+    // until creation succeeds or fails.
     const thumbnailForDraft = thumbnailRef.current;
 
     try {
       try {
         await assertPdfPreviewRenderable(summary.file);
       } catch (error) {
-        console.error(
-          "Failed to validate the PDF preview before draft creation.",
-          error,
-        );
         setErrorMessage(localizeUploadMessage(describePdfPreviewFailure(error)));
+        creatingRef.current = false;
         setIsCreatingDraft(false);
         return;
       }
@@ -554,18 +557,13 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
           startThumbnail(null);
         }
 
+        creatingRef.current = false;
         setIsCreatingDraft(false);
         return;
       }
 
-      try {
-        await cacheDraftPdfBlob(payload.data.envelopeId, summary.file);
-      } catch (error) {
-        console.error(
-          "Failed to cache the uploaded PDF for local preview.",
-          error,
-        );
-      }
+      // Local caching is an optimization, not a prerequisite for a committed draft.
+      void cacheDraftPdfBlob(payload.data.envelopeId, summary.file).catch(() => undefined);
 
       // Not waited for: the dashboard draws one later if this is lost.
       const createdEnvelopeId = payload.data.envelopeId;
@@ -585,6 +583,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
       });
     } catch {
       setErrorMessage("Algo deu errado. Tente novamente.");
+      creatingRef.current = false;
       setIsCreatingDraft(false);
     }
   }
@@ -598,7 +597,7 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
       ? localizeUploadMessage(ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE)
       : null;
   const canContinue =
-    !isCreatingDraft &&
+    hydrated && !isCreatingDraft &&
     summary != null &&
     validateEnvelopeTitle(title) === null && (!templateMode || roleNames.success);
 
@@ -625,18 +624,19 @@ export function UploadShell({ directUploadPrefix = null, contactRecipientId, tem
         accept=".pdf,application/pdf"
         aria-label="Enviar PDF"
         className="sr-only"
+        disabled={!hydrated || isCreatingDraft}
         onChange={handleInputChange}
         ref={fileInputRef}
         type="file"
       />
-      <div className="mb-3 flex justify-end"><Button type="button" variant="outline" disabled={isCreatingDraft} onClick={()=>setComposerOpen(true)}>Escrever ou importar documento</Button></div>
+      <div className="mb-3 flex justify-end"><Button type="button" variant="outline" disabled={!hydrated || isCreatingDraft} onClick={()=>setComposerOpen(true)}>Escrever ou importar documento</Button></div>
       {composerOpen ? <DocumentComposer initialTitle={title} onCancel={()=>setComposerOpen(false)} onPdf={(file,documentTitle)=>{beginUpload(file);setTitle(documentTitle);setAutoFilledTitle(null);setServerTitleError(null);setComposerOpen(false);}} /> : null}
-      {templateMode && <section className="panel mb-4 p-5"><label className="block text-sm font-semibold" htmlFor="template-role-names">Funções de assinatura (uma por linha)</label><textarea id="template-role-names" rows={3} maxLength={6100} className="field-input mt-2 w-full" value={roles} disabled={isCreatingDraft} onChange={event=>setRoles(event.target.value)} /><p className="mt-2 text-xs text-(--secondary)">Ex.: Cliente, Empresa. Os nomes e e-mails reais serão informados somente ao usar o modelo.</p>{!roleNames.success && <p role="alert" className="text-sm text-(--danger)">Informe funções válidas e distintas.</p>}</section>}
+      {templateMode && <section className="panel mb-4 p-5"><label className="block text-sm font-semibold" htmlFor="template-role-names">Funções de assinatura (uma por linha)</label><textarea id="template-role-names" rows={3} maxLength={6100} className="field-input mt-2 w-full" value={roles} disabled={!hydrated || isCreatingDraft} onChange={event=>setRoles(event.target.value)} /><p className="mt-2 text-xs text-(--secondary)">Ex.: Cliente, Empresa. Os nomes e e-mails reais serão informados somente ao usar o modelo.</p>{!roleNames.success && <p role="alert" className="text-sm text-(--danger)">Informe funções válidas e distintas.</p>}</section>}
       <UploadShellLayout
         templateMode={templateMode}
         canContinue={canContinue}
         errorMessage={errorMessage}
-        isBusy={isCreatingDraft}
+        isBusy={!hydrated || isCreatingDraft}
         isDragActive={isDragActive}
         isSubmitting={isCreatingDraft}
         onContinue={handleContinue}

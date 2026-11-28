@@ -118,3 +118,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - M1 settings/admin interactions improved; all 462 source paths inventoried, 447 unresolved source reviews. M5 migration/diagnostics passed at 1678f8b; browser RSC boundary fixed; focused actual settings/owner browser verification pending. No final gate promotion.
 
 - Template multi-page preview, role filter/review, search/contact and bulk recovery implemented. Focused projection/body-limit/browser acceptance pending; no full localization or pixel-level parity claim.
+
+- Browser stabilization: upload lifecycle, PDF.js canvas cleanup, team retry cancellation and owner refresh hydration hardened; focused template/settings/receipt browser checks now distinguish creation HTTP, durable callback and UI failures. Execute specialist verification at exact head. No production activation.

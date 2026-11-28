@@ -9,11 +9,17 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.getByLabel("Funções de assinatura (uma por linha)").fill("Cliente");
   await page.getByLabel("Nome do modelo",{exact:true}).fill("Modelo de operações");
   await page.getByLabel("Enviar PDF").setInputFiles({name:"mixed-pages.pdf",mimeType:"application/pdf",buffer:Buffer.from(await pdf.save())});
-  await page.getByRole("button",{name:"Avançar →"}).click();
+  const advance=page.getByRole("button",{name:"Avançar →"});
+  await expect(advance).toBeEnabled();
+  const created=page.waitForResponse(response=>new URL(response.url()).pathname==="/api/envelopes" && response.request().method()==="POST");
+  await advance.click();
+  expect((await created).status(),"actual draft creation HTTP status").toBe(201);
   await expect(page).toHaveURL(/\/prepare$/);
+  await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();
   await page.getByRole("button",{name:"Ir à página 2"}).click();
   await page.getByRole("button",{name:"Assinatura",exact:true}).click();
   const target=page.getByLabel("Inserir Assinatura na página 2");
+  await expect(target).toBeVisible();
   const box=await target.boundingBox();expect(box).not.toBeNull();
   await target.click({position:{x:box!.width*0.3,y:box!.height*0.4}});
   await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toBeVisible();
