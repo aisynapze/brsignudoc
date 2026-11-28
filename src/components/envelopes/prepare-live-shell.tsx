@@ -28,6 +28,8 @@ import {
 } from "react";
 
 import { startHistory, editHistory, undoHistory, redoHistory } from "@/lib/builder-history";
+import { buildFieldRequest, serializeFieldRequest, readFieldSaveReceipt, builderSaveError } from "@/lib/builder-persistence";
+import { useHydrated } from "@/lib/use-hydrated";
 import { arrangeFields, snapField, type LayoutAction } from "@/lib/builder-layout";
 import { copySelectionToPage, duplicatePageFields, movePageSelection } from "@/lib/builder-precision";
 import { FieldPrecisionEditor } from "./field-precision-editor";
@@ -50,7 +52,6 @@ import {
 import { toWellFormedText } from "@/lib/whole-characters";
 import {
   type FieldPlacement,
-  type ReplaceFieldsResponse,
 } from "@/lib/schemas/field";
 import { CanvasShell } from "@/components/layout/canvas-shell";
 import { Button } from "@/components/ui/button";
@@ -321,10 +322,6 @@ function getFieldTool(type: PrepareFieldType) {
   return fieldTools.find((tool) => tool.type === type) ?? fieldTools[0];
 }
 
-function roundNormalized(value: number) {
-  return Math.round(value * 1_000_000) / 1_000_000;
-}
-
 function clearSelectedFieldFromViewportClick(
   event: ReactPointerEvent<HTMLElement>,
   armedTool: PrepareFieldType | null,
@@ -344,54 +341,6 @@ function clearSelectedFieldFromViewportClick(
   }
 
   setSelectedFieldId(null);
-}
-
-function buildFieldRequest(fields: readonly PrepareField[]) {
-  return {
-    fields: fields.map((field) => ({
-      groupId: field.type === "radio" ? field.groupId : undefined,
-      height: roundNormalized(field.height),
-      id: field.id,
-      label: field.label,
-      options: field.type === "dropdown" ? (field.options ?? []) : undefined,
-      page: field.page,
-      required: field.required,
-      signerId: field.signerId,
-      type: field.type,
-      width: roundNormalized(field.width),
-      x: roundNormalized(field.x),
-      y: roundNormalized(field.y),
-    })),
-  };
-}
-
-function serializeFieldRequest(fields: readonly PrepareField[]) {
-  return JSON.stringify(buildFieldRequest(fields));
-}
-
-async function parseJsonResponse<T>(
-  response: Response,
-): Promise<{ data: T | null; error: string | null }> {
-  const payload = (await response.json().catch(() => null)) as
-    { error?: string } | T | null;
-
-  if (!response.ok) {
-    return {
-      data: null,
-      error:
-        payload &&
-        typeof payload === "object" &&
-        "error" in payload &&
-        typeof payload.error === "string"
-          ? payload.error
-          : genericSubmitError,
-    };
-  }
-
-  return {
-    data: payload as T | null,
-    error: null,
-  };
 }
 
 export function PrepareLiveShell({
@@ -504,6 +453,10 @@ function PrepareLiveShellContent({
   const [snapGuides, setSnapGuides] = useState<Partial<Record<"x" | "y", number>>>({});
   const [layoutSelection, setLayoutSelection] = useState<{ page: number; ids: string[] }>({ page: 1, ids: [] });
   const pendingSavesRef = useRef(0);
+  const navigationRef = useRef(false);
+  const conflictRef = useRef(false);
+  const [hasConflict,setHasConflict] = useState(false);
+  const hydrated=useHydrated();
   const [isMobileToolsOpen, setIsMobileToolsOpen] = useState(false);
   const openMobileToolsRef = useRef<HTMLButtonElement>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
@@ -545,6 +498,7 @@ function PrepareLiveShellContent({
   }
 
   const setFields: Dispatch<SetStateAction<PrepareField[]>> = update => {
+    if (navigationRef.current || conflictRef.current) return;
     const current = historyRef.current;
     const next = typeof update === "function" ? update(current.present) : update;
     if (equalFields(current.present, next)) return;
@@ -570,7 +524,7 @@ function PrepareLiveShellContent({
   }
 
   function travelHistory(direction: "undo" | "redo") {
-    if (gestureStartRef.current || isContinuing || isLeaving || isMobileToolsOpen) return;
+    if (gestureStartRef.current || navigationRef.current || conflictRef.current || isMobileToolsOpen) return;
     const current = historyRef.current;
     const next = direction === "undo" ? undoHistory(current) : redoHistory(current);
     if (next === current) return;
@@ -586,7 +540,7 @@ function PrepareLiveShellContent({
   const pageCount = record.pages.length;
   const pageFields = fields.filter((field) => field.page === activePage);
   const layoutIds = layoutSelection.page === activePage ? layoutSelection.ids.filter(id => pageFields.some(field => field.id === id)) : [];
-  const layoutDisabled = isFieldInteracting || isContinuing || isLeaving;
+  const layoutDisabled = !hydrated || isFieldInteracting || isContinuing || isLeaving || hasConflict;
 
   function endToolDrag() {
     toolDragRef.current = null;
@@ -767,6 +721,12 @@ function PrepareLiveShellContent({
     };
   }, [envelopeId, record.pdfUrl]);
 
+  useEffect(()=>{
+    function onPageShow(event:PageTransitionEvent){if(event.persisted){navigationRef.current=false;setIsContinuing(false);setIsLeaving(false);}}
+    window.addEventListener("pageshow",onPageShow);
+    return ()=>window.removeEventListener("pageshow",onPageShow);
+  },[]);
+
   useEffect(() => {
     // Leaving the page before the autosave ran would drop the last change.
     // Send it on the way out; keepalive lets the request finish after the
@@ -777,38 +737,43 @@ function PrepareLiveShellContent({
         autosaveTimeoutRef.current = null;
       }
 
+      if (navigationRef.current || conflictRef.current) return;
       const unsaved = currentFieldsRef.current;
 
       if (pendingSavesRef.current === 0 && serializeFieldRequest(unsaved) === lastSavedSignatureRef.current) {
         return;
       }
 
-      const signature = serializeFieldRequest(unsaved);
-
       // After any save still on its way, so this one lands last, and in the
       // chain itself: a page the browser keeps and later shows again (Back
       // after leaving) picks up the revision this save made before it
       // saves again, instead of having its next save refused.
       saveChainRef.current = saveChainRef.current.then(async () => {
+        if (conflictRef.current || navigationRef.current) return;
+        const snapshot=currentFieldsRef.current;
+        const signature=serializeFieldRequest(snapshot);
+        if(signature===lastSavedSignatureRef.current)return;
+        const revision=fieldsRevisionRef.current;
         try {
           const response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
             body: JSON.stringify({
-              ...buildFieldRequest(unsaved),
-              expectedRevision: fieldsRevisionRef.current,
+              ...buildFieldRequest(snapshot),
+              expectedRevision: revision,
             }),
             headers: { "content-type": "application/json" },
             keepalive: true,
             method: "PUT",
           });
 
+          const payload:unknown=await response.json().catch(()=>null);
           if (!response.ok) {
+            if(response.status===409){conflictRef.current=true;setHasConflict(true);setSaveError(builderSaveError(response.status,payload));setSaveState("error");}
             return;
           }
-
-          const saved = (await response.json()) as ReplaceFieldsResponse;
-
-          fieldsRevisionRef.current = saved.fieldsRevision;
-          lastSavedSignatureRef.current = signature;
+          const saved=readFieldSaveReceipt(payload,envelopeId,revision);
+          if(!saved)return;
+          fieldsRevisionRef.current=saved.fieldsRevision;
+          lastSavedSignatureRef.current=serializeFieldRequest(saved.fields);
 
           // A page shown again from the browser's cache may have been
           // changed while this save was on its way, even back to the list
@@ -858,7 +823,7 @@ function PrepareLiveShellContent({
     const fieldId = selectedFieldId;
 
     function handleDeleteFieldKeydown(event: KeyboardEvent) {
-      if (isContinuing || isLeaving) return;
+      if (navigationRef.current || conflictRef.current) return;
       if (
         !shouldDeleteSelectedFieldOnKeydown({
           activeElement: document.activeElement,
@@ -900,10 +865,12 @@ function PrepareLiveShellContent({
   // order they were asked for. Otherwise an older autosave still on its
   // way could land after a newer save (Back, Next) and undo it.
   function persistFields(
-    nextFields: readonly PrepareField[],
+    _nextFields: readonly PrepareField[],
   ): Promise<PersistFieldsResult> {
     pendingSavesRef.current += 1;
-    const run = saveChainRef.current.then(() => sendFields(nextFields)).finally(() => { pendingSavesRef.current -= 1; });
+    // Read the latest visible snapshot only after previous writes settle.
+    // An autosave queued before Undo must never restore that older snapshot.
+    const run = saveChainRef.current.then(() => sendFields(currentFieldsRef.current)).finally(() => { pendingSavesRef.current -= 1; });
 
     saveChainRef.current = run.then(
       () => undefined,
@@ -917,7 +884,12 @@ function PrepareLiveShellContent({
     nextFields: readonly PrepareField[],
   ): Promise<PersistFieldsResult> {
     const requestedSignature = serializeFieldRequest(nextFields);
-
+    if (conflictRef.current) return {ok:false,redirectPath:null};
+    if (requestedSignature===lastSavedSignatureRef.current) {
+      setSaveError(null);setSaveState("saved");
+      return {ok:true,redirectPath:`/envelopes/${envelopeId}/review`};
+    }
+    const revision=fieldsRevisionRef.current;
     setSaveError(null);
     setSaveState("saving");
 
@@ -925,7 +897,7 @@ function PrepareLiveShellContent({
     try { response = await fetch(`/api/envelopes/${envelopeId}/fields`, {
       body: JSON.stringify({
         ...buildFieldRequest(nextFields),
-        expectedRevision: fieldsRevisionRef.current,
+        expectedRevision: revision,
       }),
       headers: {
         "content-type": "application/json",
@@ -936,35 +908,25 @@ function PrepareLiveShellContent({
       setSaveState("error");
       return { ok: false, redirectPath: null };
     }
-    const payload = await parseJsonResponse<ReplaceFieldsResponse>(response);
-
-    if (payload.error || !payload.data || !Number.isInteger(payload.data.fieldsRevision)) {
-      setSaveError(payload.error ?? genericSubmitError);
+    const payload:unknown=await response.json().catch(()=>null);
+    const receipt=response.ok?readFieldSaveReceipt(payload,envelopeId,revision):null;
+    if (!receipt) {
+      if (response.status===409) {conflictRef.current=true;setHasConflict(true);}
+      setSaveError(builderSaveError(response.status,payload));
       setSaveState("error");
-      return {
-        ok: false,
-        redirectPath: null,
-      };
+      return {ok:false,redirectPath:null};
     }
-
-    // Saved, so the next save is made against this list.
-    if (payload.data) {
-      fieldsRevisionRef.current = payload.data.fieldsRevision;
-    }
-
-    // A successful older save still changes the server baseline. If Undo
-    // returned to the previous saved list while that request was in flight,
-    // queue the current snapshot even when its earlier autosave was skipped.
-    const savedFields = payload.data?.fields
-      ? buildLiveFields(payload.data.fields)
-      : [...nextFields];
-    lastSavedSignatureRef.current = serializeFieldRequest(savedFields);
-
-    if (serializeFieldRequest(currentFieldsRef.current) !== requestedSignature) {
-      if (!gestureStartRef.current && pendingSavesRef.current === 1) {
+    fieldsRevisionRef.current=receipt.fieldsRevision;
+    const savedFields=buildLiveFields(receipt.fields);
+    lastSavedSignatureRef.current=serializeFieldRequest(savedFields);
+    if (serializeFieldRequest(currentFieldsRef.current)!==requestedSignature) {
+      // The server has saved an older edit. Keep the newest local version
+      // and let the queued/debounced save persist it against the new revision.
+      setSaveState("saving");
+      if (!gestureStartRef.current && pendingSavesRef.current===1) {
         void persistFieldsRef.current(currentFieldsRef.current);
       }
-      return { ok: false, redirectPath: payload.data?.redirectPath ?? null };
+      return {ok:false,redirectPath:null};
     }
 
     // Canonical server responses are not user edits.
@@ -973,17 +935,18 @@ function PrepareLiveShellContent({
 
     return {
       ok: true,
-      redirectPath: payload.data?.redirectPath ?? null,
+      redirectPath: receipt.redirectPath,
     };
   }
 
   persistFieldsRef.current = persistFields;
 
   useEffect(() => {
+    if (navigationRef.current || conflictRef.current) return;
     const nextSignature = serializeFieldRequest(fields);
 
-    if (nextSignature === lastSavedSignatureRef.current && pendingSavesRef.current === 0) {
-      setSaveState("saved");
+    if (nextSignature === lastSavedSignatureRef.current) {
+      if(pendingSavesRef.current===0){setSaveState("saved");setSaveError(null);}
       return;
     }
 
@@ -1011,11 +974,13 @@ function PrepareLiveShellContent({
   }, [fields, isFieldInteracting]);
 
   async function handleContinue() {
-    if (!canContinue || isContinuing || isLeaving || isFieldInteracting) {
+    if (!hydrated || !canContinue || navigationRef.current || conflictRef.current || isFieldInteracting) {
       return;
     }
 
+    navigationRef.current=true;
     setIsContinuing(true);
+    let navigating=false;
 
     try {
       if (autosaveTimeoutRef.current) { window.clearTimeout(autosaveTimeoutRef.current); autosaveTimeoutRef.current = null; }
@@ -1032,9 +997,11 @@ function PrepareLiveShellContent({
         redirectPath = saveResult.redirectPath ?? redirectPath;
       }
 
-      if (serializeFieldRequest(currentFieldsRef.current) === lastSavedSignatureRef.current) window.location.assign(redirectPath);
+      if (serializeFieldRequest(currentFieldsRef.current) === lastSavedSignatureRef.current) {
+        window.location.assign(redirectPath);navigating=true;
+      } else {setSaveError("Há alterações não salvas. Tente novamente.");setSaveState("error");}
     } finally {
-      setIsContinuing(false);
+      if(!navigating){navigationRef.current=false;setIsContinuing(false);}
     }
   }
 
@@ -1063,11 +1030,13 @@ function PrepareLiveShellContent({
 
     event.preventDefault();
 
-    if (isLeaving || isContinuing || isFieldInteracting) {
+    if (navigationRef.current || conflictRef.current || isFieldInteracting) {
       return;
     }
 
+    navigationRef.current=true;
     setIsLeaving(true);
+    let navigating=false;
 
     if (autosaveTimeoutRef.current) {
       window.clearTimeout(autosaveTimeoutRef.current);
@@ -1078,13 +1047,13 @@ function PrepareLiveShellContent({
       const saveResult = await persistFields(currentFieldsRef.current);
 
       if (saveResult.ok && serializeFieldRequest(currentFieldsRef.current) === lastSavedSignatureRef.current) {
-        window.location.assign(backHref);
+        window.location.assign(backHref);navigating=true;
       }
     } catch {
       setSaveError("Não foi possível salvar as alterações. Tente novamente.");
       setSaveState("error");
     } finally {
-      setIsLeaving(false);
+      if(!navigating){navigationRef.current=false;setIsLeaving(false);}
     }
   }
 
@@ -1125,7 +1094,7 @@ function PrepareLiveShellContent({
     <CanvasShell
       backHref={backHref}
       backLabel="Voltar"
-      nextDisabled={!canContinue || isLeaving || isFieldInteracting}
+      nextDisabled={!hydrated || !canContinue || isLeaving || isFieldInteracting || hasConflict}
       nextLabel={record.isTemplateDraft ? "Revisar modelo →" : "Avançar →"}
       nextLoading={isContinuing}
       onBack={(event) => void handleBack(event)}
@@ -1238,9 +1207,11 @@ function PrepareLiveShellContent({
                 <Button aria-label="Desfazer" title="Desfazer" type="button" variant="outline" size="icon" disabled={!history.past.length || isFieldInteracting || isContinuing || isLeaving} onClick={() => travelHistory("undo")}><Undo2 aria-hidden="true" /></Button>
                 <Button aria-label="Refazer" title="Refazer" type="button" variant="outline" size="icon" disabled={!history.future.length || isFieldInteracting || isContinuing || isLeaving} onClick={() => travelHistory("redo")}><Redo2 aria-hidden="true" /></Button>
                 <SaveStatusIndicator
-                  onRetrySave={() =>
-                    void persistFields(currentFieldsRef.current)
-                  }
+                  onRetrySave={() => {
+                    if(conflictRef.current){if(window.confirm("Recarregar os campos salvos? As alterações locais não salvas serão descartadas."))window.location.reload();}
+                    else if(!navigationRef.current)void persistFields(currentFieldsRef.current);
+                  }}
+                  hasConflict={hasConflict}
                   saveError={saveError}
                   saveState={saveState}
                 />
@@ -1452,7 +1423,7 @@ function PrepareLiveShellContent({
                           onInteractionChange={handleFieldInteraction}
                           onMove={(deltaX, deltaY) => moveWithSnap(field.id, deltaX, deltaY)}
                           onNudge={(x, y) => nudgeSelection(x,y,layoutIds.includes(field.id)?layoutIds:[field.id])}
-                          disabled={isContinuing || isLeaving}
+                          disabled={!hydrated || isContinuing || isLeaving || hasConflict}
                           layoutSelected={layoutIds.includes(field.id)}
                           onResize={(corner, deltaX, deltaY) =>
                             resizeField(
@@ -1869,8 +1840,10 @@ function SaveStatusIndicator({
   onRetrySave,
   saveError,
   saveState,
+  hasConflict,
 }: {
   onRetrySave: () => void;
+  hasConflict: boolean;
   saveError: string | null;
   saveState: SaveState;
 }) {
@@ -1930,7 +1903,7 @@ function SaveStatusIndicator({
           onClick={onRetrySave}
           type="button"
         >
-          Tentar novamente
+          {hasConflict ? "Recarregar campos" : "Tentar novamente"}
         </button>
       ) : null}
     </div>

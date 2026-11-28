@@ -37,10 +37,24 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   const box=await target.boundingBox();expect(box).not.toBeNull();
   await target.click({position:{x:box!.width*0.3,y:box!.height*0.4}});
   await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toBeVisible();
+  // Verify a real write before the copy/undo sequence, then force one
+  // recoverable failure. No bypass of the authenticated field API.
+  await expect(page.getByRole("status").filter({hasText:"Salvo"})).toBeVisible();
+  let failFieldSave=true;
+  const fieldStatuses:number[]=[];
+  page.on("response",response=>{if(/\/api\/envelopes\/[^/]+\/fields$/.test(new URL(response.url()).pathname)&&response.request().method()==="PUT")fieldStatuses.push(response.status());});
+  await page.route("**/api/envelopes/*/fields",async route=>{
+    if(route.request().method()==="PUT"&&failFieldSave){failFieldSave=false;await route.fulfill({status:503,json:{error:"Temporary fixture error"}});}
+    else await route.continue();
+  });
   await page.getByLabel("Copiar para página").selectOption("1");
   await page.getByRole("button",{name:"Copiar campos",exact:true}).click();
   await expect(page.getByRole("img",{name:"Página PDF renderizada 1"})).toBeVisible();
   await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toBeVisible();
+  await expect(page.getByRole("alert").filter({hasText:"Falha ao salvar"})).toBeVisible();
+  await page.getByRole("button",{name:"Tentar novamente",exact:true}).click();
+  await expect(page.getByRole("status").filter({hasText:"Salvo"})).toBeVisible();
+  expect(fieldStatuses).toContain(503);expect(fieldStatuses).toContain(200);
   await page.getByRole("button",{name:"Desfazer",exact:true}).click();
   await expect(page.getByRole("button",{name:"Cliente · Assinar"})).toHaveCount(0);
   await page.getByRole("button",{name:"Refazer",exact:true}).click();
@@ -49,6 +63,7 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.getByRole("button",{name:"Desfazer",exact:true}).click();
   await page.getByRole("button",{name:"Revisar modelo →"}).click();
   await expect(page).toHaveURL(/\/review$/);
+  await page.unroute("**/api/envelopes/*/fields");
   await page.getByLabel("Nome da função 1").fill("Comprador");
   await page.getByRole("button",{name:"Salvar modelo",exact:true}).click();
   await page.getByRole("link",{name:"Abrir modelo"}).click();

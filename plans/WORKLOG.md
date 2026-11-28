@@ -418,3 +418,9 @@ For each executor update record timestamp, milestone/gates, exact SHA, change su
 - Added final stamped-PDF and revision-zero URI preservation tests. They do not establish seal/provider certification. No live provider enabled, no gate promoted.
 
 - Bulk result validation now requires exact template, consistent row totals/statuses, checked row identities and same-origin envelope links. Lost or malformed success retains the exact serialized confirmation body; no CSV is persisted in browser storage. Browser recovery fixture checks a lost response and malformed 2xx before accepting valid same-key result. Template-use navigation binds the returned envelope ID, validates recipient fields with shared schemas and retains an explicit recovery link. Focused CI now omits previously passing settings/owner browser tests and runs only changed builder/composer/template tests plus two URI retention checks.
+
+
+## Builder persistence and preview continuation (2026-11-28)
+
+- Exact CI #16: 32/32 targeted unit checks, 2/2 PDF URI retention checks, actual browser composer export passed. Template workflow reached cross-page copy and undo/redo, then remained on prepare instead of review; no root-cause claim from the timeout alone.
+- Save snapshots now compare canonical placement data independent of server page ordering. Queued autosaves use current visible state, skip already saved snapshots, and validate exact envelope/revision/review path. Review/back navigation locks mutations until navigation or a failed save. A 409 is a blocked conflict with explicit reload, not a silent overwrite. Added real browser save failure/retry exercise and unit checks.

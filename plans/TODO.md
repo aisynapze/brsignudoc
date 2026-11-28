@@ -130,3 +130,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - Complete specialist verification of portal editor initialization, builder group movement/copy/undo, PDF geometry limits and URI retention through finalization/revision zero. CI #15 settings and owner receipt browser acceptance passed on prior HEAD; retain separate formal gates.
 
 - Verify exact-wire bulk recovery after both lost and inconsistent success responses; template use path ownership/recipient input checks. Do not rerun unchanged settings/owner scenarios in the template specialist job.
+
+- CI #16 composer browser and two PDF retention checks passed. Builder review transition remains open; verify canonical snapshot equality, queued undo save and explicit 503 retry against actual field API.
