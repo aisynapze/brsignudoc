@@ -191,3 +191,5 @@ D02/J01–J03 remain open. No production approval, no qualified-signature certif
 - [ ] P1.06 Nine synthetic screenshots and manual visual-fidelity review. No screenshots as proxy for successful transactions.
 
 - P0/P1 CI #27 evidence: P0 transaction and DB green at 468cd5d; 07 capture needs rerender, lock import and exact candidate proof outstanding. P1 5/7 browser scenarios passed, mobile settings overflow and embedded locator fixed in source; verify on candidate. Full localization inventory and visual inspection remain open.
+
+- [x] Import verified Bun lock bytes from CI #26 and enforce mandatory frozen installs (exact candidate verification still pending).

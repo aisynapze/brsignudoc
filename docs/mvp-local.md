@@ -10,7 +10,7 @@ From the implementation branch, in a dedicated local checkout:
 git fetch origin
 git switch implement/brsignudoc-brazil-v1
 git pull --ff-only
-bun install
+bun install --frozen-lockfile
 test -e .env || cp .env.example .env
 bun run db:start
 bun run dev -- --hostname 127.0.0.1

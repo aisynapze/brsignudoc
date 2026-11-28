@@ -14,8 +14,5 @@ runs:
       shell: bash
       run: |
         test "$(bun --version)" = "$(cat .bun-version)"
-        if [ ! -f bun.lock ]; then
-          test -f package-lock.json
-          bun install --lockfile-only
-        fi
+        test -f bun.lock
         bun install --frozen-lockfile

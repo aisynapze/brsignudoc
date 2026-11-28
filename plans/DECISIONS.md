@@ -98,3 +98,5 @@ For confirmed draft creation, validate the exact envelope-specific navigation pa
 ## Bun runtime migration
 
 Bun 1.4.5 is the pinned application runtime and package manager. Node 24 remains for existing Node test runner, Playwright tooling, and npm audit/SBOM, so no cryptographic test semantics are silently changed. Keep the existing npm lock as migration input until generated Bun lock review; no dependency upgrade. Hosted Vercel execution remains a separate deployment contract; self-hosted Next commands force Bun. No provider activation or gate promotion.
+
+- Bun lock transition complete at source level: committed reviewed CI lock blob, mandatory frozen install; npm lock retained for existing audit/SBOM tooling. The one-time write workflow is isolated to its import ref and excluded from application tree. No dependency changes.

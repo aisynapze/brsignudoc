@@ -38,7 +38,7 @@ Select release only when integrated. The standalone build job is intentionally s
 
 ## Bun lock migration
 
-Until the generated `bun.lock` is reviewed and committed, `package-lock.json` is the migration input. The setup action generates the text lock only when absent, then installs frozen. The dedicated runtime job uploads the generated lock for review. Keep the npm lock for the existing dependency audit and SBOM jobs until those are migrated separately. No intentional dependency upgrade. Node's existing test runner remains intentional, not the production server runtime.
+The committed `bun.lock` is mandatory for every specialist install. Use `bun install --frozen-lockfile`; retain `package-lock.json` for existing npm audit and SBOM tooling only. The lock was imported from CI #26, with matching npm migration input and SHA-256 verified on an isolated ref.
 
 ## P0 acceptance
 
