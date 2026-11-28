@@ -51,6 +51,7 @@ import {
 } from "./services/storage.ts";
 import {
   recordSignerConsent,
+  getSigningPayloadForToken,
   SigningMutationError,
   submitSigningForToken,
 } from "./signing.ts";
@@ -1400,5 +1401,15 @@ test("local A1 disposable completion rejects non-synthetic policy before touchin
   await assert.rejects(completeLocalA1Disposable(f.token,f.signatureFor(challenge),{...f.options,pin:{...f.options.pin,policyVersion:"not-a-fixture"}}));
   assert.equal((await localSession(challenge.sessionId)).state,"pending");
   await cancelLocalA1Staging(f.token,challenge.sessionId,f.options);
+  await assertNotCommitted(f);
+});
+
+test("local A1 staging recipient payload refuses production activation and never advertises legacy redirect",async()=>{
+  const f=await localFixture();
+  const payload=await getSigningPayloadForToken(f.token,{database});
+  assert.deepEqual(payload.icpSigning,{status:"unavailable",method:"local_a1"});
+  assert.equal(payload.providerSignature,null);
+  assert.equal("endpoints" in payload.icpSigning!,false);
+  await assert.rejects(submitSigningForToken(f.token,f.input.submission,{database,storageService}),{statusCode:503});
   await assertNotCommitted(f);
 });

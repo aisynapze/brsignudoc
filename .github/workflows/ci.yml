@@ -223,7 +223,7 @@ jobs:
        (github.event_name == 'push' &&
         github.ref_name == 'verify/brsignudoc-a1'))
     runs-on: [self-hosted, Linux, X64, brsigndocu]
-    timeout-minutes: 15
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:17
@@ -267,3 +267,7 @@ jobs:
           src/lib/provider-signing.dbtest.ts
         env:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
+      - name: Install Chromium for isolated A1 browser fixture
+        run: npx playwright install chromium
+      - name: Actual A1 recipient worker browser tests (isolated Next fixture)
+        run: npx playwright test --config=playwright.a1.config.ts
