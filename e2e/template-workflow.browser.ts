@@ -95,8 +95,9 @@ test("template studio creates a reusable multipage model, inspects fields, creat
     if(!body.confirm){await route.continue();return;}
     confirmations.push(route.request().postData()!);
     if(confirmations.length===1){await route.abort("connectionreset");return;}
+    if(confirmations.length===2){await route.fulfill({json:{error:null,maxRows:200,rows:[],summary:{ok:0,sent:1,failed:0,skipped:0},templateId:new URL(route.request().url()).pathname.split("/")[3],templateName:"Modelo de operações"}});return;}
     const templateId=new URL(route.request().url()).pathname.split("/")[3];
-    await route.fulfill({json:{error:null,maxRows:200,rows:[],summary:{ok:0,sent:1,failed:0,skipped:0},templateId,templateName:"Modelo de operações"}});
+    await route.fulfill({json:{error:null,maxRows:200,rows:[{rowNumber:1,status:"sent",title:"Modelo de operações",reason:null,envelopeId:"fixture-sent",envelopePath:"/envelopes/fixture-sent",signers:[{email:"pessoa@example.test",name:"Pessoa Teste",roleName:"Comprador"}]}],summary:{ok:0,sent:1,failed:0,skipped:0},templateId,templateName:"Modelo de operações"}});
   });
   await page.getByRole("button",{name:"Enviar 1 envelope"}).click();
   let dialog=page.getByRole("dialog",{name:"Enviar estes envelopes?"});
@@ -108,6 +109,8 @@ test("template studio creates a reusable multipage model, inspects fields, creat
   await page.getByRole("button",{name:"Consultar mesmo lote"}).click();
   dialog=page.getByRole("dialog",{name:"Enviar estes envelopes?"});
   await dialog.getByRole("checkbox").check();await dialog.getByRole("button",{name:"Enviar agora"}).click();
+  await expect(dialog.getByText(/resultado não foi confirmado/)).toBeVisible();
+  await dialog.getByRole("button",{name:"Enviar agora"}).click();
   await expect(page.getByRole("heading",{name:"Resultados",exact:true})).toBeVisible();
-  expect(confirmations.length).toBe(2);expect(confirmations[0]).toBe(confirmations[1]);
+  expect(confirmations.length).toBe(3);expect(confirmations.every(body=>body===confirmations[0])).toBe(true);
 });

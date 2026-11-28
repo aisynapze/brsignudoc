@@ -9,6 +9,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatusPanel } from "@/components/shared/status-panel";
 
 import type { UseTemplateData } from "@/lib/templates";
+import { resolveTemplateDraftPath } from "@/lib/upload-validation";
+import { emailSchema, nameSchema } from "@/lib/schemas/common";
 
 type UseTemplateShellProps = {
   /** Shown in place of the form when the template cannot be used. */
@@ -26,7 +28,6 @@ type PersonErrors = {
   name?: string;
 };
 
-const validEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const genericError = "Algo deu errado. Tente novamente.";
 
 function findErrors(people: readonly Person[]): PersonErrors[] {
@@ -44,11 +45,11 @@ function findErrors(people: readonly Person[]): PersonErrors[] {
     const errors: PersonErrors = {};
     const email = person.email.trim().toLowerCase();
 
-    if (person.name.trim().length === 0) {
-      errors.name = "Informe o nome";
+    if (!nameSchema.safeParse(person.name).success) {
+      errors.name = person.name.trim() ? "O nome deve ter até 120 caracteres" : "Informe o nome";
     }
 
-    if (!validEmailPattern.test(email)) {
+    if (!emailSchema.safeParse(email).success) {
       errors.email = "Informe um e-mail válido";
     } else if ((emailCounts.get(email) ?? 0) > 1) {
       errors.email = "Cada signatário deve ter um e-mail exclusivo.";
@@ -71,8 +72,9 @@ export function UseTemplateShell({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uncertain,setUncertain]=useState(false);
+  const [createdPath,setCreatedPath]=useState<string|null>(null);
   const submitting=useRef(false);
-  const locked=isSubmitting||uncertain;
+  const locked=isSubmitting||uncertain||Boolean(createdPath);
 
   if (!template) {
     return (
@@ -110,9 +112,10 @@ export function UseTemplateShell({
     event.preventDefault();
     setShowErrors(true);
 
-    if (!template || submitting.current || uncertain) return;
+    if (!template || submitting.current || uncertain || createdPath) return;
     if (!canSubmit) {
-      requestAnimationFrame(()=>document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      const form=event.currentTarget;
+      requestAnimationFrame(()=>form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
 
@@ -122,13 +125,14 @@ export function UseTemplateShell({
 
     try {
       const response = await fetch(`/api/templates/${template.id}/use`, {
-        body: JSON.stringify({ signers: people, title }),
+        body: JSON.stringify({ signers: people.map(person=>({name:person.name.trim(),email:person.email.trim()})), title:title.trim() }),
         headers: { "content-type": "application/json" },
         method: "POST",
       });
       const payload = (await response.json().catch(() => null)) as {
         error?: string;
         redirectPath?: string;
+        envelopeId?: string;
       } | null;
 
       if (!response.ok) {
@@ -136,12 +140,14 @@ export function UseTemplateShell({
         else setSubmitError(payload?.error ?? genericError);
         return;
       }
-      if(!payload?.redirectPath || !/^\/envelopes\/[a-zA-Z0-9_-]+\/review$/.test(payload.redirectPath)){
+      const path=resolveTemplateDraftPath(payload);
+      if(!path){
         setUncertain(true);setSubmitError("Não foi possível confirmar o rascunho criado. Confira seus documentos.");return;
       }
 
       // The button stays busy until the next page takes over.
-      window.location.assign(payload.redirectPath);
+      setCreatedPath(path);
+      window.location.assign(path);
     } catch {
       setUncertain(true);setSubmitError("A criação não foi confirmada. Confira seus documentos antes de repetir.");
     } finally {submitting.current=false;setIsSubmitting(false);}
@@ -320,7 +326,8 @@ export function UseTemplateShell({
             Cancelar
           </ShellButton>
           {uncertain?<ShellButton href="/dashboard" variant="secondary">Conferir meus documentos</ShellButton>:null}
-          <ShellButton disabled={uncertain} loading={isSubmitting} type="submit">
+          {createdPath ? <ShellButton href={createdPath} variant="secondary">Abrir rascunho criado</ShellButton> : null}
+          <ShellButton disabled={locked} loading={isSubmitting} type="submit">
             {isSubmitting ? "Criando..." : "Criar rascunho"}
           </ShellButton>
         </div>

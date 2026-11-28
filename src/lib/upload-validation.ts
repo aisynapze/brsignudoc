@@ -250,3 +250,12 @@ export function resolveCreatedDraftPath(
   return !templateMode && contactRecipientId
     ? `${expected}?recipient=${encodeURIComponent(contactRecipientId)}` : expected;
 }
+
+
+/** Template use returns a newly committed envelope; bind navigation to it. */
+export function resolveTemplateDraftPath(value: {envelopeId?:unknown; redirectPath?:unknown} | null): string | null {
+  if (!value || typeof value.envelopeId!=="string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.envelopeId))return null;
+  const expected=`/envelopes/${value.envelopeId}/review`;
+  return value.redirectPath===expected?expected:null;
+}

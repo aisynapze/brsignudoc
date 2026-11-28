@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
 import { ShellButton } from "@/components/shared/form-shell";
 import { PageHeader } from "@/components/shared/page-header";
@@ -23,7 +23,7 @@ import {
   copyRecipientPairError,
   serializeBulkSendResultsCsv,
 } from "@/lib/bulk-send-csv";
-import { bulkBodyFits,bulkMessage,MAX_BULK_SEND_BODY_BYTES } from "@/lib/bulk-send-presentation";
+import { bulkBodyFits,bulkMessage,MAX_BULK_SEND_BODY_BYTES,readBulkSendResult } from "@/lib/bulk-send-presentation";
 import { ContactInput } from "@/components/contacts/contact-input";
 import { PERMITTED_USE_PATH, PERMITTED_USE_VERSION } from "@/lib/permitted-uses";
 import { formatBrCount, formatBrReminderInterval } from "@/lib/locale";
@@ -154,10 +154,18 @@ export function BulkSendShell({
   const [reading,setReading]=useState(false);
   const [unconfirmed,setUnconfirmed]=useState(false);
   const operation=useRef(false);
+  const confirmedBody=useRef<string|null>(null);
   const fileVersion=useRef(0);
   const frozen=isChecking||isSending||reading||unconfirmed;
   const [isConfirming, setIsConfirming] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(()=>{
+    if(!unconfirmed&&!isSending)return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue="";};
+    window.addEventListener("beforeunload",warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[unconfirmed,isSending]);
 
   if (!template) {
     return (
@@ -225,8 +233,11 @@ export function BulkSendShell({
         ...(confirm ? { permittedUseVersion: legalPolicy?.version ?? PERMITTED_USE_VERSION } : {}),
       };
     if(!bulkBodyFits(body))throw new Error("O conteúdo excede o limite de 1 MiB da solicitação.");
+    // Freeze the exact wire request on first confirmation, including the
+    // permitted-use version. Never mutate its meaning on recovery.
+    const serialized=confirm ? (confirmedBody.current ??= JSON.stringify(body)) : JSON.stringify(body);
     const response = await fetch(`/api/templates/${current.id}/bulk-send`, {
-      body:JSON.stringify(body),headers:{"content-type":"application/json"},method:"POST",
+      body:serialized,headers:{"content-type":"application/json"},method:"POST",
     });
     const payload = (await response.json().catch(() => null)) as
       (BulkSendResult & { error?: string }) | { error?: string } | null;
@@ -235,11 +246,9 @@ export function BulkSendShell({
       throw new Error(bulkMessage(payload?.error));
     }
 
-    if (!payload || !("rows" in payload) || !Array.isArray(payload.rows) || payload.templateId!==current.id || !payload.summary) {
-      throw new Error(genericError);
-    }
-
-    return payload;
+    const result=readBulkSendResult(payload,current.id,confirm,confirm?checked?.preview.rows.map(row=>row.rowNumber):undefined);
+    if (!result) throw new Error(genericError);
+    return result;
   }
 
   async function handleCheck() {
@@ -310,6 +319,7 @@ export function BulkSendShell({
       const sent = await postBulkSend(checked.request, true, true);
 
       setResults(sent);
+      confirmedBody.current=null;
       setUnconfirmed(false);
       setChecked(null);
       setIsConfirming(false);
@@ -367,6 +377,7 @@ export function BulkSendShell({
                   key: newBulkSendBatchKey(),
                   requestKey: null,
                 };
+                confirmedBody.current=null;
                 setResults(null);
                 setChecked(null);
                 setActionError(null);

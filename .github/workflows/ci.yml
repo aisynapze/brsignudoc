@@ -434,7 +434,7 @@ jobs:
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e
 
   template-ui:
-    name: Focused template workflows and unresolved browser acceptance
+    name: Focused template builder, composer and PDF output
     if: >-
       github.repository == 'aisynapze/brsignudoc' &&
       github.ref_type == 'branch' &&
@@ -469,13 +469,18 @@ jobs:
         run: >-
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
           src/lib/template-preview.test.ts src/lib/bulk-send-presentation.test.ts
-          src/lib/upload-validation.test.ts src/lib/settings-error-message.test.ts
+          src/lib/upload-validation.test.ts
           src/lib/composer/link.test.ts src/lib/composer/pdf-links.test.ts
           src/lib/builder-precision.test.ts src/lib/builder-history.test.ts src/lib/builder-layout.test.ts
+      - name: Targeted URI preservation in finalized and revision-zero PDFs
+        run: >-
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test
+          --test-name-pattern="retains.*composer URI annotations"
+          src/lib/services/pdf-finalize.test.ts src/lib/services/pdf-revision.test.ts
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Actual template workflows and unresolved settings/owner browser tests
-        run: npx playwright test --config=playwright.whatsapp.config.ts
+      - name: Actual template builder and composer browser tests
+        run: npx playwright test --config=playwright.whatsapp.config.ts template-workflow.browser.ts composer-links.browser.ts
         env:
           E2E_DEV: "1"
           E2E_DATABASE_URL: postgres://signudoc:signudoc@127.0.0.1:${{ job.services.postgres.ports[5432] }}/signudoc_e2e

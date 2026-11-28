@@ -1,3 +1,5 @@
+import type { BulkSendResult, BulkSendRowStatus } from "./bulk-send-csv.ts";
+
 // Shared exact wire-body limit; API and browser use the same byte ceiling.
 export const MAX_BULK_SEND_BODY_BYTES=1024*1024;
 export function bulkBodyFits(body:unknown):boolean {
@@ -31,4 +33,45 @@ export function bulkMessage(value:unknown):string{
     if(value==="Confirme a versão atual dos usos permitidos.")return value;
   }
   return "Não foi possível concluir esta operação. Confira os dados e o resultado.";
+}
+
+
+function record(value:unknown): Record<string,unknown> | null {
+  return typeof value==="object" && value!==null && !Array.isArray(value) ? value as Record<string,unknown> : null;
+}
+const statuses = ["ok","sent","failed","skipped"] as const;
+
+/** A success HTTP code alone cannot release an idempotency key. Require a
+ * complete internally consistent result for the exact template and rows. */
+export function readBulkSendResult(value:unknown, templateId:string, confirmed:boolean, expectedRows?:readonly number[]): BulkSendResult | null {
+  const result=record(value);
+  if(!result || result.templateId!==templateId || typeof result.templateName!=="string" ||
+      result.error!==null || !Array.isArray(result.rows) || !Number.isInteger(result.maxRows) ||
+      (result.maxRows as number)<1 || (result.maxRows as number)>200 || result.rows.length>(result.maxRows as number)) return null;
+  const summary=record(result.summary);
+  if(!summary)return null;
+  const counts:Record<BulkSendRowStatus,number>={ok:0,sent:0,failed:0,skipped:0};
+  const rowNumbers=new Set<number>();
+  for(const value of result.rows){
+    const row=record(value);
+    if(!row || typeof row.rowNumber!=="number" || !Number.isInteger(row.rowNumber) || row.rowNumber<1 ||
+       rowNumbers.has(row.rowNumber) || typeof row.title!=="string" ||
+       (row.reason!==null && typeof row.reason!=="string") ||
+       !Array.isArray(row.signers) || !statuses.includes(row.status as BulkSendRowStatus))return null;
+    const status=row.status as BulkSendRowStatus;
+    if(confirmed ? status==="ok" : status==="sent" || status==="failed") return null;
+    if(row.envelopeId===null){
+      if(row.envelopePath!==null || status==="sent")return null;
+    }else if(typeof row.envelopeId!=="string" || !/^[a-zA-Z0-9_-]+$/.test(row.envelopeId) ||
+      row.envelopePath!==`/envelopes/${row.envelopeId}` || !confirmed || (status!=="sent" && status!=="failed"))return null;
+    for(const entry of row.signers){
+      const signer=record(entry);
+      if(!signer || typeof signer.email!=="string" || typeof signer.name!=="string" || typeof signer.roleName!=="string")return null;
+    }
+    rowNumbers.add(row.rowNumber);
+    counts[status]++;
+  }
+  if(statuses.some(status=>summary[status]!==counts[status]))return null;
+  if(expectedRows && (expectedRows.length!==rowNumbers.size || expectedRows.some(row=>!rowNumbers.has(row))))return null;
+  return result as unknown as BulkSendResult;
 }
