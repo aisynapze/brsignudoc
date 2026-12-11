@@ -314,6 +314,18 @@ test("a 3-row batch creates and sends three envelopes with the template's fields
       "Lease 3",
     ],
   ] as const;
+  const templatePdf = await database.query<{ key: string }>(
+    "select source_pdf_key as key from templates where id = $1",
+    [template.id],
+  );
+  let sourceReads = 0;
+  const measuredStorage: StorageService = {
+    ...storageService,
+    getObject(key) {
+      if (key === templatePdf.rows[0]?.key) sourceReads++;
+      return storageService.getObject(key);
+    },
+  };
   const result = await bulkSendFromTemplate(
     userId,
     template.id,
@@ -325,9 +337,14 @@ test("a 3-row batch creates and sends three envelopes with the template's fields
         requireEmailCode: true,
       }),
     },
-    { ...options(), sender: senderFor(userId) },
+    {
+      ...options(),
+      sender: senderFor(userId),
+      storageService: measuredStorage,
+    },
   );
 
+  assert.equal(sourceReads, 1);
   assert.equal(result.summary.sent, 3);
   assert.equal(result.summary.skipped, 0);
   assert.equal(result.summary.failed, 0);
@@ -1457,15 +1474,10 @@ test("erasing a signer clears a saved failure reason that names them", async () 
   const userId = await createUser();
   const template = await createOneRoleTemplate(userId);
   const email = `ann-${randomUUID()}@example.test`;
-  const result = await bulkSendFromTemplate(
-    userId,
-    template.id,
-    confirmBody(`name,email\nAnn Example,${email}\n`),
-    { ...options(), sender: senderFor(userId) },
-  );
-  const envelopeId = result.rows[0]?.envelopeId;
-
-  assert.ok(envelopeId);
+  // Erasure intentionally skips sent envelopes. Model a failed draft whose
+  // stored error must be cleared when its signer is erased.
+  const body = confirmBody(`name,email\nAnn Example,${email}\n`);
+  const envelopeId = await leaveProcessingDraft(userId, template.id, body);
 
   await database.query(
     `
@@ -1476,7 +1488,8 @@ test("erasing a signer clears a saved failure reason that names them", async () 
     [envelopeId, `Ann Example (${email}) needs an account on this site.`],
   );
 
-  await eraseSignerData(email, email, database);
+  const erased = await eraseSignerData(email, email, database);
+  assert.equal(erased.removedFromDrafts, 1);
 
   const stored = await database.query<{ reason: string | null }>(
     `select reason from bulk_send_batch_rows where envelope_id = $1`,

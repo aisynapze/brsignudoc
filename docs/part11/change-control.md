@@ -4,7 +4,7 @@ SignuDoc publishes numbered [releases](https://github.com/NYLLON-SOFTWARE/SignuD
 
 ## Evidence each version gives you
 
-Every pull request and every push to `main` runs the project's CI (`.github/workflows/ci.yml`):
+Pushes to `main` run static and unit checks in `.github/workflows/ci.yml`. Maintainers run the applicable specialist suites on the candidate commit before merging or releasing. See [CI](../ci.md) for trusted refs and dispatch instructions. The available checks include:
 
 - **Typecheck, lint, unit tests, build**, which includes `npm test`.
 - **End-to-end test**, which runs the database tests (`npm run test:db`) against a real Postgres and then the browser test (`npm run test:e2e`). The browser test includes a full Part 11 run: an admin turns the mode on, a send is refused until the signer's identity is confirmed, the signer signs with their password after one wrong try, and the audit exports are checked.

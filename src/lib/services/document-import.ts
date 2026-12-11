@@ -187,7 +187,13 @@ async function parsePdfDocument(
     throw new DocumentImportError("unsupported_variant");
   }
 
-  if (document.getPageCount() > MAX_PDF_PAGES) {
+  const pageCount = document.getPageCount();
+
+  if (pageCount === 0) {
+    throw new DocumentImportError("unreadable_pdf");
+  }
+
+  if (pageCount > MAX_PDF_PAGES) {
     throw new DocumentImportError("too_many_pages");
   }
 
@@ -256,3 +262,9 @@ export async function importPdfDocument({
     throw new DocumentImportError("unreadable_pdf");
   }
 }
+
+export async function prepareDraftPdf(source: ImportPdfDocumentInput) {
+  return { body: source.body, metadata: await importPdfDocument(source) };
+}
+
+export type PreparedDraftPdf = Awaited<ReturnType<typeof prepareDraftPdf>>;

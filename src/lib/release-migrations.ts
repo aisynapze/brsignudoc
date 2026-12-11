@@ -45,4 +45,5 @@ export const RELEASE_MIGRATIONS = [
   "20261127220000_br_legal_profile",
   "20261127230000_template_studio_drafts",
   "20261128010000_whatsapp_dispatch_order",
+  "20261211000000_completion_email_status",
 ] as const;

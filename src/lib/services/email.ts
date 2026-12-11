@@ -68,6 +68,14 @@ export type EmailDeliveryResult = {
   rejected: string[];
 };
 
+/** The provider explicitly refused this single message. */
+export class EmailNotAcceptedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EmailNotAcceptedError";
+  }
+}
+
 export type EmailSendOptions = {
   idempotencyKey?: string;
 };
@@ -430,7 +438,18 @@ export function createEmailService({
       );
 
       if (error) {
-        throw new Error(getResendErrorMessage(error));
+        const message = getResendErrorMessage(error);
+        const status = error.statusCode;
+        if (
+          status !== null &&
+          status >= 400 &&
+          status < 500 &&
+          status !== 408 &&
+          status !== 409
+        ) {
+          throw new EmailNotAcceptedError(message);
+        }
+        throw new Error(message);
       }
 
       return {

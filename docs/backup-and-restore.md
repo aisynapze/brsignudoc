@@ -37,22 +37,22 @@ Each run writes a `backup_finished` line to the function logs (with the counts),
 
 A restore goes into a **new, empty** database and Blob store, never over a live install. You can then point the install at them, or deploy a new install on them.
 
-You need a computer with Node.js 24 and a copy of this repository at the same version as the install (or newer).
+You need a computer with Bun 1.4.5 and a copy of this repository at the same version as the install (or newer).
 
 1. Make a new Neon database (a new Neon project, or a new branch with no data) and copy its connection string.
 2. Make a new private Blob store for the restored files and copy its read-write token. Or, if the install's store still exists and only the database was lost, use `--skip-files` and skip this.
 3. In the repository folder:
 
    ```sh
-   npm ci
+   bun install --frozen-lockfile
    export DATABASE_URL='postgres://…'               # the new, empty database
    export BLOB_READ_WRITE_TOKEN='vercel_blob_rw_…'   # the new Blob store
    export BACKUP_BLOB_READ_WRITE_TOKEN='vercel_blob_rw_…'
-   npm run restore-backup -- --list                  # see which backups there are
-   npm run restore-backup -- --backup database/<name> --privacy-review /secure/review.json
+   bun run restore-backup --list                  # see which backups there are
+   bun run restore-backup --backup database/<name> --privacy-review /secure/review.json
    ```
 
-   `--backup database/<name>` restores an older one instead. The script applies the migrations, loads the database in one transaction (so a failed restore leaves nothing half done), then copies the files back to their own paths. It refuses a database that already has accounts in it, and a backup made by a newer SignuDoc than the copy you are running. If copying the files stops part way (a network error, or you stopped it), run `npm run restore-backup -- --files-only --backup database/<name> --privacy-review /secure/review.json` against the same isolated database to finish. It rechecks the reconciled file references; unreferenced files are not copied.
+   `--backup database/<name>` restores an older one instead. The script applies the migrations, loads the database in one transaction (so a failed restore leaves nothing half done), then copies the files back to their own paths. It refuses a database that already has accounts in it, and a backup made by a newer SignuDoc than the copy you are running. If copying the files stops part way (a network error, or you stopped it), run `bun run restore-backup --files-only --backup database/<name> --privacy-review /secure/review.json` against the same isolated database to finish. It rechecks the reconciled file references; unreferenced files are not copied.
 
 4. **Before any deployment**, complete the privacy reconciliation and release checklist below. Connect the new database and Blob store to the install's Vercel project (or a new one) in place of the old ones, keep `BETTER_AUTH_SECRET` the same as before, and deploy. Two-step sign-in keys are encrypted with that secret, and session cookies are signed with it; if it changes, everyone is signed out, and nobody who used two-step sign-in can finish signing in until their setup is cleared (see the note on two-step sign-in in [self-hosting](self-hosting.md#sign-in-security)).
 5. Sign in, open a finished document, and check its audit trail and download.

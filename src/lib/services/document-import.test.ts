@@ -484,3 +484,16 @@ test("corrupt bytes with a PDF header are rejected as unreadable_pdf", async () 
       error instanceof DocumentImportError && error.code === "unreadable_pdf",
   );
 });
+
+test("rejects a zero-page PDF as an unreadable document", async () => {
+  const pdf = await PDFDocument.create();
+  const body = await pdf.save({ addDefaultPage: false });
+  await assert.rejects(
+    importPdfDocument({
+      body,
+      contentType: "application/pdf",
+      filename: "empty.pdf",
+    }),
+    { name: "DocumentImportError", code: "unreadable_pdf" },
+  );
+});

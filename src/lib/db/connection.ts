@@ -98,19 +98,38 @@ export function afterCommit(database: DbExecutor, callback: () => void): void {
   callback();
 }
 
+export class UnknownCommitOutcomeError extends Error {
+  constructor(cause: unknown) {
+    super(
+      cause instanceof Error
+        ? cause.message
+        : "The database commit outcome could not be confirmed.",
+      { cause },
+    );
+    this.name = "UnknownCommitOutcomeError";
+  }
+}
+
 export async function withTransaction<T>(
   run: (client: PoolClient) => Promise<T>,
   pool: Pool = getDb(),
 ): Promise<T> {
   const client = await pool.connect();
   const pending: (() => void)[] = [];
+  let releaseError: Error | undefined;
 
   commitCallbacks.set(client, pending);
 
   try {
     await client.query("BEGIN");
     const result = await run(client);
-    await client.query("COMMIT");
+    try {
+      await client.query("COMMIT");
+    } catch (error) {
+      // A lost acknowledgement can mean the server already committed.
+      releaseError = new UnknownCommitOutcomeError(error);
+      throw releaseError;
+    }
     commitCallbacks.delete(client);
 
     for (const callback of pending) {
@@ -124,10 +143,16 @@ export async function withTransaction<T>(
     return result;
   } catch (error) {
     commitCallbacks.delete(client);
-    await client.query("ROLLBACK");
+    if (!releaseError) {
+      try {
+        await client.query("ROLLBACK");
+      } catch {
+        releaseError = new Error("The database rollback failed.");
+      }
+    }
     throw error;
   } finally {
-    client.release();
+    client.release(releaseError);
   }
 }
 

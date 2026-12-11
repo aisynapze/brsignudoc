@@ -70,6 +70,7 @@
     "typescript": "^5"
   },
   "overrides": {
+    "cross-spawn": "^7.1.1",
     "@vercel/cli-config": {
       "zod": "$zod"
     }

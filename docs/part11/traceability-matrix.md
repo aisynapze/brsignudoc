@@ -4,7 +4,7 @@ Each requirement in [Requirements](requirements.md), where SignuDoc meets it, an
 
 Three kinds of test evidence back the matrix:
 
-- **Automated tests**, which run on every pull request and every push to `main` (see [Release and change control](change-control.md)):
+- **Automated tests**, run on main and on candidate commits through the applicable CI suites (see [Release and change control](change-control.md)):
   - `npm test`: unit tests;
   - `npm run test:db`: database tests against a real Postgres;
   - `npm run test:e2e`: a browser test of the whole product.

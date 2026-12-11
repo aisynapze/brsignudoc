@@ -17,6 +17,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import type { CompletionEmailReceipt } from "@/lib/completion-email-status";
+import { CompletionEmailPanel } from "./completion-email-panel";
 import { type ReactNode, useRef, useState } from "react";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -69,6 +71,7 @@ export type EnvelopeDeletionNotice = {
 type EnvelopeDetailShellProps = {
   /** An administrator may delete a finished envelope. */
   canDeleteFinished?: boolean;
+  completionEmailReceipts?: CompletionEmailReceipt[];
   envelopeId: string;
   initialState?: "error" | "not-found";
   /**
@@ -170,6 +173,7 @@ const timelineToneClasses: Record<TimelineTone, string> = {
 
 export function EnvelopeDetailShell({
   canDeleteFinished = false,
+  completionEmailReceipts,
   envelopeId,
   initialState,
   ownerLabel,
@@ -879,6 +883,12 @@ export function EnvelopeDetailShell({
             ) : null}
           </div>
         </div>
+
+        <CompletionEmailPanel
+          envelopeId={envelopeId}
+          initialReceipts={completionEmailReceipts}
+          recipients={[...record.signers, ...record.copyRecipients]}
+        />
 
         {scheduledDeletion ? (
           <div

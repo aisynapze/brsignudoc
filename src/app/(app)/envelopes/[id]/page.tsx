@@ -4,6 +4,10 @@ import {
 } from "@/components/envelopes/envelope-detail-shell";
 import { isAdminUser } from "@/lib/auth/admin";
 import { getAuthSession } from "@/lib/auth/server";
+import {
+  listCompletionEmailReceipts,
+  type CompletionEmailReceipt,
+} from "@/lib/completion-email-status";
 import { getDb } from "@/lib/db/connection";
 import {
   formatEnvelopeOwner,
@@ -35,6 +39,7 @@ export default async function EnvelopeDetailPage({
     null;
   let initialState: "error" | "not-found" | undefined;
   let canDeleteFinished = false;
+  let completionEmailReceipts: CompletionEmailReceipt[] = [];
   let ownerLabel: string | undefined;
   let ownerListView: "all" | "team" = "all";
   let scheduledDeletion: EnvelopeDeletionNotice | undefined;
@@ -53,6 +58,13 @@ export default async function EnvelopeDetailPage({
       : null;
     initialState = detailRecord ? undefined : "not-found";
     if (session && access?.viewerIsOwner && detailRecord) {
+      if (detailRecord.status === "completed") {
+        completionEmailReceipts = await listCompletionEmailReceipts(
+          session.user.id,
+          id,
+          getDb(),
+        );
+      }
       whatsappPermissions = whatsappDraftView(
         await readEnvelopeWhatsAppPermissions(id, getDb()),
         configuredWhatsAppRuntime(),
@@ -94,6 +106,7 @@ export default async function EnvelopeDetailPage({
   return (
     <EnvelopeDetailShell
       canDeleteFinished={canDeleteFinished}
+      completionEmailReceipts={completionEmailReceipts}
       envelopeId={id}
       initialState={initialState}
       key={id}

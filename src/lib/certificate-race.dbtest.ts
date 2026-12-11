@@ -8,13 +8,23 @@ import { after, before, test } from "node:test";
 import { PDFDocument } from "pdf-lib";
 import type pg from "pg";
 
+import { listCompletionEmailReceipts } from "./completion-email-status.ts";
+import { UnknownCommitOutcomeError } from "./db/connection.ts";
 import { afterStatement, openTestDatabase } from "./db/test-database.ts";
 import { getSenderEnvelopeDownload } from "./downloads.ts";
 import { ELECTRONIC_RECORDS_DISCLOSURE_VERSION } from "./electronic-records-disclosure.ts";
-import { EnvelopeMutationError, voidSentEnvelope } from "./envelopes.ts";
+import {
+  createDraftEnvelope,
+  EnvelopeMutationError,
+  voidSentEnvelope,
+} from "./envelopes.ts";
 import { recordAuditEvent, verifyAuditChain } from "./services/audit.ts";
+import type { EmailService } from "./services/email.ts";
 import { issueSigningLink } from "./services/signing-links.ts";
-import { buildEnvelopeCertificateKey } from "./services/storage-keys.ts";
+import {
+  buildEnvelopeCertificateKey,
+  buildEnvelopeSignedPdfKey,
+} from "./services/storage-keys.ts";
 import {
   createStorageService,
   type StorageService,
@@ -22,6 +32,7 @@ import {
 import {
   declineSigningForToken,
   recordSignerConsent,
+  retryCompletionEmails,
   SigningMutationError,
   submitSigningForToken,
 } from "./signing.ts";
@@ -149,7 +160,7 @@ async function createSignableEnvelope() {
     { database },
   );
 
-  return { envelopeId, fieldId, token: link.token, userId };
+  return { envelopeId, fieldId, signerId, token: link.token, userId };
 }
 
 type Envelope = Awaited<ReturnType<typeof createSignableEnvelope>>;
@@ -171,7 +182,11 @@ function declineEnvelope(envelope: Envelope, pool: pg.Pool = database) {
   );
 }
 
-function signEnvelope(envelope: Envelope, pool: pg.Pool = database) {
+function signEnvelope(
+  envelope: Envelope,
+  pool: pg.Pool = database,
+  emailService?: EmailService,
+) {
   return submitSigningForToken(
     envelope.token,
     {
@@ -185,7 +200,7 @@ function signEnvelope(envelope: Envelope, pool: pg.Pool = database) {
         },
       ],
     },
-    { database: pool },
+    { database: pool, emailService },
   );
 }
 
@@ -589,6 +604,183 @@ test("a decline whose commit fails removes the certificates it stored", async ()
 
   assert.equal(row.rows[0]?.status, "sent");
   assert.deepEqual(await certificatesStored(envelope), [false, false]);
+});
+
+function loseCommitAcknowledgement() {
+  let lost = false;
+  return afterStatement(
+    database,
+    (sql) => sql === "COMMIT" && !lost,
+    async () => {
+      lost = true;
+      throw new Error("Simulated failure after PostgreSQL committed.");
+    },
+  );
+}
+
+test("an acknowledged rollback removes final artifacts but a lost commit acknowledgement preserves them", async () => {
+  const rolledBack = await createSignableEnvelope();
+  await assert.rejects(
+    signEnvelope(rolledBack, withFailingCommit()),
+    UnknownCommitOutcomeError,
+  );
+  assert.deepEqual(await certificatesStored(rolledBack), [false, false]);
+  assert.equal(
+    (await storageService.headObject(buildEnvelopeSignedPdfKey(rolledBack)))
+      .exists,
+    false,
+  );
+
+  const committed = await createSignableEnvelope();
+  await assert.rejects(
+    signEnvelope(committed, loseCommitAcknowledgement()),
+    UnknownCommitOutcomeError,
+  );
+  await assertCertificatesKept(committed, "completed");
+
+  const signedKey = buildEnvelopeSignedPdfKey(committed);
+  const { body } = await storageService.getObject(signedKey);
+  const result = await database.query<{ hash: string }>(
+    "select signed_pdf_sha256 as hash from envelopes where id = $1",
+    [committed.envelopeId],
+  );
+  assert.equal(
+    createHash("sha256").update(body).digest("hex"),
+    result.rows[0]?.hash,
+  );
+  const keys = await database.query<{ key: string }>(
+    "select image_key as key from fields where id = $1",
+    [committed.fieldId],
+  );
+  assert.ok(keys.rows[0]?.key);
+  assert.equal(
+    (await storageService.headObject(keys.rows[0].key)).exists,
+    true,
+  );
+});
+
+test("a draft whose database commit succeeded keeps its source after losing the acknowledgement", async () => {
+  const { userId } = await createSignableEnvelope();
+  const pdf = await PDFDocument.create();
+  pdf.addPage();
+  const body = await pdf.save();
+
+  await assert.rejects(
+    createDraftEnvelope(
+      userId,
+      {
+        title: "Commit receipt lost",
+        sourcePdf: {
+          body,
+          filename: "draft.pdf",
+          contentType: "application/pdf",
+        },
+      },
+      { database: loseCommitAcknowledgement(), storageService },
+    ),
+    UnknownCommitOutcomeError,
+  );
+
+  const result = await database.query<{ key: string }>(
+    "select source_pdf_key as key from envelopes where user_id = $1 and status = 'draft'",
+    [userId],
+  );
+  assert.equal(result.rowCount, 1);
+  assert.deepEqual(
+    (await storageService.getObject(result.rows[0]!.key)).body,
+    body,
+  );
+});
+
+test("only the current owner can retry refused completion email and concurrent retries send it once", async () => {
+  const envelope = await createSignableEnvelope();
+  const attempts: string[] = [];
+  const signerEmail = `${envelope.signerId}@example.test`;
+  let reject = true;
+  const emailService: EmailService = {
+    async send(message) {
+      attempts.push(message.to);
+      if (reject && message.to === signerEmail) {
+        return { accepted: [], rejected: [message.to] };
+      }
+      return {
+        accepted: [message.to],
+        rejected: [],
+        messageId: "synthetic-receipt",
+      };
+    },
+    async sendBatch() {
+      throw new Error("Completion is sent individually.");
+    },
+  };
+  await signEnvelope(envelope, database, emailService);
+  const statuses = async () =>
+    Object.fromEntries(
+      (
+        await listCompletionEmailReceipts(
+          envelope.userId,
+          envelope.envelopeId,
+          database,
+        )
+      ).map(({ recipientKey, status }) => [recipientKey, status]),
+    );
+  assert.deepEqual(await statuses(), {
+    sender: "accepted",
+    [envelope.signerId]: "failed",
+  });
+  assert.equal(
+    await retryCompletionEmails(randomUUID(), envelope.envelopeId, {
+      database,
+      emailService,
+      storageService,
+    }),
+    null,
+  );
+
+  const signedKey = buildEnvelopeSignedPdfKey(envelope);
+  const signedBefore = (await storageService.getObject(signedKey)).body;
+  reject = false;
+  const options = { database, emailService, storageService };
+  await Promise.all([
+    retryCompletionEmails(envelope.userId, envelope.envelopeId, options),
+    retryCompletionEmails(envelope.userId, envelope.envelopeId, options),
+  ]);
+  assert.deepEqual(attempts, [
+    `${envelope.userId}@example.test`,
+    signerEmail,
+    signerEmail,
+  ]);
+  assert.deepEqual(await statuses(), {
+    sender: "accepted",
+    [envelope.signerId]: "accepted",
+  });
+  assert.deepEqual(
+    (await storageService.getObject(signedKey)).body,
+    signedBefore,
+  );
+});
+
+test("an ambiguous provider response is visible and is not retried as a refusal", async () => {
+  const envelope = await createSignableEnvelope();
+  let attempts = 0;
+  const emailService: EmailService = {
+    async send() {
+      attempts++;
+      throw new Error("Synthetic provider connection interrupted.");
+    },
+    async sendBatch() {
+      throw new Error("Completion is sent individually.");
+    },
+  };
+  await signEnvelope(envelope, database, emailService);
+  const receipts = await retryCompletionEmails(
+    envelope.userId,
+    envelope.envelopeId,
+    { database, emailService, storageService },
+  );
+  assert.equal(receipts?.length, 2);
+  assert.ok(receipts.every(({ status }) => status === "unknown"));
+  assert.equal(attempts, 2);
 });
 
 async function extractPdfText(pdfBytes: Uint8Array): Promise<string> {

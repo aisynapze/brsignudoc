@@ -1,3 +1,4 @@
+import type { PreparedDraftPdf } from "./services/document-import.ts";
 import { createHash, randomUUID } from "node:crypto";
 
 import { ZodError } from "zod";
@@ -126,6 +127,7 @@ type SendRowContext = {
   database: DbPool;
   expiresInDays: BulkSendRequest["expiresInDays"];
   permittedUseVersion: BulkSendRequest["permittedUseVersion"];
+  pdfCache: Map<string, PreparedDraftPdf>;
   progress: { envelopeId: string | null };
   reminderIntervalDays: BulkSendRequest["reminderIntervalDays"];
   requireEmailCode: boolean;
@@ -580,6 +582,7 @@ async function sendOneRow(
     database,
     expiresInDays,
     permittedUseVersion,
+    pdfCache,
     progress,
     reminderIntervalDays,
     requireEmailCode,
@@ -637,7 +640,7 @@ async function sendOneRow(
         })),
         title: row.title,
       },
-      { database, storageService },
+      { database, storageService, pdfCache },
     );
 
     progress.envelopeId = draft.envelopeId;
@@ -773,6 +776,7 @@ export async function bulkSendFromTemplate(
     throw new TemplateError("Template not found.", 404);
   }
 
+  const pdfCache = new Map<string, PreparedDraftPdf>();
   const unsendable =
     describeUnsendableTemplate(template.roles, template.fields) ??
     (await describeTemplateDropdownProblem(
@@ -783,6 +787,7 @@ export async function bulkSendFromTemplate(
         key: template.sourcePdfKey,
       },
       storageService,
+      pdfCache,
     ));
 
   if (unsendable) {
@@ -917,6 +922,7 @@ export async function bulkSendFromTemplate(
           database,
           expiresInDays: parsedInput.expiresInDays,
           permittedUseVersion: parsedInput.permittedUseVersion,
+          pdfCache,
           progress,
           reminderIntervalDays: parsedInput.reminderIntervalDays,
           requireEmailCode,

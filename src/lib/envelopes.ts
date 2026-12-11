@@ -15,6 +15,7 @@ import {
   getDb,
   queryMany,
   queryOne,
+  UnknownCommitOutcomeError,
   withTransaction,
 } from "./db/connection.ts";
 import {
@@ -99,7 +100,10 @@ import {
   type SignatureMethod,
 } from "./signature-policy.ts";
 import { type RecipientRole, type SignatureMeaning } from "./types/domain.ts";
-import { importPdfDocument } from "./services/document-import.ts";
+import {
+  prepareDraftPdf,
+  type PreparedDraftPdf,
+} from "./services/document-import.ts";
 import {
   describeSignerCorrectedEvent,
   listAuditEventsForEnvelope,
@@ -690,9 +694,51 @@ const TIMELINE_TONE_MAP: Record<
   whatsapp_invitation_outcome: "neutral",
 };
 
+async function discardUncommittedDraftSource(
+  error: unknown,
+  envelopeId: string,
+  sourcePdfKey: string,
+  database: DbPool,
+  storageService: StorageService,
+) {
+  const discard = () =>
+    storageService.deleteObject(sourcePdfKey).catch(() => undefined);
+  if (!(error instanceof UnknownCommitOutcomeError)) {
+    await discard();
+    return;
+  }
+
+  // Creation and copy take this lock when writing their first audit event.
+  // Wait for the original transaction to settle before checking its row.
+  await withTransaction(async (tx) => {
+    await lockEnvelopeAuditChain(envelopeId, tx);
+    const existing = await queryOne<{ sourcePdfKey: string }>(
+      tx,
+      'SELECT source_pdf_key AS "sourcePdfKey" FROM envelopes WHERE id = $1',
+      [envelopeId],
+    );
+    if (existing?.sourcePdfKey !== sourcePdfKey) await discard();
+  }, database).catch(() => undefined);
+}
+
 export async function createDraftEnvelope(
   userId: string,
   input: CreateDraftEnvelopeInput,
+  options: CreateDraftEnvelopeOptions = {},
+): Promise<DraftEnvelopeResult> {
+  return createDraftEnvelopeFromPdf(
+    userId,
+    { ...input, sourcePdf: await prepareDraftPdf(input.sourcePdf) },
+    options,
+  );
+}
+
+/** Persists a validated PDF with independent per-envelope storage. */
+export async function createDraftEnvelopeFromPdf(
+  userId: string,
+  input: Omit<CreateDraftEnvelopeInput, "sourcePdf"> & {
+    sourcePdf: PreparedDraftPdf;
+  },
   {
     database = getDb(),
     storageService = createStorageService(),
@@ -708,11 +754,7 @@ export async function createDraftEnvelope(
       400,
     );
   }
-  const importedPdf = await importPdfDocument({
-    body: input.sourcePdf.body,
-    contentType: input.sourcePdf.contentType,
-    filename: input.sourcePdf.filename,
-  });
+  const importedPdf = input.sourcePdf.metadata;
   const envelopeId = randomUUID();
   const now = Math.floor(Date.now() / 1000);
   const sourcePdfKey = buildEnvelopeOriginalPdfKey({
@@ -854,7 +896,13 @@ export async function createDraftEnvelope(
       pages,
     };
   } catch (error) {
-    await storageService.deleteObject(sourcePdfKey).catch(() => undefined);
+    await discardUncommittedDraftSource(
+      error,
+      envelopeId,
+      sourcePdfKey,
+      database,
+      storageService,
+    );
     throw error;
   }
 }
@@ -1191,7 +1239,13 @@ export async function copyEnvelopeToDraft(
       );
     }, database);
   } catch (error) {
-    await storageService.deleteObject(sourcePdfKey).catch(() => undefined);
+    await discardUncommittedDraftSource(
+      error,
+      newEnvelopeId,
+      sourcePdfKey,
+      database,
+      storageService,
+    );
     throw error;
   }
 

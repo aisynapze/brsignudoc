@@ -1,5 +1,7 @@
 "use client";
 
+import { formatSigningDate } from "@/lib/locale";
+
 import { useHydrated } from "@/lib/use-hydrated";
 import { localizeSigningError } from "@/lib/signing-error-localization";
 
@@ -558,13 +560,10 @@ export function SigningLiveShell({
   const latestTextValuesRef = useRef(textValues);
   const [drawnSignatureVersion, setDrawnSignatureVersion] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(DEFAULT_DOCUMENT_ZOOM_LEVEL);
-  const [localDateLabel] = useState(() =>
-    new Intl.DateTimeFormat("pt-BR", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(new Date()),
-  );
+  const [localDateLabel] = useState(() => {
+    const now = new Date();
+    return formatSigningDate(now.getTime() / 1000, now.getTimezoneOffset());
+  });
   const paperGridRef = useRef<HTMLDivElement | null>(null);
   const finishRegionRef = useRef<HTMLDivElement | null>(null);
   const pendingFieldFocusRef = useRef<{ id: string; page: number } | null>(

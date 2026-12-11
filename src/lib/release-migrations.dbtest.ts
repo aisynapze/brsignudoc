@@ -195,6 +195,7 @@ test("Brazilian release fresh and legacy upgrade preserve records, constraints a
         disclosure_snapshot: null,
         signature_policy: null,
         is_template_draft: false,
+        completion_email_status: {},
       })),
     );
     assert.deepEqual(

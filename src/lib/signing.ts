@@ -2,6 +2,12 @@ import { Buffer } from "node:buffer";
 import { createHash, randomUUID } from "node:crypto";
 import { requireDisposableA1Database } from "./local-a1-test-boundary.ts";
 
+import { formatSigningDate } from "./locale.ts";
+import {
+  isCompletionEmailRetryable,
+  listCompletionEmailReceipts,
+  sendCompletionEmail,
+} from "./completion-email-status.ts";
 import { type Branding } from "./branding.ts";
 import { removeUnclaimedEnvelopeCertificates } from "./certificate-cleanup.ts";
 import {
@@ -10,6 +16,7 @@ import {
   getDb,
   queryMany,
   queryOne,
+  UnknownCommitOutcomeError,
   withTransaction,
 } from "./db/connection.ts";
 import {
@@ -94,6 +101,7 @@ import {
   buildEnvelopeCertificateKey,
   buildEnvelopeSignedPdfKey,
   buildSignatureImageKey,
+  getRecipientCertificateKey,
 } from "./services/storage-keys.ts";
 import {
   createStorageService,
@@ -947,22 +955,6 @@ async function buildImageDataUrl(
   return `data:${imageObject.contentType ?? "image/png"};base64,${Buffer.from(imageObject.body).toString("base64")}`;
 }
 
-function formatLocalSigningDate(
-  submittedAt: number,
-  timezoneOffsetMinutes: number,
-): string {
-  const localDateTime = new Date(
-    submittedAt * 1000 - timezoneOffsetMinutes * 60 * 1000,
-  );
-
-  return new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-    year: "numeric",
-  }).format(localDateTime);
-}
-
 function parsePngDataUrl(dataUrl: string): Uint8Array {
   const match = dataUrl
     .trim()
@@ -1228,22 +1220,31 @@ function applyCurrentSignerDecline(
   });
 }
 
+type CompletionRecipient = {
+  id?: string;
+  email: string;
+  name: string;
+  copyOnly: boolean;
+};
+
 async function sendCompletionEmails(input: {
   attachments: {
     recipientCertificate: Uint8Array;
     signedPdf: Uint8Array;
   };
-  copyRecipients: readonly CopyRecipientRecord[];
-  database?: DbExecutor;
+  database: DbExecutor;
   emailService: EmailService;
   envelopeId: string;
   envelopeTitle: string;
+  ownerId: string;
   sender: SenderRow;
-  signers: Array<ReturnType<typeof signerRecordSchema.parse>>;
+  recipients: CompletionRecipient[];
+  includeSender: boolean;
 }) {
+  const { database, emailService, envelopeId, envelopeTitle, ownerId, sender } =
+    input;
   const fileNameStem =
-    sanitizeFileNameSegment(input.envelopeTitle) ||
-    `envelope-${input.envelopeId}`;
+    sanitizeFileNameSegment(envelopeTitle) || `envelope-${envelopeId}`;
   const attachments: EmailAttachment[] = [
     {
       content: input.attachments.signedPdf,
@@ -1257,116 +1258,169 @@ async function sendCompletionEmails(input: {
     },
   ];
   const attach = fitsAsAttachments(attachments);
-  const senderName = normalizeSenderName(input.sender);
-  const issuedAt = Math.floor(Date.now() / 1000);
+  const senderName = normalizeSenderName(sender);
   const branding = await getBranding();
-  // Signers first, then the people who only get a copy: the place in this
-  // list is part of each message's idempotency key.
-  const recipients = [
-    ...input.signers.map((signer) => ({ ...signer, copyOnly: false })),
-    ...input.copyRecipients.map((recipient) => ({
-      ...recipient,
-      copyOnly: true,
-    })),
-  ];
-  const signerMessages = await Promise.all(
-    recipients.map(async (signer) => {
-      if (!signer.id) {
-        throw new SigningMutationError(
-          "Completed signer records must include an id.",
-          500,
-        );
-      }
-
-      const [signedLink, redactedEvidenceLink] = await Promise.all([
+  const messages = input.recipients.map((recipient) => ({
+    signerId: recipient.id ?? null,
+    recipientKey: recipient.id!,
+    buildMessage: async () => {
+      const issuedAt = Math.floor(Date.now() / 1000);
+      const [signedLink, evidenceLink] = await Promise.all([
         createRecipientDownloadLink(
-          {
-            envelopeId: input.envelopeId,
-            fileType: "signed",
-            issuedAt,
-            signerId: signer.id,
-          },
-          {
-            database: input.database,
-          },
+          { envelopeId, fileType: "signed", issuedAt, signerId: recipient.id! },
+          { database },
         ),
-        // Recipient certificate downloads resolve to the redacted certificate PDF.
         createRecipientDownloadLink(
           {
-            envelopeId: input.envelopeId,
+            envelopeId,
             fileType: "evidence",
             issuedAt,
-            signerId: signer.id,
+            signerId: recipient.id!,
           },
-          {
-            database: input.database,
-          },
+          { database },
         ),
       ]);
-
       return {
-        message: {
-          ...buildCompletionSignerEmail({
-            attached: attach,
-            branding,
-            copyOnly: signer.copyOnly,
-            envelopeId: input.envelopeId,
-            envelopeTitle: input.envelopeTitle,
-            evidenceDownloadUrl: redactedEvidenceLink.url,
-            senderName,
-            signedDownloadUrl: signedLink.url,
-            signerEmail: signer.email,
-            signerName: signer.name,
-          }),
-          ...(attach ? { attachments } : {}),
-        },
-        signerId: signer.id,
+        ...buildCompletionSignerEmail({
+          attached: attach,
+          branding,
+          copyOnly: recipient.copyOnly,
+          envelopeId,
+          envelopeTitle,
+          evidenceDownloadUrl: evidenceLink.url,
+          senderName,
+          signedDownloadUrl: signedLink.url,
+          signerEmail: recipient.email,
+          signerName: recipient.name,
+        }),
+        ...(attach ? { attachments } : {}),
       };
-    }),
-  );
-  const messages = [
-    {
-      message: buildCompletionSenderEmail({
-        branding,
-        envelopeId: input.envelopeId,
-        envelopeTitle: input.envelopeTitle,
-        senderEmail: input.sender.email,
-        senderName,
-      }),
-      signerId: null,
     },
-    ...signerMessages,
-  ];
+  }));
+  if (input.includeSender) {
+    messages.unshift({
+      signerId: null,
+      recipientKey: "sender",
+      buildMessage: async () =>
+        buildCompletionSenderEmail({
+          branding,
+          envelopeId,
+          envelopeTitle,
+          senderEmail: sender.email,
+          senderName,
+        }),
+    });
+  }
 
-  // One by one: Resend's batch endpoint does not take attachments. Each
-  // message is tried even if another fails, so one bad address does not cost
-  // everyone else their copy.
-  const failures: unknown[] = [];
-
-  for (const [index, { message, signerId }] of messages.entries()) {
+  // Resend's batch endpoint does not take attachments. Keep one outcome per
+  // recipient and continue processing the others if one delivery fails.
+  for (const { buildMessage, recipientKey, signerId } of messages) {
     try {
-      const delivery = await input.emailService.send(message, {
-        idempotencyKey: `completion/${input.envelopeId}/${String(index)}`,
-      });
-
-      await recordEmailSent(
-        {
-          envelopeId: input.envelopeId,
-          messageId: delivery.messageId,
-          recipient: message.to,
-          signerId,
-          template: "completion_notification",
-        },
-        input.database,
+      const delivery = await sendCompletionEmail(
+        { envelopeId, ownerId, recipientKey, emailService, buildMessage },
+        database,
       );
-    } catch (error) {
-      failures.push(error);
+      if (delivery) {
+        await recordEmailSent(
+          {
+            envelopeId,
+            ...delivery,
+            signerId,
+            template: "completion_notification",
+          },
+          database,
+        );
+      }
+    } catch {
+      console.error(
+        `Failed to dispatch a completion email for envelope ${envelopeId}.`,
+      );
     }
   }
+}
 
-  if (failures.length > 0) {
-    throw new AggregateError(failures, "Some completion emails were not sent.");
+export async function retryCompletionEmails(
+  ownerId: string,
+  envelopeId: string,
+  {
+    database = getDb(),
+    emailService = createLazyEmailService(),
+    storageService = createStorageService(),
+  }: {
+    database?: DbPool;
+    emailService?: EmailService;
+    storageService?: StorageService;
+  } = {},
+) {
+  const envelope = await queryOne<{
+    title: string;
+    signedPdfKey: string;
+    evidenceKey: string;
+    signedHash: string;
+    recipientEvidenceHash: string;
+  }>(
+    database,
+    `SELECT title, signed_pdf_key AS "signedPdfKey", evidence_key AS "evidenceKey",
+            signed_pdf_sha256 AS "signedHash",
+            recipient_evidence_sha256 AS "recipientEvidenceHash"
+     FROM envelopes WHERE id = $1 AND user_id = $2 AND status = 'completed'`,
+    [envelopeId, ownerId],
+  );
+  if (!envelope) return null;
+
+  const receipts = await listCompletionEmailReceipts(
+    ownerId,
+    envelopeId,
+    database,
+  );
+  const retryKeys = new Set(
+    receipts
+      .filter(({ status }) => isCompletionEmailRetryable(status))
+      .map(({ recipientKey }) => recipientKey),
+  );
+  if (retryKeys.size === 0) return receipts;
+
+  const [sender, signers, copyRecipients, signedPdf, recipientCertificate] =
+    await Promise.all([
+      getSenderRow(ownerId, database),
+      listSignerRows(envelopeId, database),
+      listCopyRecipientRows(envelopeId, database),
+      storageService.getObject(envelope.signedPdfKey),
+      storageService.getObject(
+        getRecipientCertificateKey(envelope.evidenceKey),
+      ),
+    ]);
+  if (
+    !sender ||
+    createHash("sha256").update(signedPdf.body).digest("hex") !==
+      envelope.signedHash ||
+    createHash("sha256").update(recipientCertificate.body).digest("hex") !==
+      envelope.recipientEvidenceHash
+  ) {
+    throw new SigningMutationError(
+      "Não foi possível conferir os arquivos concluídos.",
+      409,
+    );
   }
+
+  await sendCompletionEmails({
+    attachments: {
+      signedPdf: signedPdf.body,
+      recipientCertificate: recipientCertificate.body,
+    },
+    database,
+    emailService,
+    envelopeId,
+    envelopeTitle: envelope.title,
+    includeSender: retryKeys.has("sender"),
+    ownerId,
+    sender,
+    recipients: [
+      ...signers.map((recipient) => ({ ...recipient, copyOnly: false })),
+      ...copyRecipients.map((recipient) => ({ ...recipient, copyOnly: true })),
+    ].filter(({ id }) => retryKeys.has(id)),
+  });
+  return listCompletionEmailReceipts(ownerId, envelopeId, database);
 }
 
 /** Wrong access codes a signer may give for one code in a week. */
@@ -2579,7 +2633,7 @@ function buildSignerSubmission(
 
   // Names this submission's drawn signatures apart from any other's.
   const submissionId = randomUUID();
-  const localDateValue = formatLocalSigningDate(
+  const localDateValue = formatSigningDate(
     submittedAt,
     parsedInput.clientTimezoneOffsetMinutes,
   );
@@ -3325,6 +3379,19 @@ async function submitSigningOnce(
       context.envelope.id,
       database,
     );
+    const completionRecipients = [
+      ...completedSigners.map((recipient) => ({
+        ...recipient,
+        copyOnly: false,
+      })),
+      ...copyRecipients.map((recipient) => ({ ...recipient, copyOnly: true })),
+    ];
+    const pendingCompletionEmails = Object.fromEntries(
+      ["sender", ...completionRecipients.map(({ id }) => id!)].map((key) => [
+        key,
+        "pending",
+      ]),
+    );
     const storageIdentity = {
       envelopeId: context.envelope.id,
       userId: context.envelope.userId,
@@ -3517,7 +3584,8 @@ async function submitSigningOnce(
               updated_at = $4,
               signed_pdf_sha256 = $6,
               evidence_sha256 = $7,
-              recipient_evidence_sha256 = $8
+              recipient_evidence_sha256 = $8,
+              completion_email_status = $9::jsonb
             WHERE id = $5
               AND status = 'sent'
           `,
@@ -3530,6 +3598,7 @@ async function submitSigningOnce(
             artifacts.signedPdf.sha256,
             artifacts.certificate.sha256,
             artifacts.recipientCertificate.sha256,
+            JSON.stringify(pendingCompletionEmails),
           ],
         );
 
@@ -3579,18 +3648,17 @@ async function submitSigningOnce(
               storageService.deleteObject(key).catch(() => undefined),
             ),
           );
-        if (localA1) {
-          // A failed/ambiguous commit must not delete a successful rival\u2019s fixed keys.
-          // Reacquire the envelope lock and leave committed files intact.
-          await withTransaction(async (tx) => {
-            const row = await queryOne<{ status: string }>(
-              tx,
-              "select status from envelopes where id=$1 for no key update",
-              [context.envelope.id],
-            );
-            if (row?.status === "sent") await cleanup();
-          }, database).catch(() => undefined);
-        } else await cleanup();
+        // The files have fixed keys. Reacquire the envelope lock before
+        // deleting so neither an acknowledged nor an ambiguous commit can
+        // lose its files, including when another finalizer won the lock.
+        await withTransaction(async (tx) => {
+          const row = await queryOne<{ status: string }>(
+            tx,
+            "select status from envelopes where id=$1 for no key update",
+            [context.envelope.id],
+          );
+          if (row?.status === "sent") await cleanup();
+        }, database).catch(() => undefined);
       }
 
       throw error;
@@ -3602,13 +3670,14 @@ async function submitSigningOnce(
           recipientCertificate: finalArtifacts.recipientCertificate.body,
           signedPdf: finalArtifacts.signedPdf.body,
         },
-        copyRecipients,
         database,
         emailService,
         envelopeId: context.envelope.id,
         envelopeTitle: context.envelope.title,
+        ownerId: context.envelope.userId,
         sender: context.sender,
-        signers: completedSigners,
+        recipients: completionRecipients,
+        includeSender: true,
       });
     } catch (error) {
       console.error(
@@ -3623,7 +3692,10 @@ async function submitSigningOnce(
       submittedAt,
     });
   } catch (error) {
-    if (!signingStatePersisted) {
+    if (
+      !signingStatePersisted &&
+      !(error instanceof UnknownCommitOutcomeError)
+    ) {
       await Promise.all(
         drawnSignatureUploads.map((upload) =>
           storageService.deleteObject(upload.imageKey).catch(() => undefined),

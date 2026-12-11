@@ -11,7 +11,7 @@ import {
   withTransaction,
 } from "./db/connection.ts";
 import {
-  createDraftEnvelope,
+  createDraftEnvelopeFromPdf,
   deleteDraftEnvelope,
   EnvelopeDocumentAccessError,
   findUnreadableDropdown,
@@ -40,6 +40,8 @@ import {
 import {
   DocumentImportError,
   importPdfDocument,
+  prepareDraftPdf,
+  type PreparedDraftPdf,
 } from "./services/document-import.ts";
 import { buildTemplatePdfKey } from "./services/storage-keys.ts";
 import { normalizeSigningSteps } from "./signing-steps.ts";
@@ -316,6 +318,7 @@ export async function describeTemplateDropdownProblem(
   fields: unknown,
   sourcePdf: { filename: string; key: string },
   storageService?: StorageService,
+  pdfCache?: Map<string, PreparedDraftPdf>,
 ): Promise<string | null> {
   const parsed = fieldPlacementListSchema.safeParse(fields);
 
@@ -331,27 +334,13 @@ export async function describeTemplateDropdownProblem(
     return null;
   }
 
-  const resolvedStorage = storageService ?? createStorageService();
-  let sourcePdfBody: Uint8Array;
-
   try {
-    sourcePdfBody = (await resolvedStorage.getObject(sourcePdf.key)).body;
-  } catch (error) {
-    if (error instanceof StorageObjectNotFoundError) {
-      throw new TemplateError(UNUSABLE_TEMPLATE_MESSAGE, 409);
-    }
-
-    throw error;
-  }
-
-  let imported: Awaited<ReturnType<typeof importPdfDocument>>;
-
-  try {
-    imported = await importPdfDocument({
-      body: sourcePdfBody,
-      contentType: "application/pdf",
-      filename: sourcePdf.filename,
-    });
+    const { metadata } = await readPreparedTemplatePdf(
+      sourcePdf,
+      storageService ?? createStorageService(),
+      pdfCache,
+    );
+    return findUnreadableDropdown(roles, parsed.data, metadata.pages);
   } catch (error) {
     if (error instanceof DocumentImportError) {
       throw new TemplateError(error.message, 400);
@@ -359,8 +348,33 @@ export async function describeTemplateDropdownProblem(
 
     throw error;
   }
+}
 
-  return findUnreadableDropdown(roles, parsed.data, imported.pages);
+async function readPreparedTemplatePdf(
+  source: { filename: string; key: string },
+  storageService: StorageService,
+  cache?: Map<string, PreparedDraftPdf>,
+): Promise<PreparedDraftPdf> {
+  const cached = cache?.get(source.key);
+  if (cached) return cached;
+
+  let body: Uint8Array;
+  try {
+    body = (await storageService.getObject(source.key)).body;
+  } catch (error) {
+    if (error instanceof StorageObjectNotFoundError) {
+      throw new TemplateError(UNUSABLE_TEMPLATE_MESSAGE, 409);
+    }
+    throw error;
+  }
+
+  const prepared = await prepareDraftPdf({
+    body,
+    contentType: "application/pdf",
+    filename: source.filename,
+  });
+  cache?.set(source.key, prepared);
+  return prepared;
 }
 
 export async function getTemplateForBulkSend(
@@ -661,7 +675,8 @@ export async function createDraftFromTemplate(
   {
     database = getDb(),
     storageService = createStorageService(),
-  }: TemplateOptions = {},
+    pdfCache,
+  }: TemplateOptions & { pdfCache?: Map<string, PreparedDraftPdf> } = {},
 ): Promise<DraftFromTemplate> {
   const parsedInput = useTemplateSchema.parse(input);
   const template = await getTemplateRow(userId, templateId, database);
@@ -690,28 +705,15 @@ export async function createDraftFromTemplate(
     );
   }
 
-  let sourcePdf: Uint8Array;
+  const sourcePdf = await readPreparedTemplatePdf(
+    { key: template.sourcePdfKey, filename: template.sourcePdfFilename },
+    storageService,
+    pdfCache,
+  );
 
-  try {
-    sourcePdf = (await storageService.getObject(template.sourcePdfKey)).body;
-  } catch (error) {
-    if (error instanceof StorageObjectNotFoundError) {
-      throw new TemplateError(UNUSABLE_TEMPLATE_MESSAGE, 409);
-    }
-
-    throw error;
-  }
-
-  const draft = await createDraftEnvelope(
+  const draft = await createDraftEnvelopeFromPdf(
     userId,
-    {
-      sourcePdf: {
-        body: sourcePdf,
-        contentType: "application/pdf",
-        filename: template.sourcePdfFilename,
-      },
-      title: parsedInput.title,
-    },
+    { sourcePdf, title: parsedInput.title },
     { database, storageService },
   );
   const envelopeId = draft.envelope.id;

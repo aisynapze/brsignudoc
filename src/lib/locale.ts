@@ -52,3 +52,20 @@ export function formatBrReminderInterval(days: number | null): string {
   if (days === 7) return "Toda semana";
   return `A cada ${days} dias`;
 }
+
+const signingDateFormatter = new Intl.DateTimeFormat(DEFAULT_LOCALE, {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+/** Signing dates follow the signer's calendar day at the submitted offset. */
+export function formatSigningDate(
+  timestamp: number,
+  timezoneOffsetMinutes: number,
+): string {
+  return signingDateFormatter.format(
+    new Date(timestamp * 1000 - timezoneOffsetMinutes * 60_000),
+  );
+}
